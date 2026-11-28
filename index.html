@@ -427,7 +427,7 @@
     }
   </style>
 </head>
-<body data-conv-id="079dc6ee-6e8b-4b4c-83e2-bf53312e8bd0" data-base-prefix="./c/" data-turn-count="13" data-update-time="2026-11-28 23:01" data-meta-ver="49e89344" data-is-index="1">
+<body data-conv-id="079dc6ee-6e8b-4b4c-83e2-bf53312e8bd0" data-base-prefix="./c/" data-turn-count="14" data-update-time="2026-11-28 23:05" data-meta-ver="49e89344" data-is-index="1">
   <aside id="sidebar">
     <div class="sidebar-header">
       <h2><a class="home-link" href="./index.html">Antigravity 对话分享</a></h2>
@@ -451,7 +451,7 @@
     <header class="main-header">
       <div style="min-width:0;">
         <h1 title="AI Radar 调整与功能优化">AI Radar 调整与功能优化</h1>
-        <div class="sub-meta"><span class="header-project-badge" title="【资源雷达成品整合包】FreebieRadar-1.0.0-win-x64">【资源雷达成品整合包】FreebieRadar-1.0.0-win-x64</span><span>会话 ID: 079dc6ee-6e8b-4b4c-83e2-bf53312e8bd0 | 轮次: 13 | 更新于: 2026-11-28 23:01</span></div>
+        <div class="sub-meta"><span class="header-project-badge" title="【资源雷达成品整合包】FreebieRadar-1.0.0-win-x64">【资源雷达成品整合包】FreebieRadar-1.0.0-win-x64</span><span>会话 ID: 079dc6ee-6e8b-4b4c-83e2-bf53312e8bd0 | 轮次: 14 | 更新于: 2026-11-28 23:05</span></div>
       </div>
       <div class="header-actions">
         <a class="btn" id="downloadMdBtn" href="./c/079dc6ee-6e8b-4b4c-83e2-bf53312e8bd0.md" download="AI_Radar_调整与功能优化-079dc6ee.md" onclick="return downloadMarkdown(event, './c/079dc6ee-6e8b-4b4c-83e2-bf53312e8bd0.md', 'AI_Radar_调整与功能优化-079dc6ee.md')">⬇️ 下载 Markdown (.md)</a>
@@ -572,6 +572,46 @@
 <article class="turn assistant" data-role="assistant"><div class="role-tag">Antigravity Assistant</div><div class="bubble"><p>已成功重打并拉起 <code>release/AIRadar.exe</code>（86.45 MB），<code>radar.db</code> 已原地无损升级至 v36，7 个 AI 学习与光学新信源及此前超时海外源已全部恢复抓取；当前正在等待全量采集与后台审译完成，约 25 秒后拉取最终频道数据验收。</p>
 </div></article>
 <article class="turn assistant" data-role="assistant"><div class="role-tag">Antigravity Assistant</div><div class="bubble"><p>正在等待后台采集与定向审译跑完。</p>
+</div></article>
+<article class="turn assistant" data-role="assistant"><div class="role-tag">Antigravity Assistant</div><div class="bubble"><p>方案 <strong>A + B + C</strong> 已全部实现，完成全量构建与单测验证、重新打包 <code>release/AIRadar.exe</code>，并已在 <code>http://127.0.0.1:8788</code> 上完成实机联调验收（<code>release/data/radar.db</code> 原地无损升级至 schema <strong>v36</strong>，未覆盖用户数据，也未提交或推送 <code>origin</code>）。</p>
+<hr>
+<h3>一、已落地改动概览</h3>
+<ul>
+<li><strong>方案 A：零等待中文标题与概要 + 同济扩容 + 免费池解耦分层</strong></li>
+<li><strong>全自动中文概要（<code>titleZh + takeaway + summaryZh</code>）</strong>：<code>ai-settings.ts</code>、<code>ai-queue.ts</code>、<code>ai-focus-curator.ts</code> 扩展结构化译文与中文概要字段，抽屉组件 <code>ItemView.tsx</code> 优先直接展示中文概要，仅将英文原文概要折叠在「查看英文原概要」中（正文留给浏览器机翻，不额外等待）。</li>
+<li><strong>同济容量扩容 + 免费预译解耦</strong>：<code>config.ts</code> 与 <code>ai-router.ts</code> 将同济 <code>DeepSeek-V4.1-Flash</code> 默认软上限放宽至 <code>220 次/日 &#183; 1000 次/周 &#183; 3.5M tokens/周</code>；<code>ai-budget-policy.ts</code> 与 <code>ai-admin.ts</code> 将自动审查（<code>300 条/日</code>）与免费池溢出预译（<code>400 条/日</code>，零同济积分消耗）解耦，并支持在 <code>AiPanel.tsx</code> 中独立调节。</li>
+<li><strong>免费池严格两级分层</strong>：<code>ai-router.ts</code> 在 <code>dispatchFreePoolChat</code> 中固定优先调度 <strong>Tier 1 永久免费槽</strong>（智谱 / 硅基流动 / 魔搭 / 混元 Lite），仅当全部 Tier 1 不可用或冷却时才回退至 <strong>Tier 2 赠额槽</strong>（<code>paidOverageRisk=true</code>，如 TokenHub / 百炼）。</li>
+</ul>
+<ul>
+<li><strong>方案 B：时政恢复可见 + 频道放量 + 海外源快速自愈</strong></li>
+<li><strong>时政可见性与最新优先</strong>：<code>politics-filter.ts</code> 与 <code>score.ts</code> 将时政展示门槛与低质分帽统一放宽至 <code>&gt;= 3★</code>（仍严格拦截风景/旅游/民生琐事等 <code>&lt;= 2★</code> 噪声）；<code>focus-selection.ts</code> 的 <code>selectPoliticsL2Candidates</code> 改为最新时间优先，避免旧高分贴饿死当天新闻。</li>
+<li><strong>精选窗口与配额放量</strong>：<code>focus-selection.ts</code> 调整为 <code>5 天窗口 / 全部上限 54 条 / 候选池 400 条</code>（单频道 <code>tools: 30</code>、其余 <code>24</code>），自动 AI 审查日配额升级至 <code>300</code>（<code>tools:100, models:50, learning:45, community:40, politics:45, tech:20, papers:0</code>）。</li>
+<li><strong>失败源自动自愈</strong>：<code>cron.ts</code> 将 <code>last_status=&#39;failed&#39;</code> 的信源重试间隔缩短至 <code>&lt;= 10 分钟</code>，<code>http.ts</code> 与 <code>collectors/index.ts</code> 放宽代理建连与拉取超时。</li>
+</ul>
+<ul>
+<li><strong>方案 C：停用论文并上线「AI 学习与光学」频道</strong></li>
+<li><strong>无缝迁移（不删历史数据）</strong>：<code>db.ts</code> 新增 <strong>v36 迁移</strong>，自动停用 <code>hf-daily-papers</code> 与 <code>rss-arxiv-cs-ai</code>（历史 143 条论文记录保留在库中但不再进入 <code>all</code>/<code>community</code>/日报），并平滑升级旧版默认预算/同济限额与近 48h <code>3★</code> 时政条目状态。</li>
+<li><strong>聚焦 1（AI 辅助学习 + 光学仿真）</strong>：在 <code>taxonomy.ts</code>、<code>channel-query.ts</code>、<code>source-classification.ts</code>、<code>collectors/index.ts</code> 与 <code>noise.ts</code> 上线 <code>learning</code> 频道，接入 7 个已实测连通源（<code>github-ai-learning</code>、<code>github-optics-sim</code>、<code>rss-oneusefulthing</code>、<code>rss-nesslabs</code>、<code>rss-comsol-blog</code>、<code>rss-optics-news</code>、<code>rss-sspai</code> AI 学习关键词过滤），并拦截泛编程教程/付费训练营噪声。</li>
+</ul>
+<hr>
+<h3>二、实测验收结果（全部为本机实测值）</h3>
+<p>| 验证项 | 实测结果 |</p>
+<p>| :--- | :--- |</p>
+<p>| 构建与全量单测（Node 22） | <code>npm.cmd run build</code>（<code>tsc --noEmit &amp;&amp; vite build</code>）0 错；<code>npm.cmd test</code> <strong>48/48 通过</strong>（14/14 套件，含 <code>ai-radar.test.ts</code> 新增方案 ABC 专项回归） |</p>
+<p>| 单文件运行包重打 | <code>release/AIRadar.exe</code>（<code>86.45 MB</code>）原子替换成功；<code>git ls-files release</code> = <code>0</code> |</p>
+<p>| 全量信源连通与自愈 | 启用 <strong>36/36 源 0 失败</strong>（此前超时的 BBC 中文、DeepMind、Google AI、HF Blog、V2EX 与 7 个学习/光学新源均已 <code>status=ok</code> 入库） |</p>
+<p>| 外文标题与中文概要零等待覆盖 | <code>全部(all)</code> <code>54</code> 条：<strong><code>titleZh 36/36 (100%)</code>、<code>summaryZh 34/34 (100%)</code></strong>（0 条 <code>papers</code>/<code>industry</code>）&lt;br&gt;<code>AI 工具(tools)</code> <code>30</code> 条：<strong><code>titleZh 26/26 (100%)</code>、<code>summaryZh 23/23 (100%)</code></strong>&lt;br&gt;<code>AI 学习与光学(learning)</code> <code>24</code> 条：<strong><code>titleZh 24/24 (100%)</code>、<code>summaryZh 23/23 (100%)</code></strong>&lt;br&gt;<code>模型动态(models)</code> <code>24</code> 条：<strong><code>titleZh 2/2 (100%)</code></strong>；<code>硬核科技(tech)</code> <code>24</code> 条正由免费池后台队列继续补译（<code>freeTranslateUsed=70/400</code>） |</p>
+<p>| <code>AI 学习与光学</code> 频道实况 | 精选 24 条含 <strong>11 条光学仿真</strong>（如 <code>optiland</code> PyTorch 可微光线追踪、GPU FDTD 光子逆向设计、<code>WaveDudeNext</code> 2D 波动光学模拟器、<code>ray-optics</code> 等）+ <strong>13 条 AI 学习/文献笔记工具</strong>（<code>Anki-MCP-Server</code>、<code>Gemini Notebook MCP</code>、<code>Obsidian Copilot</code>、<code>ai-research-skills</code>、<code>smart-second-brain</code> 等） |</p>
+<p>| <code>国内外时政</code> 频道实况 | 精选 <strong>24 条</strong>（质量分布 <code>3★:18 / 4★:5 / 5★:1</code>，其中今日 <code>11-28</code> 当天新闻 <strong>10 条</strong>，涵盖空间站在轨交接、遥感五十号发射、德国预算案、中东防务联盟、加美关税与欧盟援助，未混入旅游/景点水贴） |</p>
+<p>| 同济用量与免费池分层 | 同济 <code>DeepSeek-V4.1-Flash</code> 命中 <code>29</code> 次 0 错（本日 <code>61/220</code>、本周 <code>84/1000</code>、<code>161,696 / 3,500,000</code> tokens）；免费池 <strong>Tier 1 均衡分担</strong>（智谱 <code>8</code> / 硅基 <code>9</code> / 魔搭 <code>9</code>，0 错），<strong>Tier 2 腾讯云 TokenHub 严格 <code>0</code> 命中</strong> |</p>
+<p>| 安全与状态锚点 | <code>/api/ai</code> 明文密钥泄露 = <code>0</code>、退役 <code>/api/push</code> = <code>404</code>、DNS 重绑定 = <code>403</code>、<code>/api/history/clear</code> 坏参 = <code>400</code>；已更新 <code>CONTEXT_ai_radar.md</code>（24 非空行） |</p>
+<blockquote><strong>运行提醒</strong>：当前 <code>AIRadar.exe</code> 已在本机 <code>http://127.0.0.1:8788</code> 启动，可直接打开浏览器体验（首次打开建议强刷 <code>Ctrl+F5</code> 加载新前端包）。由于当前进程由本会话后台托管，若结束会话后发现端口未监听，直接双击 <code>release/后台服务-启动.bat</code> 或运行 <code>background-task.ps1</code>（<code>-Action start</code>）即可恢复独立长期后台驻留。</blockquote>
+<hr>
+<h3>三、边界追问与下一步确认</h3>
+<ul>
+<li><strong>「全部精选（54 条）」中的频道占比边界</strong>：实测当前 <code>all</code> 频道里高分开源工具（<code>tools: 20</code>）与 <code>AI 学习与光学</code>（<code>learning: 19</code>）占比较高，而 <code>models</code>（4 条）和 <code>tech</code>（3 条）较少（原因是两者近期未审社区贴较多、规则分低于 GitHub 高星项目）。你希望保持现状（高星工具/学习优先），还是给 <code>models</code> 和 <code>tech</code> 单独保底名额以让首页更均衡？</li>
+<li><strong>工作区本地提交</strong>：目前工作区累计 48 个改动文件均未 <code>git commit</code>（也未推送 <code>origin</code>）。你在网页实际逛完新频道和中文概要手感后，是否要我把本次改造做一次干净的本地提交？</li>
+</ul>
 </div></article>
 
     </section>
