@@ -1,0 +1,651 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex">
+  <title>AI Radar 调整与功能优化 - Antigravity Share</title>
+  <style>
+    :root {
+      --bg-main: #131314;
+      --bg-sidebar: #1e1f20;
+      --bg-active: #2b2c2f;
+      --bg-bubble-user: #2b2c2f;
+      --bg-bubble-ai: #1e1f20;
+      --text-main: #e3e3e3;
+      --text-sub: #c4c7c5;
+      --accent: #a8c7fa;
+      --border: #3c4043;
+      --code-bg: #0d0e11;
+      --badge-green: #34d399;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Microsoft YaHei", sans-serif;
+      background-color: var(--bg-main);
+      color: var(--text-main);
+      display: flex;
+      min-height: 100vh;
+    }
+    #sidebar {
+      width: 320px;
+      background: var(--bg-sidebar);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      flex-shrink: 0;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+    }
+    .sidebar-header {
+      padding: 16px 14px 12px;
+      border-bottom: 1px solid var(--border);
+    }
+    .sidebar-header h2 {
+      font-size: 16px;
+      color: var(--accent);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .sidebar-header a.home-link {
+      text-decoration: none;
+      color: inherit;
+    }
+    .sync-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      color: var(--badge-green);
+      background: rgba(52, 211, 153, 0.1);
+      padding: 3px 8px;
+      border-radius: 12px;
+      margin-top: 8px;
+    }
+    .sidebar-tools {
+      margin-top: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .sidebar-search {
+      width: 100%;
+      background: var(--bg-main);
+      color: var(--text-main);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 12.5px;
+      outline: none;
+    }
+    .sidebar-search:focus {
+      border-color: var(--accent);
+    }
+    .sidebar-search::placeholder {
+      color: #8e918f;
+    }
+    .view-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .view-tabs {
+      display: inline-flex;
+      background: var(--bg-main);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 2px;
+      gap: 2px;
+    }
+    .view-tab {
+      background: transparent;
+      color: var(--text-sub);
+      border: none;
+      border-radius: 6px;
+      padding: 4px 10px;
+      font-size: 11.5px;
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s;
+    }
+    .view-tab:hover {
+      color: #fff;
+    }
+    .view-tab.active {
+      background: var(--bg-active);
+      color: var(--accent);
+      font-weight: 600;
+    }
+    .mini-btn {
+      background: transparent;
+      color: var(--text-sub);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 4px 8px;
+      font-size: 11px;
+      cursor: pointer;
+    }
+    .mini-btn:hover {
+      background: rgba(255, 255, 255, 0.06);
+      color: #fff;
+    }
+    .conv-list {
+      flex: 1;
+      overflow-y: auto;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .group-section {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      margin-bottom: 4px;
+    }
+    .group-header {
+      width: 100%;
+      background: transparent;
+      border: none;
+      color: var(--text-sub);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 8px;
+      border-radius: 7px;
+      cursor: pointer;
+      text-align: left;
+      font-size: 12px;
+      font-weight: 600;
+      transition: background 0.15s, color 0.15s;
+    }
+    .group-header:hover {
+      background: rgba(255, 255, 255, 0.06);
+      color: #fff;
+    }
+    .group-chevron {
+      display: inline-block;
+      width: 12px;
+      font-size: 10px;
+      text-align: center;
+      transition: transform 0.15s;
+      flex-shrink: 0;
+    }
+    .group-section.collapsed .group-chevron {
+      transform: rotate(-90deg);
+    }
+    .group-icon {
+      font-size: 12px;
+      flex-shrink: 0;
+    }
+    .group-name {
+      flex: 1;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      color: var(--text-main);
+    }
+    .group-count {
+      font-size: 10.5px;
+      font-weight: 500;
+      color: var(--text-sub);
+      background: rgba(255, 255, 255, 0.08);
+      padding: 1px 6px;
+      border-radius: 10px;
+      flex-shrink: 0;
+    }
+    .group-items {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      padding-left: 8px;
+      margin-left: 9px;
+      border-left: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .group-section.collapsed .group-items {
+      display: none;
+    }
+    .conv-item {
+      display: block;
+      text-decoration: none;
+      padding: 8px 10px;
+      border-radius: 8px;
+      transition: background 0.15s;
+      border: 1px solid transparent;
+      color: inherit;
+    }
+    .conv-item:hover {
+      background: rgba(255, 255, 255, 0.06);
+    }
+    .conv-item.active {
+      background: var(--bg-active);
+      border-color: var(--border);
+    }
+    .conv-title {
+      font-size: 13px;
+      font-weight: 500;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      color: #fff;
+    }
+    .conv-meta {
+      font-size: 11px;
+      color: var(--text-sub);
+      margin-top: 3px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+    }
+    .conv-meta-left {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      min-width: 0;
+      overflow: hidden;
+    }
+    .proj-pill {
+      font-size: 10px;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: rgba(168, 199, 250, 0.13);
+      color: var(--accent);
+      max-width: 115px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .empty-hint {
+      padding: 20px 12px;
+      text-align: center;
+      color: var(--text-sub);
+      font-size: 12.5px;
+    }
+    #main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+    .main-header {
+      padding: 16px 28px;
+      border-bottom: 1px solid var(--border);
+      background: var(--bg-sidebar);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+    .main-header h1 {
+      font-size: 17px;
+      color: #fff;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .sub-meta {
+      font-size: 12px;
+      color: var(--text-sub);
+      margin-top: 4px;
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .header-project-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 11px;
+      color: var(--accent);
+      background: rgba(168, 199, 250, 0.14);
+      border: 1px solid rgba(168, 199, 250, 0.25);
+      padding: 1px 8px;
+      border-radius: 999px;
+      max-width: 240px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .header-actions {
+      display: flex;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+    .btn {
+      background: var(--bg-active);
+      color: var(--accent);
+      border: 1px solid var(--border);
+      padding: 7px 14px;
+      border-radius: 8px;
+      font-size: 13px;
+      cursor: pointer;
+      text-decoration: none;
+    }
+    .btn:hover { background: #3c4043; }
+    .chat-canvas {
+      max-width: 900px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 28px 24px 60px;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+    .turn {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .turn.user { align-items: flex-end; }
+    .turn.assistant { align-items: flex-start; }
+    .role-tag {
+      font-size: 12px;
+      color: var(--text-sub);
+      font-weight: 600;
+      padding: 0 4px;
+    }
+    .bubble {
+      max-width: 88%;
+      padding: 16px 20px;
+      border-radius: 18px;
+      line-height: 1.7;
+      font-size: 15px;
+      word-break: break-word;
+    }
+    .turn.user .bubble {
+      background: var(--bg-bubble-user);
+      color: #fff;
+      border-bottom-right-radius: 4px;
+      border: 1px solid var(--border);
+    }
+    .turn.assistant .bubble {
+      background: var(--bg-bubble-ai);
+      color: var(--text-main);
+      border-bottom-left-radius: 4px;
+      border: 1px solid var(--border);
+    }
+    .bubble p { margin: 0 0 10px 0; }
+    .bubble p:last-child { margin-bottom: 0; }
+    .bubble h1, .bubble h2, .bubble h3, .bubble h4 {
+      margin: 14px 0 8px;
+      color: var(--accent);
+      line-height: 1.4;
+    }
+    .bubble h1 { font-size: 19px; }
+    .bubble h2 { font-size: 17px; }
+    .bubble h3 { font-size: 15.5px; }
+    .bubble ul, .bubble ol { margin: 8px 0 10px 22px; }
+    .bubble li { margin: 4px 0; }
+    .bubble blockquote {
+      border-left: 3px solid var(--accent);
+      padding-left: 12px;
+      margin: 8px 0;
+      color: var(--text-sub);
+    }
+    .bubble code {
+      background: var(--code-bg);
+      padding: 2px 6px;
+      border-radius: 5px;
+      font-family: Consolas, Monaco, monospace;
+      font-size: 13.5px;
+    }
+    .bubble pre {
+      background: var(--code-bg);
+      padding: 14px;
+      border-radius: 8px;
+      overflow-x: auto;
+      margin: 10px 0;
+      border: 1px solid #2b2d31;
+    }
+    .bubble pre code {
+      background: transparent;
+      padding: 0;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+    .bubble a { color: var(--accent); }
+    .bubble hr {
+      border: 0;
+      border-top: 1px solid var(--border);
+      margin: 14px 0;
+    }
+    @media (max-width: 820px) {
+      body { flex-direction: column; }
+      #sidebar { width: 100%; height: auto; position: static; max-height: 360px; }
+      .main-header { flex-wrap: wrap; padding: 14px 16px; }
+      .header-actions { flex-wrap: wrap; }
+      .bubble { max-width: 96%; }
+    }
+  </style>
+</head>
+<body data-conv-id="079dc6ee-6e8b-4b4c-83e2-bf53312e8bd0" data-base-prefix="./" data-turn-count="2" data-update-time="2026-11-28 22:27" data-meta-ver="49e89344" data-is-index="0">
+  <aside id="sidebar">
+    <div class="sidebar-header">
+      <h2><a class="home-link" href="../index.html">Antigravity 对话分享</a></h2>
+      <div class="sync-badge" id="syncBadge">自动同步加载中...</div>
+      <div class="sidebar-tools">
+        <input type="search" id="convSearch" class="sidebar-search" placeholder="搜索对话标题或项目..." aria-label="搜索对话标题或项目" autocomplete="off">
+        <div class="view-bar">
+          <div class="view-tabs" role="tablist" aria-label="分类视图">
+            <button type="button" class="view-tab active" id="viewProjectBtn" data-view="project">按项目</button>
+            <button type="button" class="view-tab" id="viewTimeBtn" data-view="time">按时间</button>
+          </div>
+          <button type="button" class="mini-btn" id="toggleAllBtn" title="展开或折叠全部项目分组">全部折叠</button>
+        </div>
+      </div>
+    </div>
+    <nav class="conv-list" id="convList" aria-label="Conversations">
+      <noscript><div style="padding:12px;color:#c4c7c5;font-size:12px;">请启用 JavaScript 查看全部历史对话列表，或直接访问对应对话链接。</div></noscript>
+    </nav>
+  </aside>
+  <main id="main">
+    <header class="main-header">
+      <div style="min-width:0;">
+        <h1 title="AI Radar 调整与功能优化">AI Radar 调整与功能优化</h1>
+        <div class="sub-meta"><span class="header-project-badge" title="【资源雷达成品整合包】FreebieRadar-1.0.0-win-x64">【资源雷达成品整合包】FreebieRadar-1.0.0-win-x64</span><span>会话 ID: 079dc6ee-6e8b-4b4c-83e2-bf53312e8bd0 | 轮次: 2 | 更新于: 2026-11-28 22:27</span></div>
+      </div>
+      <div class="header-actions">
+        <a class="btn" id="downloadMdBtn" href="./079dc6ee-6e8b-4b4c-83e2-bf53312e8bd0.md" download="AI_Radar_调整与功能优化-079dc6ee.md" onclick="return downloadMarkdown(event, './079dc6ee-6e8b-4b4c-83e2-bf53312e8bd0.md', 'AI_Radar_调整与功能优化-079dc6ee.md')">⬇️ 下载 Markdown (.md)</a>
+        <button class="btn" id="copyBtn" type="button" onclick="copyCanonicalUrl('./079dc6ee-6e8b-4b4c-83e2-bf53312e8bd0.html', 'copyBtn', '已复制直链')">复制对话直链</button>
+      </div>
+    </header>
+    <section class="chat-canvas" aria-label="Conversation Content">
+      <article class="turn user" data-role="user"><div class="role-tag">User</div><div class="bubble"><p>先读取 @C:\Users\&lt;USER&gt;\Desktop\ai-radar\CONTEXT_ai_radar.md 获取全部约束与断点，勿复述历史。</p>
+<ul>
+<li>先一口气完成只读核盘（核对“当前断点”与待测项，勿中途请示）；发现未说明的磁盘差异先汇报停手。</li>
+<li>严守【铁律】、禁碰【排雷墓碑】；若本消息附有新需求或最新实况则优先执行，否则按【默认下一步】推进。</li>
+<li>涉及不可逆删改或修改共享规则/脚本前先确认（只读评估与方案讨论直接推进）；完工按【外部验证判据】或新需求标准自检。还是没有达到我的要求，我希望的是关于外语的那些能够直接翻译成中文，点开后的概要也是中文能够让我直接看懂，我不需要正文是中文，因为这个可以使用机翻。然后是时政这些的内容怎么经过审查之后就不出现了呢，还有其他的内容也太少了。ai工具又全是英文我总不能一个个点开来再等待中文翻译这样把。然后我看了下同济积分是足够的，我觉得可以适当扩大容量。然后我在想，论文目前我不需要可以直接停了，换成类似关于使用ai进行学习的这些东西，这个可以和我先讨论一下</li>
+</ul>
+</div></article>
+<article class="turn assistant" data-role="assistant"><div class="role-tag">Antigravity Assistant</div><div class="bubble"><h3>一、只读核盘结果与实测差异（未改动任何文件或进程）</h3>
+<p>已完成全盘只读核对（对照 <code>CONTEXT_ai_radar.md</code>、工作区文件、<code>release/data/radar.db</code> 与当前本机服务）：</p>
+<ul>
+<li><strong>与断点一致项</strong>：工作区 33 个代码/测试文件改动待提交；<code>release/AIRadar.exe</code>（86.42 MB，18:06 编译）、<code>git ls-files release</code> 为空、注册表自启项 <code>AIRadarBackgroundService</code> 均一致。</li>
+<li><strong>发现的运行态差异（先汇报、已停手未动盘）</strong>：锚点记录为“服务停服、<code>release/data/radar.db</code> 未动”，但当前实测 <strong><code>release/AIRadar.exe</code>（PID 16420）正在 <code>127.0.0.1:8788</code> 运行</strong>，<code>release/data/radar.db-wal</code> 于 <code>22:20</code> 有写入（与你刚打开页面查看相符）。以下排查结论均来自<strong>实测</strong>该运行实例与只读数据库查询。</li>
+</ul>
+<hr>
+<h3>二、你遇到的 4 个体验问题：实测根因拆解</h3>
+<h4>1. 为什么 AI 工具全是英文，且点开外文还要一个个等翻译？</h4>
+<p>实测 <code>/api/items?focus=1</code>：<code>tools</code> 频道 18 条里 <strong>17 条无中文标题/要点/概要</strong>；首页 <code>all</code> 27 条里 <strong>18 条未翻译</strong>。根因是<strong>三重叠加</strong>：</p>
+<ul>
+<li><strong>日配额太小 + 审译混扣，早 9 点即打满</strong>：<code>ai-budget-policy.ts</code> 默认 <code>dailyTotalLimit=120</code>（<code>tools=55 / community=20 / politics=20 / models=25 / tech=0 / papers=0</code>）。实测今日 <code>tools</code> 在 <strong>09:02 已用满 55/55</strong>、<code>community</code> <strong>08:32 用满 20/20</strong>。9 点后 GitHub 新抓了 <strong>191 条 91–93 分英文工具</strong>，因未审高分自动浮顶，但桶已满一条不译。</li>
+<li><strong>4 个公网免费模型槽全部躺平吃灰</strong>：实测 <code>/api/ai</code> 显示 4 槽全部 <code>ready</code>（智谱 <code>glm-4-flash</code>、硅基流动 <code>Qwen2.5-7B</code>、魔搭 <code>Qwen3.8-Flash-Next</code>、腾讯云 TokenHub <code>hy4-flash</code>，总并发 8），但<strong>本会话 <code>totalHits=0</code></strong>——因为外文预译被绑死在 <code>focus_bucket</code> 审查日上限内，桶一满就不向免费池派单。</li>
+<li><strong>后台从未生成“点开后的中文概要 (<code>summaryZh</code>)”</strong>：<code>ai-settings.ts</code> 的 <code>DEFAULT_PROMPT</code> 与 <code>translateBatchForList</code> 只产出 <code>titleZh</code> + 1 句 <code>takeaway</code>，<strong>不产出 <code>summaryZh</code></strong>（近 3 天 469 条外文工具中，408 条有标题译文，但仅 <strong>46 条</strong> 有 <code>summaryZh</code>）。于是点开 <code>ItemView.tsx</code> 抽屉时必然触发 <code>trigger=&quot;auto&quot;</code> 现场翻译——而该请求又去抢同一个已打满的 <code>focus_bucket</code> 配额，直接被 <code>skippedByPolicy</code> 拦截，逼你手动逐条点翻译并等待。</li>
+</ul>
+<h4>2. 为什么时政经过审查后“不出现了”？</h4>
+<p>实测 <code>preset=politics&amp;focus=1</code>：<strong>12 条全是昨天（11-27）的已读旧帖（<code>unread=0</code>），今天（11-28）的新时政 0 条可见</strong>。根因是<strong>四重叠加</strong>：</p>
+<ul>
+<li><strong>今天配额全被旧帖抢光</strong>：今日 <code>politics</code> 的 <code>20/20</code> 配额在 <strong>13:18</strong> 一次性耗尽，但 <code>focus-selection.ts</code> 按 <code>score DESC, published_at DESC</code> 排，<strong>20 个名额全审了昨天及更早的旧新闻</strong>（仅 8 条过 4★），导致今天新入库的 <strong>11 条硬信号时政</strong>（如神舟二十三/二十四在轨交接、德国 2027 预算案、APEC 等）全部排队未审。</li>
+<li><strong>严格门禁一刀切隐藏所有未审时政</strong>：<code>politics-filter.ts</code> 要求 <code>ai_keep=1 AND ai_quality&gt;=4</code>，把近 3 天 <strong>288 条未审时政</strong>（含今天这 11 条硬信号）全部藏死。</li>
+<li><strong>4★ 门槛过苛</strong>：近 3 天还有 <strong>216 条 <code>ai_keep=1, ai_quality=3</code></strong> 的有效时政（如“李强主持召开国务院常务会议”、“特朗普新一轮关税威胁”、“失去伊朗石油供应对炼油厂影响”）同样被 <code>&gt;=4★</code> 隐藏；且 L2 提示词过严（“遥感五十号04星”、“三季度欧盟贸易额”也被拦成 <code>keep=0</code>）。</li>
+<li><strong><code>rss-bbc-zh</code> 持续超时</strong>：最近报错 <code>curl exit 28: Connection timed out after 4010ms</code>。</li>
+</ul>
+<h4>3. 为什么其他板块内容也太少？</h4>
+<p>实测各频道 <code>focus=1</code> 可见数：<code>all=27</code>（库内近 3 天实际有 667 条）、<code>models=12</code>（未读 2）、<code>community=12</code>（未读 4）、<code>tech=12</code>（未读 4）、<code>tools=18</code>、<code>papers=7</code>。根因：</p>
+<ul>
+<li><strong>默认「半小时精选」切得太死</strong>：<code>focus-selection.ts</code> 除 <code>tools</code> 上限 18 条外，<strong>其余单频道硬封顶 12 条</strong>，且时间窗仅 <strong>3 天</strong>，导致 OpenAI / Anthropic / Qwen / Cloudflare / 阮一峰等低频优质源一过 3 天就空窗。</li>
+<li><strong>6 个海外主力源超时挂掉</strong>：实测 <code>rss-deepmind-blog</code>（3 天 0 条）、<code>rss-google-ai-blog</code>（3 天 0 条）、<code>rss-hf-blog</code>、<code>hf-daily-papers</code>、<code>v2ex-share</code>、<code>rss-bbc-zh</code> 均在 4s 左右报 <code>curl exit 28</code>（虽已检测到系统代理 <code>http://127.0.0.1:12450</code>，但走代理时建连/总超时仍需排查调优）。</li>
+<li><strong><code>tech</code> 自动 AI 配额为 0</strong>：外文硬核科技（HN/Cloudflare）不审不译；同时 <code>industry</code> 关闭后其下 52 条近 3 天 AI 大厂/算力贴未向 <code>models</code>/<code>tech</code> 分流高价值项。</li>
+</ul>
+<h4>4. 同济额度余量实测</h4>
+<ul>
+<li>本周（11-23 至 11-28 晚）：同济 <code>DeepSeek-V4.1-Flash</code> 仅用 <strong>55 / 500 次</strong>、<strong>87,765 / 1,500,000 tokens（仅占软上限 5.8%）</strong>；今日仅 <strong>32 / 100 次</strong>。扩容空间非常充裕。</li>
+</ul>
+<hr>
+<h3>三、改造方案（含需修订铁律项与「AI 学习」板块讨论）</h3>
+<p>以下方案涉及修订 <code>CONTEXT_ai_radar.md</code> 第 1 节铁律（板块清单、同济容量与预译口径），按规则<strong>先向你汇报对齐、确认后再动手</strong>：</p>
+<h4>方案 A：外文“开箱即中文”——审校与预译解耦 + 一次产出中文概要（不翻长正文）</h4>
+<ul>
+<li><strong>体验目标</strong>：</li>
+<li>列表页：外文条目入库后后台自动补齐 <strong><code>titleZh</code>（中文标题）+ <code>takeaway</code>（1–2 句亮点）</strong>，扫列表直接全中文。</li>
+<li>详情抽屉：后台同步预译好 <strong><code>summaryZh</code>（基于原摘要 / 正文前 ~500 字的通俗中文概要，≤300 字）</strong>，点开即看懂；<strong>长正文快照与原帖保留英文</strong>（需要精读时你点原文用浏览器机翻），彻底取消“点开抽屉卡住等翻译”的割裂感（仅保留手动「重新翻译」按钮兜底）。</li>
+<li><strong>双引擎协同与防超额</strong>：</li>
+<li><strong>同济 <code>DeepSeek-V4.1-Flash</code>（扩容审查）</strong>：软上限建议上调至 <strong>日 220 次 / 周 1000 次 / 周 3.5M tokens</strong>（仍远低于周免费积分，可随时在面板调）。<code>review</code> 单次请求顺带返回 <code>titleZh + takeaway + summaryZh</code>，一次请求同时完成审查、标题和概要，不额外倍增请求数。</li>
+<li><strong>免费公网多槽池（独立预译队列，不受审查桶配额卡死）</strong>：任何未被同济审到的外文新帖（含 GitHub 工具、HN、外文博客、超审查配额条目）直接进独立后台预译队列，由免费公网池批量产出 <code>titleZh + takeaway + summaryZh</code>。</li>
+<li><strong>免费池分层防扣费（重要加固）</strong>：改掉目前 <code>ai-router.ts</code> 四槽平权轮询——改为 <strong>Tier 1 永久免费槽（智谱 / 硅基流动 / 魔搭）绝对优先</strong>，<strong>Tier 2 一次性赠包槽（腾讯云 TokenHub）仅在 Tier 1 全冷却/失败时兜底</strong>（并保留日 40 / 总 300 熔断），避免放开预译后把 TokenHub 赠包烧干。</li>
+<li>*放弃的方案*：把全库纯翻译也直接切给同济——放弃原因是外文工具单日新增近 200 条，全走同济仍可能挤占你在其他工作流的校内积分，而你已经配好了 3 家真正永久免费的公网槽（6 并发足够消化预译）。</li>
+</ul>
+<h4>方案 B：修复时政“消失”与全站“内容太少”</h4>
+<ul>
+<li><strong>时政 L2 修复</strong>：</li>
+<li><code>selectPoliticsL2Candidates</code> 改为 <strong>按最新时间优先（优先审今天的新帖，不被昨天旧帖抢光配额）</strong>；</li>
+<li><code>politics</code> 日配额从 <code>20</code> 扩至 <strong><code>45~50</code></strong>；</li>
+<li>时政门禁从 <code>ai_quality &gt;= 4</code> 放宽为 <strong><code>ai_keep = 1 AND ai_quality &gt;= 3</code></strong>（同时保留 L1 文旅/农产/地方宣传/社会杂闻/小地震 100% 硬拦截，L2 提示词改为“3★ 有效要闻保留、4–5★ 重磅头条加权置顶、1–2★ 宣传软文与水闻拦截”）。</li>
+<li><strong>内容容量与采集修复</strong>：</li>
+<li>自动 AI 日总配额从 <code>120</code> 扩至 <strong><code>300</code></strong>（如 <code>tools: 100 / models: 50 / learning(新): 45 / community: 40 / politics: 45 / tech: 20</code>，<strong>打开 <code>tech</code> 配额</strong>）；</li>
+<li>「精选模式」放宽切片：首页 <code>all</code> 扩至 <strong>~50 条</strong>，单频道上限从 <code>12/18</code> 扩至 <strong><code>25~30</code> 条</strong>，并将低频官方博客的时间窗放宽到 <strong>7 天</strong>；</li>
+<li>排查修复 6 个海外源 <code>4010ms</code> 超时问题（实测代理链路与放宽代理下建连超时，避免 DeepMind / Google AI / BBC / HF 长期挂红）。</li>
+</ul>
+<h4>方案 C：停用「前沿论文 (<code>papers</code>)」，替换为「AI 学习实战（暂名）」——先和你讨论定调</h4>
+<ul>
+<li><strong>停用方式</strong>：停用 <code>hf-daily-papers</code> 与 <code>rss-arxiv-cs-ai</code>，从顶部主导航移除「前沿论文」（历史已抓论文保留在库内不做不可逆删除，日后需要可一键恢复）。</li>
+<li><strong>新板块的核心矛盾（必须先定边界，否则极易变味）</strong>：</li>
+</ul>
+<p>  市面上带“AI 学习”字样的内容，最容易混入两类你大概率不想看的东西：</p>
+<ul>
+<li><strong>卖课/训练营/焦虑营销号</strong>（“3 天精通 AI”、“100 个神级提示词速领”）；</li>
+<li><strong>机器学习/算法研发教程</strong>（“从零手写 Transformer”、“LoRA 微调数学推导”——这其实偏科研/工程，而不是“用 AI 辅助我学习”）。</li>
+<li><strong>建议的板块定位与信源候选</strong>（注：下列新增外部 RSS/GitHub 源目前为<strong>候选、尚未实测连通性</strong>，确认方向后我会逐个实测再入库）：</li>
+<li><strong>核心收口</strong>：用 AI 当个人学习/科研/知识管理外脑的<strong>真实工作流、实操方法、提示词框架与实用开源学习工具</strong>（如用大模型精读专业课/教材/文献、费曼/苏格拉底式提问、NotebookLM、Obsidian+AI、Anki 制卡、交互式学习工具等）。</li>
+<li><strong>候选信源组合</strong>：</li>
+<li><strong>高质量实战博客（外文自动中译）</strong>：如 Ethan Mollick *One Useful Thing*（专注 AI 辅助学习/教学/科研的权威实证专栏）、现有 *Simon Willison* 的实操工作流文章、<strong>少数派</strong>（仓库已有 <code>rss-sspai</code>，配 AI+学习/效率过滤阀）；</li>
+<li><strong>垂直社区（带“AI+学习”硬关键词阀 + 卖课黑名单）</strong>：Reddit <code>r/NotebookLM</code>、<code>r/ObsidianMD</code>、<code>r/Anki</code>、<code>r/ClaudeAI</code>（或 <code>r/PromptEngineering</code>）的高赞实操贴；同时将现有 <strong>V2EX / NodeLoc / DeepFlood</strong> 中讨论 AI 学习/笔记/知识库的帖子自动归入该板块；</li>
+<li><strong>GitHub 实用学习工具源</strong>：定向检索 <code>notebooklm / anki / flashcards / obsidian / study / pdf-reading</code> + AI 且高星（如 <code>&gt;150★</code>）、近 30 天活跃的实用工具仓。</li>
+<li><strong>硬防噪阀</strong>：标题含“培训班 / 训练营 / 限时优惠 / 报名 / 领取资料包 / 副业变现 / 100个神器”等直接拦截。</li>
+</ul>
+<hr>
+<h3>四、动手前请你确认的 2 个关键问题</h3>
+<ul>
+<li><strong>「用 AI 学习」新板块的边界</strong>：你更希望它聚焦 <strong>① 纯「用 AI 辅助学专业知识 / 读资料 / 做笔记 / 建知识库 / 思维训练」的方法与工具</strong>（如 NotebookLM、Obsidian、Anki、提示词学习法），还是 <strong>② 同时包含「用 AI 辅助学编程 / 写工具脚本 / 做学科仿真」的实战教程</strong>？（以及板块中文名你偏好「AI 学习实战」「用 AI 学习」还是其他名字？）</li>
+<li><strong>铁律修订与部署确认</strong>：</li>
+<li>是否批准按上述 <strong>方案 A + 方案 B</strong> 修订铁律并实施（同济扩容至约日 220 / 周 1000 且审查顺带出 <code>summaryZh</code>；外文预译解耦走免费公网池并把 TokenHub 降为仅兜底；时政放宽至 <code>&gt;=3★</code> 且优先审新帖；精选容量与日配额放大）？</li>
+<li>顺带确认：改造完成并跑完 <code>build &amp;&amp; test</code> 后，是否由我直接优雅停掉当前运行的 <code>AIRadar.exe</code>（PID 16420）、重打包并重新拉起（<strong>绝不覆盖 <code>release/data/radar.db</code></strong>），再自动触发一次海外源复测与未译外文补译？</li>
+</ul>
+</div></article>
+
+    </section>
+  </main>
+  <script>
+    (function() {
+      var src = '../sidebar.js';
+      if (window.location.protocol !== 'file:') {
+        src += (src.indexOf('?') >= 0 ? '&' : '?') + '_t=' + Date.now();
+      }
+      var s = document.createElement('script');
+      s.src = src;
+      document.body.appendChild(s);
+    })();
+  </script>
+  <script>
+    function triggerBlobDownload(blob, filename) {
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      a.style.display = 'none';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(function() { URL.revokeObjectURL(url); }, 1500);
+    }
+    function downloadMarkdown(e, relPath, filename) {
+      if (window.location.protocol === 'file:' || !window.fetch || !window.Blob) {
+        return true;
+      }
+      if (e) e.preventDefault();
+      var btn = document.getElementById('downloadMdBtn');
+      var orig = btn ? (btn.getAttribute('data-orig') || btn.innerText) : '';
+      if (btn) {
+        btn.setAttribute('data-orig', orig);
+        btn.innerText = '正在下载...';
+      }
+      var targetUrl = relPath;
+      try { targetUrl = new URL(relPath, window.location.href).href; } catch (err) {}
+      fetch(targetUrl, { cache: 'no-cache' })
+        .then(function(resp) {
+          if (!resp.ok) throw new Error('HTTP ' + resp.status);
+          return resp.text();
+        })
+        .then(function(text) {
+          var blob = new Blob([text], { type: 'text/markdown;charset=utf-8' });
+          triggerBlobDownload(blob, filename);
+          if (btn) {
+            btn.innerText = '已下载 .md';
+            setTimeout(function() { btn.innerText = orig; }, 2000);
+          }
+        })
+        .catch(function() {
+          if (btn) btn.innerText = orig;
+          var a = document.createElement('a');
+          a.href = targetUrl;
+          a.download = filename;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+        });
+      return false;
+    }
+    function fallbackCopy(text, onDone) {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.focus();
+      ta.select();
+      try {
+        if (document.execCommand('copy')) { onDone(); }
+      } catch (e) {}
+      document.body.removeChild(ta);
+    }
+    function copyCanonicalUrl(relPath, btnId, doneLabel) {
+      var btn = document.getElementById(btnId);
+      if (!btn) return;
+      var orig = btn.getAttribute('data-orig') || btn.innerText;
+      btn.setAttribute('data-orig', orig);
+      var targetUrl = window.location.href;
+      try {
+        targetUrl = new URL(relPath, window.location.href).href;
+      } catch (e) {}
+      var onDone = function() {
+        btn.innerText = doneLabel;
+        setTimeout(function() { btn.innerText = orig; }, 2000);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(targetUrl).then(onDone, function() { fallbackCopy(targetUrl, onDone); });
+      } else {
+        fallbackCopy(targetUrl, onDone);
+      }
+    }
+  </script>
+</body>
+</html>
