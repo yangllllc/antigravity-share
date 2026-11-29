@@ -1,5 +1,5 @@
 # Making Website Accessible Remotely
-Project: 【资源雷达成品整合包】FreebieRadar-1.0.0-win-x64 | ID: 899cc06d-cfde-4beb-8ac0-3ace7b7df273 | Turns: 8 | Updated: 2026-11-29 14:13 | Layout: Breakpoint-First + Reverse-Transcript
+Project: 【资源雷达成品整合包】FreebieRadar-1.0.0-win-x64 | ID: 899cc06d-cfde-4beb-8ac0-3ace7b7df273 | Turns: 9 | Updated: 2026-11-29 14:17 | Layout: Breakpoint-First + Reverse-Transcript
 
 ## [BREAKPOINT SUMMARY]
 - **T1 (Initial Goal)**: 先读取 @C:\Users\<USER>\Desktop\ai-radar\CONTEXT_ai_radar.md 获取全部约束与断点，勿复述历史。
@@ -11,27 +11,32 @@ Project: 【资源雷达成品整合包】FreebieRadar-1.0.0-win-x64 | ID: 899cc
 ### 1.1 「半小时精选」的标题压迫感 + 首屏信息过载
 
 * **具体失效场景**：朋友在微信里顺手点开链接，原本只打算花 30 秒扫一眼。手机 375px 屏上直接砸下来一个叫「半小时精选」的列表，密密麻麻排着近 50 条内容，每条还塞着中文标题、一句话要点、摘要、来源标签、折叠角...
-- **T7-T8 (Latest Breakpoint Tail)**:
+- **T7-T9 (Latest Breakpoint Tail)**:
 正在运行全量验证链路（`tsc` 类型检查 + 动态前端构建 + 51 项回归单测 + 只读静态快照导出 + 静态前端 Tree-shake 编译与敏感词扫描），待本轮校验结果返回后继续收口与私有仓库创建。
 
 已通过 51/51 回归测试并完成静态打包与 Tree-shake 验证，现正由 Claude Opus 5.5（High）对双形态核心改造与安全边界做 1 轮只读代码终审（急用可回“跳过”直接收口并创建私有 GitHub 仓库）。
 
 [Open the Swarm UI](sidecar://swarm/swarm_board/?auto_open=false)
+
+已采纳 Opus 终审的全部 4 项有效建议（静态刷新同步失效详情缓存 + 抽屉跨刷新 `history.state` 清理 + 未分类政治源纵深阻断 + CI JS 产物零管理代码校验）并回收审稿工位，正在重跑最终全量构建、51 项单测与零泄露核验，通过后立即为你创建私有 GitHub 仓库并推送。
 
 ### [USER TIMELINE (Recent -> Earlier)]
 - T4: 我觉得你的1.的回答非常好，就按照你说的来。但是我在想其实我的这个思路还并没有完全完善，甚至说还有挺多漏洞的，现在上传会不会导致后面的更新我还需...
 
 ## [FULL TRANSCRIPT (REVERSE: LATEST -> EARLIEST)]
 
-### [T8/8] Antigravity Assistant
+### [T9/9] Antigravity Assistant
+已采纳 Opus 终审的全部 4 项有效建议（静态刷新同步失效详情缓存 + 抽屉跨刷新 `history.state` 清理 + 未分类政治源纵深阻断 + CI JS 产物零管理代码校验）并回收审稿工位，正在重跑最终全量构建、51 项单测与零泄露核验，通过后立即为你创建私有 GitHub 仓库并推送。
+
+### [T8/9] Antigravity Assistant
 已通过 51/51 回归测试并完成静态打包与 Tree-shake 验证，现正由 Claude Opus 5.5（High）对双形态核心改造与安全边界做 1 轮只读代码终审（急用可回“跳过”直接收口并创建私有 GitHub 仓库）。
 
 [Open the Swarm UI](sidecar://swarm/swarm_board/?auto_open=false)
 
-### [T7/8] Antigravity Assistant
+### [T7/9] Antigravity Assistant
 正在运行全量验证链路（`tsc` 类型检查 + 动态前端构建 + 51 项回归单测 + 只读静态快照导出 + 静态前端 Tree-shake 编译与敏感词扫描），待本轮校验结果返回后继续收口与私有仓库创建。
 
-### [T6/8] User
+### [T6/9] User
 直接保留把，也没有必要弄成低调入口，这是我们一起制作的东西，我肯定是第一目的。关于你说的献给朋友内测的这些GitHub的private仓库这些你直接帮我操作了吧，还是一样得github账号。下面是gemini的回答：## 1. 陌生朋友第一眼打开的致命体验漏洞
 
 ### 1.1 「半小时精选」的标题压迫感 + 首屏信息过载
@@ -119,7 +124,7 @@ Project: 【资源雷达成品整合包】FreebieRadar-1.0.0-win-x64 | ID: 899cc
 4. **P3 — 清理双形态前端架构债**：落地 `FeedRepository` 接口与 Vite 编译期替换，彻底消灭散落的 `if (isStatic)` 判断，并确保静态构建产物中零残留管理/密钥/代理相关代码。
 5. **P4 — 补齐面向面试官的 GitHub 工程硬证据**：在 README 置顶「上游 MIT 项目架构 Diff 对照表」、补充跨源折叠与打分单元测试集、上线基于 Actions 产物驱动的 `pipeline-metrics.json` 管线观测弹窗。
 
-### [T5/8] Antigravity Assistant
+### [T5/9] Antigravity Assistant
 你的担心非常在点子上，先直接把结论拍平：**完全不需要维护两份代码，也不必急着现在公开 GitHub**；而且趁还没公开，先做一轮**锁死“主体必用范围”的跨模型挑刺 + 朋友私密内测**，是性价比最高、最稳的顺序。
 
 ---
@@ -198,13 +203,13 @@ Project: 【资源雷达成品整合包】FreebieRadar-1.0.0-win-x64 | ID: 899cc
    - **选项 B（并行提速）**：你甩外部 Gemini 的同时，我现在就先派 **Opus（独立 5h 池）** 或 **本机 Codex（GPT）** 对现有源码主体（`App.tsx` 主信息流、`focus-selection.ts`、`ai-router.ts`、`mobile-access.ts`）做 1 轮代码硬伤挑刺，两边合龙后一次改完。
 2. **公开版中「AI 学习与光学」频道的定位**：面向朋友和未来简历时，你更倾向**直接保留**（突出“跨学科真实自用痛点”，简历差异化强），还是在公开静态版里把光学内容做成**可切换子标签/低调入口**，让公共首页对泛科技朋友更友好？
 
-### [T4/8] User
+### [T4/9] User
 我觉得你的1.的回答非常好，就按照你说的来。但是我在想其实我的这个思路还并没有完全完善，甚至说还有挺多漏洞的，现在上传会不会导致后面的更新我还需要分成两份这样，反而会因小失大。所以我在想需不需要使用其他ai模型，比如opus或者gpt，对我们的网站进行挑刺，但是需要是主要，明确是主体肯定用得到的地方的功能进行挑刺，而不是对他不需要的功能。然后修改完我也发给我朋友看看，是否能够挑出毛病，然后再上传这样呢。能省额度的拆给我甩 Gemini
 
-### [T3/8] User
+### [T3/9] User
 我觉得你的1.的回答非常好，就按照你说的来。但是我在想其实我的这个思路还并没有完全完善，甚至说还有挺多漏洞的，现在上传会不会导致后面的更新我还需要分成两份这样，反而会因小失大。所以我在想需不需要使用其他ai模型，比如opus或者gpt，对我们的网站进行挑刺，但是需要是主要，明确是主体肯定用得到的地方的功能进行挑刺，而不是对他不需要的功能。然后修改完我也发给我朋友看看，是否能够挑出毛病，然后再上传这样呢
 
-### [T2/8] Antigravity Assistant
+### [T2/9] Antigravity Assistant
 已完成只读核盘（未改任何文件、未动 `release/data/`），先汇报核盘实况，再针对你的两个新诉求给出拆解与可行路线。
 
 ---
@@ -273,7 +278,7 @@ Project: 【资源雷达成品整合包】FreebieRadar-1.0.0-win-x64 | ID: 899cc
 
 确认这两点后，我就先给你出详细实施步骤并逐项验证落地（同时顺手修掉 `mobile-access.ts` 误标校园网 IP 为 Tailscale 的小 Bug，并说明 `CONTEXT_ai_radar.md` 中 `## 1` 需要联动修订的条目）。
 
-### [T1/8] User
+### [T1/9] User
 先读取 @C:\Users\<USER>\Desktop\ai-radar\CONTEXT_ai_radar.md 获取全部约束与断点，勿复述历史。
 1. 先一口气完成只读核盘（核对“当前断点”与待测项，勿中途请示）；发现未说明的磁盘差异先汇报停手。
 2. 严守【铁律】、禁碰【排雷墓碑】；若本消息附有新需求或最新实况则优先执行，否则按【默认下一步】推进。
