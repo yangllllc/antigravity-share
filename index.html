@@ -427,7 +427,7 @@
     }
   </style>
 </head>
-<body data-conv-id="53be64c8-549f-458d-b06f-47abec1c34a6" data-base-prefix="./c/" data-turn-count="2" data-update-time="2026-11-29 12:08" data-meta-ver="38196a39" data-is-index="1">
+<body data-conv-id="53be64c8-549f-458d-b06f-47abec1c34a6" data-base-prefix="./c/" data-turn-count="4" data-update-time="2026-11-29 12:19" data-meta-ver="38196a39" data-is-index="1">
   <aside id="sidebar">
     <div class="sidebar-header">
       <h2><a class="home-link" href="./index.html">Antigravity 对话分享</a></h2>
@@ -451,7 +451,7 @@
     <header class="main-header">
       <div style="min-width:0;">
         <h1 title="Integrating Gemini Quota for Antigravity">Integrating Gemini Quota for Antigravity</h1>
-        <div class="sub-meta"><span class="header-project-badge" title="消耗额度">消耗额度</span><span>会话 ID: 53be64c8-549f-458d-b06f-47abec1c34a6 | 轮次: 2 | 更新于: 2026-11-29 12:08</span></div>
+        <div class="sub-meta"><span class="header-project-badge" title="消耗额度">消耗额度</span><span>会话 ID: 53be64c8-549f-458d-b06f-47abec1c34a6 | 轮次: 4 | 更新于: 2026-11-29 12:19</span></div>
       </div>
       <div class="header-actions">
         <a class="btn" id="downloadMdBtn" href="./c/53be64c8-549f-458d-b06f-47abec1c34a6.md" download="Integrating_Gemini_Quota_for-53be64c8.md" onclick="return downloadMarkdown(event, './c/53be64c8-549f-458d-b06f-47abec1c34a6.md', 'Integrating_Gemini_Quota_for-53be64c8.md')">⬇️ 下载 Markdown (.md)</a>
@@ -544,6 +544,77 @@
 <li><strong>当前端态核实</strong>：你机上这个刚更新的 Windows <code>Gemini.exe</code>（v1.21.1）目前账号已完全恢复正常（未再撞 11-25 的 <code>p=no_access</code>）了吗？它的任务模式目前是否支持挂载本机文件夹，还是只能手动上传文件/走 Google Drive？</li>
 <li><strong>真实耗额大头在哪</strong>：最近触发 Antigravity 额度吃紧的，主要是<strong>长文撰写/资料整理/独立脚本与测试</strong>，还是<strong>多文件连续改代码 + 反复跑测试排错</strong>？如果是后者，云端无本机 IO 的 Gemini 桌面端其实吃不掉大头——反而是控制长会话尽早换窗（防 35–45 万输入 Token 滚雪球）以及在 Antigravity 内把简单子步骤显式分流给低耗额模型（如 Hydrogen / <code>flash</code> 子代理）更能治本。</li>
 </ul>
+</div></article>
+<article class="turn user" data-role="user"><div class="role-tag">User</div><div class="bubble"><p>我有多个账号，现在的这个账号是正常使用的且有pro订阅，不用担心。任务模式不支持本地文件夹，只能手动上传或者云端硬盘。因为最近在进行项目的调整再加上制作脚本把。你可以检查一下告诉我，没事这个目前只是一个思路，能够减少一些额度的消耗也不错的。你说的探针的话你可以直接操控我的电脑进行操作把，或者你告诉我具体的该怎么做</p>
+</div></article>
+<article class="turn assistant" data-role="assistant"><div class="role-tag">Antigravity Assistant</div><div class="bubble"><p>我刚用只读审计脚本 <code>diagnose.py</code> 扫了你<strong>最近 7 天的 Antigravity 真实会话日志</strong>（不含本场共 <strong>9 场历史会话</strong>），结果非常明确——数据直接帮我们把“该省哪块额度”拍清了。</p>
+<hr>
+<h3>一、近 7 天 Antigravity 额度到底烧在了哪（日志实测）</h3>
+<p>9 场历史会话总计 <strong>579 步</strong>、非缓存输入 <strong>1,023 万</strong> + 缓存读取 <strong>1.41 亿</strong> + 输出 <strong>156 万</strong> Token（同济 MCP 7 天 <code>50/50 ok</code> 正常）：</p>
+<p>| 维度 | 近 7 天实测数据 | 说明 |</p>
+<p>| :--- | :--- | :--- |</p>
+<p>| <strong>本地文件/命令占比</strong> | <strong>78.2%</strong>（<code>1,452 / 1,857</code> 次工具调用）；剔除进度条 <code>update_focus/update_steps</code> 后占 <strong>94.0%</strong>（<code>1,452 / 1,545</code>） | <code>read_file</code> 610 + <code>edit_file</code> 549 + <code>run_command</code> 249 + <code>write_file</code> 44 |</p>
+<p>| <strong>模型与思考档位</strong> | <strong>100.0%（579 / 579 步）全程跑在 <code>gemini-4-neon-xhigh</code></strong> | 连简单改几行代码、跑命令看报错都未降过档 |</p>
+<p>| <strong>长会话上下文雪球</strong> | 8 场主力工程会话<strong>平均单步上下文 <code>222k–338k</code> Token</strong>（最高 <code>3253ff6e</code> 均步 <code>338k</code>、<code>516fe6ac</code> 均步 <code>334k</code>、<code>f7cdb1b6</code> 均步 <code>304k</code>、<code>7a591331</code> 连跑 <code>119</code> 步） | 即便缓存命中 91%–95%，高位连跑数十步仍极烧滚动配额 |</p>
+<p>| <strong>排错连败空转</strong> | <code>079dc6ee</code>（AI Radar）与 <code>7a591331</code> 各出现 <strong>连续 5 次 <code>run_command</code> 失败</strong> | 在 200k+ 高上下文下反复试错，额外放大消耗 |</p>
+<h4>这组数据给出的直接判断</h4>
+<ul>
+<li><strong>Gemini 桌面端只能帮你省 10%–20% 的边缘增量，吃不掉大头</strong>：因为你确认 Windows 端任务模式<strong>不支持本地文件夹</strong>，而你近 7 天 94% 的业务操作都在读写本机代码库和跑本机命令。</li>
+<li><strong>但它依然值得做一个“零维护轻方案”</strong>：专门接管<strong>独立单文件/纯文本大产出</strong>和<strong>纯净盲测</strong>。拿你当前工作区的 <code>CONTEXT_ZemaxCompanion.md</code> 下一步 <strong><code>1B</code></strong> 举例：</li>
+<li><strong>适合丢给 Gemini 桌面端的</strong>：给清 JSON 接口和布局规格后，让它一次性写出<strong>独立单文件 HTML/Canvas 前端原型</strong>；或者把公式和源码贴过去让它排版出 <strong>≤1 页公式↔代码映射卡</strong> 初稿。</li>
+<li><strong>必须留在 Antigravity 的</strong>：本机后端联调、<code>unittest</code> 回归闭环、多文件 <code>zc/*.py</code> 修改。</li>
+<li><strong>顺带一提：真正能立竿见影砍掉 Antigravity 大头耗额的，其实是站内三件零成本小事</strong>（不加任何新轮子）：</li>
+<li><strong>纯执行步手动降档</strong>：方案和接口拍板后，机械写模板/修小 bug/补注释直接在输入框切低思考档（<code>Neon High/Medium</code> 或 <code>Hydrogen</code>），你近 7 天 579 步里 0 步降过档；</li>
+<li><strong>40 步左右顺手换窗</strong>：依托已有的 <code>CONTEXT_*.md</code> 接力卡，避免拖到 80–119 步、均步 300k+；</li>
+<li><strong>连续 2 次命令报错立刻叫停</strong>：防止像近 7 天那样连撞 5 次红灯白烧 <code>xhigh</code>。</li>
+</ul>
+<hr>
+<h3>二、为什么我不直接操控你的 <code>Gemini.exe</code>，以及 2 分钟手工探针步骤</h3>
+<p>我不直接操控你的 <code>Gemini.exe</code> 有两个硬原因：</p>
+<ul>
+<li><strong>权限边界</strong>：我只有命令行和隔离的内置网页视图（无你的登录态），没有也禁止跨进程劫持/自动化点击宿主机原生桌面程序 <code>Gemini.exe</code>。</li>
+<li><strong>保护账号</strong>：手工点 2 分钟零风险，且能测出你日常真实手感。</li>
+</ul>
+<p>下面 3 步照做就行，全程约 <strong>2 分钟</strong>（做完立刻恢复，零残留）：</p>
+<h4>Step 0：备份现有设置（10 秒）</h4>
+<p>打开 <code>Gemini.exe</code>（<code>Alt+Space</code>）→ 左下角 <strong>Settings（设置）</strong> → <strong>Personal Intelligence / Instructions for Gemini（给 Gemini 的指令）</strong>：</p>
+<ul>
+<li>如果里面已有你写过的内容，先全选复制存进记事本备用；如果本来就是空的，直接进 Step 1。</li>
+</ul>
+<h4>探针 1：验证「常规固定机器 + 临时对话纯净测试」双轨是否成立（40 秒）</h4>
+<ul>
+<li>在 <strong>Instructions for Gemini</strong> 新增一条临时暗号并保存：</li>
+</ul>
+<pre><code>   测试暗号：每次回复第一行必须原样输出 [EXEC-MODE-ON]，禁止省略。</code></pre>
+<ul>
+<li><strong>测试 A（常规对话）</strong>：新开一个普通对话（模型选 Neon），发：</li>
+</ul>
+<pre><code>   用一句话说明什么是近轴近似。</code></pre>
+<ul>
+<li><strong>预期</strong>：首行出现 <code>[EXEC-MODE-ON]</code>。</li>
+<li><strong>测试 B（纯净隔离）</strong>：新开一个 <strong>Temporary Chat（临时对话）</strong>，选同一模型发<strong>完全相同</strong>的一句话。</li>
+<li><strong>判定</strong>：</li>
+<li>若首行<strong>没有</strong> <code>[EXEC-MODE-ON]</code> → <strong>PASS</strong>，说明可以放心改全局指令当执行机，同时用 Temporary Chat 做纯净测试；</li>
+<li>若首行<strong>仍然出现</strong> <code>[EXEC-MODE-ON]</code> → <strong>FAIL</strong>，说明 Temporary Chat 不屏蔽全局指令，那你就<strong>不要改全局指令</strong>，改用单独的 <strong>Skill / Gem</strong> 来承载“固定执行机器”，把默认全局留白给纯净测试！</li>
+<li>（可选加测）如果你已经装了任意一个 Skill，在 Temporary Chat 里看界面是否还能看到/自动触发它。</li>
+</ul>
+<h4>探针 2：验证 Windows 任务模式的「云端沙箱 + 文件导出」实用性（60 秒）</h4>
+<ul>
+<li>在常规窗口切到 <strong>任务模式（Task Mode）</strong>，发这条自包含小测试（不传任何隐私文件）：</li>
+</ul>
+<pre><code>   请使用云端 Python 运行环境完成以下任务，禁止口头编造结果：
+   1. 生成一个 20 行测试 CSV（列：x_mm, y_mm），计算 y = 0.05 * x^2 的值；
+   2. 用 matplotlib 画一张折线图保存为 test_plot.png，并把完整脚本保存为 gen_plot.py；
+   3. 提供 test_plot.png 和 gen_plot.py 的可下载文件链接，并在末尾汇报你实际执行环境里的 Python 版本与耗时。</code></pre>
+<ul>
+<li><strong>观察 3 个实测指标</strong>：</li>
+<li>是否真的在云端跑了 Python 并产出<strong>可直接点击下载</strong>的 <code>.py</code> 和 <code>.png</code> 文件（而不是只贴代码块让你手动复制）；</li>
+<li>端到端耗时多久（比如 20 秒还是 3 分钟）；</li>
+<li>跑完后有没有明显掉配额感或中途降智。</li>
+</ul>
+<h4>Step 3：清理暗号并告诉我结果</h4>
+<p>把 Step 1 里临时加的 <code>[EXEC-MODE-ON]</code> 暗号删掉（或先留着等你决定）。</p>
+<p>你跑完上面 2 个探针，直接把 <strong>4 个结果</strong> 回我一句就行（例：<code>探针1A有/1B无，临时对话看不到Skill；探针2能下载py和png、耗时约40s</code>）。拿到实测结果后，我就能直接帮你敲定最终形态：<strong>是改全局指令还是建单个专用 Skill/Gem，外加一份即拿即用的极简执行机规则模板和派工单格式</strong>。</p>
 </div></article>
 
     </section>
