@@ -1,0 +1,645 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex">
+  <title>Integrating Gemini Quota for Antigravity - Antigravity Share</title>
+  <style>
+    :root {
+      --bg-main: #131314;
+      --bg-sidebar: #1e1f20;
+      --bg-active: #2b2c2f;
+      --bg-bubble-user: #2b2c2f;
+      --bg-bubble-ai: #1e1f20;
+      --text-main: #e3e3e3;
+      --text-sub: #c4c7c5;
+      --accent: #a8c7fa;
+      --border: #3c4043;
+      --code-bg: #0d0e11;
+      --badge-green: #34d399;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Microsoft YaHei", sans-serif;
+      background-color: var(--bg-main);
+      color: var(--text-main);
+      display: flex;
+      min-height: 100vh;
+    }
+    #sidebar {
+      width: 320px;
+      background: var(--bg-sidebar);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      flex-shrink: 0;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+    }
+    .sidebar-header {
+      padding: 16px 14px 12px;
+      border-bottom: 1px solid var(--border);
+    }
+    .sidebar-header h2 {
+      font-size: 16px;
+      color: var(--accent);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .sidebar-header a.home-link {
+      text-decoration: none;
+      color: inherit;
+    }
+    .sync-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      color: var(--badge-green);
+      background: rgba(52, 211, 153, 0.1);
+      padding: 3px 8px;
+      border-radius: 12px;
+      margin-top: 8px;
+    }
+    .sidebar-tools {
+      margin-top: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .sidebar-search {
+      width: 100%;
+      background: var(--bg-main);
+      color: var(--text-main);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 12.5px;
+      outline: none;
+    }
+    .sidebar-search:focus {
+      border-color: var(--accent);
+    }
+    .sidebar-search::placeholder {
+      color: #8e918f;
+    }
+    .view-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .view-tabs {
+      display: inline-flex;
+      background: var(--bg-main);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 2px;
+      gap: 2px;
+    }
+    .view-tab {
+      background: transparent;
+      color: var(--text-sub);
+      border: none;
+      border-radius: 6px;
+      padding: 4px 10px;
+      font-size: 11.5px;
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s;
+    }
+    .view-tab:hover {
+      color: #fff;
+    }
+    .view-tab.active {
+      background: var(--bg-active);
+      color: var(--accent);
+      font-weight: 600;
+    }
+    .mini-btn {
+      background: transparent;
+      color: var(--text-sub);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 4px 8px;
+      font-size: 11px;
+      cursor: pointer;
+    }
+    .mini-btn:hover {
+      background: rgba(255, 255, 255, 0.06);
+      color: #fff;
+    }
+    .conv-list {
+      flex: 1;
+      overflow-y: auto;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .group-section {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      margin-bottom: 4px;
+    }
+    .group-header {
+      width: 100%;
+      background: transparent;
+      border: none;
+      color: var(--text-sub);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 8px;
+      border-radius: 7px;
+      cursor: pointer;
+      text-align: left;
+      font-size: 12px;
+      font-weight: 600;
+      transition: background 0.15s, color 0.15s;
+    }
+    .group-header:hover {
+      background: rgba(255, 255, 255, 0.06);
+      color: #fff;
+    }
+    .group-chevron {
+      display: inline-block;
+      width: 12px;
+      font-size: 10px;
+      text-align: center;
+      transition: transform 0.15s;
+      flex-shrink: 0;
+    }
+    .group-section.collapsed .group-chevron {
+      transform: rotate(-90deg);
+    }
+    .group-icon {
+      font-size: 12px;
+      flex-shrink: 0;
+    }
+    .group-name {
+      flex: 1;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      color: var(--text-main);
+    }
+    .group-count {
+      font-size: 10.5px;
+      font-weight: 500;
+      color: var(--text-sub);
+      background: rgba(255, 255, 255, 0.08);
+      padding: 1px 6px;
+      border-radius: 10px;
+      flex-shrink: 0;
+    }
+    .group-items {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      padding-left: 8px;
+      margin-left: 9px;
+      border-left: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .group-section.collapsed .group-items {
+      display: none;
+    }
+    .conv-item {
+      display: block;
+      text-decoration: none;
+      padding: 8px 10px;
+      border-radius: 8px;
+      transition: background 0.15s;
+      border: 1px solid transparent;
+      color: inherit;
+    }
+    .conv-item:hover {
+      background: rgba(255, 255, 255, 0.06);
+    }
+    .conv-item.active {
+      background: var(--bg-active);
+      border-color: var(--border);
+    }
+    .conv-title {
+      font-size: 13px;
+      font-weight: 500;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      color: #fff;
+    }
+    .conv-meta {
+      font-size: 11px;
+      color: var(--text-sub);
+      margin-top: 3px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+    }
+    .conv-meta-left {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      min-width: 0;
+      overflow: hidden;
+    }
+    .proj-pill {
+      font-size: 10px;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: rgba(168, 199, 250, 0.13);
+      color: var(--accent);
+      max-width: 115px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .empty-hint {
+      padding: 20px 12px;
+      text-align: center;
+      color: var(--text-sub);
+      font-size: 12.5px;
+    }
+    #main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+    .main-header {
+      padding: 16px 28px;
+      border-bottom: 1px solid var(--border);
+      background: var(--bg-sidebar);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+    .main-header h1 {
+      font-size: 17px;
+      color: #fff;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .sub-meta {
+      font-size: 12px;
+      color: var(--text-sub);
+      margin-top: 4px;
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .header-project-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 11px;
+      color: var(--accent);
+      background: rgba(168, 199, 250, 0.14);
+      border: 1px solid rgba(168, 199, 250, 0.25);
+      padding: 1px 8px;
+      border-radius: 999px;
+      max-width: 240px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .header-actions {
+      display: flex;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+    .btn {
+      background: var(--bg-active);
+      color: var(--accent);
+      border: 1px solid var(--border);
+      padding: 7px 14px;
+      border-radius: 8px;
+      font-size: 13px;
+      cursor: pointer;
+      text-decoration: none;
+    }
+    .btn:hover { background: #3c4043; }
+    .chat-canvas {
+      max-width: 900px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 28px 24px 60px;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+    .turn {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .turn.user { align-items: flex-end; }
+    .turn.assistant { align-items: flex-start; }
+    .role-tag {
+      font-size: 12px;
+      color: var(--text-sub);
+      font-weight: 600;
+      padding: 0 4px;
+    }
+    .bubble {
+      max-width: 88%;
+      padding: 16px 20px;
+      border-radius: 18px;
+      line-height: 1.7;
+      font-size: 15px;
+      word-break: break-word;
+    }
+    .turn.user .bubble {
+      background: var(--bg-bubble-user);
+      color: #fff;
+      border-bottom-right-radius: 4px;
+      border: 1px solid var(--border);
+    }
+    .turn.assistant .bubble {
+      background: var(--bg-bubble-ai);
+      color: var(--text-main);
+      border-bottom-left-radius: 4px;
+      border: 1px solid var(--border);
+    }
+    .bubble p { margin: 0 0 10px 0; }
+    .bubble p:last-child { margin-bottom: 0; }
+    .bubble h1, .bubble h2, .bubble h3, .bubble h4 {
+      margin: 14px 0 8px;
+      color: var(--accent);
+      line-height: 1.4;
+    }
+    .bubble h1 { font-size: 19px; }
+    .bubble h2 { font-size: 17px; }
+    .bubble h3 { font-size: 15.5px; }
+    .bubble ul, .bubble ol { margin: 8px 0 10px 22px; }
+    .bubble li { margin: 4px 0; }
+    .bubble blockquote {
+      border-left: 3px solid var(--accent);
+      padding-left: 12px;
+      margin: 8px 0;
+      color: var(--text-sub);
+    }
+    .bubble code {
+      background: var(--code-bg);
+      padding: 2px 6px;
+      border-radius: 5px;
+      font-family: Consolas, Monaco, monospace;
+      font-size: 13.5px;
+    }
+    .bubble pre {
+      background: var(--code-bg);
+      padding: 14px;
+      border-radius: 8px;
+      overflow-x: auto;
+      margin: 10px 0;
+      border: 1px solid #2b2d31;
+    }
+    .bubble pre code {
+      background: transparent;
+      padding: 0;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+    .bubble a { color: var(--accent); }
+    .bubble hr {
+      border: 0;
+      border-top: 1px solid var(--border);
+      margin: 14px 0;
+    }
+    @media (max-width: 820px) {
+      body { flex-direction: column; }
+      #sidebar { width: 100%; height: auto; position: static; max-height: 360px; }
+      .main-header { flex-wrap: wrap; padding: 14px 16px; }
+      .header-actions { flex-wrap: wrap; }
+      .bubble { max-width: 96%; }
+    }
+  </style>
+</head>
+<body data-conv-id="53be64c8-549f-458d-b06f-47abec1c34a6" data-base-prefix="./" data-turn-count="2" data-update-time="2026-11-29 12:08" data-meta-ver="38196a39" data-is-index="0">
+  <aside id="sidebar">
+    <div class="sidebar-header">
+      <h2><a class="home-link" href="../index.html">Antigravity 对话分享</a></h2>
+      <div class="sync-badge" id="syncBadge">自动同步加载中...</div>
+      <div class="sidebar-tools">
+        <input type="search" id="convSearch" class="sidebar-search" placeholder="搜索对话标题或项目..." aria-label="搜索对话标题或项目" autocomplete="off">
+        <div class="view-bar">
+          <div class="view-tabs" role="tablist" aria-label="分类视图">
+            <button type="button" class="view-tab active" id="viewProjectBtn" data-view="project">按项目</button>
+            <button type="button" class="view-tab" id="viewTimeBtn" data-view="time">按时间</button>
+          </div>
+          <button type="button" class="mini-btn" id="toggleAllBtn" title="展开或折叠全部项目分组">全部折叠</button>
+        </div>
+      </div>
+    </div>
+    <nav class="conv-list" id="convList" aria-label="Conversations">
+      <noscript><div style="padding:12px;color:#c4c7c5;font-size:12px;">请启用 JavaScript 查看全部历史对话列表，或直接访问对应对话链接。</div></noscript>
+    </nav>
+  </aside>
+  <main id="main">
+    <header class="main-header">
+      <div style="min-width:0;">
+        <h1 title="Integrating Gemini Quota for Antigravity">Integrating Gemini Quota for Antigravity</h1>
+        <div class="sub-meta"><span class="header-project-badge" title="消耗额度">消耗额度</span><span>会话 ID: 53be64c8-549f-458d-b06f-47abec1c34a6 | 轮次: 2 | 更新于: 2026-11-29 12:08</span></div>
+      </div>
+      <div class="header-actions">
+        <a class="btn" id="downloadMdBtn" href="./53be64c8-549f-458d-b06f-47abec1c34a6.md" download="Integrating_Gemini_Quota_for-53be64c8.md" onclick="return downloadMarkdown(event, './53be64c8-549f-458d-b06f-47abec1c34a6.md', 'Integrating_Gemini_Quota_for-53be64c8.md')">⬇️ 下载 Markdown (.md)</a>
+        <button class="btn" id="copyBtn" type="button" onclick="copyCanonicalUrl('./53be64c8-549f-458d-b06f-47abec1c34a6.html', 'copyBtn', '已复制直链')">复制对话直链</button>
+      </div>
+    </header>
+    <section class="chat-canvas" aria-label="Conversation Content">
+      <article class="turn user" data-role="user"><div class="role-tag">User</div><div class="bubble"><p>随着额度的使用，antigravity上的额度偶尔会不够用，我在想能不能接上gemini的额度，就不是单纯的链接，而是把一部分的内容交给他进行，我们只要将他的全局记忆进行修改，改成我们需要的类型，让他变成固定的一种机器，就像我们处理gpt一样。然后因为他也能装载技能，除了同济的mcp和opus审查这些本来既不需要他的东西，他其实都可以使用。只不过他的思考等级没有我们这么强，他在对话模式只是neon high；在任务模式就不清楚了。所以我觉得我们可以将部分已经做好指令该做什么的部分交给他进行，将这种不需要动脑的消耗额度的都交给他，除非他的额度也不够了再转回来；或者是我们需要纯净agent进行测试就可以用它来进行，你觉得呢，我们讨论个方案先，看看是否可行。</p>
+</div></article>
+<article class="turn assistant" data-role="assistant"><div class="role-tag">Antigravity Assistant</div><div class="bubble"><p><strong>一句话结论</strong>：方向<strong>可行，但有明确天花板</strong>——适合把 Google Gemini Windows 桌面端做成<strong>“人工投递的云端定向执行机 + 临时对话纯净沙盒”</strong>，<strong>不能</strong>做成 Codex 式的无头程序化接入，也<strong>不能</strong>把 Antigravity 的本地技能全套搬过去。</p>
+<p><strong>核心矛盾</strong>：Gemini 桌面端能提供<strong>独立于 Antigravity 的 Google AI Pro 算力池</strong>，但它缺少<strong>本机 IO / 无头 CLI</strong>，且一旦通过全局记忆将其固化为“执行机器”，就会直接破坏“纯净 Agent 测试”的无污染基线。</p>
+<hr>
+<h3>一、先审四个关键前提（区分实测 / 公开资料 / 未验证）</h3>
+<ul>
+<li><strong>配额池是否独立——成立（公开资料）</strong></li>
+</ul>
+<p>   Google AI Pro 订阅下，Gemini App/网页端与 Antigravity 走各自独立的 5 小时滚动算力配额池（另有周上限），把高耗额任务卸到 Gemini 桌面端确实能省 Antigravity 额度。但任务模式（Task Mode）实际扣减速率在当前账号上属<strong>未验证</strong>，需实测观测。</p>
+<ul>
+<li><strong>“接上”的方式——只能人工交接，严禁程序化直连（本机实测 + 风险红线）</strong></li>
+<li><strong>本机实测</strong>：你机上正在运行的 <code>Gemini.exe</code>（v1.21.1）是套壳 <code>https://gemini.google.com/app</code> 的 Electron 客户端（见 <code>settings.json</code>），目录内<strong>没有</strong>类似 Codex（<code>invoke_codex_review.ps1</code> 调 <code>codex.exe exec</code>）的官方无头 CLI。</li>
+<li><strong>致命隐患</strong>：切勿用 Playwright / CDP / 复用 Cookie 去自动化脚本操控 Gemini 桌面端或网页端。你账号 11-25 刚触发过 <code>gemini.google.com</code> 的 <code>p=no_access</code> 服务端信任分风控（见 <code>tongji-mcp-and-network.md</code>），高频 UI 自动化极易再次触发封控，把整个 Gemini 端额度锁死。</li>
+<li><strong>技能并非“除了同济 MCP 和 Opus 都能用”——超过一半无法原样迁移（本机实测 + 公开资料）</strong></li>
+<li>Gemini Windows 端的任务模式跑在 Google 云端隔离虚拟机（Linux 沙箱 + Google Workspace），不像 Antigravity 能直接操作本机盘或调用 WorkBuddy Python / <code>win32com</code> / WPS / git / 本地日志。（*注：Windows <code>app-1.21.1</code> 是否已灰度放开本地文件夹连接器属<strong>未验证</strong>，以你界面为准；但即便可读文件，也无本机 PowerShell/COM/WPS 环境。*）</li>
+<li>对照你现有的 23 个 Antigravity 技能目录，<strong>三类技能严禁/无法直搬</strong>：</li>
+<li>绑死本机环境与 COM 的：<code>wps-office-suite</code>、<code>course-ppt-lab</code>、<code>ppt-master</code>、<code>modern-web-guidance</code>（<code>mwg.mjs</code>）、<code>session-diagnose</code>（扫本地 <code>transcript.jsonl</code>）、<code>markitdown</code>/<code>liteparse</code>；</li>
+<li>绑死 Antigravity 原生多代理的：<code>best-of-n</code>（<code>swarm</code>）、<code>subagent-pipeline</code>（<code>invoke_subagent</code>）；</li>
+<li>依赖本地代码库真跑闭环的：<code>blast-radius</code>、<code>debug-unstick</code>、<code>numerical-kernel-audit</code>。</li>
+<li><strong>真正可复用的只有 5–7 个纯文本/云端 Python 自足技能</strong>：如 <code>lieflat-less-ai-tone</code>（纯文本去味段）、<code>scientific-writing</code>、<code>literature-review</code>、<code>peer-review</code>，以及可脱敏上传数据表的 <code>exploratory-data-analysis</code> / <code>statistical-analysis</code> / <code>scientific-visualization</code>（仅云端出初稿）。</li>
+<li><strong>“固定执行机器”与“纯净 Agent 测试”直接冲突，且不可跨档位消融（本机铁律对照）</strong></li>
+<li>修改 <code>Personal Intelligence &gt; Instructions for Gemini</code>（全局指令）并开启 <code>Memory</code> 后，所有常规对话都会被注入执行机器规则，不再纯净。</li>
+<li>按你的公平消融铁律（见 <code>CONTEXT_skill_ablation.md</code>），严格 A/B 必须<strong>同模型 + 同思考档位 + 空白上下文</strong>。Gemini 对话模式是 <strong>Neon High</strong>（Antigravity 主力是 <strong>Neon XHigh</strong>），而任务模式底层模型/思考档位不透明（可能混调 Hydrogen / Neon）。</li>
+<li>因此 Gemini 端<strong>不能</strong>拿来和 Antigravity Neon XHigh 做跨端对照，也<strong>不能</strong>用任务模式做严格消融；它只适合在 <strong>Temporary Chat（临时对话）</strong> 中做两类测试：① <strong>Gemini 端内同档位（Neon High）的纯文本 Skill/Prompt 消融</strong>；② <strong>剥离历史上下文后的黑盒交接单清晰度盲测</strong>。</li>
+</ul>
+<hr>
+<h3>二、被放弃的备选路线与原因</h3>
+<ul>
+<li><strong>放弃 A（装 <code>@google/gemini-cli</code> 或写浏览器自动化桥接）</strong>：<code>gemini-cli</code> 与消费级 Gemini App Pro 网页配额体系及权限模型不同，且增加一套 CLI 维护面；浏览器自动化撞 <code>p=no_access</code> 风控红线。</li>
+<li><strong>放弃 B（把 Antigravity 技能全量同步到 Gemini 当平替）</strong>：本地路径/脚本在云端会静默失效或诱发模型编造“已运行成功”，且制造第五端 Skill 漂移（<code>local-windows-env.md</code> 已有四端同步包袱）。</li>
+</ul>
+<hr>
+<h3>三、推荐落地方案（三端分工 + 最小交接契约）</h3>
+<h4>1. 三端各司其职（不改动 Antigravity 4 份满额 <code>always_on</code> 规则）</h4>
+<p>| 终端 | 核心模型 | 专职定位 | 绝对边界 |</p>
+<p>| :--- | :--- | :--- | :--- |</p>
+<p>| <strong>Antigravity</strong> | Neon XHigh (+ Opus 审稿) | 架构决策、物理/数学硬推导、<strong>唯一本机 IO / git / WPS / 真跑验收</strong> | 少干纯体力长文本/模板批处理 |</p>
+<p>| <strong>Codex</strong> | GPT-6.2-Astra Ultra | 长文方案/论文红队审查、前置拷打、引文实查（已有 <code>AGENTS.md</code> 与无头脚本） | 只读不改、不回灌生产技能 |</p>
+<p>| <strong>Gemini 桌面端</strong> | Neon High / Task Mode | <strong>常规窗</strong>：按既定规格干活的云端体力执行机&lt;br&gt;<strong>Temporary Chat</strong>：隔离的纯净盲测/纯文本消融端 | 不碰本机副作用、不传凭据/未公开隐私、不搞自动化脚本 |</p>
+<h4>2. Gemini 全局记忆改造（极简 5 条，切忌抄录 Antigravity 长规则）</h4>
+<p>先备份导出你现有的 <code>Instructions for Gemini</code>，再收束为固定的“严格执行机”约束（同时<strong>关闭或定期清理自动 Memory 杂项</strong>，防长期对话污染执行稳定性）：</p>
+<ul>
+<li><strong>严格按 Spec 执行</strong>：仅按输入中的目标、格式与约束交付，不擅自改需求、不加未要求功能、不写客套开场和总结。</li>
+<li><strong>禁止伪造本机执行</strong>：你运行在云端，无法直接修改本机文件或运行本机软件；需要本机执行的命令/文件改动统一单列在 <code>【待本机执行】</code>，绝不声称“已修改本地文件/已本地测试通过”。</li>
+<li><strong>缺口即停不脑补</strong>：输入材料缺失或约束矛盾时，直接列出 <code>【缺失项/冲突点】</code> 并停止猜测。</li>
+<li><strong>语言与符号</strong>：默认简体中文，代码标识符、命令、路径、API 名称与专业术语保留英文原样。</li>
+<li><strong>自检收尾</strong>：交付末尾固定附 3 行以内自检（是否覆盖全部约束、有无未验证假设）。</li>
+</ul>
+<h4>3. 任务黑白名单与“净省额度”门槛</h4>
+<p>因为人工跨窗有搬运成本，且拿回 Antigravity 复核本身也要耗 Token，只把<strong>单次产出大、规格清晰、一次过率高</strong>的活甩出去才净赚：</p>
+<ul>
+<li><strong>白名单（优先卸载）</strong>：</li>
+<li>Antigravity 已定好大纲/公式/约束的<strong>长篇初稿扩写、改写、去 AI 味、中英互译</strong>（≥1000 字）；</li>
+<li><strong>独立单文件脚本/HTML/测试用例/格式模板</strong>按明确接口规格生成；</li>
+<li>公开 PDF / 网页资料的<strong>批量摘录、结构化制表、文献笔记初整理</strong>（Task Mode 强项）；</li>
+<li>脱敏纯表格的云端 Python 探索分析与绘图脚本初稿；</li>
+<li><strong>Temporary Chat</strong> 下的纯文本 Prompt / Skill 黑盒盲测。</li>
+<li><strong>黑名单（必须留在 Antigravity）</strong>：</li>
+<li>多文件耦合代码重构、需要反复“改代码 → 跑单测 → 看报错”的排错回路（来回搬运净亏额度）；</li>
+<li>涉及本机 WPS/PPT 渲染、Zemax/COMSOL、git 状态、本地日志审计的任务；</li>
+<li>含 API Key、隐私数据或未公开敏感代码的材料；</li>
+<li>对思考深度极敏感的新推导/复杂边界裁决。</li>
+</ul>
+<h4>4. 最小交接与回切契约（零常驻 Token）</h4>
+<p>无需新增 Antigravity 规则（你 <code>CONTEXT_agent_arch.md</code> 已锁死 4 份封顶）。需要派活时，直接让 Antigravity 输出一段自包含派工单，你 <code>Alt+Space</code> 贴进 Gemini：</p>
+<ul>
+<li><strong>派工单 6 要素</strong>：<code>目标 | 仅限输入的背景/原文 | 硬约束与禁区 | 交付格式 | 验收标准 | 无需动脑直接执行</code>；</li>
+<li><strong>回切触发线</strong>：Gemini 触发 5 小时配额上限 / 连续 2 次输出漏约束 / 任务演变为多轮本地排错 → 立刻回切 Antigravity 接管，不硬磨。</li>
+<li><strong>技能同步策略</strong>：初期建议 <strong>0 技能起步</strong>（纯靠 <code>Instructions + 派工单</code> 跑 1 周），确认哪些重复长 SOP 每次都得重贴后，再只挑 <strong>2–3 个纯文本核技</strong>剥离本机路径后打包导入。</li>
+</ul>
+<hr>
+<h3>四、落地前的 3 个 5 分钟实测探针（先验证，再改动）</h3>
+<p>正式改全局指令前，建议先在你的 Gemini 桌面端做 3 次零成本探针（改前先备份原 <code>Instructions</code> 以便一键回滚）：</p>
+<ul>
+<li><strong>纯净隔离探针</strong>：在 <code>Instructions for Gemini</code> 临时加一句暗号（如“回答首行必须输出 <code>[MEM-ON]</code>”），分别开一个<strong>常规对话</strong>和 <strong>Temporary Chat</strong> 问同一简单问题。确认：常规窗触发暗号、Temporary Chat <strong>完全不触发暗号且不自动拉起已装 Skill</strong> → 若成立，双轨方案才安全。</li>
+<li><strong>Windows <code>app-1.21.1</code> 能力与配额探针</strong>：切到<strong>任务模式</strong>，确认：① 能否挂载本地目录还是仅限上传/Drive；② 能否在云端跑 Python 并直接导出可下载文件（<code>.py</code>/<code>.md</code>/<code>.csv</code>）；③ 跑一次中等复杂任务，观察耗时与额度消耗体感。</li>
+<li><strong>ROI 实战抽测</strong>：挑 1 个近期正好要做的 ≥1000 字或 ≥150 行独立脚本的确定性子任务，由 Antigravity 出派工单 → Gemini 执行 → 拿回 Antigravity 验收，实测人工搬运 + 复核是否真的比 Antigravity 直跑省额度且省心。</li>
+</ul>
+<hr>
+<h3>两个关键边界追问（决定下一步怎么收口）</h3>
+<ul>
+<li><strong>当前端态核实</strong>：你机上这个刚更新的 Windows <code>Gemini.exe</code>（v1.21.1）目前账号已完全恢复正常（未再撞 11-25 的 <code>p=no_access</code>）了吗？它的任务模式目前是否支持挂载本机文件夹，还是只能手动上传文件/走 Google Drive？</li>
+<li><strong>真实耗额大头在哪</strong>：最近触发 Antigravity 额度吃紧的，主要是<strong>长文撰写/资料整理/独立脚本与测试</strong>，还是<strong>多文件连续改代码 + 反复跑测试排错</strong>？如果是后者，云端无本机 IO 的 Gemini 桌面端其实吃不掉大头——反而是控制长会话尽早换窗（防 35–45 万输入 Token 滚雪球）以及在 Antigravity 内把简单子步骤显式分流给低耗额模型（如 Hydrogen / <code>flash</code> 子代理）更能治本。</li>
+</ul>
+</div></article>
+
+    </section>
+  </main>
+  <script>
+    (function() {
+      var src = '../sidebar.js';
+      if (window.location.protocol !== 'file:') {
+        src += (src.indexOf('?') >= 0 ? '&' : '?') + '_t=' + Date.now();
+      }
+      var s = document.createElement('script');
+      s.src = src;
+      document.body.appendChild(s);
+    })();
+  </script>
+  <script>
+    function triggerBlobDownload(blob, filename) {
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      a.style.display = 'none';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(function() { URL.revokeObjectURL(url); }, 1500);
+    }
+    function downloadMarkdown(e, relPath, filename) {
+      if (window.location.protocol === 'file:' || !window.fetch || !window.Blob) {
+        return true;
+      }
+      if (e) e.preventDefault();
+      var btn = document.getElementById('downloadMdBtn');
+      var orig = btn ? (btn.getAttribute('data-orig') || btn.innerText) : '';
+      if (btn) {
+        btn.setAttribute('data-orig', orig);
+        btn.innerText = '正在下载...';
+      }
+      var targetUrl = relPath;
+      try { targetUrl = new URL(relPath, window.location.href).href; } catch (err) {}
+      fetch(targetUrl, { cache: 'no-cache' })
+        .then(function(resp) {
+          if (!resp.ok) throw new Error('HTTP ' + resp.status);
+          return resp.text();
+        })
+        .then(function(text) {
+          var blob = new Blob([text], { type: 'text/markdown;charset=utf-8' });
+          triggerBlobDownload(blob, filename);
+          if (btn) {
+            btn.innerText = '已下载 .md';
+            setTimeout(function() { btn.innerText = orig; }, 2000);
+          }
+        })
+        .catch(function() {
+          if (btn) btn.innerText = orig;
+          var a = document.createElement('a');
+          a.href = targetUrl;
+          a.download = filename;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+        });
+      return false;
+    }
+    function fallbackCopy(text, onDone) {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.focus();
+      ta.select();
+      try {
+        if (document.execCommand('copy')) { onDone(); }
+      } catch (e) {}
+      document.body.removeChild(ta);
+    }
+    function copyCanonicalUrl(relPath, btnId, doneLabel) {
+      var btn = document.getElementById(btnId);
+      if (!btn) return;
+      var orig = btn.getAttribute('data-orig') || btn.innerText;
+      btn.setAttribute('data-orig', orig);
+      var targetUrl = window.location.href;
+      try {
+        targetUrl = new URL(relPath, window.location.href).href;
+      } catch (e) {}
+      var onDone = function() {
+        btn.innerText = doneLabel;
+        setTimeout(function() { btn.innerText = orig; }, 2000);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(targetUrl).then(onDone, function() { fallbackCopy(targetUrl, onDone); });
+      } else {
+        fallbackCopy(targetUrl, onDone);
+      }
+    }
+  </script>
+</body>
+</html>
