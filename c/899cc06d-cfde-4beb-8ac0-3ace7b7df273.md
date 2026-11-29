@@ -1,5 +1,5 @@
 # Making Website Accessible Remotely
-Project: 【资源雷达成品整合包】FreebieRadar-1.0.0-win-x64 | ID: 899cc06d-cfde-4beb-8ac0-3ace7b7df273 | Turns: 9 | Updated: 2026-11-29 14:18 | Layout: Breakpoint-First + Reverse-Transcript
+Project: 【资源雷达成品整合包】FreebieRadar-1.0.0-win-x64 | ID: 899cc06d-cfde-4beb-8ac0-3ace7b7df273 | Turns: 11 | Updated: 2026-11-29 14:23 | Layout: Breakpoint-First + Reverse-Transcript
 
 ## [BREAKPOINT SUMMARY]
 - **T1 (Initial Goal)**: 先读取 @C:\Users\<USER>\Desktop\ai-radar\CONTEXT_ai_radar.md 获取全部约束与断点，勿复述历史。
@@ -11,32 +11,94 @@ Project: 【资源雷达成品整合包】FreebieRadar-1.0.0-win-x64 | ID: 899cc
 ### 1.1 「半小时精选」的标题压迫感 + 首屏信息过载
 
 * **具体失效场景**：朋友在微信里顺手点开链接，原本只打算花 30 秒扫一眼。手机 375px 屏上直接砸下来一个叫「半小时精选」的列表，密密麻麻排着近 50 条内容，每条还塞着中文标题、一句话要点、摘要、来源标签、折叠角...
-- **T7-T9 (Latest Breakpoint Tail)**:
-正在运行全量验证链路（`tsc` 类型检查 + 动态前端构建 + 51 项回归单测 + 只读静态快照导出 + 静态前端 Tree-shake 编译与敏感词扫描），待本轮校验结果返回后继续收口与私有仓库创建。
+- **T7-T11 (Latest Breakpoint Tail)**:
+...
+| 私有 GitHub 仓库 | 已创建并推送 **`https://github.com/yangllllc/ai-radar`**（`private = True`，提交 `99fd538`，作者已切换为 `166833245+yangllllc@users.noreply.github.com`）；原 9 条本地历史保留在本地分支 `backup/local-history-2026-11-29`；`origin` 指私有库、`upstream` 指原上游；未触碰 `yangllllc.github.io` 与 `antigravity-share`；`CONTEXT_ai_radar.md` 已同步（未改 `## 1` 铁律） |
 
-已通过 51/51 回归测试并完成静态打包与 Tree-shake 验证，现正由 Claude Opus 5.5（High）对双形态核心改造与安全边界做 1 轮只读代码终审（急用可回“跳过”直接收口并创建私有 GitHub 仓库）。
+---
 
-[Open the Swarm UI](sidecar://swarm/swarm_board/?auto_open=false)
+### 四、实测卡点与需要你拍板的 2 件事
 
-已采纳 Opus 终审的全部 4 项有效建议（静态刷新同步失效详情缓存 + 抽屉跨刷新 `history.state` 清理 + 未分类政治源纵深阻断 + CI JS 产物零管理代码校验）并回收审稿工位，正在重跑最终全量构建、51 项单测与零泄露核验，通过后立即为你创建私有 GitHub 仓库并推送。
+- **实测重要限制**：对新建的私有仓库 `yangllllc/ai-radar` 调用 GitHub Pages API 返回 **`HTTP 422`**（当前 `yangllllc` 为 GitHub Free 计划，不支持在 **Private** 仓库直接开 GitHub Pages；公开仓库才免费支持）。
+
+1. **怎么立刻生成给朋友内测的预览网址（源码继续保持 Private）？**
+   - **方案 1（最省心，零源码暴露）**：登录 **Cloudflare Pages**（免费）绑定刚建好的私有仓库 `yangllllc/ai-radar`（构建命令 `npx tsx scripts/export-static.ts --ci-collect --out dist-static/data && npm run build:static`，输出目录 `dist-static`），马上拿一个未公开的 `*.pages.dev` 链接发给朋友（你也可顺手用校园邮箱申领 **GitHub Student Developer Pack** 免费升级 Pro，解锁私有库原生 GitHub Pages）；
+   - **方案 2（纯 GitHub 零新账号，我可以直接帮你秒配）**：源码继续 100% 锁在私有的 `yangllllc/ai-radar`，我帮你把**仅编译后的静态网页产物 `dist-static/`（零后端源码、零密钥、零时政）**推到一个临时预览库（如 `yangllllc/ai-radar-preview`）开 Pages，你 1 分钟内就能拿 `https://yangllllc.github.io/ai-radar-preview/` 在手机和微信发给朋友试看，内测完一键删掉预览库再把 `ai-radar` 改 Public。
+2. **本地工作台同步**：是否需要我现在把本机运行中的 `release/AIRadar.exe` 也按最新代码重打一遍（合入网卡误标修复、抽屉返回键拦截和收藏 Markdown 导出，不动 `release/data/radar.db`）？另外是否同意在 `CONTEXT_ai_radar.md` 的 `## 1` 中补记“单代码库双形态（本地 EXE + 静态只读站）”定位？
 
 ### [USER TIMELINE (Recent -> Earlier)]
 - T4: 我觉得你的1.的回答非常好，就按照你说的来。但是我在想其实我的这个思路还并没有完全完善，甚至说还有挺多漏洞的，现在上传会不会导致后面的更新我还需...
 
 ## [FULL TRANSCRIPT (REVERSE: LATEST -> EARLIEST)]
 
-### [T9/9] Antigravity Assistant
+### [T11/11] Antigravity Assistant
+已吸收 Gemini 的有效体验挑刺、完成 **Claude Opus 5.5（High）代码终审 4 项闭环**、跑通全量验证，并将干净脱敏后的单套代码推送至你的新建 **Private（私有）GitHub 仓库**。
+
+---
+
+### 一、Gemini 挑刺筛选与全部落地清单
+
+- **坚决保留（按你要求驳回 Gemini 3.2）**：**完整保留「AI 学习与光学」在主导航与精选配额中**（实测导出快照含 `learning` 33 条、频道精选 24 条），绝不降级成低调入口。
+- **已落地修复的核心主体改造**：
+  1. **单代码库编译期双形态（消灭 `if (isStatic)` 面条代码）**：在 `vite.config.ts` 通过 `VITE_STATIC_MODE=1` 编译期别名切换 `repo-http.ts` / `repo-static.ts` 与 `admin-panels-live.tsx` / `admin-panels-stub.tsx`，将管理/代理/AI 密钥/手机同步面板从静态 JS 中**彻底 Tree-shake 物理剔除**。
+  2. **静态快照瘦身 + 24h 防旧闻霸榜 + 管线观测**：新增 `static-export.ts` 与 `export-static.ts`，只读原子导出 `digest-lite.json`（零长正文、4 板块均衡保底、严格剔除 `politics`）、按需懒加载 `details.json`（含折叠子项）与 `pipeline-metrics.json`（对应页脚「管线健康度」弹窗 `PipelineMetricsModal.tsx`）。
+  3. **移动端与朋友首访体验（`App.tsx` / `ItemView.tsx`）**：
+     - 去掉顶栏重复的「社区热议」频道 Tab，静态公开版仅留单层 5 个清爽频道；
+     - 首页顶部新增 3 条封顶「今日必看 · 15 秒速览」锚点 + 列表「过去 24 小时最新 / 近 5 日高分补遗」分段；
+     - 详情抽屉绑定 `history.pushState`/`popstate` 拦截安卓/微信物理返回键，外链按钮显式标注域名与 `(EN)`；
+     - 静态版会话内标已读仅置灰不跳底、首次收藏弹本机存储轻提示、「我的收藏」新增**一键复制 Markdown 清单**、顶栏挂快照更新时间胶囊（>12h 自动变黄预警）、搜索框诚实标明快照范围、翻译缺失条目安静回退原文并隐藏失效按钮。
+  4. **开源脱敏与基础修复**：
+     - `tongji-transport.ts` 全部校内域名与 VIP 改为环境变量注入（本机非密地址已写入未入 Git 的 `.env.local` 与 `release/.env.local`，`TONGJI_API_KEY` 保持系统环境变量）；
+     - 修复 `mobile-access.ts` 把校园 CGNAT `WLAN` 误标为 Tailscale 及暴露 `tun0` 的 Bug；
+     - 删除 10 个已确认无引用的旧版游戏/羊毛采集器，清理 `App.tsx` 上游羊毛映射与仓库链接，补齐 `README.md`（含「与上游 MIT 项目架构对照表」）与 `.github/workflows/static-pages.yml`。
+
+---
+
+### 二、Claude Opus 5.5 终审捕获并已修复的 4 项真缺陷
+
+1. **静态刷新缓存脱节**：`repo-static.ts` 强制刷新 `digest-lite.json` 时改为同步失效 `details.json`/`metrics` 缓存，并用 `?v=<generatedAt>` 校验版本一致性防 Pages 缓存错配。
+2. **抽屉跨刷新历史栈残留**：`App.tsx` 挂载时清理上次刷新遗留的 `aiRadarDrawer` 状态，返回判断升级为比对当前抽屉 ID。
+3. **未分类政治源纵深防御**：`static-export.ts` 改为同时按 `category` 与 `source_id` 双重拦截排除板块（即使 `category IS NULL` 也绝不漏进静态包），并已补单测锁死。
+4. **CI 静态产物 JS 扫描**：`.github/workflows/static-pages.yml` 校验步补齐对 `dist-static/assets/*.js` 的管理/密钥标记断言。
+
+---
+
+### 三、实测验证与私有仓库状态
+
+| 验证项 | 实测结果 |
+| :--- | :--- |
+| 动态构建 + 静态构建 | `npm run build` & `npm run build:static` 均 0 错误；静态包从 16 个 JS 分块裁剪至 4 个（移除全部 6 个管理面板分块） |
+| 自动化回归测试 | **51 / 51 通过**（新增网卡分级、直连环境变量降级、静态快照隔离与去重排序 3 组测试） |
+| 零泄露扫描 | `dist-static/assets/*.js` 管理/密钥串 **0 命中**；源码树校内域名/VIP/QQ 邮箱 **0 命中**；`git ls-files release data dist dist-static .env.local CONTEXT_ai_radar.md` **为空** |
+| 真实库只读快照 | `release/data/radar.db` 原封未动；导出 `260` 条（`tools:137 / tech:52 / models:38 / learning:33`，`politics:0`，`focusAll:30`，`topPicks:3`），`digest-lite.json` 195.5 KB、`details.json` 121.7 KB |
+| 私有 GitHub 仓库 | 已创建并推送 **`https://github.com/yangllllc/ai-radar`**（`private = True`，提交 `99fd538`，作者已切换为 `166833245+yangllllc@users.noreply.github.com`）；原 9 条本地历史保留在本地分支 `backup/local-history-2026-11-29`；`origin` 指私有库、`upstream` 指原上游；未触碰 `yangllllc.github.io` 与 `antigravity-share`；`CONTEXT_ai_radar.md` 已同步（未改 `## 1` 铁律） |
+
+---
+
+### 四、实测卡点与需要你拍板的 2 件事
+
+- **实测重要限制**：对新建的私有仓库 `yangllllc/ai-radar` 调用 GitHub Pages API 返回 **`HTTP 422`**（当前 `yangllllc` 为 GitHub Free 计划，不支持在 **Private** 仓库直接开 GitHub Pages；公开仓库才免费支持）。
+
+1. **怎么立刻生成给朋友内测的预览网址（源码继续保持 Private）？**
+   - **方案 1（最省心，零源码暴露）**：登录 **Cloudflare Pages**（免费）绑定刚建好的私有仓库 `yangllllc/ai-radar`（构建命令 `npx tsx scripts/export-static.ts --ci-collect --out dist-static/data && npm run build:static`，输出目录 `dist-static`），马上拿一个未公开的 `*.pages.dev` 链接发给朋友（你也可顺手用校园邮箱申领 **GitHub Student Developer Pack** 免费升级 Pro，解锁私有库原生 GitHub Pages）；
+   - **方案 2（纯 GitHub 零新账号，我可以直接帮你秒配）**：源码继续 100% 锁在私有的 `yangllllc/ai-radar`，我帮你把**仅编译后的静态网页产物 `dist-static/`（零后端源码、零密钥、零时政）**推到一个临时预览库（如 `yangllllc/ai-radar-preview`）开 Pages，你 1 分钟内就能拿 `https://yangllllc.github.io/ai-radar-preview/` 在手机和微信发给朋友试看，内测完一键删掉预览库再把 `ai-radar` 改 Public。
+2. **本地工作台同步**：是否需要我现在把本机运行中的 `release/AIRadar.exe` 也按最新代码重打一遍（合入网卡误标修复、抽屉返回键拦截和收藏 Markdown 导出，不动 `release/data/radar.db`）？另外是否同意在 `CONTEXT_ai_radar.md` 的 `## 1` 中补记“单代码库双形态（本地 EXE + 静态只读站）”定位？
+
+### [T10/11] Antigravity Assistant
+本地 51/51 单测与均衡快照核验已通过，干净脱敏主分支已提交，正在创建私有仓库 `yangllllc/ai-radar`、推送代码并探测私有库 Pages 权限，稍候汇报结果。
+
+### [T9/11] Antigravity Assistant
 已采纳 Opus 终审的全部 4 项有效建议（静态刷新同步失效详情缓存 + 抽屉跨刷新 `history.state` 清理 + 未分类政治源纵深阻断 + CI JS 产物零管理代码校验）并回收审稿工位，正在重跑最终全量构建、51 项单测与零泄露核验，通过后立即为你创建私有 GitHub 仓库并推送。
 
-### [T8/9] Antigravity Assistant
+### [T8/11] Antigravity Assistant
 已通过 51/51 回归测试并完成静态打包与 Tree-shake 验证，现正由 Claude Opus 5.5（High）对双形态核心改造与安全边界做 1 轮只读代码终审（急用可回“跳过”直接收口并创建私有 GitHub 仓库）。
 
 [Open the Swarm UI](sidecar://swarm/swarm_board/?auto_open=false)
 
-### [T7/9] Antigravity Assistant
+### [T7/11] Antigravity Assistant
 正在运行全量验证链路（`tsc` 类型检查 + 动态前端构建 + 51 项回归单测 + 只读静态快照导出 + 静态前端 Tree-shake 编译与敏感词扫描），待本轮校验结果返回后继续收口与私有仓库创建。
 
-### [T6/9] User
+### [T6/11] User
 直接保留把，也没有必要弄成低调入口，这是我们一起制作的东西，我肯定是第一目的。关于你说的献给朋友内测的这些GitHub的private仓库这些你直接帮我操作了吧，还是一样得github账号。下面是gemini的回答：## 1. 陌生朋友第一眼打开的致命体验漏洞
 
 ### 1.1 「半小时精选」的标题压迫感 + 首屏信息过载
@@ -124,7 +186,7 @@ Project: 【资源雷达成品整合包】FreebieRadar-1.0.0-win-x64 | ID: 899cc
 4. **P3 — 清理双形态前端架构债**：落地 `FeedRepository` 接口与 Vite 编译期替换，彻底消灭散落的 `if (isStatic)` 判断，并确保静态构建产物中零残留管理/密钥/代理相关代码。
 5. **P4 — 补齐面向面试官的 GitHub 工程硬证据**：在 README 置顶「上游 MIT 项目架构 Diff 对照表」、补充跨源折叠与打分单元测试集、上线基于 Actions 产物驱动的 `pipeline-metrics.json` 管线观测弹窗。
 
-### [T5/9] Antigravity Assistant
+### [T5/11] Antigravity Assistant
 你的担心非常在点子上，先直接把结论拍平：**完全不需要维护两份代码，也不必急着现在公开 GitHub**；而且趁还没公开，先做一轮**锁死“主体必用范围”的跨模型挑刺 + 朋友私密内测**，是性价比最高、最稳的顺序。
 
 ---
@@ -203,13 +265,13 @@ Project: 【资源雷达成品整合包】FreebieRadar-1.0.0-win-x64 | ID: 899cc
    - **选项 B（并行提速）**：你甩外部 Gemini 的同时，我现在就先派 **Opus（独立 5h 池）** 或 **本机 Codex（GPT）** 对现有源码主体（`App.tsx` 主信息流、`focus-selection.ts`、`ai-router.ts`、`mobile-access.ts`）做 1 轮代码硬伤挑刺，两边合龙后一次改完。
 2. **公开版中「AI 学习与光学」频道的定位**：面向朋友和未来简历时，你更倾向**直接保留**（突出“跨学科真实自用痛点”，简历差异化强），还是在公开静态版里把光学内容做成**可切换子标签/低调入口**，让公共首页对泛科技朋友更友好？
 
-### [T4/9] User
+### [T4/11] User
 我觉得你的1.的回答非常好，就按照你说的来。但是我在想其实我的这个思路还并没有完全完善，甚至说还有挺多漏洞的，现在上传会不会导致后面的更新我还需要分成两份这样，反而会因小失大。所以我在想需不需要使用其他ai模型，比如opus或者gpt，对我们的网站进行挑刺，但是需要是主要，明确是主体肯定用得到的地方的功能进行挑刺，而不是对他不需要的功能。然后修改完我也发给我朋友看看，是否能够挑出毛病，然后再上传这样呢。能省额度的拆给我甩 Gemini
 
-### [T3/9] User
+### [T3/11] User
 我觉得你的1.的回答非常好，就按照你说的来。但是我在想其实我的这个思路还并没有完全完善，甚至说还有挺多漏洞的，现在上传会不会导致后面的更新我还需要分成两份这样，反而会因小失大。所以我在想需不需要使用其他ai模型，比如opus或者gpt，对我们的网站进行挑刺，但是需要是主要，明确是主体肯定用得到的地方的功能进行挑刺，而不是对他不需要的功能。然后修改完我也发给我朋友看看，是否能够挑出毛病，然后再上传这样呢
 
-### [T2/9] Antigravity Assistant
+### [T2/11] Antigravity Assistant
 已完成只读核盘（未改任何文件、未动 `release/data/`），先汇报核盘实况，再针对你的两个新诉求给出拆解与可行路线。
 
 ---
@@ -278,7 +340,7 @@ Project: 【资源雷达成品整合包】FreebieRadar-1.0.0-win-x64 | ID: 899cc
 
 确认这两点后，我就先给你出详细实施步骤并逐项验证落地（同时顺手修掉 `mobile-access.ts` 误标校园网 IP 为 Tailscale 的小 Bug，并说明 `CONTEXT_ai_radar.md` 中 `## 1` 需要联动修订的条目）。
 
-### [T1/9] User
+### [T1/11] User
 先读取 @C:\Users\<USER>\Desktop\ai-radar\CONTEXT_ai_radar.md 获取全部约束与断点，勿复述历史。
 1. 先一口气完成只读核盘（核对“当前断点”与待测项，勿中途请示）；发现未说明的磁盘差异先汇报停手。
 2. 严守【铁律】、禁碰【排雷墓碑】；若本消息附有新需求或最新实况则优先执行，否则按【默认下一步】推进。
