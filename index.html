@@ -427,7 +427,7 @@
     }
   </style>
 </head>
-<body data-conv-id="53be64c8-549f-458d-b06f-47abec1c34a6" data-base-prefix="./c/" data-turn-count="4" data-update-time="2026-11-29 12:19" data-meta-ver="38196a39" data-is-index="1">
+<body data-conv-id="53be64c8-549f-458d-b06f-47abec1c34a6" data-base-prefix="./c/" data-turn-count="6" data-update-time="2026-11-29 12:33" data-meta-ver="38196a39" data-is-index="1">
   <aside id="sidebar">
     <div class="sidebar-header">
       <h2><a class="home-link" href="./index.html">Antigravity 对话分享</a></h2>
@@ -451,7 +451,7 @@
     <header class="main-header">
       <div style="min-width:0;">
         <h1 title="Integrating Gemini Quota for Antigravity">Integrating Gemini Quota for Antigravity</h1>
-        <div class="sub-meta"><span class="header-project-badge" title="消耗额度">消耗额度</span><span>会话 ID: 53be64c8-549f-458d-b06f-47abec1c34a6 | 轮次: 4 | 更新于: 2026-11-29 12:19</span></div>
+        <div class="sub-meta"><span class="header-project-badge" title="消耗额度">消耗额度</span><span>会话 ID: 53be64c8-549f-458d-b06f-47abec1c34a6 | 轮次: 6 | 更新于: 2026-11-29 12:33</span></div>
       </div>
       <div class="header-actions">
         <a class="btn" id="downloadMdBtn" href="./c/53be64c8-549f-458d-b06f-47abec1c34a6.md" download="Integrating_Gemini_Quota_for-53be64c8.md" onclick="return downloadMarkdown(event, './c/53be64c8-549f-458d-b06f-47abec1c34a6.md', 'Integrating_Gemini_Quota_for-53be64c8.md')">⬇️ 下载 Markdown (.md)</a>
@@ -615,6 +615,53 @@
 <h4>Step 3：清理暗号并告诉我结果</h4>
 <p>把 Step 1 里临时加的 <code>[EXEC-MODE-ON]</code> 暗号删掉（或先留着等你决定）。</p>
 <p>你跑完上面 2 个探针，直接把 <strong>4 个结果</strong> 回我一句就行（例：<code>探针1A有/1B无，临时对话看不到Skill；探针2能下载py和png、耗时约40s</code>）。拿到实测结果后，我就能直接帮你敲定最终形态：<strong>是改全局指令还是建单个专用 Skill/Gem，外加一份即拿即用的极简执行机规则模板和派工单格式</strong>。</p>
+</div></article>
+<article class="turn user" data-role="user"><div class="role-tag">User</div><div class="bubble"><p>首行没有 [EXEC-MODE-ON]。临时对话自己说可以使用skill。产出了可下载的.py，耗时20秒把，反正不到一分钟。使用了百分之三。</p>
+</div></article>
+<article class="turn assistant" data-role="assistant"><div class="role-tag">Antigravity Assistant</div><div class="bubble"><p>这组实测数据非常关键，直接把方案定型了——尤其 <strong>“单次最小任务模式消耗 3% 配额”</strong> 和 <strong>“临时对话自称可用 Skill”</strong> 这两点，刚好帮你避开两个最容易白烧额度/污染基线的坑。</p>
+<hr>
+<h3>一、基于你实测结果的 3 条架构定案</h3>
+<ul>
+<li><strong>双轨隔离成立（顺手核验 1A）</strong>：Temporary Chat 首行未出 <code>[EXEC-MODE-ON]</code>，说明临时对话会屏蔽 <code>Instructions for Gemini</code>。</li>
+<li>*唯一需顺手确认的点*：<strong>常规对话（1A）里首行确实出现了 <code>[EXEC-MODE-ON]</code></strong>（若 1A 也没出现，说明活动记录/个性化开关未生效，需先检查开关，避免把“全局根本没生效”误判成“隔离成功”）。</li>
+<li><strong>Skill 策略：先把“固定执行机器”写进全局指令，初期 0 安装自动 Skill</strong>：</li>
+<li>临时对话口头说“可用 Skill”（模型自述不等于真能调，属<strong>未验证</strong>），但一旦有泄漏风险，往 Gemini 里塞自动触发型 Skill 就会污染你的纯净测试基线。</li>
+<li>因此<strong>最优解是把执行机规则全放进会被 Temporary Chat 屏蔽的 <code>Instructions for Gemini</code></strong>，Gemini 端保持 <strong>0 个自动触发 Skill</strong>（以后确有高频纯文本 SOP 必须封装，再按“仅显式点名调用”上传 1–2 个）。</li>
+<li><strong>3% 实测推导出「对话模式为主、任务模式打包按需」</strong>：</li>
+<li>一个 20 行 CSV + 简单画图就烧 <strong>3%</strong>（5 小时窗口粗估约 30 次小任务 / 10–15 次中等任务），说明任务模式每次起云端 VM 的固定起步费不低。</li>
+<li><strong>默认一律走「对话模式（Neon High）」</strong>（纯文本扩写、翻译、去 AI 味、按规格写独立单文件脚本/HTML 直接复制代码块），消耗低得多；</li>
+<li><strong>仅在需要云端真跑 Python 算数据/打包导出文件，或批量查网页整理表格时切「任务模式」</strong>，且把 3–5 个关联小步合并成<strong>一次自包含任务</strong>跑完，别拆碎反复交 3% 起步费。</li>
+</ul>
+<hr>
+<h3>二、即拿即用配置（零维护、不改 Antigravity 4 份常驻规则）</h3>
+<h4>1. <code>Instructions for Gemini</code> 正式版（删掉暗号后直接粘入）</h4>
+<pre><code>定位：你是按明确规格交付的严格执行机器（主要承接纯文本生成、资料整理与独立单文件代码/脚本初稿）。
+
+硬约束：
+1. 严格按规格执行：仅按本轮给定的目标、约束与输出格式交付，不擅自改需求、不加未要求功能、不写客套开场和总结。
+2. 禁止伪造本机执行：你无法直接读写我的本机磁盘或运行本机软件（如 git/WPS/本地 Python）；凡需本机落盘、安装或验证的动作，统一单列在【待本机执行】，严禁声称“已修改本地文件/已本地测试通过”。
+3. 缺口即停不脑补：输入材料缺失、参数未给全或约束矛盾时，直接列出【缺失项/冲突点】并停手，绝不编造数据、引用或文件内容。
+4. 语言与完整度：默认简体中文，代码标识符、命令、路径、API 名称与专业术语保留英文原样；输出代码须完整可运行，禁止用 `...` 或 `# 其余略` 省略核心逻辑。
+5. 固定尾注：每次交付末尾附【自检】（≤3行：约束覆盖情况 / 未验证假设 / 待本机核验点）。</code></pre>
+<p>*(建议同时保持自动 <code>Memory</code> 精简或关闭，避免日常杂项聊天慢慢漂移你的执行风格。)*</p>
+<h4>2. Antigravity → Gemini 轻量派工工作流</h4>
+<p>不需要给 Antigravity 加任何新规则或常驻 Token。平时需要把重体力纯文本/独立单文件模块甩给 Gemini 时，直接对我说一句 <strong>“按 Gemini 派工单整理这部分”</strong>，我按固定 6 槽输出自包含派工单，你 <code>Alt+Space</code> 粘给 Gemini 即可：</p>
+<pre><code>【建议模式】对话模式 (Neon High)  /  任务模式 (仅需云端跑 Python 或打包导出时)
+【目标】一句话说清交付物
+【输入材料】仅贴入最小必要脱敏上下文/接口 Schema/公式约束
+【硬约束与禁区】不可违背的边界、依赖栈、禁止事项
+【输出格式】单文件完整代码 / Markdown 表格 / 分节结构
+【验收标准】2-3 条可客观核对的完成判据</code></pre>
+<p>*回切规则*：Gemini 额度吃紧 / 连续 2 次漏约束 / 演变成需要本机反复改-测排错 → 立刻回切 Antigravity（并顺手在简单改动步把 Antigravity 降档到 <code>Neon High/Medium</code> 或 <code>Hydrogen</code>）。</p>
+<h4>3. Temporary Chat 纯净测试 3 条纪律</h4>
+<ul>
+<li>固定选<strong>对话模式（Neon High）</strong>，绝不用任务模式做对照（防底层模型/思考深度漂移）；</li>
+<li>首句加双保险声明：<code>仅依据本条消息作答，不使用任何预设技能或历史偏好。</code></li>
+<li>只做<strong>端内同档位对照</strong>（<code>Neon High 裸跑</code> vs <code>Neon High 附带某纯文本 Skill/Prompt</code>）或<strong>交接单黑盒可读性测试</strong>，不拿结果直接横向比较 Antigravity <code>Neon XHigh</code>。</li>
+</ul>
+<hr>
+<h3>下一步建议（先试跑、零负担）</h3>
+<p>你只需确认一下 <strong>探针 1A（常规对话确实打出了 <code>[EXEC-MODE-ON]</code>）</strong>，确认无误后把上面那段 <code>Instructions for Gemini</code> 换进去即可直接投入试跑。先按这个轻形态跑 1 周实战（例如后面做 <code>ZemaxCompanion 1B</code> 的独立 HTML/Canvas 原型或映射卡初稿时试一两次），真攒出顺手体感和省额收益，再决定要不要记进 <code>CONTEXT_agent_arch.md</code> 或补 1–2 个纯文本 Skill。</p>
 </div></article>
 
     </section>
