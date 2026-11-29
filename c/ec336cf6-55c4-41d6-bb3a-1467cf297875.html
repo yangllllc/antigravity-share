@@ -427,7 +427,7 @@
     }
   </style>
 </head>
-<body data-conv-id="ec336cf6-55c4-41d6-bb3a-1467cf297875" data-base-prefix="./" data-turn-count="2" data-update-time="2026-11-29 19:52" data-meta-ver="12198e1a" data-is-index="0">
+<body data-conv-id="ec336cf6-55c4-41d6-bb3a-1467cf297875" data-base-prefix="./" data-turn-count="4" data-update-time="2026-11-29 20:02" data-meta-ver="12198e1a" data-is-index="0">
   <aside id="sidebar">
     <div class="sidebar-header">
       <h2><a class="home-link" href="../index.html">Antigravity 对话分享</a></h2>
@@ -451,7 +451,7 @@
     <header class="main-header">
       <div style="min-width:0;">
         <h1 title="Analyze Multiple Open Source Links">Analyze Multiple Open Source Links</h1>
-        <div class="sub-meta"><span class="header-project-badge" title="skills">skills</span><span>会话 ID: ec336cf6-55c4-41d6-bb3a-1467cf297875 | 轮次: 2 | 更新于: 2026-11-29 19:52</span></div>
+        <div class="sub-meta"><span class="header-project-badge" title="skills">skills</span><span>会话 ID: ec336cf6-55c4-41d6-bb3a-1467cf297875 | 轮次: 4 | 更新于: 2026-11-29 20:02</span></div>
       </div>
       <div class="header-actions">
         <a class="btn" id="downloadMdBtn" href="./ec336cf6-55c4-41d6-bb3a-1467cf297875.md" download="Analyze_Multiple_Open_Source-ec336cf6.md" onclick="return downloadMarkdown(event, './ec336cf6-55c4-41d6-bb3a-1467cf297875.md', 'Analyze_Multiple_Open_Source-ec336cf6.md')">⬇️ 下载 Markdown (.md)</a>
@@ -545,6 +545,102 @@
 <ul>
 <li><strong>334 KB 超长 README 截断风险</strong>：外部 Gemini（尤其 AI Studio/App 的 URL 读取）抓 <code>awesome-harness-engineering</code> 这种 334 KB 的页面时经常中途截断；如果跑批次 1 时发现它漏读了后半段，要不要我用本地 Python 一次性只抽出它那 <strong>3 个目标小节</strong>保存成 <code>scratch/</code> 小文件（约 20–30 KB），你直接拖附件喂给 AI Studio？</li>
 <li><strong>个人科研论文库是否近期立项</strong>：<code>LEANN</code> 和 <code>auto-ontology-mcp</code> 指向的都是“本地大规模论文/知识库检索与结构化”，而不是 <code>Desktop\skills</code> 的 Agent 规则工程；如果你近期不打算建百篇级本地论文库，批次 2 其实可以直接先挂起，只跑批次 1 性价比最高。</li>
+</ul>
+</div></article>
+<article class="turn user" data-role="user"><div class="role-tag">User</div><div class="bubble"><p>我想提醒一下，就算整个不装入，我们的东西也已经闭环了，但是他的思路什么的是可以借鉴的，还是可以参考一下的，说不定有思路的进阶。就不使用ai studio了，仅仅使用gemini，要是多的话可以分两次进行，不过实测下来临时对话无法抓取网页内容。我不打算建百篇级论文库，这个之后再看把。我把两份都提问了。第一个：### 1. OKF Agent Memory (<code>okf-memory/okf-agent-memory</code>)</p>
+<ul>
+<li><strong>Dual-Memory Push/Pull</strong>：0 增量。其常驻 <code>AGENTS.md</code>（Push）+ 按需 <code>knowledge/</code> 检索（Pull）+ 内存 BM25 与你现有 Dream 薄索引 + Tier 2 <code>topics/*.md</code> + 内存 SQLite FTS5 完全同构。</li>
+<li><strong>AAG 微语法</strong>：0 增量。用 <code>ON ... =&gt; ASSERT(...)</code> 这类 ASCII 伪代码压缩提示词，对动辄数千行的规则库有效；你全量 4 份 <code>always_on</code> 合计仅 109 行 / 15.9 KB（占 20k-token 预算 32–41%），强行转写省不出实质空间反损可读性，且漏触问题已有 <code>session-diagnose</code> 与 11/30 的 Hook 观测兜底。</li>
+<li><strong>OKF v0.2 格式与 Deterministic Triggers（唯一真增量）</strong>：其 <code>code_refs</code>（把知识条目的适用范围显式绑定到具体文件/目录路径）配合 <code>--drift-git</code> 静态漂移检查，以及 <code>generated</code> vs <code>verified</code> 信任标记，直击纯文本记忆“配置文件已改但笔记/规则卡静默滞后”的盲区（类似你记录过的 <code>delegate_to_deepseek.json</code> 微滞后）。</li>
+</ul>
+<p><strong>1 条不装包的可验证改法</strong>：在 Dream <code>topics/*.md</code> 头部增加可选 YAML 字段 <code>refs: [相对路径...]</code>，给 <code>dream_cli.py</code> 补一个约 20 行的只读静检子命令（0 常驻、0 LLM 消耗），比对每个 topic 的 <code>mtime</code> 与其 <code>refs</code> 目标文件的 <code>mtime</code>（或 <code>git log -1</code> 时间），当目标文件更新晚于 topic 时输出 <code>[DRIFT]</code> 告警并接入 <code>session-diagnose</code> 巡检。</p>
+<p>*验证判据*：给某条规则 topic 绑定一个真实配置文件，手动 <code>touch</code> 该配置文件后运行静检，应精确报出该 topic 漂移；更新 topic 时间戳后重跑归零。</p>
+<hr>
+<h3>2. Caura / 原 MemClaw (<code>caura-ai/caura</code>)</h3>
+<ul>
+<li><strong>Trust Tiers / 多租户隔离 / 夜间 Crystallizer</strong>：0 增量。4 级 Agent 信任梯队与 <code>scope_agent/team/org</code> 是为多 Agent 车队防跨租户投毒设计的，单人本地环境无此痛点。</li>
+<li><strong>Keystone Policies</strong>：0 增量。会话启动强制注入、优先级高于普通指令的硬规则层，本质上就是你已封顶的 4 份 <code>always_on</code> 规则加 <code>blast-radius</code> 护栏。</li>
+</ul>
+<ul>
+<li><strong>规则晋升与纠错治理（唯一潜在增量）</strong>：Caura 有一条硬约束——Agent 写入的经验/技能永远先落 <code>staged</code> 状态，<strong>绝不直通生效（<code>active</code>/Keystone）</strong>，须经人工或门控晋升；同时纠错不静默覆写，而是通过 <code>supersedes_id</code> 保留废止链。若你的 <code>dream_cli.py</code> 存在把新写入的 <code>topics/*.md</code> 自动摘要进常驻 <code>AGENTS.md</code> 的路径，这条门控可防止单场偶发教训污染常驻索引；若 <code>AGENTS.md</code> 本身全由人工改写且无自动晋升痛点，则记 <strong>0 增量，划走</strong>。</li>
+</ul>
+<p><strong>1 条不装包的可验证改法</strong>：在 Dream <code>topics/*.md</code> 约定轻量状态字段 <code>status: staged | verified | superseded</code>（纠错时把旧条目改为 <code>superseded -&gt; 新条目锚点</code> 而非直接覆盖），并给 <code>dream_cli.py</code> 的导出流程加 1 条硬门控——<code>staged</code> 条目照常进内存 FTS5 可搜，但**禁止自动导出进常驻 <code>AGENTS.md**</code>，仅 <code>verified</code> 条目可入薄索引。</p>
+<p>*验证判据*：在沙盒写入 1 条 <code>status: staged</code> 新 topic 并执行 Dream 导出，断言 <code>AGENTS.md</code> 字节级零变化但 FTS5 可搜到；将其改为 <code>verified</code> 后重跑导出，断言准确写入 <code>AGENTS.md</code>。</p>
+<hr>
+<h3>3. Auto Ontology MCP (<code>gogoymh/auto-ontology-mcp</code>)</h3>
+<ul>
+<li><strong>对比纯 Markdown 笔记（Karpathy LLM Wiki 模式）的优劣</strong>：</li>
+<li><strong>概念页、物理推导、文献综述</strong>：<strong>0 增量（甚至负增益）</strong>。几十到几百篇文献规模下，纯 Markdown + 双链 + 本地 FTS5 足够清晰，硬塞进 SQLite <code>term_relations</code> 写递归 CTE 查因果关系属于过度工程。</li>
+<li><strong>实验参数表、多篇论文横向指标对比</strong>：<strong>有明确结构化优势</strong>。纯 Markdown 表格一旦跨 15–20 篇以上论文或多批次参数扫描，会稳定踩三个坑：LLM 读长表做筛选/排序/极值易漏行或算错数、同一物理量的单位与枚举写法漂移、改表后丢失“该数值出自哪篇论文哪张表”的溯源。Auto Ontology 真正值钱的不是 MCP 服务端，而是<strong>把“可计算的数值事实表”与“叙事性概念笔记”物理拆开，并强制每条数值记录自带原文定位锚点</strong>。</li>
+</ul>
+<ul>
+<li><strong>最小落地代价</strong>：0 常驻服务、0 外部依赖，仅需 1 份强 Schema 的本地 CSV（或单文件静态 SQLite）+ 1 个约 30 行的本地校验/查询脚本（沿用你现有的 WorkBuddy Python 3.13 / <code>uv --no-project</code> 按需单次执行）。按你的反盲目加轮子铁律，在某研究专题真正积累到 <strong>≥15 篇论文或 ≥3 组多维实验参数需要横评</strong>之前不必提前建表，当前先记备选、0 改动。</li>
+</ul>
+<p><strong>1 条不装包的可验证改法</strong>：科研笔记保持纯 Markdown，仅在触发上述规模阈值时，于对应专题目录旁建 1 张 <code>params.csv</code>（或单文件 <code>params.sqlite</code>），硬性约定每行必含 <code>unit</code>（标准化单位）与 <code>source_ref</code>（如 <code>citekey#Table2</code> 或 <code>papers/xxx.md#sec3</code>）两列；附 1 个只读 Python 脚本做 Schema/空溯源拦截并负责所有排序、分组与极值计算，Markdown 概念页只引用该脚本产出的结果与 <code>source_ref</code>。</p>
+<p>*验证判据*：录入 3 组实验/论文参数并故意插入 1 行缺失 <code>source_ref</code> 或单位不规范的脏数据，跑本地校验脚本应非零退出并精准定位脏行；修净后单次运行聚合查询，输出的极值/均值与原文锚点可 100% 复现核对。第二个：### 1. OKF Agent Memory (<code>okf-memory/okf-agent-memory</code>)</p>
+<ul>
+<li><strong>Dual-Memory Push/Pull</strong>：0 增量。其常驻 <code>AGENTS.md</code>（Push）+ 按需 <code>knowledge/</code> 检索（Pull）+ 内存 BM25 与你现有 Dream 薄索引 + Tier 2 <code>topics/*.md</code> + 内存 SQLite FTS5 完全同构。</li>
+<li><strong>AAG 微语法</strong>：0 增量。用 <code>ON ... =&gt; ASSERT(...)</code> 这类 ASCII 伪代码压缩提示词，对动辄数千行的规则库有效；你全量 4 份 <code>always_on</code> 合计仅 109 行 / 15.9 KB（占 20k-token 预算 32–41%），强行转写省不出实质空间反损可读性，且漏触问题已有 <code>session-diagnose</code> 与 11/30 的 Hook 观测兜底。</li>
+<li><strong>OKF v0.2 格式与 Deterministic Triggers（唯一真增量）</strong>：其 <code>code_refs</code>（把知识条目的适用范围显式绑定到具体文件/目录路径）配合 <code>--drift-git</code> 静态漂移检查，以及 <code>generated</code> vs <code>verified</code> 信任标记，直击纯文本记忆“配置文件已改但笔记/规则卡静默滞后”的盲区（类似你记录过的 <code>delegate_to_deepseek.json</code> 微滞后）。</li>
+</ul>
+<p><strong>1 条不装包的可验证改法</strong>：在 Dream <code>topics/*.md</code> 头部增加可选 YAML 字段 <code>refs: [相对路径...]</code>，给 <code>dream_cli.py</code> 补一个约 20 行的只读静检子命令（0 常驻、0 LLM 消耗），比对每个 topic 的 <code>mtime</code> 与其 <code>refs</code> 目标文件的 <code>mtime</code>（或 <code>git log -1</code> 时间），当目标文件更新晚于 topic 时输出 <code>[DRIFT]</code> 告警并接入 <code>session-diagnose</code> 巡检。</p>
+<p>*验证判据*：给某条规则 topic 绑定一个真实配置文件，手动 <code>touch</code> 该配置文件后运行静检，应精确报出该 topic 漂移；更新 topic 时间戳后重跑归零。</p>
+<hr>
+<h3>2. Caura / 原 MemClaw (<code>caura-ai/caura</code>)</h3>
+<ul>
+<li><strong>Trust Tiers / 多租户隔离 / 夜间 Crystallizer</strong>：0 增量。4 级 Agent 信任梯队与 <code>scope_agent/team/org</code> 是为多 Agent 车队防跨租户投毒设计的，单人本地环境无此痛点。</li>
+<li><strong>Keystone Policies</strong>：0 增量。会话启动强制注入、优先级高于普通指令的硬规则层，本质上就是你已封顶的 4 份 <code>always_on</code> 规则加 <code>blast-radius</code> 护栏。</li>
+</ul>
+<ul>
+<li><strong>规则晋升与纠错治理（唯一潜在增量）</strong>：Caura 有一条硬约束——Agent 写入的经验/技能永远先落 <code>staged</code> 状态，<strong>绝不直通生效（<code>active</code>/Keystone）</strong>，须经人工或门控晋升；同时纠错不静默覆写，而是通过 <code>supersedes_id</code> 保留废止链。若你的 <code>dream_cli.py</code> 存在把新写入的 <code>topics/*.md</code> 自动摘要进常驻 <code>AGENTS.md</code> 的路径，这条门控可防止单场偶发教训污染常驻索引；若 <code>AGENTS.md</code> 本身全由人工改写且无自动晋升痛点，则记 <strong>0 增量，划走</strong>。</li>
+</ul>
+<p><strong>1 条不装包的可验证改法</strong>：在 Dream <code>topics/*.md</code> 约定轻量状态字段 <code>status: staged | verified | superseded</code>（纠错时把旧条目改为 <code>superseded -&gt; 新条目锚点</code> 而非直接覆盖），并给 <code>dream_cli.py</code> 的导出流程加 1 条硬门控——<code>staged</code> 条目照常进内存 FTS5 可搜，但**禁止自动导出进常驻 <code>AGENTS.md**</code>，仅 <code>verified</code> 条目可入薄索引。</p>
+<p>*验证判据*：在沙盒写入 1 条 <code>status: staged</code> 新 topic 并执行 Dream 导出，断言 <code>AGENTS.md</code> 字节级零变化但 FTS5 可搜到；将其改为 <code>verified</code> 后重跑导出，断言准确写入 <code>AGENTS.md</code>。</p>
+<hr>
+<h3>3. Auto Ontology MCP (<code>gogoymh/auto-ontology-mcp</code>)</h3>
+<ul>
+<li><strong>对比纯 Markdown 笔记（Karpathy LLM Wiki 模式）的优劣</strong>：</li>
+<li><strong>概念页、物理推导、文献综述</strong>：<strong>0 增量（甚至负增益）</strong>。几十到几百篇文献规模下，纯 Markdown + 双链 + 本地 FTS5 足够清晰，硬塞进 SQLite <code>term_relations</code> 写递归 CTE 查因果关系属于过度工程。</li>
+<li><strong>实验参数表、多篇论文横向指标对比</strong>：<strong>有明确结构化优势</strong>。纯 Markdown 表格一旦跨 15–20 篇以上论文或多批次参数扫描，会稳定踩三个坑：LLM 读长表做筛选/排序/极值易漏行或算错数、同一物理量的单位与枚举写法漂移、改表后丢失“该数值出自哪篇论文哪张表”的溯源。Auto Ontology 真正值钱的不是 MCP 服务端，而是<strong>把“可计算的数值事实表”与“叙事性概念笔记”物理拆开，并强制每条数值记录自带原文定位锚点</strong>。</li>
+</ul>
+<ul>
+<li><strong>最小落地代价</strong>：0 常驻服务、0 外部依赖，仅需 1 份强 Schema 的本地 CSV（或单文件静态 SQLite）+ 1 个约 30 行的本地校验/查询脚本（沿用你现有的 WorkBuddy Python 3.13 / <code>uv --no-project</code> 按需单次执行）。按你的反盲目加轮子铁律，在某研究专题真正积累到 <strong>≥15 篇论文或 ≥3 组多维实验参数需要横评</strong>之前不必提前建表，当前先记备选、0 改动。</li>
+</ul>
+<p><strong>1 条不装包的可验证改法</strong>：科研笔记保持纯 Markdown，仅在触发上述规模阈值时，于对应专题目录旁建 1 张 <code>params.csv</code>（或单文件 <code>params.sqlite</code>），硬性约定每行必含 <code>unit</code>（标准化单位）与 <code>source_ref</code>（如 <code>citekey#Table2</code> 或 <code>papers/xxx.md#sec3</code>）两列；附 1 个只读 Python 脚本做 Schema/空溯源拦截并负责所有排序、分组与极值计算，Markdown 概念页只引用该脚本产出的结果与 <code>source_ref</code>。</p>
+<p>*验证判据*：录入 3 组实验/论文参数并故意插入 1 行缺失 <code>source_ref</code> 或单位不规范的脏数据，跑本地校验脚本应非零退出并精准定位脏行；修净后单次运行聚合查询，输出的极值/均值与原文锚点可 100% 复现核对。</p>
+</div></article>
+<article class="turn assistant" data-role="assistant"><div class="role-tag">Antigravity Assistant</div><div class="bubble"><p>先提醒一个粘贴小乌龙：你上面贴的 <strong>「第一个」和「第二个」内容完全重复，都是批次 2</strong>（OKF / Caura / Auto Ontology），<strong>批次 1</strong>（Awesome Harness / OrchestKit / Copybook / OpenCode Swarm）的回复漏贴了。你可以把批次 1 的回复补贴过来，我再一起按源码核验。</p>
+<hr>
+<h3>批次 2 思路核源码审定（对照本机 Dream 实盘）</h3>
+<p>你刚才的点很对——不装包不代表白看，重点是把思路抠出来对照本地源码，分辨<strong>“我们已经有了”</strong>、<strong>“思路确实高明但要改落点”</strong>和<strong>“值得存进脑子的长期心法”</strong>。逐条实盘核验如下：</p>
+<h4>1. Caura 的 <code>staged</code> + <code>supersedes</code> 门控 → <strong>本机已内置且更严（0 增量）</strong></h4>
+<p>Gemini 看不到本地源码，所以猜 <code>dream_cli.py</code> 可能存在“写完直通 <code>AGENTS.md</code>”的风险。实查本地源码：</p>
+<ul>
+<li><strong>先暂存、再人工审、最后原子落盘</strong>：<code>dream_cli.py</code> 与 <code>CONTEXT_dream_skill.md</code> 本身就是硬锁 <code>stage</code> → <code>review-serve</code> 人工勾选 → <code>apply</code> 两阶段门控，且驳回/<code>revert</code> 会写入 <code>feedback_ledger</code>（<code>governance.py</code> 做了有序指纹 + 极性语义碰撞拦截），不存在单场经验静默污染 <code>AGENTS.md</code> 的路径。</li>
+<li><strong>废止链原生已实现</strong>：<code>governance.py</code> 与 <code>store.py</code> 已经原生支持 <code>supersedes</code> 字段，替代时自动把旧条目置为 <code>status=&quot;superseded&quot;</code>、写变更溯源并在默认 FTS5 检索中隐藏。</li>
+<li><strong>结论</strong>：这一条你的现有架构已经领先，无需任何改动。</li>
+</ul>
+<h4>2. OKF 的 <code>code_refs</code> 静态漂移检测 → <strong>思路有真进阶，但落点不该塞进 Dream frontmatter</strong></h4>
+<ul>
+<li><strong>思路亮点（实测高于现有机制）</strong>：</li>
+<li>本机 Dream 现有的是<strong>时间驱动</strong>复核（<code>review_after=YYYY-MM-DD</code>，见 <code>store.py</code>）。</li>
+<li>OKF 给出了<strong>变更驱动</strong>的补盲思路：把“说明/约束”显式绑定到具体目标文件，目标文件一改就能零 LLM 成本静态告警“配套文档/契约可能滞后”。</li>
+<li><strong>为什么不能照搬 Gemini 建议的“在 Dream <code>topics/*.md</code> 头部加 <code>refs:</code> + 查 <code>mtime</code>”</strong>：</li>
+<li><strong>粒度错配</strong>：你的 1 个 topic 文件混装 5–7 条不同领域条目（如 <code>antigravity-platform.md</code> 同时含 <code>agy-capsule</code>、Hook、Orchestrator），绑在 topic 头部极易因修改同文件另一条记忆或无关配置导致漏报/误报；若下沉到 Entry 级，则会改动 <code>MemoryEntry</code> Schema 并触碰 <code>CONTEXT_dream_skill.md</code> 的 <code>assert_entry_roundtrip</code> 与历史 CAS <code>revert</code> 兼容红线。</li>
+<li><strong>纯 <code>mtime</code> 噪音大</strong>：<code>.gemini/config/</code> 非单一 Git 仓，重存/格式微调都会刷 <code>mtime</code>，不如内容哈希稳定。</li>
+<li><strong>真实痛点落点不在 Dream</strong>：Dream 铁律本就只存“跨项目根因与瘦指针”（不存易变参数）；你历史上真正遇到过的微滞后（如改了 <code>deepseek-subagent.md</code> 但 <code>delegate_to_deepseek.json</code> 描述未同步），是<strong>规则 ↔ MCP Schema / 配套锁文件之间的跨文件契约漂移</strong>。</li>
+<li><strong>可沉淀的思路进阶</strong>：当前 0 改动；后续若在 <code>session-diagnose</code> 或 11/30 巡检体系里补一条轻量静检，可以把这条思路用在<strong>跨文件契约对齐</strong>（如声明 <code>规则文件 ↔ MCP schema json</code> 的 hash/mtime 联动检查），零侵入 Dream 且直击真痛点。</li>
+</ul>
+<h4>3. Auto Ontology 的“事实表 vs 概念页”物理分离 → <strong>纯心法收藏，当前 0 改动</strong></h4>
+<ul>
+<li>你已明确短期不建百篇级论文库，按反盲目加轮子原则<strong>直接挂起、不提前建表</strong>。</li>
+<li>但它提炼出的设计心法很值钱，记在脑子里零成本：以后光学课题一旦出现“≥15 篇文献指标横评”或“多批次 Zemax/COMSOL 参数扫描汇总”，<strong>别让大模型在长 Markdown 表格里肉眼排序算极值</strong>——拆成「纯 Markdown 叙事页」+「带强制 <code>unit</code> 与 <code>source_ref</code> 列的 CSV/SQLite」+ 本地 Python 校验计算脚本，比装任何知识库 MCP 都稳。</li>
+</ul>
+<hr>
+<h3>下一步建议</h3>
+<ul>
+<li><strong>补贴批次 1 回复</strong>：直接把外部 Gemini 对批次 1（Awesome Harness / OrchestKit / Copybook / OpenCode Swarm）的回复贴上来，我同样帮你逐条对照本地规则/Skill 源码核验真伪。</li>
+<li><strong>应对“Gemini 临时对话抓不了网页 / 长 README 截断”</strong>：如果批次 1 里 Gemini 没抓全（特别是 334 KB 的 <code>awesome-harness-engineering</code> 或 <code>copybook.page</code>），告诉我一声，我可以在本机 2 秒用 Python 把目标章节抽成 1 个精简 <code>.md</code> 放进 <code>scratch/</code>，你直接拖附件喂给 Gemini 正式对话，既不烧 Antigravity 额度又不漏原文。</li>
 </ul>
 </div></article>
 
