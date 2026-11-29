@@ -427,7 +427,7 @@
     }
   </style>
 </head>
-<body data-conv-id="086af981-0bde-4dd2-b220-e50a527c82e5" data-base-prefix="./" data-turn-count="21" data-update-time="2026-11-29 17:24" data-meta-ver="e7963a1e" data-is-index="0">
+<body data-conv-id="086af981-0bde-4dd2-b220-e50a527c82e5" data-base-prefix="./" data-turn-count="23" data-update-time="2026-11-29 17:26" data-meta-ver="e7963a1e" data-is-index="0">
   <aside id="sidebar">
     <div class="sidebar-header">
       <h2><a class="home-link" href="../index.html">Antigravity 对话分享</a></h2>
@@ -451,7 +451,7 @@
     <header class="main-header">
       <div style="min-width:0;">
         <h1 title="Cloudflare Google Login Operation Guide">Cloudflare Google Login Operation Guide</h1>
-        <div class="sub-meta"><span class="header-project-badge" title="【资源雷达成品整合包】FreebieRadar-1.0.0-win-x64">【资源雷达成品整合包】FreebieRadar-1.0.0-win-x64</span><span>会话 ID: 086af981-0bde-4dd2-b220-e50a527c82e5 | 轮次: 21 | 更新于: 2026-11-29 17:24</span></div>
+        <div class="sub-meta"><span class="header-project-badge" title="【资源雷达成品整合包】FreebieRadar-1.0.0-win-x64">【资源雷达成品整合包】FreebieRadar-1.0.0-win-x64</span><span>会话 ID: 086af981-0bde-4dd2-b220-e50a527c82e5 | 轮次: 23 | 更新于: 2026-11-29 17:26</span></div>
       </div>
       <div class="header-actions">
         <a class="btn" id="downloadMdBtn" href="./086af981-0bde-4dd2-b220-e50a527c82e5.md" download="Cloudflare_Google_Login_Oper-086af981.md" onclick="return downloadMarkdown(event, './086af981-0bde-4dd2-b220-e50a527c82e5.md', 'Cloudflare_Google_Login_Oper-086af981.md')">⬇️ 下载 Markdown (.md)</a>
@@ -622,6 +622,56 @@
 <article class="turn assistant" data-role="assistant"><div class="role-tag">Antigravity Assistant</div><div class="bubble"><p>GPT-6.2-Astra Ultra（Codex 红队）已交卷，挖出 3 条极高价值的底层安全/隔离硬伤（最关键 1 条：<strong><code>export-static.ts</code> 把 3 个免费模型 Key 明文写进了 <code>data/ci-radar.db</code>，随后整库进入了 GitHub Actions 缓存</strong>；另含静态 JS 仍打包进了 <code>i18n</code> 后台词典与 <code>/api/push</code> 死代码、以及分类过滤应从黑名单改为白名单）。我先快速实盘核验 GPT 指出的产物细节并查看 Browser 实机巡检是否已回报。</p>
 </div></article>
 <article class="turn assistant" data-role="assistant"><div class="role-tag">Antigravity Assistant</div><div class="bubble"><p>实盘复核完成，GPT 挖出的关键问题（<code>index-bd0Eo5vG.js</code> 含 <code>/api/push</code>/<code>Telegram</code>/<code>yangllllc/ai-radar</code> 等残余代码与词典、<code>dist-static/index.html</code> 含「单机/国内外时政」、线上快照存在 4 条未来时间戳条目、以及 <code>export-static.ts</code> 把免费模型 Key 写入了被缓存的 SQLite）全部 100% 证实。Browser 实机巡检仍在最后一步，等待其回传（最多 60 秒）后一并交付三方去重分级总表。</p>
+</div></article>
+<article class="turn assistant" data-role="assistant"><div class="role-tag">Antigravity Assistant</div><div class="bubble"><p>三路挑刺（<strong>Claude Opus 5.5 + GPT-6.2-Astra Ultra + Browser 实机巡检</strong>）已全部回传，收获极大且互补性极强。我先用 1 步源码对照把 Browser 报出的高危交互缺陷逐条做真伪核验（去伪存真），马上输出最终分级总表。</p>
+</div></article>
+<article class="turn assistant" data-role="assistant"><div class="role-tag">Antigravity Assistant</div><div class="bubble"><p>这一轮 <strong>Gemini（主审 + Browser 实机巡检 <code>https://ai-radar-daily.pages.dev</code>）+ Claude Opus 5.5（High）+ GPT-6.2-Astra Ultra（Codex CLI）</strong> 的三方错位挑刺<strong>非常值</strong>——三方几乎没有空话重复，各自抓出了完全不同层的真实硬伤（包括 <strong>1 个必须立刻修的 P0 凭据入缓存隐患</strong>）。</p>
+<p>以下是经我对照源码与线上实盘逐条<strong>交叉核验、去伪存真</strong>后的分级总表（暂未改动任何代码，等你拍板后一次性修完再发朋友）。</p>
+<hr>
+<h3>一、主审交叉裁决：剔除 2 条实机误判</h3>
+<ul>
+<li><strong>纠偏 1</strong>：Browser 巡检误以为抽屉里的「标已读」也会隐藏条目、且「最近浏览」刷新后会丢失。经核查 <code>ItemView.tsx</code> 与 <code>session.ts</code>，<code>标已读</code> 与 <code>localStorage</code> 历史持久化逻辑均正常；真正根因是抽屉底部的 <strong>「关闭」按钮实际执行的是 <code>status: &quot;ignored&quot;</code>（永久忽略）</strong>，把条目塞进 <code>guest.hidden</code> 后连带在「我的收藏」和「最近浏览」里一起藏掉了。</li>
+<li><strong>纠偏 2</strong>：Browser 报移动端筛选区「快捷视图与数据源」下方空白。经核查 <code>App.tsx</code>，它是一个默认折叠的原生 <code>&lt;details&gt;</code> 元素，只是缺少明显展开箭头提示，导致初次使用极易误判为纯文本。</li>
+</ul>
+<hr>
+<h3>二、三方去重分级问题总表（全部经源码/实盘证实）</h3>
+<h4>P0：阻断级（发给朋友前<strong>必须先修</strong>，4 项）</h4>
+<p>| # | 发现方 | 位置 | 实测问题与失效链路 | 最小改法 |</p>
+<p>| :---: | :--- | :--- | :--- | :--- |</p>
+<p>| <strong>P0-1</strong> | <strong>GPT 独抓</strong> | <code>export-static.ts</code>、<code>static-pages.yml</code> | <strong>凭据入缓存</strong>：CI 调用 <code>saveAiSettings()</code> 把 3 个免费模型 Key 明文写进 <code>data/ci-radar.db</code>，随后 <code>actions/cache</code> 把整库连 Key 上传进了 GitHub Actions 缓存（虽属私有库外人拉不到，但严重违背 Secrets 隔离边界，将来公开仓库或加协作者必漏）。 | CI 导出前删除 <code>settings</code> 中 <code>ai</code> 行（或密钥仅驻内存不落库）+ <code>PRAGMA wal_checkpoint(TRUNCATE)</code> 仅缓存主库；并立即用 GitHub API 清掉已生成的 2 份旧缓存。 |</p>
+<p>| <strong>P0-2</strong> | <strong>GPT + Opus + Browser 共抓</strong> | <code>index.html</code>、<code>App.tsx</code>、<code>i18n.ts</code>、<code>static-export.ts</code> | <strong>静态隔离缺口与私库死链</strong>（实盘 grep 证实）：① <code>dist-static/index.html</code> 仍写「单机…国内外时政」且缺微信/QQ 分享卡片 <code>og:*</code> 标签；② 线上 <code>index-bd0Eo5vG.js</code> 仍打包进了 <code>/api/push</code>、<code>Telegram</code>、后台 <code>i18n</code> 词典及<strong>私有仓库 GitHub 图标链接 <code>yangllllc/ai-radar</code>（朋友点开必 404）</strong>；③ 主区 <code>分类</code> 下拉仍显示「国内外时政 0」；④ <code>static-export.ts</code> 用黑名单 <code>NOT IN</code> 放行 <code>category IS NULL</code>，且 <code>pipeline-metrics.json</code> 暴露 <code>politics</code> key 及原始报错串（可能带 URL/代理信息）。 | ① Vite 构建静态版动态重写 <code>index.html</code> 文案并补 OG 标签；② 静态模式隐藏 <code>githubNode</code>、分类下拉按 <code>PRIMARY_CHANNELS</code> 过滤、静态构建剔除后台 i18n 词典与管理回调；③ 导出器改<strong>公开板块白名单</strong>，隐藏 <code>excludedCategories</code> 列表并仅输出错误类型码；④ 扩充 CI 安全扫描覆盖 <code>index.html</code> 与全部 JS。 |</p>
+<p>| <strong>P0-3</strong> | <strong>Opus + Browser 联动实证</strong> | <code>App.tsx</code>、<code>repo-static.ts</code> | <strong>一次刷新后永久击穿缓存（国内裸连致命）</strong>：点过一次刷新/屏蔽后 <code>nonce</code> 永久 <code>&gt; 0</code>，此后<strong>每次切频道或输搜索词</strong>都会传 <code>noCache: true</code> 触发 <code>loadLite(force=true)</code>，清空 <code>details.json</code> 缓存并反复重下 150 KB <code>digest-lite.json</code>；Browser 实测点刷新瞬间出现 3 次并发请求中断（<code>status: 0</code>）。 | 用 <code>lastNonceRef</code> 仅在真正由 <code>reload()</code> 触发的那一次传 <code>noCache: true</code>，并在 <code>loadLite(force)</code> 合并并发中的飞行请求（in-flight dedup）。 |</p>
+<p>| <strong>P0-4</strong> | <strong>Browser 实机独抓</strong> | <code>ItemView.tsx</code>、<code>session.ts</code>、<code>App.tsx</code> | <strong>新手必踩的交互陷阱</strong>：① 抽屉底部大按钮叫「关闭」，朋友点它以为是关抽屉，实际却把刚看/刚收藏的条目<strong>永久忽略</strong>，导致「我的收藏」列表变空但计数仍显示已收藏；② 进入「我的收藏 / 最近浏览 / 已忽略」后，点左侧导航栏「情报流」回不去主列表。 | ① 底部按钮改名为「不感兴趣 / 隐藏」（弱化视觉），并在 <code>starred</code> 视图里不再隐藏已收藏条目；② 左侧点「情报流」若当前在次级视图，自动重置 <code>preset=&quot;all&quot;</code>。 |</p>
+<hr>
+<h4>P1：强烈建议发前一起修（直接影响体验与长期稳定，6 项）</h4>
+<p>| # | 发现方 | 位置 | 实测问题 | 最小改法 |</p>
+<p>| :---: | :--- | :--- | :--- | :--- |</p>
+<p>| <strong>P1-1</strong> | <strong>Browser + Opus</strong> | <code>HotPanel.tsx</code>、<code>App.tsx</code> | <strong>热词趋势页穿帮</strong>：仍残留上游羊毛站文案「福利/好价」「最值得抢」「仅白嫖福利与特价好价」及内部库字段 <code>status=active</code>；静态模式点「3 天 / 7 天」实际返回仍是 24h 数据却改标成「7 天」；点分类分布里的「AI 学习与光学」未映射到 <code>learning</code> 频道。 | 替换全部羊毛站文案并去掉内部字段；静态模式隐藏无效时间/范围切换（或直接按 <code>digest-lite.json</code> 真实重算）；<code>validCatPresets</code> 补上 <code>learning</code>。 |</p>
+<p>| <strong>P1-2</strong> | <strong>Opus 独抓</strong> | <code>App.tsx</code>、<code>App.tsx</code> | <strong>抽屉连环状态 Bug</strong>：① 抽屉里点「屏蔽」先调 <code>closeDetail()</code> 触发异步 <code>history.back()</code>，紧接着弹 <code>QuickBlockModal</code>，下一帧 <code>popstate</code> 触发 <code>closeOverlays()</code> 把屏蔽弹窗秒杀；② 开「仅看未读」时 4 秒自动标已读会把当前项移出列表，<code>currentIndex</code> 变 <code>-1</code>，键盘 <code>↓</code> 和「已读并下一条」失灵。 | <code>closeDetail()</code> 加 <code>ignoreNextPopRef</code> 跳过此次程序回退；未读列表过滤改按会话冻结已读集，保留稳定索引引用。 |</p>
+<p>| <strong>P1-3</strong> | <strong>GPT + Browser</strong> | <code>DigestPanel.tsx</code>、<code>static-export.ts</code> | <strong>时区差 8 小时 + 未来时间霸榜</strong>（实盘证实线上有 4 条 InfoQ 未来时间条目）：<code>今日精选</code> 直接截取 UTC ISO 字符串显示 <code>09:07</code>，与顶栏东八区 <code>17:07</code> 差 8 小时；InfoQ 4 条未来时间戳条目在列表显示「2 小时后开始」并长期吃满 24h 新鲜加权；且带双重编码参数 <code>?amp%3Butm_medium=article</code>。 | 统一用 <code>Asia/Shanghai</code> 格式化显示与日界归桶；导出排序将超过 <code>now</code> 的发布时间钳位到 <code>first_seen_at</code> / <code>now</code>；解码残留 <code>&amp;amp;</code> URL 参数。 |</p>
+<p>| <strong>P1-4</strong> | <strong>GPT 独抓</strong> | <code>static-pages.yml</code>、<code>repo-static.ts</code>、<code>build-static-web.mjs</code> | <strong>CI 缓存维护与跨版本一致性</strong>：CI 长期跑批未调 <code>runCleanup()</code> 清理旧行、缓存 key 缺 <code>run_attempt</code> 重跑无法更新、保留的 <code>AI_API_KEY</code> 回退存在误配收费槽风险；跨 3 小时部署切换瞬间 <code>details.json</code> 版本错配重试仍会接受错版；<code>_headers</code> 缺 <code>/</code> 与 <code>/index.html</code> 显式重验证。 | CI 末尾调用清理 + <code>wal_checkpoint</code>；key 改为 <code>ci-radar-db-${{ github.run_id }}-${{ github.run_attempt }}</code>；禁 <code>AI_API_KEY</code> 兜底；版本错配时自动重拉 <code>digest-lite.json</code>；<code>_headers</code> 显式补 <code>/</code> 与 <code>/index.html</code>。 |</p>
+<p>| <strong>P1-5</strong> | <strong>Opus + GPT</strong> | <code>ItemView.tsx</code> | <strong>国内裸连外站图阻塞</strong>：线上详情含 <code>lh3.googleusercontent.com</code> / <code>storage.googleapis.com</code> 封面，国内裸连会卡出 16:9 空白灰框直到 TCP 超时。 | 图片加 <code>3.5s</code> 加载超时自动隐藏（或在静态导出时剔除已知大陆不可达图床，无图条目保持干净纯文字布局）。 |</p>
+<p>| <strong>P1-6</strong> | <strong>Opus + Browser</strong> | <code>App.tsx</code>、<code>App.tsx</code>、<code>DigestPanel.tsx</code> | <strong>静态模式细节穿帮</strong>：点刷新后顶栏快照时间与「今日必看」不更新；「最近浏览」仍写「电脑手机共享」；<code>DigestPanel</code> 空态仍写「点右上角立即生成…6 大板块…国内外时政」；访问 <code>#rules</code>/<code>#ops</code>/<code>?preset=politics</code>/<code>?login_ok=1</code> 会渲染空壳或弹无关 Cookie 提示。 | <code>refreshAll</code> 同步刷 <code>snapshotMeta</code> 与 <code>pipelineMetrics</code>；补齐静态专属文案；静态模式初始化强制将 <code>tab</code> 钳制在 <code>feed/digest/hot</code>、<code>preset</code> 钳制在公开频道并跳过 <code>login_ok</code> 逻辑。 |</p>
+<hr>
+<h4>P2：锦上添花（可顺手一起修，每项几行代码）</h4>
+<ul>
+<li><strong>UI/交互打磨（Browser 实机）</strong>：桌面抽屉底部主按钮不再挤压成 <code>查... ↗</code>；移动端 <code>&lt;details&gt;</code>「快捷视图与数据源」加明显展开箭头；抽屉右上角 <code>&#215;</code> 扩大触控区并补 <code>aria-label</code>；<code>最低评分</code> 下拉修正为 <code>≥70 / ≥75 / ≥80 / ≥85</code> 升序；<code>管线健康度</code> 弹窗和「更多操作」菜单补 <code>Esc</code> 关闭；修正「我的收藏」空态文案（列表行无星标，需点进抽屉收藏）。</li>
+<li><strong>数据净化（GPT + Browser）</strong>：导出链接强制仅允许 <code>http://</code> / <code>https://</code>；<code>static-export.ts:606</code> 判断外文已译要求必须有 <code>titleZh</code>；适当把 <code>CI_AI_PRETRANSLATE_LIMIT</code> 从 <code>45</code> 提到 <code>65</code>，1–2 轮内清光剩余 68 条外文未译积压；后续可顺手加几条社区防噪词挡掉「领 3 个月会员/白嫖攻略」类贴子。</li>
+</ul>
+<hr>
+<h3>三、关于「国内裸连」的实操结论</h3>
+<ul>
+<li><strong>站内零外链阻塞</strong>：实测线上页面<strong>无 Google Fonts、无海外 JS CDN</strong>，唯一会拖慢国内裸连的是上面提到的 2 个 Google 图床封面（修完 P1-5 即可消除）以及 <code>nonce</code> 反复重拉快照（修完 P0-3 即可消除）。</li>
+<li><strong>域名本身风险（未在大陆三网实测，属行业已知约束）</strong>：<code>*.pages.dev</code> 在国内三大运营商部分地区偶发 DNS 干扰或偏慢。</li>
+<li><strong>当下内测</strong>：先免费用 <code>pages.dev</code>，发链接时附一句「国内直连偶尔慢，打不开挂一下梯子」最省事；</li>
+<li><strong>若朋友普遍反馈裸连卡顿</strong>：后续只需配一个十几元/年的普通域名托管到 Cloudflare，通过刚装好的 Cloudflare 插件 1 分钟绑 Custom Domain，代码一行不用改。</li>
+</ul>
+<hr>
+<h3>下一步请你拍板</h3>
+<ul>
+<li><strong>要不要我现在一口气把全部 <code>P0 + P1</code>（外加 P2 那些几行就能修好的 UI 细节）全修掉，同时清理 GitHub Actions 里那 2 份含明文 Key 的旧缓存、跑通 51+ 项回归测试并重新推送上线复测？</strong></li>
+<li><strong>关于前缀提醒</strong>：如你所说现在先不急改前缀（继续沿用 <code>ai-radar-daily.pages.dev</code>），等修完准备正式发给朋友前，我会再专门提醒你确认是否要换最终项目名。</li>
+</ul>
 </div></article>
 
     </section>
