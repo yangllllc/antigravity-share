@@ -1,0 +1,624 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex">
+  <title>Making Website Accessible Remotely - Antigravity Share</title>
+  <style>
+    :root {
+      --bg-main: #131314;
+      --bg-sidebar: #1e1f20;
+      --bg-active: #2b2c2f;
+      --bg-bubble-user: #2b2c2f;
+      --bg-bubble-ai: #1e1f20;
+      --text-main: #e3e3e3;
+      --text-sub: #c4c7c5;
+      --accent: #a8c7fa;
+      --border: #3c4043;
+      --code-bg: #0d0e11;
+      --badge-green: #34d399;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Microsoft YaHei", sans-serif;
+      background-color: var(--bg-main);
+      color: var(--text-main);
+      display: flex;
+      min-height: 100vh;
+    }
+    #sidebar {
+      width: 320px;
+      background: var(--bg-sidebar);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      flex-shrink: 0;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+    }
+    .sidebar-header {
+      padding: 16px 14px 12px;
+      border-bottom: 1px solid var(--border);
+    }
+    .sidebar-header h2 {
+      font-size: 16px;
+      color: var(--accent);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .sidebar-header a.home-link {
+      text-decoration: none;
+      color: inherit;
+    }
+    .sync-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      color: var(--badge-green);
+      background: rgba(52, 211, 153, 0.1);
+      padding: 3px 8px;
+      border-radius: 12px;
+      margin-top: 8px;
+    }
+    .sidebar-tools {
+      margin-top: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .sidebar-search {
+      width: 100%;
+      background: var(--bg-main);
+      color: var(--text-main);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 12.5px;
+      outline: none;
+    }
+    .sidebar-search:focus {
+      border-color: var(--accent);
+    }
+    .sidebar-search::placeholder {
+      color: #8e918f;
+    }
+    .view-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .view-tabs {
+      display: inline-flex;
+      background: var(--bg-main);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 2px;
+      gap: 2px;
+    }
+    .view-tab {
+      background: transparent;
+      color: var(--text-sub);
+      border: none;
+      border-radius: 6px;
+      padding: 4px 10px;
+      font-size: 11.5px;
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s;
+    }
+    .view-tab:hover {
+      color: #fff;
+    }
+    .view-tab.active {
+      background: var(--bg-active);
+      color: var(--accent);
+      font-weight: 600;
+    }
+    .mini-btn {
+      background: transparent;
+      color: var(--text-sub);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 4px 8px;
+      font-size: 11px;
+      cursor: pointer;
+    }
+    .mini-btn:hover {
+      background: rgba(255, 255, 255, 0.06);
+      color: #fff;
+    }
+    .conv-list {
+      flex: 1;
+      overflow-y: auto;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .group-section {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      margin-bottom: 4px;
+    }
+    .group-header {
+      width: 100%;
+      background: transparent;
+      border: none;
+      color: var(--text-sub);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 8px;
+      border-radius: 7px;
+      cursor: pointer;
+      text-align: left;
+      font-size: 12px;
+      font-weight: 600;
+      transition: background 0.15s, color 0.15s;
+    }
+    .group-header:hover {
+      background: rgba(255, 255, 255, 0.06);
+      color: #fff;
+    }
+    .group-chevron {
+      display: inline-block;
+      width: 12px;
+      font-size: 10px;
+      text-align: center;
+      transition: transform 0.15s;
+      flex-shrink: 0;
+    }
+    .group-section.collapsed .group-chevron {
+      transform: rotate(-90deg);
+    }
+    .group-icon {
+      font-size: 12px;
+      flex-shrink: 0;
+    }
+    .group-name {
+      flex: 1;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      color: var(--text-main);
+    }
+    .group-count {
+      font-size: 10.5px;
+      font-weight: 500;
+      color: var(--text-sub);
+      background: rgba(255, 255, 255, 0.08);
+      padding: 1px 6px;
+      border-radius: 10px;
+      flex-shrink: 0;
+    }
+    .group-items {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      padding-left: 8px;
+      margin-left: 9px;
+      border-left: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .group-section.collapsed .group-items {
+      display: none;
+    }
+    .conv-item {
+      display: block;
+      text-decoration: none;
+      padding: 8px 10px;
+      border-radius: 8px;
+      transition: background 0.15s;
+      border: 1px solid transparent;
+      color: inherit;
+    }
+    .conv-item:hover {
+      background: rgba(255, 255, 255, 0.06);
+    }
+    .conv-item.active {
+      background: var(--bg-active);
+      border-color: var(--border);
+    }
+    .conv-title {
+      font-size: 13px;
+      font-weight: 500;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      color: #fff;
+    }
+    .conv-meta {
+      font-size: 11px;
+      color: var(--text-sub);
+      margin-top: 3px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+    }
+    .conv-meta-left {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      min-width: 0;
+      overflow: hidden;
+    }
+    .proj-pill {
+      font-size: 10px;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: rgba(168, 199, 250, 0.13);
+      color: var(--accent);
+      max-width: 115px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .empty-hint {
+      padding: 20px 12px;
+      text-align: center;
+      color: var(--text-sub);
+      font-size: 12.5px;
+    }
+    #main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+    .main-header {
+      padding: 16px 28px;
+      border-bottom: 1px solid var(--border);
+      background: var(--bg-sidebar);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+    .main-header h1 {
+      font-size: 17px;
+      color: #fff;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .sub-meta {
+      font-size: 12px;
+      color: var(--text-sub);
+      margin-top: 4px;
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .header-project-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 11px;
+      color: var(--accent);
+      background: rgba(168, 199, 250, 0.14);
+      border: 1px solid rgba(168, 199, 250, 0.25);
+      padding: 1px 8px;
+      border-radius: 999px;
+      max-width: 240px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .header-actions {
+      display: flex;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+    .btn {
+      background: var(--bg-active);
+      color: var(--accent);
+      border: 1px solid var(--border);
+      padding: 7px 14px;
+      border-radius: 8px;
+      font-size: 13px;
+      cursor: pointer;
+      text-decoration: none;
+    }
+    .btn:hover { background: #3c4043; }
+    .chat-canvas {
+      max-width: 900px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 28px 24px 60px;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+    .turn {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .turn.user { align-items: flex-end; }
+    .turn.assistant { align-items: flex-start; }
+    .role-tag {
+      font-size: 12px;
+      color: var(--text-sub);
+      font-weight: 600;
+      padding: 0 4px;
+    }
+    .bubble {
+      max-width: 88%;
+      padding: 16px 20px;
+      border-radius: 18px;
+      line-height: 1.7;
+      font-size: 15px;
+      word-break: break-word;
+    }
+    .turn.user .bubble {
+      background: var(--bg-bubble-user);
+      color: #fff;
+      border-bottom-right-radius: 4px;
+      border: 1px solid var(--border);
+    }
+    .turn.assistant .bubble {
+      background: var(--bg-bubble-ai);
+      color: var(--text-main);
+      border-bottom-left-radius: 4px;
+      border: 1px solid var(--border);
+    }
+    .bubble p { margin: 0 0 10px 0; }
+    .bubble p:last-child { margin-bottom: 0; }
+    .bubble h1, .bubble h2, .bubble h3, .bubble h4 {
+      margin: 14px 0 8px;
+      color: var(--accent);
+      line-height: 1.4;
+    }
+    .bubble h1 { font-size: 19px; }
+    .bubble h2 { font-size: 17px; }
+    .bubble h3 { font-size: 15.5px; }
+    .bubble ul, .bubble ol { margin: 8px 0 10px 22px; }
+    .bubble li { margin: 4px 0; }
+    .bubble blockquote {
+      border-left: 3px solid var(--accent);
+      padding-left: 12px;
+      margin: 8px 0;
+      color: var(--text-sub);
+    }
+    .bubble code {
+      background: var(--code-bg);
+      padding: 2px 6px;
+      border-radius: 5px;
+      font-family: Consolas, Monaco, monospace;
+      font-size: 13.5px;
+    }
+    .bubble pre {
+      background: var(--code-bg);
+      padding: 14px;
+      border-radius: 8px;
+      overflow-x: auto;
+      margin: 10px 0;
+      border: 1px solid #2b2d31;
+    }
+    .bubble pre code {
+      background: transparent;
+      padding: 0;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+    .bubble a { color: var(--accent); }
+    .bubble hr {
+      border: 0;
+      border-top: 1px solid var(--border);
+      margin: 14px 0;
+    }
+    @media (max-width: 820px) {
+      body { flex-direction: column; }
+      #sidebar { width: 100%; height: auto; position: static; max-height: 360px; }
+      .main-header { flex-wrap: wrap; padding: 14px 16px; }
+      .header-actions { flex-wrap: wrap; }
+      .bubble { max-width: 96%; }
+    }
+  </style>
+</head>
+<body data-conv-id="899cc06d-cfde-4beb-8ac0-3ace7b7df273" data-base-prefix="./" data-turn-count="2" data-update-time="2026-11-29 13:01" data-meta-ver="d00b8219" data-is-index="0">
+  <aside id="sidebar">
+    <div class="sidebar-header">
+      <h2><a class="home-link" href="../index.html">Antigravity 对话分享</a></h2>
+      <div class="sync-badge" id="syncBadge">自动同步加载中...</div>
+      <div class="sidebar-tools">
+        <input type="search" id="convSearch" class="sidebar-search" placeholder="搜索对话标题或项目..." aria-label="搜索对话标题或项目" autocomplete="off">
+        <div class="view-bar">
+          <div class="view-tabs" role="tablist" aria-label="分类视图">
+            <button type="button" class="view-tab active" id="viewProjectBtn" data-view="project">按项目</button>
+            <button type="button" class="view-tab" id="viewTimeBtn" data-view="time">按时间</button>
+          </div>
+          <button type="button" class="mini-btn" id="toggleAllBtn" title="展开或折叠全部项目分组">全部折叠</button>
+        </div>
+      </div>
+    </div>
+    <nav class="conv-list" id="convList" aria-label="Conversations">
+      <noscript><div style="padding:12px;color:#c4c7c5;font-size:12px;">请启用 JavaScript 查看全部历史对话列表，或直接访问对应对话链接。</div></noscript>
+    </nav>
+  </aside>
+  <main id="main">
+    <header class="main-header">
+      <div style="min-width:0;">
+        <h1 title="Making Website Accessible Remotely">Making Website Accessible Remotely</h1>
+        <div class="sub-meta"><span class="header-project-badge" title="【资源雷达成品整合包】FreebieRadar-1.0.0-win-x64">【资源雷达成品整合包】FreebieRadar-1.0.0-win-x64</span><span>会话 ID: 899cc06d-cfde-4beb-8ac0-3ace7b7df273 | 轮次: 2 | 更新于: 2026-11-29 13:01</span></div>
+      </div>
+      <div class="header-actions">
+        <a class="btn" id="downloadMdBtn" href="./899cc06d-cfde-4beb-8ac0-3ace7b7df273.md" download="Making_Website_Accessible_Re-899cc06d.md" onclick="return downloadMarkdown(event, './899cc06d-cfde-4beb-8ac0-3ace7b7df273.md', 'Making_Website_Accessible_Re-899cc06d.md')">⬇️ 下载 Markdown (.md)</a>
+        <button class="btn" id="copyBtn" type="button" onclick="copyCanonicalUrl('./899cc06d-cfde-4beb-8ac0-3ace7b7df273.html', 'copyBtn', '已复制直链')">复制对话直链</button>
+      </div>
+    </header>
+    <section class="chat-canvas" aria-label="Conversation Content">
+      <article class="turn user" data-role="user"><div class="role-tag">User</div><div class="bubble"><p>先读取 @C:\Users\&lt;USER&gt;\Desktop\ai-radar\CONTEXT_ai_radar.md 获取全部约束与断点，勿复述历史。</p>
+<ul>
+<li>先一口气完成只读核盘（核对“当前断点”与待测项，勿中途请示）；发现未说明的磁盘差异先汇报停手。</li>
+<li>严守【铁律】、禁碰【排雷墓碑】；若本消息附有新需求或最新实况则优先执行，否则按【默认下一步】推进。</li>
+<li>涉及不可逆删改或修改共享规则/脚本前先确认（只读评估与方案讨论直接推进）；完工按【外部验证判据】或新需求标准自检。我发现了一个新问题，就是这个网站只有在我链接校园网的情况下才能运行，但是这就限制了我的范围，我希望他能够让我出门的时候也能观看，或者说分享给我的朋友一起观看这样。然后是我的朋友推荐我说可以上传给github，进行数字资产积累，这样也能在以后的简历上介绍一下，如果这个能够出彩的话</li>
+</ul>
+</div></article>
+<article class="turn assistant" data-role="assistant"><div class="role-tag">Antigravity Assistant</div><div class="bubble"><p>已完成只读核盘（未改任何文件、未动 <code>release/data/</code>），先汇报核盘实况，再针对你的两个新诉求给出拆解与可行路线。</p>
+<hr>
+<h3>一、只读核盘结果（全项实测）</h3>
+<ul>
+<li><strong>磁盘与断点对齐</strong>：与 <code>CONTEXT_ai_radar.md</code> 一致，无未说明的磁盘差异——<code>HEAD</code> 为 <code>d7e8634</code>，48 个已修改文件未提交，<code>release/AIRadar.exe</code> 为 <code>86.45 MB</code>（<code>90,654,208 B</code>），<code>git ls-files release data .env</code> 均为空。</li>
+<li><strong>运行态实况</strong>：<code>AIRadar.exe</code>（PID <code>15292</code>）正监听 <code>0.0.0.0:8788</code>（<code>mobile_access.enabled = true</code>），库内共 <code>2461</code> 条（近 24h 新增 <code>463</code> 条、收藏 <code>5</code> 条）。</li>
+<li><strong>核盘顺手抓出 2 个实测异常</strong>：</li>
+<li><strong>1/36 启用源当前失败</strong>：<code>github-deepseek-releases</code> 报 <code>HTTP 403</code>（未配 <code>GITHUB_TOKEN</code> 触发 GitHub 匿名 API 限流），其余 35 源正常。</li>
+<li><strong>手机同步地址误标 Bug</strong>：<code>mobile-access.ts</code> 仅凭 <code>100.64.0.0/10</code> 网段就判定为 Tailscale，导致把本机校园网 CGNAT <code>WLAN</code>（<code>100.73.189.227</code>）<strong>误标成了“外出远程 &#183; Tailscale”</strong>，把代理虚拟网卡 <code>tun0</code>（<code>172.19.0.1</code>）误标成了“局域网 Wi-Fi”（本机实测未装 <code>tailscale</code> / <code>cloudflared</code> / <code>gh</code>）。</li>
+</ul>
+<hr>
+<h3>二、核心矛盾拆解：为什么现在“离了校园网就看不了”？</h3>
+<p>先把两个容易混为一谈的层面拆开：</p>
+<ul>
+<li><strong>访问层（你遇到的真正瓶颈 &#183; 实测）</strong>：网站目前是跑在你这台 Windows 笔记本上的本地进程，手机连的是校园网内网 CGNAT 地址 <code>http://100.73.189.227:8788</code>。一旦你出门切 4G/5G，或者朋友在别的网络，<strong>公网根本路由不到你这台笔记本</strong>；而且笔记本合盖休眠/关机后服务也会停。</li>
+<li><strong>AI 后端层（消除误区 &#183; 源码实测）</strong>：电脑本身离校后<strong>并不会挂</strong>。<code>tongji-transport.ts</code> 与 <code>ai-router.ts</code> 仅把同济内网 VIP 作为校内优先免费加速层（只跑 <code>review</code> 与时政 L2），离校建连失败 ≤5s 即进 8 分钟冷却并<strong>自动回退</strong>公网 Tier 1 免费模型池；外文预译与去重本来就 0 同济消耗。</li>
+</ul>
+<p>同时有个<strong>必须先点破的前提冲突</strong>：当前架构按【铁律】是<strong>单机共享库免登录工作台</strong>——如果直接把本机服务穿透到公网分享给朋友，会出现两个硬伤：</p>
+<ul>
+<li><strong>状态互相污染</strong>：朋友点已读、收藏、屏蔽会直接改你的 <code>radar.db</code>；</li>
+<li><strong>越权改配置风险</strong>：现有 6 位 PIN 守卫放行后，AI 渠道设置、代理、源管理等接口未与访客隔离，朋友可能误改配置或刷完你的免费额度。</li>
+</ul>
+<hr>
+<h3>三、出门观看 + 分享朋友：三条路线对比（先收敛再动手）</h3>
+<p>| 路线 | 做法 | 成本 | 电脑关机能看？ | 适合朋友看？ | 致命代价与边界 |</p>
+<p>| :--- | :--- | :--- | :---: | :---: | :--- |</p>
+<p>| <strong>A. 静态只读情报站（推荐主力）</strong> | 保留本机 <code>AIRadar.exe</code> 做私有完整工作台；新增<strong>静态只读导出</strong> + <strong>GitHub Actions 定时抓取/免费池翻译</strong> → 自动发布到 <strong>GitHub Pages</strong>（前端复用现有 React UI + 浏览器 <code>localStorage</code> 本地收藏/已读） | <strong>\$0</strong>（公开仓库 Actions + Pages 免费） | <strong>能（7&#215;24）</strong> | <strong>最适合</strong>（发链接即看，绝对不污染你的库、零越权风险） | ① 与你电脑本地已读/收藏<strong>不双向同步</strong>；② 公开网页<strong>强烈建议默认排除「国内外时政」</strong>（规避新闻聚合合规风险，时政留本地看）；③ Actions 海外 IP 抓国内部分社区源（如 NodeLoc/LINUX DO）连通性【未验证，需先跑探针】，但 GitHub/AI 官方博客/光学源反而免代理且自带 <code>GITHUB_TOKEN</code> 不再 403。 |</p>
+<p>| <strong>B. 本机 + Tailscale（仅补自用同步）</strong> | 电脑和<strong>自己手机</strong>装免费 Tailscale 同账号组网 + 修复 <code>mobile-access.ts</code> 网卡判定 | <strong>\$0</strong> | <strong>不能</strong>（笔记本休眠/断网即失联） | <strong>不适合</strong>（朋友需装客户端且共享写权限） | 只解决“自己出门同步个人已读/收藏”，解决不了分享与笔记本合盖问题。 |</p>
+<p>| <strong>C. 云主机/免费 PaaS 跑完整动态版</strong> | 租轻量云服务器或 Render/Fly.io 跑完整后端 + 重做访客只读/管理员鉴权 | 免费层易休眠丢 SQLite；国内学生云约 &#165;50–100/年 | 能 | 改造完鉴权后可看 | <strong>突破零成本红线</strong>，要补写完整权限隔离与运维，且国内公网服务器展示时政/新闻有备案与合规红线；免费海外 PaaS 国内直连慢且冷启动体验差。 |</p>
+<p><strong>为什么优先推荐「路线 A（主力）」，必要时再叠加「路线 B（仅自己用）」？</strong></p>
+<p>路线 A 可以<strong>一鱼三吃</strong>：出门手机随时看 + 发链接给朋友无负担看 + 直接充当 <strong>GitHub 仓库的 7&#215;24 Live Demo</strong>（简历最加分的一环）。而路线 C 投入产出比最低，建议放弃。</p>
+<hr>
+<h3>四、上传 GitHub 做数字资产 &amp; 简历出彩：实测排雷清单</h3>
+<p>朋友的建议<strong>方向很对，但绝不能直接推送当前仓库</strong>。实测扫描出 6 处必须先处理的开源卫生与“去套壳化”问题：</p>
+<ul>
+<li><strong>Remote 与上游残留（实测）</strong>：<code>origin</code> 仍指向 <code>ZiChuanLan/freebie-radar.git</code>，<code>config.ts</code> 的 <code>appRepo</code> 和 <code>auth.ts</code> 的 <code>User-Agent</code> 仍是 <code>freebie-radar</code>。<strong>合规做法</strong>：新建你自己的独立仓库，保留原始 MIT <code>LICENSE</code>，并在 <code>README.md</code> 坦诚注明基于 <code>ZiChuanLan/freebie-radar</code> 深度重构及改动边界（反而显专业，避免面试官查历史质疑套壳）。</li>
+<li><strong>个人邮箱暴露（实测）</strong>：当前 9 条本地提交的作者邮箱均为明文 QQ 邮箱 <code>[REDACTED_EMAIL]</code>；开源前应切到 GitHub <code>noreply</code> 邮箱，并决定用“新库干净历史首提”还是“重写邮箱后推送”。</li>
+<li><strong>校内内网拓扑与内部工作流暴露（实测）</strong>：</li>
+<li><code>CONTEXT_ai_radar.md</code> 目前被 Git 追踪（含本机路径与个人额度明细），不应进公开主仓库；</li>
+<li><code>tongji-transport.ts</code> 硬编码了 <code>agi.tongji.edu.cn</code> 及内网 VIP <code>10.67.0.251/252</code>、公网 VIP <code>202.120.188.251</code>。<strong>建议脱敏重构</strong>为通用的「多物理网卡内网直连加速通道（Host/VIP 全部走环境变量注入）」——既保护学校内网信息，又在简历上多了一个通用网络工程亮点。</li>
+<li><strong>旧版游戏/羊毛死代码拉低观感（实测）</strong>：<code>src/server/collectors/</code> 下仍残存 <code>steam.ts</code>、<code>epic.ts</code>、<code>gog.ts</code>、<code>cheapshark.ts</code>、<code>gamerpower.ts</code>、<code>nga.ts</code>、<code>weibo.ts</code>、<code>bili.ts</code> 等原项目文件。面试官点开源码目录一眼看到这些会直接扣分，开源前应清理死代码（单独 commit 留回滚点）。</li>
+<li><strong>缺门面与可验证工程叙事（实测）</strong>：目前无 <code>README.md</code>。要让项目在简历上真正<strong>出彩</strong>，不能只写“做了一个 AI 资讯网站”，而应围绕你<strong>已经做实的 4 个硬核亮点</strong>来组织 <code>README</code>（配系统架构图 + 界面截图 + Live Demo 链接）：</li>
+<li><strong>零成本多免费 LLM 分层路由引擎</strong>：Tier 1 永久免费优先 / Tier 2 赠额熔断兜底、审校与翻译解耦、跨槽密钥脱敏、48 项自动化单测覆盖；</li>
+<li><strong>低噪情报管线</strong>：规则防噪 + AI 质量审查 + 语义去重聚类 + 30 日滑窗曝光降权与高分破冰；</li>
+<li><strong>安全与单文件分发工程</strong>：防 DNS 重绑定 + 6 位 PIN/HttpOnly Cookie 守卫、多网卡绕过代理直连引擎（通用脱敏版）、Node 22 SEA 单文件打包与优雅停服；</li>
+<li><strong>零成本 CI/CD 静态情报站（若选路线 A）</strong>：GitHub Actions 定时抓取→AI 审校翻译→GitHub Pages 自动发布，面试官一键点开即用。</li>
+<li><strong>好消息（实测安全）</strong>：代码中无明文 API Key，<code>release/</code>、<code>data/</code>、<code>.env</code> 均未入库。</li>
+</ul>
+<hr>
+<h3>五、需要你拍板的 2 个边界问题（确认后再动手改代码）</h3>
+<ul>
+<li><strong>访问路线与板块边界</strong>：是否采用 <strong>「路线 A（GitHub Actions + GitHub Pages 静态只读公开站，含 Live Demo）为主」</strong>（可选另补 Tailscale 供你自己外出同步）？且公网静态版是否同意<strong>只公开 AI 模型 / 工具与开源 / 学习与光学 / 硬核科技（默认剔除国内外时政）</strong>，时政继续保留在你本地私有工作台？</li>
+<li><strong>Git 仓库发布策略</strong>：传到你的新 GitHub 仓库时，你更倾向哪种方式？</li>
+<li><strong>方式 1（推荐，最干净安全）</strong>：在本地保留现有开发历史作备份分支，面向 GitHub 另建一个<strong>干净脱敏的公开分支/首提</strong>（改用 GitHub <code>noreply</code> 邮箱、移出 <code>CONTEXT_ai_radar.md</code>、将同济直连抽成通用环境变量通道、清理游戏死代码、补齐中英双语 <code>README</code> 与 MIT 致谢）；</li>
+<li><strong>方式 2</strong>：保留原有全部 commit 历史，仅用 <code>git filter-repo</code> 清洗邮箱与敏感文件后再推（改动不可逆，需先做完整备份）。</li>
+</ul>
+<p>确认这两点后，我就先给你出详细实施步骤并逐项验证落地（同时顺手修掉 <code>mobile-access.ts</code> 误标校园网 IP 为 Tailscale 的小 Bug，并说明 <code>CONTEXT_ai_radar.md</code> 中 <code>## 1</code> 需要联动修订的条目）。</p>
+</div></article>
+
+    </section>
+  </main>
+  <script>
+    (function() {
+      var src = '../sidebar.js';
+      if (window.location.protocol !== 'file:') {
+        src += (src.indexOf('?') >= 0 ? '&' : '?') + '_t=' + Date.now();
+      }
+      var s = document.createElement('script');
+      s.src = src;
+      document.body.appendChild(s);
+    })();
+  </script>
+  <script>
+    function triggerBlobDownload(blob, filename) {
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      a.style.display = 'none';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(function() { URL.revokeObjectURL(url); }, 1500);
+    }
+    function downloadMarkdown(e, relPath, filename) {
+      if (window.location.protocol === 'file:' || !window.fetch || !window.Blob) {
+        return true;
+      }
+      if (e) e.preventDefault();
+      var btn = document.getElementById('downloadMdBtn');
+      var orig = btn ? (btn.getAttribute('data-orig') || btn.innerText) : '';
+      if (btn) {
+        btn.setAttribute('data-orig', orig);
+        btn.innerText = '正在下载...';
+      }
+      var targetUrl = relPath;
+      try { targetUrl = new URL(relPath, window.location.href).href; } catch (err) {}
+      fetch(targetUrl, { cache: 'no-cache' })
+        .then(function(resp) {
+          if (!resp.ok) throw new Error('HTTP ' + resp.status);
+          return resp.text();
+        })
+        .then(function(text) {
+          var blob = new Blob([text], { type: 'text/markdown;charset=utf-8' });
+          triggerBlobDownload(blob, filename);
+          if (btn) {
+            btn.innerText = '已下载 .md';
+            setTimeout(function() { btn.innerText = orig; }, 2000);
+          }
+        })
+        .catch(function() {
+          if (btn) btn.innerText = orig;
+          var a = document.createElement('a');
+          a.href = targetUrl;
+          a.download = filename;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+        });
+      return false;
+    }
+    function fallbackCopy(text, onDone) {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.focus();
+      ta.select();
+      try {
+        if (document.execCommand('copy')) { onDone(); }
+      } catch (e) {}
+      document.body.removeChild(ta);
+    }
+    function copyCanonicalUrl(relPath, btnId, doneLabel) {
+      var btn = document.getElementById(btnId);
+      if (!btn) return;
+      var orig = btn.getAttribute('data-orig') || btn.innerText;
+      btn.setAttribute('data-orig', orig);
+      var targetUrl = window.location.href;
+      try {
+        targetUrl = new URL(relPath, window.location.href).href;
+      } catch (e) {}
+      var onDone = function() {
+        btn.innerText = doneLabel;
+        setTimeout(function() { btn.innerText = orig; }, 2000);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(targetUrl).then(onDone, function() { fallbackCopy(targetUrl, onDone); });
+      } else {
+        fallbackCopy(targetUrl, onDone);
+      }
+    }
+  </script>
+</body>
+</html>
