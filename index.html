@@ -427,7 +427,7 @@
     }
   </style>
 </head>
-<body data-conv-id="28ed6c9b-428f-4d0e-9116-25d5db845acc" data-base-prefix="./c/" data-turn-count="5" data-update-time="2026-11-30 16:39" data-meta-ver="b1c69f52" data-is-index="1">
+<body data-conv-id="28ed6c9b-428f-4d0e-9116-25d5db845acc" data-base-prefix="./c/" data-turn-count="6" data-update-time="2026-11-30 16:41" data-meta-ver="b1c69f52" data-is-index="1">
   <aside id="sidebar">
     <div class="sidebar-header">
       <h2><a class="home-link" href="./index.html">Antigravity 对话分享</a></h2>
@@ -451,7 +451,7 @@
     <header class="main-header">
       <div style="min-width:0;">
         <h1 title="Memory Dream And Optimization Proposal">Memory Dream And Optimization Proposal</h1>
-        <div class="sub-meta"><span class="header-project-badge" title="memory">memory</span><span>会话 ID: 28ed6c9b-428f-4d0e-9116-25d5db845acc | 轮次: 5 | 更新于: 2026-11-30 16:39</span></div>
+        <div class="sub-meta"><span class="header-project-badge" title="memory">memory</span><span>会话 ID: 28ed6c9b-428f-4d0e-9116-25d5db845acc | 轮次: 6 | 更新于: 2026-11-30 16:41</span></div>
       </div>
       <div class="header-actions">
         <a class="btn" id="downloadMdBtn" href="./c/28ed6c9b-428f-4d0e-9116-25d5db845acc.md" download="Memory_Dream_And_Optimizatio-28ed6c9b.md" onclick="return downloadMarkdown(event, './c/28ed6c9b-428f-4d0e-9116-25d5db845acc.md', 'Memory_Dream_And_Optimizatio-28ed6c9b.md')">⬇️ 下载 Markdown (.md)</a>
@@ -644,6 +644,55 @@
 <p>[Open the Swarm UI](sidecar://swarm/swarm_board/?auto_open=false)</p>
 </div></article>
 <article class="turn assistant" data-role="assistant"><div class="role-tag">Antigravity Assistant</div><div class="bubble"><p>Opus 5.5 复审已完成并回收工位（命中 6 处有效边界加固项并已全部合入沙盒），正在复跑 45 项全量测试与生产零改动核验，完成后即更新状态卡并汇报。</p>
+</div></article>
+<article class="turn assistant" data-role="assistant"><div class="role-tag">Antigravity Assistant</div><div class="bubble"><h3>先直接回答你的问题：这次有没有跑 <code>/dream</code>？</h3>
+<p><strong>还没有执行记忆整理操作，也不会自动替你改记忆库。</strong></p>
+<ul>
+<li>这轮做的是<strong>“修引擎本身”</strong>（并且全部隔离在本地 <code>sandbox/</code> 沙盒里，生产插件目录和你的 6 份现网记忆文件 <strong>0 字节改动</strong>）。</li>
+<li><strong>为什么先别急着现在就跑 <code>/dream</code></strong>：目前现网引擎还带着 Batch B/C 未修的隐患（如 11 条老版水位、负反馈按动作拆开、<code>AGENTS.md</code> 自动截断 <code>OpenBrowser</code>/<code>安全误杀</code> 和丢掉第 4 个标签 <code>deepseek</code>）。最佳顺序是<strong>先把 Batch B + Batch C 在沙盒修完、复审并部署上线</strong>，届时我会<strong>专门提醒你新开一个对话手动输入 <code>/dream</code></strong>——把积压的 15 个变更对话 + 外部 Gemini 这份体检整改清单一次安全消化，不返工。</li>
+</ul>
+<hr>
+<h3>一、沙盒核盘与 Batch A 完工汇报（生产零改动）</h3>
+<p><strong>基线核盘（实测）</strong>：改前核对沙盒与生产 <code>12/12</code> 程序文件哈希一致、<code>39/39</code> 原单测全绿、零悬空事务；仅正常增长了两项无害运行态（<code>check-due</code> 待抽对话 <code>14 -&gt; 15</code>，Sidecar 活跃累计 <code>18.75 h -&gt; 19.75 h</code>）。</p>
+<p><strong>Batch A（<code>F-01~F-05</code>、<code>F-08</code>）已按“先防绕过审阅、再防漏密丢数”在沙盒落盘</strong>（用大白话说明为什么改）：</p>
+<ul>
+<li><strong>审阅页防夹带恶意脚本（<code>F-01</code>）</strong>：以前 <code>op_id</code> 没限制字符，而且直接把提案文字拼进 <code>&lt;script&gt;</code> 里，恶意提案能在你打开审阅页时趁机自动点“同意”。现在在 <code>governance.py</code> 对 <code>op_id</code> 强制白名单校验，并在 <code>review_ui.py</code> 把数据改放进不可执行的 <code>&lt;script type=&quot;application/json&quot;&gt;</code> 数据块且转义 <code>&lt;</code>/<code>&gt;</code>，JS 也改用 <code>dataset.op</code> 比对不再拼选择器。</li>
+<li><strong>落盘前从头重算“提案指纹”（<code>F-02</code>）</strong>：以前 <code>apply</code> 只核对 <code>staged_plan.json</code> 里写着的标签文字 <code>plan_hash</code>，没核对里面实际要执行的内容有没有被改过，且新建主题的摘要/标签没算进指纹。现在在 <code>governance.py</code> 锁内对<strong>整条操作字典</strong>重新算一遍指纹，三方逐字一致才准建快照写盘，在线审阅台遇篡改直接返回 HTTP 409。</li>
+<li><strong>补齐 JSON/URL/中文 <code>/dream</code> 脱敏盲区（<code>F-03</code>）</strong>：以前正则不认 JSON 键名后的双引号（导致 <code>{&quot;password&quot;: &quot;...&quot;}</code> 完全漏网），且把 URL 密码打码成 <code>[REDACTED_PASS]@</code> 后自己又误报泄露卡死导出。现已在 <code>redact.py</code>、<code>governance.py</code> 和 <code>extractor.py</code> 补齐 JSON/双转义 JSON/带符号密码/<code>api_token</code>/<code>Authorization:</code>/多协议 URL 脱敏与自检零误报、中文紧贴 <code>/dream</code> 识别，并覆盖提案元数据、驳回理由、撤回理由与子代理名等全部落盘出口。</li>
+<li><strong>堵住 Tier 1 归档蒸发与归档重号覆盖（<code>F-04</code>、<code>F-05</code>）</strong>：以前对已退役的一级全局规则做 <code>archive_retired</code> 会直接删掉却不写归档；主题归档最大编号后又会重新分出相同编号，二次归档把旧历史覆盖掉，且 <code>revert</code> 不查归档文件是否被人手改过。现在在 <code>governance.py</code> 明确禁止对 Tier 1 执行 <code>archive_retired</code>；主题自动编号纳入归档历史、拒收复用归档 ID、把归档文件纳入基线哈希，并在 <code>revert</code> 前同时核对主文件与归档文件两端内容。</li>
+<li><strong>收紧字段类型、布尔误判与完整往返核对（<code>F-08</code>）</strong>：以前传 <code>&quot;false&quot;</code> 字符串会被 Python 当成 <code>True</code> 绕过开关，带空格的 <code>sources</code> 写盘重载后被截断致无法撤回，退役的一级规则还能无新证据悄悄复活。现已在 <code>store.py</code> 与 <code>governance.py</code> 强制校验列表/枚举/布尔/安全 ID，要求退役一级规则复活必须带新证据，并在 <code>assert_entry_roundtrip</code> 补全 <code>sources</code>/<code>confidence</code>/<code>updated_at</code> 往返校验（保留对旧手改脏 <code>review_after</code> 的容错不卡死主题）。</li>
+</ul>
+<p><strong>Claude Opus 5.5 (High) 靶向 Diff 复审结果（68 秒完成，工位已回收）</strong>：</p>
+<ul>
+<li>共给出 7 条反馈，逐条对照源码核验后<strong>采纳 6 条并补齐单测</strong>（聊天日志里常见的双转义 JSON <code>{\&quot;api_key\&quot;: ...}</code>、含 <code>!@#</code> 特殊字符密码、空用户名/纯 Token URL 与 <code>mysql/ftp/amqp</code> 协议、<code>_iter_strings</code> 漏扫字典键与纯数字值、<code>_build_plan_core</code> 改全量 <code>op</code> 哈希防未来漏字段、退役 Tier 1 复活改按纯新 <code>sources</code> 判定不继承旧来源）；第 7 条（归档文件被删后 <code>revert</code> 冲突检测与回滚原子性）核对源码已覆盖，并额外补了删档 CAS 单测锁死。</li>
+</ul>
+<p><strong>实测验收结果</strong>：</p>
+<ul>
+<li>沙盒单测：<strong><code>45/45</code> 全绿</strong>（原 39 项 + 新增 <code>test_batch_a_hardening.py</code> 6 大组对抗回归）；</li>
+<li>现网脱敏误报探针：<strong><code>0</code> 误报</strong>（全量扫过现网 6 份主题、<code>promoted_rules.md</code>、<code>INDEX.md</code>、<code>AGENTS.md</code>）；</li>
+<li>原深检反例探针：<code>Probe 1</code>（<code>op_id</code> XSS）、<code>Probe 4a/4b</code>（<code>sources</code>/<code>confidence</code> 截断注入）、<code>Probe 6</code>（中文 <code>/dream</code> + <code>API_TOKEN</code> + <code>Authorization</code>）全部转为拦截/正确脱敏；</li>
+<li>生产隔离：<code>7</code> 份未动文件哈希与生产一致，<code>5</code> 份沙盒脚本领先生产，生产 <code>dream.ps1 status</code> 零悬空事务；断点已写入 <code>CONTEXT_dream_skill.md</code>。</li>
+</ul>
+<hr>
+<h3>二、外部 Gemini 体检报告的源码/实盘核实</h3>
+<p>你贴回来的外部 Gemini 报告<strong>核心判断非常扎实，绝大部分已实盘核实为真</strong>，同时顺手揪出了 2 处不影响大方向的小误差：</p>
+<p>| 核查项 | 源码 / 现网实盘核实结果 | 处置归属 |</p>
+<p>| :--- | :--- | :--- |</p>
+<p>| <strong><code>AGENTS.md</code> 截断与丢第 4 标签</strong> | <strong>实锤</strong>：<code>store.py</code> 写死了 <code>tags[:3]</code> 与 <code>summary[:48]</code>，把 <code>OpenBrowser</code> 砍成 <code>...与 O</code>、<code>安全误杀</code> 砍成 <code>...与</code>，丢掉 <code>deepseek</code> 等 6 个第 4 标签 | 纳入 <strong>Batch C（<code>F-17</code>）</strong>直接修代码：放宽至 <code>72</code> 字边界截断 + 保留 <code>4</code> 标签（仅增 ~100 B，远低于 12 KB 上限） |</p>
+<p>| <strong>Zemax 位置直接冲突</strong> | <strong>实锤</strong>：<code>local-windows-env.md</code>（<code>MEM-ENV-004</code>）写“Zemax 留本机”，与 <code>optics-research-profile.md</code>（<code>MEM-OPT-004</code>）“Zemax 装在另一台电脑”直接打架 | 待上线后随 <strong><code>/dream</code></strong> 删去 <code>MEM-ENV-004</code> 中的 <code>Zemax</code> 与重复同济积分句 |</p>
+<p>| <strong><code>MEM-AGY-005</code> 今日 11/30 到期 &amp; 单行膨胀</strong> | <strong>实锤</strong>：<code>antigravity-platform.md</code> 确有“待 11/30 结合 14 天自诊决策”但 <code>review_after=2026-12-15</code>；<code>MEM-NET-002</code>/<code>ENV-002</code>/<code>AGY-002</code>/<code>OPT-003</code> 单行正文实际达 <code>1,427 / 1,086 / 1,012 / 940</code> 字符（比 Gemini 估算还胖） | 纳入 <strong>Batch C（<code>SKILL.md</code> 防膨胀约束 + <code>F-18</code> 字节预警）</strong> + 上线后随 <strong><code>/dream</code></strong> 统一瘦身拆条 |</p>
+<p>| <strong><code>dream_cli.py</code> 有无原生 <code>split</code>？</strong> | <strong>核实无原生 <code>split</code></strong>（<code>governance.py</code> 仅支持 <code>add/update/deprecate/promote/archive_retired</code>），拆条即同批次 <code>update</code>（瘦身原条）+ <code>add</code>（新条），无需改引擎契约 | 直接按 <code>update + add</code> 执行即可 |</p>
+<p>| <strong>外部报告 2 处小误差（已纠偏）</strong> | ① 现网实际有 <strong>12 条</strong>带 <code>review_after</code>、<strong>15 条</strong>未带（不是 10/17，Gemini 漏算了 <code>MEM-ENV-007</code> 与 <code>MEM-AGY-004</code>）；② <code>[旧结论]</code> 并非无限堆积，<code>store.py</code> 已硬截仅留最近 <strong>5 条</strong>，真正吃体积的是单行长 <code>claim</code> | 无需动 <code>[旧结论]</code> 归档逻辑，重点管单条 <code>claim</code> 字数与主题总字节即可 |</p>
+<hr>
+<h3>三、需要你拍板的 2 个边界问题（确认后我直接推进 Batch B + Batch C）</h3>
+<ul>
+<li><strong><code>SKILL.md</code> 防膨胀硬约束 &amp; <code>AGENTS.md</code> 目录修法（用于 Batch C）</strong>：</li>
+<li>Gemini 建议单条结论硬限 <code>&lt;=280 字</code>，但实盘看连它自己写的示范 <code>MEM-OPT-003</code> 都有 285 字，强压 280 字容易把紧密相关的红线硬拆碎。我建议定为<strong>“常规单条结论 <code>&lt;=320 字</code>（超限必须拆条或降级为外部文件指针）”</strong>，同时采纳它的另外两条（含日期/版本/限额/截止日必设 <code>review_after</code> 或改现场核查口径；同一事实全库单信源 + <code>AGENTS.md</code> 编译脚本在 Batch C 直接放宽到 <code>72 字 + 4 标签</code> 治本）。你同意这个组合吗？</li>
+<li><strong>两项现网记忆内容口径（留给上线后的那次 <code>/dream</code> 顺手落盘）</strong>：</li>
+<li><strong><code>MEM-AGY-005</code>（PreToolUse Hook）</strong>：今天正好是它写的 <code>11/30</code> 决策日——决定是<strong>暂不上生产，去掉待办尾巴改为普通排雷经验</strong>，还是准备上线？</li>
+<li><strong><code>MEM-ENV-004</code>（Zemax 冲突）</strong>：确认直接从 <code>MEM-ENV-004</code> 的“留本机”列表里删掉 <code>Zemax</code> 吗？</li>
+</ul>
+<p>你确认这两点后，我就按你已批准的“按动作拆开负反馈”在 <code>sandbox/</code> 一口气推进 <strong>Batch B + Batch C</strong>（全部过单测 + Opus 5.5 复审），等全部验证完备后再请你确认一键备份并上线生产；<strong>上线完成那一刻我会明确提醒你新开对话跑 <code>/dream</code></strong>。</p>
 </div></article>
 
     </section>
