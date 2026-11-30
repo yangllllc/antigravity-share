@@ -1,0 +1,648 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex">
+  <title>DeepSeek Red Team Prompt Generation - Antigravity Share</title>
+  <style>
+    :root {
+      --bg-main: #131314;
+      --bg-sidebar: #1e1f20;
+      --bg-active: #2b2c2f;
+      --bg-bubble-user: #2b2c2f;
+      --bg-bubble-ai: #1e1f20;
+      --text-main: #e3e3e3;
+      --text-sub: #c4c7c5;
+      --accent: #a8c7fa;
+      --border: #3c4043;
+      --code-bg: #0d0e11;
+      --badge-green: #34d399;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Microsoft YaHei", sans-serif;
+      background-color: var(--bg-main);
+      color: var(--text-main);
+      display: flex;
+      min-height: 100vh;
+    }
+    #sidebar {
+      width: 320px;
+      background: var(--bg-sidebar);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      flex-shrink: 0;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+    }
+    .sidebar-header {
+      padding: 16px 14px 12px;
+      border-bottom: 1px solid var(--border);
+    }
+    .sidebar-header h2 {
+      font-size: 16px;
+      color: var(--accent);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .sidebar-header a.home-link {
+      text-decoration: none;
+      color: inherit;
+    }
+    .sync-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      color: var(--badge-green);
+      background: rgba(52, 211, 153, 0.1);
+      padding: 3px 8px;
+      border-radius: 12px;
+      margin-top: 8px;
+    }
+    .sidebar-tools {
+      margin-top: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .sidebar-search {
+      width: 100%;
+      background: var(--bg-main);
+      color: var(--text-main);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 12.5px;
+      outline: none;
+    }
+    .sidebar-search:focus {
+      border-color: var(--accent);
+    }
+    .sidebar-search::placeholder {
+      color: #8e918f;
+    }
+    .view-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .view-tabs {
+      display: inline-flex;
+      background: var(--bg-main);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 2px;
+      gap: 2px;
+    }
+    .view-tab {
+      background: transparent;
+      color: var(--text-sub);
+      border: none;
+      border-radius: 6px;
+      padding: 4px 10px;
+      font-size: 11.5px;
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s;
+    }
+    .view-tab:hover {
+      color: #fff;
+    }
+    .view-tab.active {
+      background: var(--bg-active);
+      color: var(--accent);
+      font-weight: 600;
+    }
+    .mini-btn {
+      background: transparent;
+      color: var(--text-sub);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 4px 8px;
+      font-size: 11px;
+      cursor: pointer;
+    }
+    .mini-btn:hover {
+      background: rgba(255, 255, 255, 0.06);
+      color: #fff;
+    }
+    .conv-list {
+      flex: 1;
+      overflow-y: auto;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .group-section {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      margin-bottom: 4px;
+    }
+    .group-header {
+      width: 100%;
+      background: transparent;
+      border: none;
+      color: var(--text-sub);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 8px;
+      border-radius: 7px;
+      cursor: pointer;
+      text-align: left;
+      font-size: 12px;
+      font-weight: 600;
+      transition: background 0.15s, color 0.15s;
+    }
+    .group-header:hover {
+      background: rgba(255, 255, 255, 0.06);
+      color: #fff;
+    }
+    .group-chevron {
+      display: inline-block;
+      width: 12px;
+      font-size: 10px;
+      text-align: center;
+      transition: transform 0.15s;
+      flex-shrink: 0;
+    }
+    .group-section.collapsed .group-chevron {
+      transform: rotate(-90deg);
+    }
+    .group-icon {
+      font-size: 12px;
+      flex-shrink: 0;
+    }
+    .group-name {
+      flex: 1;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      color: var(--text-main);
+    }
+    .group-count {
+      font-size: 10.5px;
+      font-weight: 500;
+      color: var(--text-sub);
+      background: rgba(255, 255, 255, 0.08);
+      padding: 1px 6px;
+      border-radius: 10px;
+      flex-shrink: 0;
+    }
+    .group-items {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      padding-left: 8px;
+      margin-left: 9px;
+      border-left: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .group-section.collapsed .group-items {
+      display: none;
+    }
+    .conv-item {
+      display: block;
+      text-decoration: none;
+      padding: 8px 10px;
+      border-radius: 8px;
+      transition: background 0.15s;
+      border: 1px solid transparent;
+      color: inherit;
+    }
+    .conv-item:hover {
+      background: rgba(255, 255, 255, 0.06);
+    }
+    .conv-item.active {
+      background: var(--bg-active);
+      border-color: var(--border);
+    }
+    .conv-title {
+      font-size: 13px;
+      font-weight: 500;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      color: #fff;
+    }
+    .conv-meta {
+      font-size: 11px;
+      color: var(--text-sub);
+      margin-top: 3px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+    }
+    .conv-meta-left {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      min-width: 0;
+      overflow: hidden;
+    }
+    .proj-pill {
+      font-size: 10px;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: rgba(168, 199, 250, 0.13);
+      color: var(--accent);
+      max-width: 115px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .empty-hint {
+      padding: 20px 12px;
+      text-align: center;
+      color: var(--text-sub);
+      font-size: 12.5px;
+    }
+    #main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+    .main-header {
+      padding: 16px 28px;
+      border-bottom: 1px solid var(--border);
+      background: var(--bg-sidebar);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+    .main-header h1 {
+      font-size: 17px;
+      color: #fff;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .sub-meta {
+      font-size: 12px;
+      color: var(--text-sub);
+      margin-top: 4px;
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .header-project-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 11px;
+      color: var(--accent);
+      background: rgba(168, 199, 250, 0.14);
+      border: 1px solid rgba(168, 199, 250, 0.25);
+      padding: 1px 8px;
+      border-radius: 999px;
+      max-width: 240px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .header-actions {
+      display: flex;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+    .btn {
+      background: var(--bg-active);
+      color: var(--accent);
+      border: 1px solid var(--border);
+      padding: 7px 14px;
+      border-radius: 8px;
+      font-size: 13px;
+      cursor: pointer;
+      text-decoration: none;
+    }
+    .btn:hover { background: #3c4043; }
+    .chat-canvas {
+      max-width: 900px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 28px 24px 60px;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+    .turn {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .turn.user { align-items: flex-end; }
+    .turn.assistant { align-items: flex-start; }
+    .role-tag {
+      font-size: 12px;
+      color: var(--text-sub);
+      font-weight: 600;
+      padding: 0 4px;
+    }
+    .bubble {
+      max-width: 88%;
+      padding: 16px 20px;
+      border-radius: 18px;
+      line-height: 1.7;
+      font-size: 15px;
+      word-break: break-word;
+    }
+    .turn.user .bubble {
+      background: var(--bg-bubble-user);
+      color: #fff;
+      border-bottom-right-radius: 4px;
+      border: 1px solid var(--border);
+    }
+    .turn.assistant .bubble {
+      background: var(--bg-bubble-ai);
+      color: var(--text-main);
+      border-bottom-left-radius: 4px;
+      border: 1px solid var(--border);
+    }
+    .bubble p { margin: 0 0 10px 0; }
+    .bubble p:last-child { margin-bottom: 0; }
+    .bubble h1, .bubble h2, .bubble h3, .bubble h4 {
+      margin: 14px 0 8px;
+      color: var(--accent);
+      line-height: 1.4;
+    }
+    .bubble h1 { font-size: 19px; }
+    .bubble h2 { font-size: 17px; }
+    .bubble h3 { font-size: 15.5px; }
+    .bubble ul, .bubble ol { margin: 8px 0 10px 22px; }
+    .bubble li { margin: 4px 0; }
+    .bubble blockquote {
+      border-left: 3px solid var(--accent);
+      padding-left: 12px;
+      margin: 8px 0;
+      color: var(--text-sub);
+    }
+    .bubble code {
+      background: var(--code-bg);
+      padding: 2px 6px;
+      border-radius: 5px;
+      font-family: Consolas, Monaco, monospace;
+      font-size: 13.5px;
+    }
+    .bubble pre {
+      background: var(--code-bg);
+      padding: 14px;
+      border-radius: 8px;
+      overflow-x: auto;
+      margin: 10px 0;
+      border: 1px solid #2b2d31;
+    }
+    .bubble pre code {
+      background: transparent;
+      padding: 0;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+    .bubble a { color: var(--accent); }
+    .bubble hr {
+      border: 0;
+      border-top: 1px solid var(--border);
+      margin: 14px 0;
+    }
+    @media (max-width: 820px) {
+      body { flex-direction: column; }
+      #sidebar { width: 100%; height: auto; position: static; max-height: 360px; }
+      .main-header { flex-wrap: wrap; padding: 14px 16px; }
+      .header-actions { flex-wrap: wrap; }
+      .bubble { max-width: 96%; }
+    }
+  </style>
+</head>
+<body data-conv-id="933b9ca6-d502-4c02-a7aa-00df8a53fbf5" data-base-prefix="./" data-turn-count="2" data-update-time="2026-11-30 21:57" data-meta-ver="572f2036" data-is-index="0">
+  <aside id="sidebar">
+    <div class="sidebar-header">
+      <h2><a class="home-link" href="../index.html">Antigravity 对话分享</a></h2>
+      <div class="sync-badge" id="syncBadge">自动同步加载中...</div>
+      <div class="sidebar-tools">
+        <input type="search" id="convSearch" class="sidebar-search" placeholder="搜索对话标题或项目..." aria-label="搜索对话标题或项目" autocomplete="off">
+        <div class="view-bar">
+          <div class="view-tabs" role="tablist" aria-label="分类视图">
+            <button type="button" class="view-tab active" id="viewProjectBtn" data-view="project">按项目</button>
+            <button type="button" class="view-tab" id="viewTimeBtn" data-view="time">按时间</button>
+          </div>
+          <button type="button" class="mini-btn" id="toggleAllBtn" title="展开或折叠全部项目分组">全部折叠</button>
+        </div>
+      </div>
+    </div>
+    <nav class="conv-list" id="convList" aria-label="Conversations">
+      <noscript><div style="padding:12px;color:#c4c7c5;font-size:12px;">请启用 JavaScript 查看全部历史对话列表，或直接访问对应对话链接。</div></noscript>
+    </nav>
+  </aside>
+  <main id="main">
+    <header class="main-header">
+      <div style="min-width:0;">
+        <h1 title="DeepSeek Red Team Prompt Generation">DeepSeek Red Team Prompt Generation</h1>
+        <div class="sub-meta"><span class="header-project-badge" title="ppt">ppt</span><span>会话 ID: 933b9ca6-d502-4c02-a7aa-00df8a53fbf5 | 轮次: 2 | 更新于: 2026-11-30 21:57</span></div>
+      </div>
+      <div class="header-actions">
+        <a class="btn" id="downloadMdBtn" href="./933b9ca6-d502-4c02-a7aa-00df8a53fbf5.md" download="DeepSeek_Red_Team_Prompt_Gen-933b9ca6.md" onclick="return downloadMarkdown(event, './933b9ca6-d502-4c02-a7aa-00df8a53fbf5.md', 'DeepSeek_Red_Team_Prompt_Gen-933b9ca6.md')">⬇️ 下载 Markdown (.md)</a>
+        <button class="btn" id="copyBtn" type="button" onclick="copyCanonicalUrl('./933b9ca6-d502-4c02-a7aa-00df8a53fbf5.html', 'copyBtn', '已复制直链')">复制对话直链</button>
+      </div>
+    </header>
+    <section class="chat-canvas" aria-label="Conversation Content">
+      <article class="turn user" data-role="user"><div class="role-tag">User</div><div class="bubble"><p>先读取 @C:\Users\&lt;USER&gt;\Desktop\ppt\CONTEXT_PPT项目.md 获取全部约束与断点，勿复述历史。</p>
+<ul>
+<li>先一口气完成只读核盘（核对“当前断点”与待测项，勿中途请示）；发现未说明的磁盘差异先汇报停手。</li>
+<li>严守【铁律】、禁碰【排雷墓碑】；若本消息附有新需求或最新实况则优先执行，否则按【默认下一步】推进。</li>
+<li>涉及不可逆删改或修改共享规则/脚本前先确认（只读评估与方案讨论直接推进）；完工按【外部验证判据】或新需求标准自检。你帮我生成一段提示词，我交给我学校纯净的deepseek模型进行红队审查，挑刺，并且看看能不能进行修改。学校的对话框最多支持4000字，上传的文件1. 最多支持 3 个文件，2. 单个文件大小不超过 10 MB。</li>
+</ul>
+</div></article>
+<article class="turn assistant" data-role="assistant"><div class="role-tag">Antigravity Assistant</div><div class="bubble"><h3>一、只读核盘回执（实测，未改动任何磁盘文件）</h3>
+<ul>
+<li><strong>工作区与成品一致</strong>：<code>CONTEXT_PPT项目.md</code> 最后更新（<code>2026-11-27 20:02:58</code>）后，整个 <code>Desktop/ppt</code> 目录下 <strong>0 个文件发生新增或修改</strong>。</li>
+<li><strong>终稿哈希一致（含 1 处无害文件名滞后说明）</strong>：<code>2632667_杨立础新中特2.pptx</code> 实测 <code>150,224 B</code>（<code>0.143 MB</code>），SHA-256 为 <code>11de917aed79d672b69634c344644d5c27bfef864055cd39fcab480138f7e38a</code>，与子卡 <code>CONTEXT_新时代中国经济高质量发展与现代化.md</code> 记录的 v2 优化版逐字节一致；同目录 <code>旧版.pptx</code>（<code>148,482 B</code>）对应重命名前的 v1 保留版。仅子卡与 <code>口播讲稿_10-15分钟.md</code> 页眉仍写重命名前旧名，属无害文案滞后、无内容漂移；<code>audit_v4_opus_final.json</code> 20 页全项 0 告警。</li>
+<li><strong>Skill 外部验证判据实测全绿</strong>：<code>course-ppt-lab</code>（<code>.gemini</code> 端 40 文件 / <code>258.2 KB</code>）刚经本机 WorkBuddy Python 3.13 复测，<code>unittest</code> <strong>7/7 通过</strong>，<code>check_upstream.py</code> <strong>401/401 匹配 <code>ppt-master 6.10.0</code></strong>；<code>.dsh</code> / <code>.workbuddy</code> 仍为 38 文件（<code>0.4.0</code>），与总卡一致。</li>
+</ul>
+<hr>
+<h3>二、上传文件组合建议（严格满足 ≤3 个文件、单个 ≤10 MB）</h3>
+<p>默认针对当前主交付物——<strong>政治课 20 页终稿汇报</strong>（均远小于 10 MB）：</p>
+<p>| 槽位 | 推荐上传文件（点击定位） | 实测大小 | 选入理由与避坑点 |</p>
+<p>| :---: | :--- | :---: | :--- |</p>
+<p>| <strong>1</strong> | <code>presentation.pdf</code> | <code>0.644 MB</code> | <strong>最关键保底</strong>：WPS 实机渲染的终稿 20 页 PDF，图表数据标签已展开；很多校内网页端解析 <code>.pptx</code> 会丢原生 Excel 图表数据，传 PDF 可防漏数（若校内端带 PDF 视觉/OCR 还能顺带看排版）。 |</p>
+<p>| <strong>2</strong> | <code>2632667_杨立础新中特2.pptx</code> | <code>0.143 MB</code> | 终稿可编辑 PPTX，补齐备注栏与文本结构。*(注：实测 P20 参考文献已完整包含全部 7 条期刊文献与 5 条官方/国际报告出处)* |</p>
+<p>| <strong>3</strong> | <code>口播讲稿_10-15分钟.md</code> | <code>0.011 MB</code> | 完整 2,621 字口播、60 次单击节点与时长预算。<strong>避坑</strong>：若学校对话框拦截 <code>.md</code> 后缀，<strong>复制一份副本改后缀为 <code>.txt</code></strong> 再上传（勿改原文件）。 |</p>
+<ul>
+<li><strong>考虑过但放弃的备选文件</strong>：</li>
+<li><code>sources_and_blueprint.md</code>（<code>0.008 MB</code>）：核查发现其 P14 版式与单击数停留在 v1 草稿态（未同步 v2 重绘），直接上传容易诱发 DeepSeek 误报“蓝图与终稿不一致”；且终稿 P20 与页脚已覆盖全部来源。仅当学校端无法同时解析 <code>.pdf + .pptx</code> 时再用它替换槽位 2（提示词里已内置防误报注释）。</li>
+<li><code>build_presentation.py</code>（<code>0.102 MB</code>）：一是校内对话页常拦截 <code>.py</code> 后缀，二是大量 <code>python-pptx</code> 布局代码会挤占审稿注意力。</li>
+</ul>
+<hr>
+<h3>三、可直接粘贴给学校纯净 DeepSeek 的红队审查提示词</h3>
+<blockquote><strong>字数实测</strong>：<code>2,611</code> 字符（Unicode 字符数与前端 JS UTF-16 长度均为 <code>2,611</code>，距 <code>4,000</code> 字上限留足 <code>1,389</code> 字安全余量）。  </blockquote>
+<blockquote><strong>关键设计</strong>：去锚定（不剧透任何预设疑点）、防知识截止期假阳性误判（避免离线 DeepSeek 把 2025 底–2026 数据错打成“编造未来”）、防瞎猜未见视觉画面、强制要求先判“能不能/该不该改”再给可回传脚本的最小替换表。</blockquote>
+<pre><code># 角色与任务
+请你担任**极度严格、不讲客套的红队审稿专家**（兼具高校《新时代中国特色社会主义理论与实践》授课教师与宏观经济学核心期刊审稿人视角），对我上传的课程汇报终稿做**独立盲审、深度挑刺，并评估可修改性、给出最小可落地改法**。
+目标不是夸我，而是帮我在正式上台前，提前把会被老师扣分、被同学问倒或逻辑站不住脚的漏洞全部挖出来。
+
+# 汇报背景与不可突破的硬约束
+- **课程与身份**：研究生课程《新时代中国特色社会主义理论与实践》个人汇报（汇报人：杨立础，2632667），当前时间为 **2026 年 11 月**。
+- **交付边界（修改建议不得打破）**：共 20 页 PPT，讲演时长严格控制在 **10–15 分钟**；重心偏向**国内宏观治理与高质量发展实践**，同时客观保留国际政经背景与国际机构参照；视觉定位为学院绛红政研风、**不放学校校徽**；不建议扩页成 25+ 页或改成长篇大论。
+- **上传文件说明**：
+  1. `presentation.pdf`：终稿 PPT 经 WPS 导出的 20 页 PDF（包含图表数据标签，作为最终页面呈现基准）；
+  2. `2632667_杨立础新中特2.pptx`：终稿可编辑 PPTX（含原生图表与备注）；
+  3. `口播讲稿_10-15分钟.md`（或 `.txt`）：配套逐页口播讲稿、单击动画节点与时长估算。
+  *(若第 2 个文件改传了 `sources_and_blueprint.md`，其 P14 版式与总单击数为早期草稿，一律以终稿 PDF/PPTX 与口播讲稿为准。)*
+
+# 反误报与诚实边界（必须遵守）
+1. **严禁因模型知识截止期误判“编造未来数据”**：本稿含 2025 年 12 月中央经济工作会议、国家统计局 2025 公报（2026-02）、2026 前三季度数据（2026-10）及 IMF WEO（2026-10）等材料。若某些 2025 年底至 2026 年事实超出你的训练截止期且你无法联网查证，**严禁直接判伪，更严禁编造替代数字**；请统一归入文末 `[需作者二次核验]` 清单，把火力集中在**仅凭稿件本身与经济学/政策学常理即可坐实的硬伤**。
+2. **禁止臆测未见画面**：如果你只能提取文字、看不到实际渲染画面，请明示“未见视觉画面”，不要凭空点评对齐、配色或遮挡；但**必须**从单页文字量、信息密度、屏讲分工等文本可观测维度严查可读性。
+3. **禁止空话与凑数**：严禁写“整体不错、建议丰富案例、增强感染力”这类套话；没有实质硬伤的维度直接写“未发现实质缺陷”，不要为了挑刺而把原本合理的设计改坏。
+
+# 六大红队审查维度（请逐维深挖）
+1. **政策口径与政治表述风险**：核查核心提法（“稳中求进、提质增效”“五个必须”“能耗双控转向碳排放双控”“全国统一大市场”“制度型/自主/单边开放”“中国式现代化五大特征”等）是否准确规范，有无概念偷换、过度拔高、绝对化断语或可能引发争议的敏感措辞。
+2. **经济逻辑与论证漏洞**：找论证跳步、因果倒置、用短期季度波动过度外推长期趋势、用单一指标代替全局判断、国内外对比口径错配，以及前后页论点隐性矛盾之处。
+3. **数据口径与文献使用自洽性**：逐页核对跨页数字、单位、口径与引用编号是否前后一致（全年 vs 前三季度、同比 vs 环比、占比 vs 增速、IMF 预测 vs 统计局实测、文献篇数与条目），并查学术论文观点是否被硬贴标签、断章取义或过度外推。
+4. **PPT 页面与口播讲稿的协同与节奏**：逐页比对“屏上文字”与“嘴上口播”——查是否存在屏讲割裂（屏上堆字但口播未交代，或口播讲了关键数据但屏上未呼应）、是否存在文字墙影响听众阅读、以及全篇口播字数与单击节奏在 10–15 分钟内是否存在局部明显超时或卡顿风险。
+5. **思辨深度与去“报告拼贴感”**：从高校思政课高分标准审视，全篇是否像“政策文件汇编”而非“有分析框架的研究生汇报”；对消费偏弱、地产调整、地方化债、行业内卷、贸易摩擦等现实痛点的回应是真思辨还是泛泛表态；抓出残留的 AI 腔、官话套话与重复车轱辘话。
+6. **可修改性评估**：明确判断哪些问题**值得且能在不推倒 20 页骨架的前提下精准修复**，哪些属风格偏好、改了反而得不偿失。
+
+# 强制输出格式（请严格按此结构输出）
+## 一、红队总评与可修改性定性（≤200字）
+直接给结论：当前稿件在研究生课堂处于什么档次？属于【直接可讲 / 局部精修后高分 / 存在致命硬伤需大改】哪一档？最核心的 2–3 个扣分风险是什么？
+
+## 二、分级挑刺与可直接替换的修改方案
+按严重度分三组：**【P0 必须改（硬伤/逻辑错/口径险）】**、**【P1 强烈建议改（明显减分/屏讲失衡/深度不足）】**、**【P2 可选打磨】**。每条必须包含 5 项：
+- **定位**：具体页码与区域（如 `PXX 某卡片` / `PXX 口播第X句`）
+- **原文摘录**：摘出原句或具体数据
+- **问题机制**：为什么错，或为什么会被老师扣分/质疑
+- **修改建议（可直接替换）**：直接写出改后的精简 PPT 短句或口播替换句（控制字数，勿写成论文长段）
+- **改动代价**：标注 `仅改PPT文案` / `仅改口播` / `PPT与口播同步改` / `需微调页面信息密度`
+
+## 三、明确建议“保持不动”的部分（防过度修改）
+列出 2–4 处设计得当、不建议折腾的地方及理由。
+
+## 四、现场答辩红队拷问（3–5 题）
+模拟严厉授课老师最可能抛出的 3–5 个尖锐追问（专攻本稿最薄弱的逻辑或现实痛点），每题附 **30 秒高分应答骨架（≤120 字/题）**。
+
+## 五、[需作者二次核验] 的超期或外部事实清单
+仅列出超出你知识截止期、需我自行核对原始公报/论文的条目（不判伪）。
+
+## 六、按页汇总的“一页改动指令单”
+把 P0/P1 建议按 `P01→P20` 压成一张表（页码｜改动对象｜具体替换方案），便于我确认后一次性回传脚本修订。
+
+&gt; 请先输出上述诊断与改动清单，不要擅自重写全篇 20 页；待我筛选确认采纳项后，再按我勾选的条目做定点改写。</code></pre>
+<hr>
+<h3>四、边界确认与后续衔接</h3>
+<ul>
+<li><strong>审查对象确认</strong>：如果你这次实际想让学校 DeepSeek 红队审查的是 <strong><code>course-ppt-lab 0.5.0</code> Skill</strong>（40 文件共 <code>258.2 KB</code>，需先按规则/脚本/测试合并成 2–3 个纯文本卷才能塞进 3 文件上限）或《迈克尔逊干涉仪测量光波长》，告诉我即可立刻切换对应打包与红队提示词。</li>
+<li><strong>闭环修改建议</strong>：学校 DeepSeek 审完后，若你想采纳其中 P0/P1 意见，<strong>不建议直接在 WPS 里手改 PPTX</strong>（容易破坏动画序列、中文字体 <code>&lt;a:ea&gt;</code> 锁或让备注与独立讲稿脱节）；直接把它的反馈粘贴回这里，经我们二次甄别后走 <code>build_presentation.py</code> 一次性重建并复跑 <code>audit_pptx</code> 与 WPS 抽帧最稳。</li>
+<li><strong>两个实操边界提醒</strong>：上传前建议顺手确认学校对话框两点行为——① 是否支持 <code>.md</code>（不支持则把讲稿另存 <code>.txt</code>）；② 是否开启了联网搜索（若开启，可把提示词“反误报”第 1 条里的“无法联网查证”顺手改为“请联网二次核验后给出来源链接”）。</li>
+</ul>
+</div></article>
+
+    </section>
+  </main>
+  <script>
+    (function() {
+      var src = '../sidebar.js';
+      if (window.location.protocol !== 'file:') {
+        src += (src.indexOf('?') >= 0 ? '&' : '?') + '_t=' + Date.now();
+      }
+      var s = document.createElement('script');
+      s.src = src;
+      document.body.appendChild(s);
+    })();
+  </script>
+  <script>
+    function triggerBlobDownload(blob, filename) {
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      a.style.display = 'none';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(function() { URL.revokeObjectURL(url); }, 1500);
+    }
+    function downloadMarkdown(e, relPath, filename) {
+      if (window.location.protocol === 'file:' || !window.fetch || !window.Blob) {
+        return true;
+      }
+      if (e) e.preventDefault();
+      var btn = document.getElementById('downloadMdBtn');
+      var orig = btn ? (btn.getAttribute('data-orig') || btn.innerText) : '';
+      if (btn) {
+        btn.setAttribute('data-orig', orig);
+        btn.innerText = '正在下载...';
+      }
+      var targetUrl = relPath;
+      try { targetUrl = new URL(relPath, window.location.href).href; } catch (err) {}
+      fetch(targetUrl, { cache: 'no-cache' })
+        .then(function(resp) {
+          if (!resp.ok) throw new Error('HTTP ' + resp.status);
+          return resp.text();
+        })
+        .then(function(text) {
+          var blob = new Blob([text], { type: 'text/markdown;charset=utf-8' });
+          triggerBlobDownload(blob, filename);
+          if (btn) {
+            btn.innerText = '已下载 .md';
+            setTimeout(function() { btn.innerText = orig; }, 2000);
+          }
+        })
+        .catch(function() {
+          if (btn) btn.innerText = orig;
+          var a = document.createElement('a');
+          a.href = targetUrl;
+          a.download = filename;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+        });
+      return false;
+    }
+    function fallbackCopy(text, onDone) {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.focus();
+      ta.select();
+      try {
+        if (document.execCommand('copy')) { onDone(); }
+      } catch (e) {}
+      document.body.removeChild(ta);
+    }
+    function copyCanonicalUrl(relPath, btnId, doneLabel) {
+      var btn = document.getElementById(btnId);
+      if (!btn) return;
+      var orig = btn.getAttribute('data-orig') || btn.innerText;
+      btn.setAttribute('data-orig', orig);
+      var targetUrl = window.location.href;
+      try {
+        targetUrl = new URL(relPath, window.location.href).href;
+      } catch (e) {}
+      var onDone = function() {
+        btn.innerText = doneLabel;
+        setTimeout(function() { btn.innerText = orig; }, 2000);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(targetUrl).then(onDone, function() { fallbackCopy(targetUrl, onDone); });
+      } else {
+        fallbackCopy(targetUrl, onDone);
+      }
+    }
+  </script>
+</body>
+</html>
