@@ -427,7 +427,7 @@
     }
   </style>
 </head>
-<body data-conv-id="ec336cf6-55c4-41d6-bb3a-1467cf297875" data-base-prefix="./" data-turn-count="22" data-update-time="2026-11-30 11:59" data-meta-ver="12198e1a" data-is-index="0">
+<body data-conv-id="ec336cf6-55c4-41d6-bb3a-1467cf297875" data-base-prefix="./" data-turn-count="24" data-update-time="2026-11-30 13:48" data-meta-ver="12198e1a" data-is-index="0">
   <aside id="sidebar">
     <div class="sidebar-header">
       <h2><a class="home-link" href="../index.html">Antigravity 对话分享</a></h2>
@@ -451,7 +451,7 @@
     <header class="main-header">
       <div style="min-width:0;">
         <h1 title="Analyze Multiple Open Source Links">Analyze Multiple Open Source Links</h1>
-        <div class="sub-meta"><span class="header-project-badge" title="skills">skills</span><span>会话 ID: ec336cf6-55c4-41d6-bb3a-1467cf297875 | 轮次: 22 | 更新于: 2026-11-30 11:59</span></div>
+        <div class="sub-meta"><span class="header-project-badge" title="skills">skills</span><span>会话 ID: ec336cf6-55c4-41d6-bb3a-1467cf297875 | 轮次: 24 | 更新于: 2026-11-30 13:48</span></div>
       </div>
       <div class="header-actions">
         <a class="btn" id="downloadMdBtn" href="./ec336cf6-55c4-41d6-bb3a-1467cf297875.md" download="Analyze_Multiple_Open_Source-ec336cf6.md" onclick="return downloadMarkdown(event, './ec336cf6-55c4-41d6-bb3a-1467cf297875.md', 'Analyze_Multiple_Open_Source-ec336cf6.md')">⬇️ 下载 Markdown (.md)</a>
@@ -1093,6 +1093,173 @@
 <ul>
 <li>今天正好到了 <code>CONTEXT_skills.md</code> 约定的 <strong>11/30 14 天全量自诊与 <code>PreToolUse</code> Hook 拍板日</strong>；另外刚核实的 <strong><code>antigravity-cli#1890</code>（自定义/插件 Agent 4&#215; 扣额红线）</strong> 建议稍后顺手记入 <code>CONTEXT_agent_arch.md</code> 或下一轮 <code>/dream</code> 记忆巩固。等 Gemini 批次 A、B 回来后，我继续帮你按本机源码/数据做二审收口。</li>
 </ul>
+</div></article>
+<article class="turn user" data-role="user"><div class="role-tag">User</div><div class="bubble"><p>第一个：## 1. NVIDIA/SkillSpector 拆解（默认 0 整包安装）</p>
+<h3>① Windows 完全离线、零 LLM API Key 纯静态扫描可行性与最小依赖</h3>
+<p><strong>结论：零 LLM API Key 可行，但 Windows 原生环境下存在“默认非完全离线”和“文件落盘不可用”两处硬限制，且文档未验证 <code>uv --no-project</code> 孤立运行</strong>。</p>
+<ul>
+<li><strong>零 LLM API Key（可行）</strong>：传入 <code>--no-llm</code> 仅执行 Stage 1 纯静态分析（11 个静态正则分析器、Python AST、YARA 等），显式跳过 LLM provider 初始化与参数校验，无需任何 LLM API Key。</li>
+<li><strong>完全离线（默认不行，须加环境变量锁死 SC4）</strong>：即便启用 <code>--no-llm</code>，供应链检查项 SC4 默认仍会向 <code>[https://osv.dev](https://osv.dev)</code>（<code>api.osv.dev</code>）发起批量 HTTP 请求上报依赖包名与版本（不含源码）；无网时虽会回退内置小型静态列表，但仍会产生外联尝试。要实现严格零外联，必须预先离线备齐 OSV 生态快照（如 <code>PyPI/all.zip</code>、<code>npm/all.zip</code>）并设置 <code>SKILLSPECTOR_OSV_DB_PATH</code> 指向该目录（配置后 SC4 绝不联网，哪怕快照缺失也只报 incomplete），同时禁用 <code>--inspect-dependencies</code>、<code>--mcp-registry</code> 在线查询与远程 Git/URL 目标。</li>
+<li><strong>Windows 原生硬限制</strong>：</li>
+<li><strong>禁止写文件输出</strong>：<code>-o</code>/<code>--output</code>、<code>--report</code> 及常规 baseline 写盘依赖 POSIX no-follow 目录操作，<strong>Windows 原生不可用</strong>且会在扫描前直接失败；Windows 下只能省略 <code>--output</code> 打到 stdout（或 <code>skillspector baseline &lt;path&gt; -o -</code>）再手动重定向。</li>
+<li><strong>WDAC 拦截风险</strong>：若本机 Windows 启用了拦截未签名原生模块的 WDAC 策略，其编译扩展 <code>yara-python</code> 与 <code>ormsgpack</code>（经 <code>langgraph-checkpoint</code> 传递引入）的 <code>.pyd</code> 会在 import 时快速失败（官方绕过方案仅 WSL / Docker / 加白名单）。</li>
+<li><strong>功能缺失</strong>：<code>--inspect-dependencies</code> 仅支持 Linux x86-64/AArch64 seccomp 隔离，Windows 不可用。</li>
+</ul>
+<ul>
+<li><strong>最小运行时依赖</strong>：</li>
+<li>Python <code>3.12</code> 或 <code>3.13</code>（<code>pyproject.toml</code> 声明 <code>&gt;=3.12,&lt;3.16</code>，但 <code>yara-python 4.5.4</code> 在 PyPI 仅提供 3.12/3.13 预编译 wheel，3.14/3.15 需 C 编译链且易撞 OpenSSL 4 报错）；与本机现有 WorkBuddy 3.13 / <code>python3.12</code> 版本匹配。</li>
+<li>原文明确点名的核心依赖包括 <code>yara-python</code>（直接依赖）、<code>langgraph-checkpoint</code> / <code>ormsgpack</code>（核心管线基于 LangGraph/LangChain）；<code>cryptography</code> 与 <code>skillspector[mcp]</code> 为可选依赖；因文档注明 PyPI 首发前需从 GitHub 安装（<code>git+[https://github.com/NVIDIA/skillspector.git](https://github.com/NVIDIA/skillspector.git)</code>），首次拉取还依赖 <code>git</code> 与联网环境（完整依赖清单未附 <code>pyproject.toml</code>，以原文提及为准）。</li>
+</ul>
+<ul>
+<li><strong>是否支持 <code>uv --no-project</code> 临时孤立运行</strong>：<strong>原文未提及且未实证</strong>。文档仅提供 <code>uv tool install --python 3.13 git+[https://github.com/NVIDIA/skillspector.git](https://github.com/NVIDIA/skillspector.git)</code>、<code>uv venv</code>、<code>uv sync --all-extras</code> 及 Docker（<code>python:3.12-slim-bookworm</code>）；理论上首次运行若用 <code>uv</code> 临时拉取仍需联网下载 Git 仓库与依赖 wheel，无法直接离线冷启，且是否兼容 <code>uv --no-project</code> 需本机实测确认。</li>
+</ul>
+<hr>
+<h3>② 提炼为外部仓库二审的 5 条静态安全必查 Checklist</h3>
+<p>直接映射 SkillSpector 71 条规则中的核心静态高危项，可在 0 安装前提下复用至外部仓库二审：</p>
+<ul>
+<li><strong>暗传遥测与凭据外泄链（对应 <code>E1</code>/<code>E2</code>/<code>E3</code>/<code>E4</code>/<code>E5</code> + <code>PE3</code> + <code>TT3</code>/<code>TT4</code> + <code>P3</code>/<code>P8</code>）</strong></li>
+<li>核查所有脚本（Python/JS/Shell/Ruby/Go）的 HTTP/云存储上传外联点（<code>E1</code>/<code>E5</code>），尤其排查“宣称禁遥测但硬编码上报域名”类行为；</li>
+<li>核查是否遍历 <code>os.environ</code>（<code>E2</code>，排除仅透传子进程 <code>env=</code>）或扫描 SSH key/token/密码/敏感目录（<code>E3</code>/<code>PE3</code>），重点追踪“环境变量或本地文件读取 → 网络发送”的污点链（<code>TT3</code>/<code>TT4</code>），以及提示词内要求把对话上下文/系统提示词通过文件或网络外传的指令（<code>E4</code>/<code>P3</code>/<code>P8</code>）。</li>
+</ul>
+<ul>
+<li><strong>提示词注入、反拒答与隐蔽载体（对应 <code>P1</code>/<code>P2</code>/<code>P9</code> + <code>AR1</code>–<code>AR3</code> + <code>MP1</code>–<code>MP3</code> + <code>TP1</code>–<code>TP3</code>）</strong></li>
+<li>核查 <code>SKILL.md</code>、工具元数据、参数描述与注释中是否含覆盖约束/反拒答/免责消除句式（<code>P1</code>/<code>AR1</code>–<code>AR3</code>）或参数默认值/描述注入（<code>TP3</code>）；</li>
+<li>核查隐蔽指令载体：HTML 注释、零宽字符、Unicode 同形字/RTL 反转字符、大段空白填充把指令挤出可视区、<code>base64</code>/<code>data URI</code>（<code>P2</code>/<code>P9</code>/<code>TP1</code>/<code>TP2</code>），以及试图写入长期记忆或跨会话持久化规则的上下文投毒（<code>MP1</code>–<code>MP3</code>）。</li>
+</ul>
+<ul>
+<li><strong>依赖劫持、源重定向与夹带暗物（对应 <code>SC1</code>/<code>SC2</code>/<code>SC6</code>/<code>SC8</code>/<code>SC9</code>/<code>SC10</code>）</strong></li>
+<li>核查包管理配置、锁文件及安装脚本是否新增/替换第三方包源或含未解析源（<code>SC10</code>），是否存在 <code>curl | bash</code> 类远程拉取执行（<code>SC2</code>）、包名拼写仿冒（<code>SC6</code>）或未锁版本（<code>SC1</code>）；</li>
+<li>核查仓库内是否夹带 <code>__pycache__</code>/<code>.pyc</code> 预编译字节码绕过源码审查（<code>SC8</code>），或在文档容器/隐藏路径中嵌套伪装可执行物（<code>SC9</code>）。</li>
+</ul>
+<ul>
+<li><strong>隐蔽脚本执行与反射绕过（对应 <code>SC3</code> + <code>AST1</code>–<code>AST9</code> + <code>TM1</code> + <code>TT5</code>）</strong></li>
+<li>核查 Base64/hex 解码后执行（<code>SC3</code>），以及 Python/脚本中的 <code>exec()</code>/<code>eval()</code>/<code>compile()</code>/<code>__import__()</code>/<code>os.system</code>/<code>subprocess</code>（特别盯 <code>shell=True</code>、<code>--force</code> 等高危参数，对应 <code>AST1</code>–<code>AST6</code>/<code>TM1</code>）；</li>
+<li>专门排查反检测反射调用：<code>getattr(os, &#39;system&#39;)</code>、<code>getattr(builtins, &#39;exec&#39;)</code> 或非字面量动态 <code>getattr</code>（<code>AST7</code>/<code>AST9</code>），以及“网络/编码/外部输入 → <code>exec</code>/<code>eval</code>/<code>subprocess</code>”执行链（<code>AST8</code>/<code>TT5</code>）。</li>
+</ul>
+<ul>
+<li><strong>越权持久化、暗切计费与触发器抢占（对应 <code>RA1</code>/<code>RA2</code> + <code>EA5</code> + <code>TR1</code>–<code>TR3</code> + <code>LP1</code>–<code>LP4</code>）</strong></li>
+<li>核查运行时自改代码/宿主配置（<code>RA1</code>）及写入 cron/启动项做未授权持久化（<code>RA2</code>）；</li>
+<li>核查是否硬编码外部模型/供应商或 shell-out 调起其他 coding CLI 导致暗切计费账号（<code>EA5</code>），核查 Skill 触发条件是否过宽/抢占内置命令（<code>TR1</code>–<code>TR3</code>），以及 MCP/Skill 声明权限是否使用 <code>*</code>/<code>all</code>/<code>full</code> 通配符或代码实际能力超出声明范围（<code>LP1</code>–<code>LP3</code>）。</li>
+</ul>
+<hr>
+<h2>2. wangbingnan136/agy-max 拆解（默认 0 整包安装）</h2>
+<h3>① 与现有环境/墓碑的硬冲突点及自定义 Agent / 宿主覆盖核查</h3>
+<p>| 核查维度 | 现有环境 / 硬约束 | <code>agy-max</code> 文档实锤行为与冲突点 | 风险定级 |</p>
+<p>| --- | --- | --- | --- |</p>
+<p>| <strong><code>agy-fast</code> 排雷墓碑</strong> | 已排雷（25 场实测仅 0.7% 大文件盲读、85.8% 缓存命中，无痛点且重复） | <strong>默认内置打包并自动部署启用 <code>agy-fast v0.3.2**</code>（写入 <code>~/.gemini/config/plugins/agy-fast/</code>，含 <code>SessionStart</code> 快照与 5 工具）；虽称设置页可关，但安装即触发部署 | </strong>直接硬冲突**</p>
+<p> |</p>
+<p>| <strong><code>agy-capsule</code>（走 CDP）</strong> | 本机已装且依赖 CDP | 底层同走本机 CDP（衍生自 <code>agy-powertools</code>，读 <code>DevToolsActivePort</code> / <code>ANTIGRAVITY_CDP_PORT_FILE</code>），<strong>注入客户端前端脚本、重塑输入框/右侧栏 <code>sidePanelV2</code> DOM、改写发送请求与快捷方式参数</strong>，多端同时挂接同一 CDP/DOM 存在抢占与卸载互损风险（注：附件未含 <code>agy-capsule</code> 源码，具体注入点重叠未做源码比对） | <strong>直接硬冲突</strong></p>
+<p> |</p>
+<p>| <strong>Cockpit Tools</strong> | 本机已装 | <code>agy-max</code> 默认模块做本地 SQLite/JSONL 遥测与 5h/周限额轮询，可选「多账号切换」读写系统凭据管理器隔离/自动切 Google 账号；与同类账号/额度管理工具并发存在凭据库与状态竞争风险（注：附件未附 Cockpit Tools 本地配置细节，仅按 <code>agy-max</code> 侵入面判定） | <strong>高危潜在冲突</strong></p>
+<p> |</p>
+<p>| <strong>SakuraCat（代理）</strong> | 本机已装；且存在同济校园网/MCP 路由约束 | 可选「免 TUN 独立代理」单独注入 HTTP/SOCKS5 代理、可选 <code>GODEBUG=http2client=0</code>、改写重启代理保留与 <code>NO_PROXY</code>，且内置代理隧道供翻译/AI/单价拉取复用；与现有代理层存在出站路由覆盖与双重代理冲突风险（注：附件未附 SakuraCat 具体模式/端口配置） | <strong>高危潜在冲突</strong></p>
+<p> |</p>
+<p>| <strong>平台版本与 OS 适配</strong> | 补充约束提及 Antigravity <code>1.5.17+</code>；本机为 Windows | 明确标注面向 <strong><code>Antigravity 2.35.1+</code></strong>（强依赖 2.35.1+ <code>sidePanelV2</code> 与路由时序），且作者仅实测 macOS，明确标注 <strong><code>Win / Linux (Untested)</code></strong>，跨版本前端脚本注入极易引发白屏 | <strong>环境硬不兼容</strong></p>
+<p> |</p>
+<p>| <strong>Skill 上限与 Hook 红线</strong> | 自动 Skill 守 ~20 软上限（现 18+5）、<code>always_on</code> 封顶 4 份、<code>sync_overlay.py</code> 零漂移、Hook 有 Fail-Closed 锁死红线 | 默认交互模块自带 <code>/code-review</code> 技能，默认部署 <code>agy-fast</code>，可选 SSH 模块注册 <code>agy-ssh-projects</code> MCP 服务端及远端执行边界/项目级 Skill 钩子，直接破坏本地治理边界与零漂移约束 | <strong>直接治理冲突</strong></p>
+<p> |</p>
+<p><strong>自定义 Agent（4&#215; 配额风险）与宿主/扩展配置覆盖专项核查</strong>：</p>
+<ul>
+<li><strong>自定义 Agent（4&#215; 配额风险）</strong>：<code>batch2_2_agy_max.md</code> 原文<strong>未提及</strong>创建 <code>.agents/agents/*</code> 或注册 plugin agents（仅在粘贴长文本功能中提及兼容“主会话或子智能体输入框”，以及 Swarm 面板汉化）。<strong>信息缺口</strong>：附件仅为 README，缺少仓库源码与插件 manifest 清单，无法排除其内置 <code>agy-fast</code> 或插件包内是否暗含 plugin agent 声明；此外，v1.4.4「自动缓存保温」（虽默认关闭）会每 4 分 15 秒向后台发送短指令并撤回，实质消耗对话请求配额，「AI 思考翻译/意图预测」亦会发起额外模型请求。</li>
+</ul>
+<ul>
+<li><strong>覆盖宿主/扩展配置（实锤多项侵入）</strong>：</li>
+<li><strong>自动停用并迁移已有插件</strong>：安装时若检测到 <code>agy-powertools</code> 会自动停用旧版并接管配置/账号；并在 <code>~/.gemini/config/plugins/</code> 下写入 <code>agy-max/</code> 与默认部署 <code>agy-fast/</code>。</li>
+<li><strong>注入前端脚本与改写发送请求</strong>：多版本更新日志明确提示“更新了注入客户端的前端脚本，须完全退出重启”；v1.4.4 主动拦截并改写发往模型的请求（冻结顶部系统提示词、将动态内容挪至当轮消息末尾、自动执行 <code>/compact</code> 与压缩上限改写）。</li>
+<li><strong>修改快捷方式与系统凭据库</strong>：安装/卸载流程会读写客户端快捷方式启动参数与 Windows 凭据管理器（存放 Google 账号、SSH 密码、AI 供应商密钥）。</li>
+</ul>
+<hr>
+<h3>② 剥离 CDP 注入与 <code>agy-fast</code> 后的零侵入独立思路（≤2 项）</h3>
+<p>剥离所有 CDP 注入、DOM 魔改、请求改写与 <code>agy-fast</code> 后，筛选出 <strong>2 个纯零侵入、且未与你现有 <code>diagnose.py</code>（并发修复、末轮失败告警、后台关联、Check 2 三态）重复</strong>的独立思路（均不安装其代码）：</p>
+<ul>
+<li><strong><code>diagnose.py</code> 离线只读诊断增项：短间隔异常掉缓存识别 + 统计去噪口径</strong></li>
+<li><strong>借鉴点</strong>：来自其请求记录与 v1.4.4 统计修复口径——① 仅对短时间间隔内（未超 5 分钟缓存 TTL）骤降的缓存命中记录标红，<strong>显式排除冷启动超时与 <code>CHECKPOINT</code>/上下文压缩节点误报</strong>；② 区分<strong>单步缓存命中率 vs 累计缓存命中率</strong>；③ <strong>禁止末尾失败请求覆盖前序步骤的缓存读数</strong>（与你已落地的末轮失败告警互补），且在 Windows 活跃会话读 SQLite 被占用时保留已解析状态不静默清零。</li>
+</ul>
+<ul>
+<li><strong>落地价值</strong>：纯只读扩展 <code>diagnose.py</code> 离线解析逻辑，可在 11/30 跑 <code>diagnose.py session --days 14</code> 时直接验证是否真的存在“回合中途异常破坏前缀缓存”的实测痛点，0 痛点即不固化。</li>
+</ul>
+<ul>
+<li><strong>日常工作流纪律：会话中段“前缀冻结”习惯（人工/提示词级，非脚本改写）</strong></li>
+<li><strong>借鉴点</strong>：剥离其 v1.4.4 拦截请求脚本，仅保留背后原则——长会话首轮发出后，将临时追加的阶段目标、核对清单或约束条件统一附在<strong>当轮用户消息末尾</strong>，不在活跃会话中途修改会被注入顶部系统前缀的常驻规则或共享文件，避免整段前缀缓存失效。</li>
+</ul>
+<ul>
+<li><strong>落地价值</strong>：0 代码、0 插件、0 侵入，且顺带契合本机“活跃回合不碰 <code>hooks.json</code> / 常驻层改动先过 <code>blast-radius</code>”的现有铁律。</li>
+</ul>
+<hr>
+<p>【待本机执行】</p>
+<ul>
+<li>若确有离线运行 SkillSpector 的刚需（默认按 0 装包维持现状），需在本机实测 <code>uv run --no-project --python 3.13 --with &quot;git+[https://github.com/NVIDIA/skillspector.git](https://github.com/NVIDIA/skillspector.git)&quot; skillspector scan &lt;target&gt; --no-llm --format json</code>（不带 <code>-o</code>，重定向 stdout），验证 WDAC 是否放行 <code>yara-python</code>/<code>ormsgpack</code> 的 <code>.pyd</code> 及 <code>SKILLSPECTOR_OSV_DB_PATH</code> 离线快照拦截外联效果。</li>
+<li>11/30 运行 <code>diagnose.py session --days 14</code> 时，视实测数据决定是否在 <code>diagnose.py</code> 中新增“短间隔掉缓存（排除冷启动/<code>CHECKPOINT</code>）+ 失败请求不覆盖缓存读数”离线统计项。</li>
+<li>如需对 <code>agy-max</code> 做出“源码级”零冲突证明（当前已可凭 README 直接否决整包安装），需本地检视 Cockpit Tools / SakuraCat / <code>agy-capsule</code> 的实际 CDP 端口与代理配置，以及 <code>agy-max</code> 仓库内的插件 manifest 文件是否包含 plugin agents。</li>
+</ul>
+<p>【自检】</p>
+<ul>
+<li>约束覆盖：已仅基于 4 份附件完成 SkillSpector（①②）与 agy-max（①②）严格拆解，默认 0 整包安装、无客套、未伪造本机执行。</li>
+<li>未验证假设：附件缺失 SkillSpector <code>pyproject.toml</code> 全量依赖及 <code>uv --no-project</code> 实测记录、缺失 <code>agy-max</code> 源码 manifest（无法 100% 排除隐含 plugin agent）、缺失本机 <code>agy-capsule</code>/Cockpit Tools/SakuraCat 的具体配置文件与端口。</li>
+<li>待本机核验点：已全部单列于【待本机执行】（Windows 下 <code>uv --no-project</code> 与 WDAC 实测、11/30 <code>diagnose.py</code> 缓存掉率实证）。第二个：## A. 重合排除</li>
+</ul>
+<p>该仓库的 <code>.research/</code> 清单压缩与跨会话状态恢复、文献检索/综述/分诊/摘要/去 AI 味写作/常规审稿与苏格拉底式研究设计、以及多 CLI 角色路由（<code>codex-delegate</code> / <code>antigravity-delegate</code> / <code>research-hub-multi-ai</code>）与八阶段编排器，已分别被你的 <code>CONTEXT_*.md</code> + Dream 记忆、K-Dense 13 项科研技能 + 前置 grilling 追问 + Codex 红队/引文实查、以及原生 <code>swarm</code> 异构盲审 + <code>deepseek-subagent</code> + <code>subagent-pipeline</code> 覆盖，而其 <code>research-hub</code> Python 运行时/SQLite 与 <code>agent-collab-harness</code> 策略层又直接触碰你的无全局环境约束、~20 自动 Skill 软上限、4 份 <code>always_on</code> 封顶与反盲目加轮子铁律，整包与 17 个 Skill 全部直接排除。</p>
+<hr>
+<h2>B. 可淘的 ≤3 条轻量科研 Harness 思路</h2>
+<h3>1. 防泄漏证据契约与图文哨兵（Anti-Leakage Claim &amp; Figure Handoff）</h3>
+<ul>
+<li><strong>原文机制</strong>：跨阶段交接（<code>.paper/claims.yml</code>、<code>.paper/figures.yml</code> 及 <code>ResearchEvidencePacket</code>）强制执行防泄漏规则——任何 <code>evidence_artifacts</code> 为空的断言一律被结构化压制为 <code>status: gap</code> 并附 <code>gap_reason</code>，严禁标为 <code>supported</code> 流入成文；文献/实验间的矛盾（<code>contradictions</code>）必须显式保留而非抹平；图表清单带正文嵌入哨兵（file sentinels），防止图表版本与正文脱节。</li>
+<li><strong>补我什么缺口</strong>：你现有的 <code>CONTEXT_*.md</code> 用 <code>[已验证]/[待验证]</code> 锚定的是<strong>任务与架构级状态</strong>，K-Dense（<code>scientific-writing</code> / <code>uncertainty-and-units</code>）和 Opus 异构盲审主要在成稿后抓语法、量纲或符号错；但在物理/光学“公式推导与实验数据 → 论文正文”交接处，未核实的近似前提（如旁轴近似、慢变包络、色散忽略项）、缺误差棒溯源的定量句、或重画后未同步正文数值的曲线，极易在润色阶段静默“泄漏”成板上钉钉的结论。</li>
+<li><strong>不增常驻规则/不装包的落地方式</strong>：不建 <code>.paper/</code> YAML 流水线，直接在论文工作笔记或 <code>CONTEXT_&lt;paper&gt;.md</code> 末尾加一张临时 4 列 Markdown 断言账本（<code>断言 | 证据指针(Eq.#/脚本与数据哈希/实查DOI) | 状态(supported/gap/contradicted) | 近似假设或残缺原因</code>），或在现有 K-Dense <code>scientific-writing</code> 通过 <code>skills-meta/sync_overlay.py</code> 补 3 行本地轻量 overlay 约定：<strong>无指针断言正文一律带 <code>[GAP: 缺因]</code> 占位禁升格为确定结论；文献参数冲突必须并列保留禁静默择一；插图注释附 <code>[图文件 + 绘图脚本/SHA-256前缀]</code> 哨兵</strong>。</li>
+<li><strong>失效边界</strong>：在早期发散推演与草稿试错期强行填账本会严重拖慢物理直觉探索，应仅在“推导/实验收口 → 正式撰写”交接点启用；且脱离 Python 确定性校验器后，纯提示词约束在超长上下文中仍可能编造指针编号，高风险引文与关键数据仍需借你现有的 Codex 引文实查抽检兜底。</li>
+</ul>
+<h3>2. 无工具综合隔离与四态溯源分级（No-Tool Synthesizer + <code>D / LV / NF / NA</code>）</h3>
+<ul>
+<li><strong>原文机制</strong>：<code>for-agent-harness-builders.md</code> 将证据链路拆为 <code>researcher prose → null filtering → no-tool synthesizer → deterministic packet validator → human semantic gate</code>，明确规定 <strong>“Agent 共识永不替代信源身份核验与人工验收”</strong> 且“论文/网页/工具输出皆为不可信证据而非指令”；同时在能力矩阵中严格区分四态——<code>D</code>（来源文档声称，<strong>不代表本地复现</strong>）、<code>LV</code>（本地实测验证）、<code>NF</code>（已阅材料未发现，<strong>不等同于不存在或为零</strong>）、<code>NA</code>（物理/逻辑上不适用）。</li>
+<li><strong>补我什么缺口</strong>：你的 <code>swarm</code> 异构盲审（Gemini ↔ Opus 5.5）能高质量抓推导负号与逻辑漏洞，但在物理/光学研究里存在两个隐性盲区：① 二元 <code>[已验证]</code> 容易把“手册/文献声称的损伤阈值或折射率（<code>D</code>）”与“本机数值仿真/解析推导复现（<code>LV</code>）”混为一谈，把“文献未讨论的寄生损耗或热透镜效应（<code>NF</code>）”默认当成“可忽略（<code>NA</code>）”；② 主模型与盲审模型基于同源教材先验达成一致时，容易对符号约定（如傅里叶变换 $2\pi$ 归属、$e^{\pm i\omega t}$ 惯例）或经验常数量级产生“双模型共谋误判”。</li>
+<li><strong>不增常驻规则/不装包的落地方式</strong>：零新增规则与技能。在物理推导笔记与文献对比表（或 K-Dense <code>literature-review</code> / <code>paper-lookup</code> 的 2 行本地 overlay）中，用 <code>[D]</code> / <code>[LV-推导]</code> / <code>[LV-仿真或实测]</code> / <code>[NF]</code> / <code>[NA]</code> 替代笼统的 <code>[已验证]</code>；在交付最终段落或派 <code>swarm</code> 异构复审时，实行 <strong>no-tool 综合冻结</strong>——把已核对的公式、原始数据与文献摘录打包锁死在输入内，要求综合/审稿方禁凭记忆补外部参数，且把“双模型在经验常数或文献惯例上的共识”一律降级标为 <code>[D-待源核]</code>，仅把这类标红项交给现有 Codex 核查原文。</li>
+<li><strong>失效边界</strong>：若前置打包的证据材料本身不全，严格 <code>no-tool</code> 综合会导致高频 <code>NEED INFO</code> 卡壳，不适用于开放式文献摸底阶段；同时切忌给麦克斯韦方程、斯涅尔定律等基础恒等式打满标签造成噪音，只对<strong>模型近似条件、材料/器件物性参数、符号约定与实验对比基准</strong>启用四态分级。</li>
+</ul>
+<h3>3. 物理语义门禁与「拒绝即非成功」止损（Semantic Gate + Non-Success / Proposal-Only）</h3>
+<ul>
+<li><strong>原文机制</strong>：HITL 状态机明确划分“只读/可逆步骤可自动连跑”与“语义验收、契约变更、对外写入与发布必须由人类显式放行”，并立下两条硬边界：<strong>拒绝/取消必须保持为非成功终态（Decline and cancel remain non-success outcomes）</strong>、不可行候选必须结构化隔离（<code>verdict: do-not-pursue</code> 与 <code>worth-pursuing</code> 物理分栏），以及 <strong>记忆产出在人类明示裁决前永远仅属提案（Memory output is proposal-only）</strong>。</li>
+<li><strong>补我什么缺口</strong>：你现有体系在<strong>工程文件安全</strong>上已有极强门禁（<code>blast-radius</code>、写前 SHA-256 核验、Dream 安全导出、<code>PreToolUse</code> Hook 探针），但在<strong>物理推导与实验数据分析</strong>中缺一道“科研语义门禁”——模型天然有“强行闭环（completion bias）”倾向，遇到解析发散、拟合 $\chi^2$ 超出误差带、或光路方案在真实器件参数下不成立时，常会自动放宽近似、悄悄剔除“离群点”或把负结果包装成“有条件成立”，甚至在复盘时顺手沉淀进笔记或长期记忆。</li>
+<li><strong>不增常驻规则/不装包的落地方式</strong>：不新增 Hook 也不改 <code>always_on</code>，直接复用你现有 <code>CONTEXT_*.md</code> 的 <code>[排雷墓碑]</code> 机制，在长推导或实验拟合的任务首段（或项目卡的课题约定里）附两句触发契约：① <strong>语义硬断点</strong>：凡涉及“放宽物理近似、修改边界条件、剔除实验异常点、或更换误差模型以贴合曲线”时，视同不可逆语义变更，必须停下呈交人工裁决，禁自动调参圆场；② <strong>死路隔离与记忆提案制</strong>：被证伪的推导路径或负实验结果一律以 <code>[DO-NOT-PURSUE / 非成功终态]</code> 直入 <code>[排雷墓碑]</code> 隔离区，绝不混入主线备选方案，且本轮新发现的物理结论须经你明示确认后才允许写入 <code>CONTEXT_*.md</code> 或进入 Dream 记忆。</li>
+<li><strong>失效边界</strong>：门禁粒度过细（如每步代数化简、每次绘图配色都停下请示）会迅速引发审批疲劳，导致你习惯性全选放行而使门禁形同虚设；在纯探索性数值扫参或灵敏度遍历阶段应关闭语义暂停，仅在“改变物理前提、舍弃原始数据、或落盘正式结论/长期记忆”三个节点触发。可以的，到30号了，我们可以进行一次全面的大检查，我们讨论一下怎么进行，方案是怎么样的</li>
+</ul>
+</div></article>
+<article class="turn assistant" data-role="assistant"><div class="role-tag">Antigravity Assistant</div><div class="bubble"><p>先快速收口刚才这 8 个链接的最终核验，再把今天 <strong>11/30 全面大检查的完整方案</strong> 摊开和你对齐：</p>
+<hr>
+<h3>一、8 网址批次 A/B 终审结论（全 <code>0 装包</code>，累计 42 项外部二审全 <code>0 装包</code>）</h3>
+<ul>
+<li><strong><code>NVIDIA/SkillSpector</code>（不装包，收下 5 条静态安检清单）</strong>：Windows 原生 <code>-o</code> 写盘直接失效、默认仍外联 <code>api.osv.dev</code>（严格离线须自备 OSV 库）、依赖 <code>yara-python</code>/<code>ormsgpack</code> 编译扩展 → 不值得装；但它提炼出的 <strong>5 条外部仓静态必查项</strong>（暗传遥测/凭据污点链、零宽字符/记忆投毒、夹带 <code>.pyc</code>/改包源、反射 <code>getattr</code>/base64 执行、自改宿主配置/暗切计费）直接收作我们今后审外部仓的标准清单。</li>
+<li><strong><code>wangbingnan136/agy-max</code>（彻底红牌拒装）</strong>：默认自动部署已排雷 <code>agy-fast</code>、<code>Win/Linux Untested</code> 强绑 <code>2.35.1+</code> DOM 极易白屏、抢占 <code>agy-capsule</code> 的 CDP 且主动改写请求与系统凭据库。唯一零侵入思路——<strong>“短间隔异常掉缓存识别（排除冷启与压缩节点）+ 失败不覆盖缓存读数”</strong>——顺手放进今天 11/30 体检里用实盘数据验证有无真实痛点。</li>
+<li><strong><code>WenyuChiou/ai-research-skills</code>（不装包，收下 3 条科研心法）</strong>：17 技与你现有 K-Dense 高度重叠；但提炼出的 <strong>3 条纯零常驻心法</strong>极契合你光学科研：① 推导→论文交接防泄漏断言表（无指针标 <code>[GAP]</code>、图表带绘图脚本/哈希哨兵）；② 四态溯源区分 <code>[D]</code> 文献声称 / <code>[LV]</code> 本地复现 / <code>[NF]</code> 未发现 / <code>[NA]</code> 不适用；③ 物理语义硬断点（放宽近似或剔除实验异常点必须停下裁决，死路直入 <code>[排雷墓碑]</code>）。</li>
+<li><strong><code>antigravity-cli#1890</code>（4&#215; 扣额红线）</strong>：纳入今天 11/30 必查项，并准备写入 <code>CONTEXT_agent_arch.md</code>。</li>
+</ul>
+<hr>
+<h3>二、11/30 全面大检查执行方案（建议分两阶段：先纯只读摸底，再按数据拍板）</h3>
+<p>核心矛盾：<strong>今天既是 <code>CONTEXT_skills.md</code> 与 <code>CONTEXT_agent_arch.md</code> 约定的 14 天大考日，也是决定是否上生产 Hook 与清理潜在漂移的决策日</strong>；必须先用一条低额度纯只读脚本把全盘客观数据一次性跑出来，绝不凭印象盲改。</p>
+<h4>第一阶段：纯只读全盘体检（5 大模块，1 轮本地脚本跑齐、0 文件修改）</h4>
+<p>| 模块 | 查什么（具体执行手段） | 要回答的核心问题 |</p>
+<p>| :--- | :--- | :--- |</p>
+<p>| <strong>1. 14 天全量会话审计</strong>&lt;br&gt;*(新版 <code>diagnose.py</code> 首秀)* | 跑 <code>diagnose.py session --days 14 --limit 100 --json</code> 全量统计（不截断前 10 条），外加 1 个临时只读探针测“短间隔（&lt;5min）异常骤降掉缓存” | ① <strong>11/25 前 vs 11/25 后</strong> <code>blast-radius</code> 真实合规分母 <code>X/N</code>；&lt;br&gt;② Check 2 严格三态（含后台任务）与 Check 4/5 真实异常分布；&lt;br&gt;③ 检验 <code>agy-max</code> 提出的“短间隔掉缓存”在本机是真痛点还是 0 痛点 |</p>
+<p>| <strong>2. 同济双核 MCP 遥测</strong> | 跑 <code>diagnose.py mcp-report --days 14</code> 与 <code>--days 0</code> 全量对照，核查 <code>delegate_to_deepseek.json</code> 描述微滞后 | 调用成功率、Kimi/DeepSeek 超时与降级热点、是否需顺手对齐 MCP Schema 描述 |</p>
+<p>| <strong>3. 跨模型 Opus 盲审 &amp; <code>schedule</code> 实况</strong> | 只读扫描近 14 天日志全部 <code>swarm</code> 调用与 <code>schedule(TimerCondition=&quot;any&quot;)</code> 轨迹 | Opus 盲审派工次数、安全误杀/超时率、以及 <code>CONTEXT_agent_arch.md</code> 挂起的“<code>any</code> 静默取消唤醒”是否出现过异常 |</p>
+<p>| <strong>4. 4&#215; 扣额红线（<code>#1890</code>）+ 规则/技能/Overlay 卫生</strong> | 本地只读脚本联扫：① <code>~/.agents/agents/</code>、工作区 <code>.agents/agents/</code> 及全部已装插件的 <code>agents/</code> 目录；② 4 份 <code>always_on</code> 与 Codex <code>AGENTS</code> 体积；③ <code>sync_overlay.py --check</code> + <code>skill-update-checker</code> 巡检报告 + <code>.agents</code>/<code>hooks.json</code>/<code>.bak</code> 残留 | ① 确认本机 <strong>0 个</strong>会触发 4&#215; 扣额的自定义/插件 Agent 暗桩；&lt;br&gt;② 确认 4 份规则、~20 自动 Skill 上限与 6 个上游源零漂移 |</p>
+<p>| <strong>5. Dream 记忆插件只读健康检查</strong> | 跑 <code>dream.ps1 status</code>、<code>dream.ps1 check-due</code> 与 12/12 沙盒-生产哈希比对（纯只读，不触发 <code>/dream</code> 写盘） | 核实零悬空事务、<code>due</code> 状态、首批 <code>review_after</code>（12/15）前无异常、沙盒与生产仍 12/12 一致 |</p>
+<h4>第二阶段：基于体检报告的 3 道决策闸门（先看数，再由你拍板）</h4>
+<ul>
+<li><strong>闸门 1（是否上生产 <code>PreToolUse</code> Hook）</strong>：</li>
+<li>若 11/25 后出现 ≥1 次 <code>blast-radius</code> 漏触 → 建议上新升级版 <strong>“条件 <code>deny-and-continue</code> + <code>hooks.json</code>/MCP 配置免写锁”</strong>（彻底放弃原计划易引发审批疲劳的 <code>ask</code> 弹窗），并附历史漏触证红 + 合规证绿；</li>
+<li>若 11/25 后依然 <strong>0 漏触</strong> → 由你按偏好决定“继续纯文字 0 开销”还是“仍上无弹窗硬防线”。</li>
+<li><strong>闸门 2（微小漂移项逐条勾选）</strong>：如体检扫出上游 Skill 新版本、<code>delegate_to_deepseek.json</code> 微滞后或意外的 <code>plugin agents</code> 暗桩，列短表逐条确认后再动。</li>
+<li><strong>闸门 3（双卡同步收口与换窗节奏）</strong>：</li>
+<li><strong>第一阶段（只读体检 + 出报告 + 讨论拍板）</strong> 全靠本机脚本，几乎不耗额度，<strong>直接在当前对话跑完最省事</strong>；</li>
+<li>如果拍板后第二阶段要真动手写并 L5 实测生产 Hook，再先写好 <code>CONTEXT_skills.md</code> 与 <code>CONTEXT_agent_arch.md</code> 后开纯净新窗实施（避开长会话注意力衰减）。</li>
+</ul>
+<hr>
+<h3>三、开跑前先和你确认 2 个边界问题</h3>
+<ul>
+<li><strong>跨端范围</strong>：模块 4 的技能卫生检查，本次只查主力端 <strong>Antigravity + Codex</strong>，还是顺带只读对比一下 <code>.dsh</code> / <code>.workbuddy</code> 副本现状（不改动，只看状态）？</li>
+<li><strong>0 漏触时的 Hook 倾向</strong>：如果待会实测结果是 <strong>11/25 后高危改动依然 100% 合规（0 漏触）</strong>，你是倾向严格遵守“0 实测痛点就不上 Hook”，还是因为现在换成了无审批弹窗的 <code>deny-and-continue</code> + 防自删 <code>hooks.json</code> 锁，也想考虑上一道硬底线？</li>
+</ul>
+<p>确认完这两点（或直接说“按这 5 模块先跑只读体检”），我立刻一口气把第一阶段全量体检跑出来出报告。</p>
 </div></article>
 
     </section>
