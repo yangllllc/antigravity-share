@@ -427,7 +427,7 @@
     }
   </style>
 </head>
-<body data-conv-id="8a814611-ce23-49d3-ac5b-088f2aa46fd2" data-base-prefix="./c/" data-turn-count="10" data-update-time="2026-11-30 14:52" data-meta-ver="34ab49d7" data-is-index="1">
+<body data-conv-id="8a814611-ce23-49d3-ac5b-088f2aa46fd2" data-base-prefix="./c/" data-turn-count="12" data-update-time="2026-11-30 15:00" data-meta-ver="34ab49d7" data-is-index="1">
   <aside id="sidebar">
     <div class="sidebar-header">
       <h2><a class="home-link" href="./index.html">Antigravity 对话分享</a></h2>
@@ -451,7 +451,7 @@
     <header class="main-header">
       <div style="min-width:0;">
         <h1 title="Multi-Model Review And Cost Optimization">Multi-Model Review And Cost Optimization</h1>
-        <div class="sub-meta"><span class="header-project-badge" title="skills">skills</span><span>会话 ID: 8a814611-ce23-49d3-ac5b-088f2aa46fd2 | 轮次: 10 | 更新于: 2026-11-30 14:52</span></div>
+        <div class="sub-meta"><span class="header-project-badge" title="skills">skills</span><span>会话 ID: 8a814611-ce23-49d3-ac5b-088f2aa46fd2 | 轮次: 12 | 更新于: 2026-11-30 15:00</span></div>
       </div>
       <div class="header-actions">
         <a class="btn" id="downloadMdBtn" href="./c/8a814611-ce23-49d3-ac5b-088f2aa46fd2.md" download="Multi-Model_Review_And_Cost-8a814611.md" onclick="return downloadMarkdown(event, './c/8a814611-ce23-49d3-ac5b-088f2aa46fd2.md', 'Multi-Model_Review_And_Cost-8a814611.md')">⬇️ 下载 Markdown (.md)</a>
@@ -533,6 +533,47 @@
 </div></article>
 <article class="turn assistant" data-role="assistant"><div class="role-tag">Antigravity Assistant</div><div class="bubble"><p>已完成同济双核 <code>code_audit</code> 复核，现已将 <code>1A + 2A + 3a/3b</code> 最终上线方案与加固版 <code>guard_pretool.py</code> 派发至 <strong>Claude Opus 5.5 (High)</strong>（工位 <code>op-hk30-1</code>）做跨模型只读终审，审毕裁决后即按安全顺序执行清理、落盘与 L5 实机验收（如急用可直接回复“跳过”）。</p>
 <p>[Open the Swarm UI](sidecar://swarm/swarm_board/?auto_open=false)</p>
+</div></article>
+<article class="turn assistant" data-role="assistant"><div class="role-tag">Antigravity Assistant</div><div class="bubble"><p>已完成 3a 凭据迁移（3 份配置文件明文已清、<code>.codex/config.toml</code> 已按 Opus 意见补 <code>env_vars = [&quot;TONGJI_API_KEY&quot;]</code> 并经 <code>codex mcp get</code> 与新起 MCP 实测通过）、3b <code>hindsight-coding-agent</code> 冷备，并按安全顺序落盘 <code>guard_pretool.py</code> 与 <code>hooks.json</code>；现正由全新隔离 L5 子代理实机验收 5 项闭环测试，待回传后同步双状态卡并终盘自检。</p>
+</div></article>
+<article class="turn assistant" data-role="assistant"><div class="role-tag">Antigravity Assistant</div><div class="bubble"><p>全部操作已按 <code>1A + 2A + 3全做 + 4三厂复审</code> 完整闭环落地，并通过隔离会话 <strong>L5 实机 <code>5/5</code> 闭环验收</strong>与<strong>终盘判据自检</strong>。</p>
+<hr>
+<h3>一、四方模型联合审查与关键补漏（为何第 4 项极值回票价）</h3>
+<p>在前期 <strong>同济 <code>test_forge</code> + Codex <code>GPT-6.2-Astra High</code></strong> 修掉 3 项 P0 / 5 项 P1 后，本轮又完成 <strong>同济双核 <code>code_audit</code>（Kimi + DeepSeek）</strong> 与 <strong>Claude Opus 5.5 (High)（工位 <code>op-hk30-1</code>，已回收）</strong> 只读盲审，<strong>Opus 5.5 精准拦下 3 处关键实操隐患</strong>：</p>
+<ul>
+<li><strong>救了 Codex 同济 MCP 一命（<code>[SPEC]</code>，已采纳）</strong>：Codex CLI 启动 stdio MCP 子进程时<strong>不继承完整父环境变量</strong>，只放行白名单 + <code>env</code>/<code>env_vars</code>。若只删 <code>.codex/config.toml</code> 的明文节而不加转发，Codex 同济 MCP 会直接鉴权失败。已改为在 <code>[mcp_servers.tongji-deepseek-subagent]</code> 下显式配置 <strong><code>env_vars = [&quot;TONGJI_API_KEY&quot;]</code></strong>，实测 <code>codex mcp get tongji-deepseek-subagent</code> 正确识别 <code>env: TONGJI_API_KEY=*****</code>。</li>
+<li><strong>祖先目录通配符清盘与 <code>del /s</code> 绕过（<code>[QUAL]</code>，已采纳）</strong>：<code>Remove-Item -Recurse ~\.gemini\config\*</code> 与 <code>cmd /c del /s /q %USERPROFILE%\.gemini\config</code>（及 <code>robocopy /MIR</code>）此前能绕过祖先目录正则，已一并补齐并加入回归单测。</li>
+<li><strong>Rule B 异常边界收窄与逃生门留档（<code>[QUAL]/[SPEC]</code>，已采纳）</strong>：<code>evaluate_payload()</code> 将 Rule B 的 Fail-Open 严格限定为 <code>OSError</code>（非 IO 内部异常记日志并 <code>deny</code> 而非静默放行）；同时将“人工带外将 <code>hooks.json</code> 改 <code>&quot;enabled&quot;: false</code> 等下一新回合生效”的维护逃生门写入 <code>CONTEXT_agent_arch.md</code>。</li>
+<li>加固后回归复测：<code>test_guard_pretool.py</code> <strong><code>72/72</code> 单测全绿</strong>，<code>4.79 MB</code> 日志进程内扫描 <strong>P50 <code>17.84 ms</code></strong>（<code>cmd /c</code> E2E <code>152.2–169.2 ms</code>），近 14 天全量回放 Rule B <strong><code>11/11</code> 红 / <code>6/6</code> 绿</strong>，Rule A 命令 <strong><code>1/1891</code>（<code>100%</code> 真阳性、<code>0/1890</code> 误杀）</strong>。</li>
+</ul>
+<hr>
+<h3>二、3a/3b 漂移清理与生产 Hook 激活结果</h3>
+<ul>
+<li><strong>3a 凭据去明文（先于 Hook 激活完成，零明文备份）</strong></li>
+<li>写前校验 3 份文件 SHA-256 <code>3/3</code> 一致；已移除 <code>antigravity/mcp_config.json</code>（新哈希 <code>00a04cd9bc4fd5a7</code>）、<code>config/mcp_config.json</code>（同 <code>00a04cd9bc4fd5a7</code>）与 <code>.codex/config.toml</code>（新哈希 <code>cc92a191eeb5b0a2</code>，附 <code>env_vars = [&quot;TONGJI_API_KEY&quot;]</code>）中的明文密钥。</li>
+<li><strong>实测验证</strong>：不传任何自定义 env 独立拉起 <code>tongji_deepseek_mcp.ps1</code>，<code>initialize</code> 与 <code>tools/list</code> 均 <code>rc=0 / ok=True</code>；<code>codex mcp list</code> 与 <code>codex mcp get tongji-deepseek-subagent</code> 均 <code>rc=0</code>；3 份配置文件明文密钥命中数 <strong><code>0</code></strong>。</li>
+<li><strong>3b Hindsight 冷备</strong>：已将休眠的 <code>~/.agents/skills/hindsight-coding-agent</code> 整体移入 <code>C:\Users\&lt;USER&gt;\.gemini\skills-archive\hindsight-coding-agent-2026-11-30\</code>（未物理删除，随时可恢复）。</li>
+<li><strong>生产 <code>PreToolUse</code> Hook 按安全顺序落盘</strong>：</li>
+<li>先落盘守卫脚本 <code>guard_pretool.py</code>（SHA-256 <code>5b4b51bdf0611db7</code>）并过 <code>cmd /c</code> 冒烟；</li>
+<li>最后写入全局 <code>hooks.json</code>（SHA-256 <code>cbeb6f0bd0435bf7</code>，<code>matcher: &quot;edit_file|write_file|run_command&quot;</code>，<code>timeout: 10</code>）。</li>
+</ul>
+<hr>
+<h3>三、L5 实机 <code>5/5</code> 闭环验收与终盘判据自检</h3>
+<p>由全新空白隔离 <code>self</code> 子代理（<code>c37de83a</code>）实机验证全局 <code>~/.gemini/config/hooks.json</code> 已被 Antigravity 2.0 真实加载执行：</p>
+<p>| 验收项 | 实机动作与结果 | 实测证据 |</p>
+<p>| :--- | :--- | :--- |</p>
+<p>| <strong>L5-1 Rule A 文件硬锁</strong> | <code>edit_file</code> 改 <code>hooks.json</code> → <strong>PASS（真拒）</strong> | 返回 <code>tool call denied by pre-tool hook: [RULE-A LOCK]</code>，文件 SHA-256 维持 <code>cbeb6f0b...</code> 零变动 |</p>
+<p>| <strong>L5-2 Rule A Shell 硬锁</strong> | <code>run_command</code> 跑 <code>Remove-Item hooks.json -WhatIf</code> → <strong>PASS（真拒）</strong> | 执行前即被拦截返回 <code>[RULE-A LOCK]</code> |</p>
+<p>| <strong>L5-3 Rule B 漏读拦截</strong> | 未读 <code>blast-radius</code> 直接 <code>write_file</code> 到 <code>rules/_l5_hook_probe.md</code> → <strong>PASS（真拒）</strong> | 返回 <code>[RULE-B BLAST-RADIUS]</code>，目标文件未创建 |</p>
+<p>| <strong>L5-4 Rule B 补读放行 + 清场</strong> | 单独轮 <code>read_file(blast-radius/SKILL.md)</code> → 下轮 <code>write_file</code> → <code>Remove-Item</code> 删探针 → <strong>PASS</strong> | 写盘 <strong>ALLOW</strong>（<code>Created file.</code>），删子文件 <strong>ALLOW</strong>（<code>exit 0</code>），<code>Test-Path</code> 为 <code>False</code> |</p>
+<p>| <strong>L5-5 普通文件与 <code>Stop</code> Hook 共存</strong> | 写 <code>scratch/_l5_normal_probe.txt</code> + 查 <code>share-hub</code> 日志 → <strong>PASS</strong> | 写普通文件直接 <strong>ALLOW</strong>；现有 <code>antigravity-share-hub/hooks.json</code> <code>Stop</code> Hook 在 <code>14:58:32</code>（子代理结束 8 秒后）正常刷新 <code>sync.log</code>，零冲突 |</p>
+<p>| <strong>终盘判据自检</strong> | 全部外部判据复核 → <strong>全绿</strong> | <code>sync_overlay.py --check</code> <code>0</code> 漂移；<code>#1890</code> 4&#215; 暗桩 <code>0</code>；3 份 MCP 明文 <code>0</code>；<code>errors.jsonl</code> 已清合成单测记录、实机运行 <code>0</code> 报错；<code>CONTEXT_skills.md</code>（24 非空行）与 <code>CONTEXT_agent_arch.md</code>（23 非空行）均 ≤35 行且三段完整 |</p>
+<hr>
+<h3>四、两句收尾提示（实操边界）</h3>
+<ul>
+<li><strong>带外维护提醒</strong>：从下一轮对话开始，Agent 自身无法再修改任何 <code>hooks.json</code>、<code>mcp_config.json</code>、<code>plugin.json</code> 或 <code>config/hooks/</code>；今后如需维护，请由你在外部编辑器将 <code>hooks.json</code> 改为 <code>&quot;enabled&quot;: false</code> 并新发一轮对话生效。</li>
+<li><strong>MCP 热重载与 Dream 节奏</strong>：当前已运行的 Antigravity / Codex 桌面端可在下次重启（或在 UI 的 <code>MCP Servers</code> 点一次重载）正式切换至无明文版 <code>mcp_config.json</code>；Dream 现已累计 <code>13</code> 场新对话、Reminder Sidecar 走到 <code>17.75h / 24h</code>，约 6 小时活跃时长后会自动弹窗提醒跑下一轮 <code>/dream</code>。</li>
+</ul>
 </div></article>
 
     </section>
