@@ -427,7 +427,7 @@
     }
   </style>
 </head>
-<body data-conv-id="3f60784f-663f-45a7-82ef-c11143b09b65" data-base-prefix="./" data-turn-count="11" data-update-time="2026-12-01 22:28" data-meta-ver="e1adcb69" data-is-index="0">
+<body data-conv-id="3f60784f-663f-45a7-82ef-c11143b09b65" data-base-prefix="./" data-turn-count="13" data-update-time="2026-12-01 22:39" data-meta-ver="e1adcb69" data-is-index="0">
   <aside id="sidebar">
     <div class="sidebar-header">
       <h2><a class="home-link" href="../index.html">Antigravity 对话分享</a></h2>
@@ -451,7 +451,7 @@
     <header class="main-header">
       <div style="min-width:0;">
         <h1 title="AI跨会话无损接力总结">AI跨会话无损接力总结</h1>
-        <div class="sub-meta"><span class="header-project-badge" title="【资源雷达成品整合包】FreebieRadar-1.0.0-win-x64">【资源雷达成品整合包】FreebieRadar-1.0.0-win-x64</span><span>会话 ID: 3f60784f-663f-45a7-82ef-c11143b09b65 | 轮次: 11 | 更新于: 2026-12-01 22:28</span></div>
+        <div class="sub-meta"><span class="header-project-badge" title="【资源雷达成品整合包】FreebieRadar-1.0.0-win-x64">【资源雷达成品整合包】FreebieRadar-1.0.0-win-x64</span><span>会话 ID: 3f60784f-663f-45a7-82ef-c11143b09b65 | 轮次: 13 | 更新于: 2026-12-01 22:39</span></div>
       </div>
       <div class="header-actions">
         <a class="btn" id="downloadMdBtn" href="./3f60784f-663f-45a7-82ef-c11143b09b65.md" download="AI跨会话无损接力总结-3f60784f.md" onclick="return downloadMarkdown(event, './3f60784f-663f-45a7-82ef-c11143b09b65.md', 'AI跨会话无损接力总结-3f60784f.md')">⬇️ 下载 Markdown (.md)</a>
@@ -554,6 +554,70 @@
 <li>直接启动并自动打开浏览器：<code>AIRadar.exe</code></li>
 </ul>
 <p>若仍希望由我在这边临时拉起，直接说一声即可。</p>
+</div></article>
+<article class="turn user" data-role="user"><div class="role-tag">User</div><div class="bubble"><p>我不希望由你托管，不然这样每次启动都会重新思考，而且我看着也不舒服。我刚刚使用了一下，目前看着还行，来源可以再多一些，国内外时政其实也可以增加，因为我对这个也有需求，但是经过筛选之后都没有几个。然后就是我点开一个之后正在观看，结果他已读之后默认排序将我的那条直接放在了已读之后，我希望以我点击全部已读的时候再进行新的排序，就像一页一页的，不然看着有点混乱。然后是有些项目的分类还不够明确我觉得，其实内容有些雷同且不鲜明。就是我目前有一部分重要的需求是关于怎么提升我antigravity的体验的，比如怎么提升记忆，怎么提升提示词，怎么节省额度的同时提升效果，怎么构建更好的框架，有哪些技能值得我学习，他们是怎么使用ai的，像这样的东西。而不是在关于计算机专业的编程开发这部分。然后还有一部分需求是对国内外时政的关注，主要是查看全球的动向，其实发我一些中国的政策这些也可以。其实光学这部分的需求还真不大，因为我没有方向，这个可以先少弄一点。然后就是可以弄一些扩展我兴趣的，当然我也不太了解我自己的，也不强求把。你和我详细讨论一下</p>
+</div></article>
+<article class="turn assistant" data-role="assistant"><div class="role-tag">Antigravity Assistant</div><div class="bubble"><p>收到，先敲定第一条规矩：<strong>以后绝不再由我托管 <code>AIRadar.exe</code></strong>，完全交由你的开机自启或双击 <code>launch-hidden.vbs</code> / <code>AIRadar.exe</code> 独立运行，不再打扰你。</p>
+<p>你刚才给的反馈非常关键，几乎一次性把“为什么看着别扭”的根子全点透了。先用一句话点明核心矛盾：</p>
+<blockquote><strong>核心矛盾</strong>：现在这套雷达是按<strong>“程序员 + 科研极客”</strong>的画像搭的（满屏 GitHub 写代码工具、Linux 底层、重光学论文），而你真实需要的是一台<strong>“AI 深度使用者（提升 Antigravity 体验）+ 全球与中国时政观察者 + 轻度跨界拓视野”</strong>的个人情报台。</blockquote>
+<p>下面我把刚查到的 <strong>3 个实测根因</strong> 和 <strong>4 块重构思路</strong> 摊开，我们逐项对齐后再动手，不盲改。</p>
+<hr>
+<h3>一、先解两个刚查出来的“幕后真凶” [实测]</h3>
+<h4>1. 为什么正在看某条时，它变已读后突然“飞到底下去了”？</h4>
+<p>你以为是点击已读本身触发了重排，其实查代码发现是<strong>两个机制撞车了</strong>：</p>
+<ul>
+<li>你点开一条停留 4 秒变已读时，前端原本只是原地把它变灰，并没有重排；</li>
+<li>但与此同时，后台正在一批一批做免费外文预译，每翻完 5 条，前端就会自动拉一次最新列表（<code>App.tsx</code>）；而服务端一重新返回列表，就会按“未读在前、已读沉底”的规则强行重新排队，把你刚看完的那条瞬间抽走扔到底部。</li>
+</ul>
+<p><strong>大白话改法（“翻书式”锁定当前页顺序）</strong>：</p>
+<ul>
+<li><strong>浏览期间锁死顺序</strong>：单条已读只变灰打勾、<strong>绝不挪窝</strong>；后台翻译出新中文只<strong>原地把那一条的中文填上去</strong>，不动顺序；后台抓到新内容也不插队，只在顶部冒一个小提示条「有 +N 条新情报，点击刷新」。</li>
+<li><strong>只在你主动翻页时重排</strong>：等你把这一批扫完，点一下 <strong>「全部已看 / 换下一批」</strong>（或手动点整理按钮），才统一把已读收走、把下一批新鲜未读推上来——像一页一页翻杂志，眼睛永远不丢焦点。</li>
+</ul>
+<h4>2. 为什么你感觉“国内外时政筛选完没剩几条”？</h4>
+<p>我刚直接查了你本地主库 <code>release/data/radar.db</code>，结果很直观：近 5 天其实抓到了 <strong>1,075 条</strong>时政新闻，并不是没抓到，而是被<strong>三道关卡卡死了</strong>：</p>
+<ul>
+<li><strong>首页名额压太扁</strong>：首页 78 条精选里，时政只分到 <strong>8 个位子</strong>（<code>focus-selection.ts</code>）。</li>
+<li><strong>687 条最新新闻被“待审闸门”拦在门外</strong>：时政开了“必须等 AI 打完 ≥3★ 才允许露面”的严闸（<code>politics-filter.ts</code>）；但每天 300 条审校额度被新加的 50 多个 AI/科技源吃光了，导致近 5 天 <strong>687 条最新时政卡在“待审”状态根本不显示</strong>——其中 <strong>BBC 中文未读可见 <code>0</code> 条、中新网国际未读可见只剩 <code>1</code> 条</strong>。</li>
+<li><strong>源本身偏少</strong>：目前启用的时政源只有 4 个（央视、中新国内、中新国际、BBC 中文），既缺中国权威政策发布口，也缺高质量中文/英文国际大视野媒体。</li>
+</ul>
+<hr>
+<h3>二、板块为什么显得“雷同又不鲜明”？建议砍重整为 5 大清晰板块</h3>
+<p>现在 7 个板块里，<code>模型动态 / AI 工具与开源 / AI 学习与效率 / 前沿论文</code> 互相串台，且 <code>AI 工具与开源</code>（93% 是程序员 GitHub 代码库）和 <code>硬核科技</code>（Linux 内核/运维）几乎都是计算机专业开发内容，和你真正想看的完全错位。</p>
+<p><strong>考虑过但放弃的方案</strong>：保留原 7 板块只调权重。放弃原因是旧板块底层分类定义本身就重叠且偏编程开发，只调数量治标不治本。</p>
+<p><strong>建议重构为 5 个边界一刀切、互不打架的板块</strong>（底层兼容旧数据，不会丢你已有的 8 条收藏和历史）：</p>
+<p>| 板块 | 一句话定位（跟别的板块绝不重叠） | 收什么（紧贴你的需求） | 踢掉什么（去程序员化） |</p>
+<p>| :--- | :--- | :--- | :--- |</p>
+<p>| <strong>1. AI 实战与玩法</strong>&lt;br&gt;*(第一核心)* | <strong>“人怎么把 AI 用得更好”</strong> | 提升 Antigravity / Agent 体验的一切实战经验：<strong>长期记忆与上下文管理、提示词技巧、省额度提效方案、Skill / MCP 推荐、工作流搭法、别人怎么用 AI 解决真实问题</strong> | 踢掉纯写代码的编程框架、前端/后端/数据库开发库、程序员底层 SDK |</p>
+<p>| <strong>2. 模型与产品动向</strong> | <strong>“新出什么模型/工具、值不值得换”</strong> | 大模型发布与真实评测对比（Gemini / Claude / GPT / DeepSeek / Qwen 等）、免费/降价/额度政策变化、主流 AI 产品重大功能更新 | 不收零碎代码工具，跟“怎么用”切干净 |</p>
+<p>| <strong>3. 国内外时政与政策</strong>&lt;br&gt;*(并列核心)* | <strong>“全球在发生什么 + 中国出了什么政策”</strong> | <strong>全球动向</strong>（大国关系、地缘局势、宏观经济、国际治理）+ <strong>中国政策</strong>（国务院/部委实质新政、财政货币与产业方向、权威解读） | 继续硬拦截文旅风光、农产宣传、社会治安杂闻、套话软文 |</p>
+<p>| <strong>4. 跨界与视野探索</strong>&lt;br&gt;*(轻探索)* | <strong>“帮我偶尔撞见意想不到的好东西”</strong> | 低频高质、不枯燥的跨学科好文：思维方法、世界运转的底层逻辑、科学人文、效率与生活设计（每天首页只给 6–8 条，绝不刷屏） | 禁营销号、娱乐八卦、炒股理财 |</p>
+<p>| <strong>5. 科学前沿与光学</strong>&lt;br&gt;*(轻保留)* | <strong>“留一扇小窗，不占地方”</strong> | 关掉枯燥的每日 arXiv 论文流水，只留 2–3 个可读性强的精选科普/物理光学亮点源（首页仅占 4–6 席，以后定研究方向随时可放大） | 不再用专业期刊论文刷屏 |</p>
+<p>*(注：原来的「硬核科技」和「前沿论文」主标签直接收起；如果某篇前沿论文直接讲 <strong>Agent 记忆 / 提示词优化 / 上下文压缩</strong>，它会自动以“方法论”身份进 <strong>第 1 板块「AI 实战与玩法」</strong>，不用单开一个枯燥论文栏。)*</p>
+<hr>
+<h3>三、围绕你两大核心需求的“加料 + 改大脑”方案</h3>
+<p>光改板块名不够，必须把<strong>信源池</strong>和 <strong>AI 审校打分标准</strong>一起换掉，否则雷达还是会按“程序员喜好”给你挑内容：</p>
+<ul>
+<li><strong>给「AI 实战与玩法」换血（重点解决你提的 Antigravity 体验痛点）</strong>：</li>
+<li><strong>换信源</strong>：收缩纯 GitHub 代码库，新增真实“AI 使用者”扎堆的一手源——例如 Reddit <code>r/ClaudeAI</code> / <code>r/PromptEngineering</code> / <code>r/ObsidianMD</code>、Ethan Mollick（<code>One Useful Thing</code>，全球最懂非程序员怎么用 AI 的专栏）、Simon Willison（极高密度的一线实操笔记）、Anthropic 官方 Agent/上下文工程指南、少数派/中文 AI 工作流社区精华、以及定向筛选 GitHub 上的 <code>Agent Skills / MCP / Memory / Prompt</code> 实战仓库（剔除纯开发框架）。</li>
+<li><strong>改 AI 审校标准</strong>：把审校打分口味从“偏爱高星开发库”改写为——<strong>凡讲清「记忆机制、提示词结构、省额度策略、Skill/工作流复盘、真实使用案例」一律优先打 4–5★</strong>；纯计算机底层开发、写代码脚手架直接降分或拦截。</li>
+<li><strong>给「国内外时政与政策」扩容 + 解锁卡死</strong>：</li>
+<li><strong>扩信源</strong>（动手前都会先实网测试连通性）：</li>
+<li>*中国政策侧*：中国政府网（国务院政策文件/政策吹风会，最一手且几乎零水文）、澎湃新闻时政/宏观、财新或第一财经宏观政策；</li>
+<li>*全球动向侧*：新加坡《联合早报》（中文国际时政信噪比极高）、路透社（Reuters World，走免费预译中文）、经济学人/AP/已内置但未开的德国之声等（精选 3–4 家立场互补、不重复刷屏的组合）。</li>
+<li><strong>治卡死</strong>：给时政划出<strong>独立每日审校保底配额</strong>（比如每天固定先保底审 60–80 条时政，不被 AI 源抢光）；同时对<strong>命中硬信号</strong>（国务院/部委新政、大国峰会、关税制裁、重大局势）的权威源条目，即使当天审校额度满了也允许按规则直通展示，并把时政在首页精选的席位从 <strong>8 条提升到 18–20 条</strong>。</li>
+</ul>
+<hr>
+<h3>四、动手前，想先听你拍板 3 个方向问题</h3>
+<ul>
+<li><strong>这套 5 板块结构（AI 实战与玩法 / 模型与产品动向 / 国内外时政与政策 / 跨界与视野探索 / 科学前沿与光学）合你胃口吗？</strong></li>
+<li>特别确认一下：把「硬核科技（Linux/底层）」和「独立论文栏」收起，你是否同意？还是「跨界与视野探索」里你更偏好某类具体题材（比如历史人文、心理认知、商业逻辑、设计效率，或者先混着看让系统慢慢摸索）？</li>
+<li><strong>「国内外时政与政策」的国内外比例与口味</strong>：</li>
+<li>你更倾向 <strong>国内政策与国际动向大致五五开</strong>，还是 <strong>国际全球动向占大头（比如 6–7 成）、国内重点政策（3–4 成）</strong>？国际媒体是否接受英文权威源（如路透/AP/卫报，靠免费预译成中文标题+中文要点）与中文国际源（联合早报/BBC中文）混搭？</li>
+<li><strong>「翻页式稳定排序」的一个交互细节</strong>：</li>
+<li>当你在看当前这一页、把几条标为已读后，你希望顶部那个收尾按钮是 <strong>「本页全部已读并翻下一页」</strong>（一键把当前页全清掉换新一批），还是再额外保留一个 <strong>「只把已读沉底整理（保留本页未读）」</strong> 的小按钮？</li>
+</ul>
+<p>你按自己的直觉随便聊，哪个不顺眼咱们就改哪个，定好方向我再一次性干净落地。</p>
 </div></article>
 
     </section>
