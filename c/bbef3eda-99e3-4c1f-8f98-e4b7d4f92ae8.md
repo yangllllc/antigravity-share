@@ -1,5 +1,5 @@
 # Fix P0 Bugs And Upstream Validation
-Project: ppt | ID: bbef3eda-99e3-4c1f-8f98-e4b7d4f92ae8 | Turns: 1 | Updated: 2026-12-01 16:18 | Layout: Breakpoint-First + Reverse-Transcript
+Project: ppt | ID: bbef3eda-99e3-4c1f-8f98-e4b7d4f92ae8 | Turns: 1 | Updated: 2026-12-01 16:20 | Layout: Breakpoint-First + Reverse-Transcript
 
 ## [BREAKPOINT SUMMARY]
 - **T1 (Initial Goal)**: 先读取 @C:\Users\<USER>\Desktop\ppt\CONTEXT_PPT项目.md 获取约束与断点，勿复述历史。
