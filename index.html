@@ -427,7 +427,7 @@
     }
   </style>
 </head>
-<body data-conv-id="1cfc570f-8c6d-4080-b1b1-4e7216676be9" data-base-prefix="./c/" data-turn-count="10" data-update-time="2026-12-01 18:22" data-meta-ver="3c64fb87" data-is-index="1">
+<body data-conv-id="1cfc570f-8c6d-4080-b1b1-4e7216676be9" data-base-prefix="./c/" data-turn-count="11" data-update-time="2026-12-01 18:24" data-meta-ver="3c64fb87" data-is-index="1">
   <aside id="sidebar">
     <div class="sidebar-header">
       <h2><a class="home-link" href="./index.html">Antigravity 对话分享</a></h2>
@@ -451,7 +451,7 @@
     <header class="main-header">
       <div style="min-width:0;">
         <h1 title="MCP 遥测核查与优化方案评估">MCP 遥测核查与优化方案评估</h1>
-        <div class="sub-meta"><span class="header-project-badge" title="mcp">mcp</span><span>会话 ID: 1cfc570f-8c6d-4080-b1b1-4e7216676be9 | 轮次: 10 | 更新于: 2026-12-01 18:22</span></div>
+        <div class="sub-meta"><span class="header-project-badge" title="mcp">mcp</span><span>会话 ID: 1cfc570f-8c6d-4080-b1b1-4e7216676be9 | 轮次: 11 | 更新于: 2026-12-01 18:24</span></div>
       </div>
       <div class="header-actions">
         <a class="btn" id="downloadMdBtn" href="./c/1cfc570f-8c6d-4080-b1b1-4e7216676be9.md" download="MCP_遥测核查与优化方案评估-1cfc570f.md" onclick="return downloadMarkdown(event, './c/1cfc570f-8c6d-4080-b1b1-4e7216676be9.md', 'MCP_遥测核查与优化方案评估-1cfc570f.md')">⬇️ 下载 Markdown (.md)</a>
@@ -775,6 +775,53 @@
 <article class="turn user" data-role="user"><div class="role-tag">User</div><div class="bubble"><p>可以的，不过主要是opus的额度有限，这个是目前最短缺的一个点，所以可能需要gpt或者gemini的帮助，他们的额度相对来说充裕。其实bug我都没怎么遇到过</p>
 </div></article>
 <article class="turn assistant" data-role="assistant"><div class="role-tag">Antigravity Assistant</div><div class="bubble"><p><code>v5.4.2</code> 微调已完成双端同步、UTF-8 BOM 与 AST 0 错校验（SHA-256 <code>583EF55D952E5C93</code>），正在等待独立 stdio E2E 实机验收完成，随后连同省 Opus 额度的分级终审方案一并汇报。</p>
+</div></article>
+<article class="turn assistant" data-role="assistant"><div class="role-tag">Antigravity Assistant</div><div class="bubble"><h2>一、<code>v5.4.2</code> 精准微调已落盘并验收通过</h2>
+<p>改前先做了 <code>blast-radius</code> 检查，拦下一处潜在冲突：<strong>不放宽 <code>code_audit</code> 的 <code>900</code> 字硬上限</strong>（因 <code>mcp.md</code> &#167;1 铁律与 <code>deepseek-subagent.md</code> / Codex <code>AGENTS*.md</code> 均锁定轻量 ≤900 字，改上限会引起多端漂移），改为收紧 <code>code_audit</code> 整理阶段的目标占比来根治截断。</p>
+<h3>改动清单（<code>tongji_deepseek_mcp.ps1</code>，已字节同步至 <code>D:\tongji_plugin\tongji_deepseek_mcp.ps1</code>）</h3>
+<ul>
+<li><strong><code>code_audit</code></strong>（<code>L253-L259</code>、<code>L336</code>）：Kimi 时限 <code>25s → 40s</code>（藏在 DeepSeek <code>45s</code> 内，不增总耗时）；DeepSeek <code>MaxTokens 3600 → 4000</code> 并加“思考简短直奔主题、锁 2~3 条最高危缺陷即输出”；Wave 2 <code>targetRatio 0.65 → 0.58</code>（在 900 上限内留足防截断缓冲）。</li>
+<li><strong><code>test_forge</code></strong>（<code>L271</code>）：Kimi <code>MaxTokens 1100 → 1300</code>，消除 <code>L54</code> 的轻度触顶。</li>
+<li><strong>宽模式 Wave 2 防过度缩写</strong>（<code>L336-L353</code>）：<code>draft_struct</code>/<code>deep_panel</code>/<code>test_forge</code>/<code>math_check</code> 的 Wave 2 <code>targetRatio</code> 从 <code>0.68 → 0.82</code>，提示词改为“完整保留具体参数、边界条件与反例，勿过度缩写”。</li>
+<li>版本号更新为 <code>5.4.2</code>，并同步更新状态卡 <code>mcp.md</code>。本次纯参数与整理提示微调，<strong>未改工具 schema 字段也未改状态机（刻意帮你省下 Opus 额度未派盲审）</strong>，下一次调用直接热生效，无需手动重载 MCP。</li>
+</ul>
+<h3>实测验收结果</h3>
+<ul>
+<li><strong>一致性与语法</strong>：双端 UTF-8 BOM <code>True</code>、SHA-256 一致（<code>583EF55D952E5C93</code>）、PS 5.1 AST <code>0</code> 错。</li>
+<li><strong>独立 stdio E2E 实机验收</strong>：<code>initialize</code>（<code>ver=5.4.2</code>）、<code>code_audit</code>（<code>18.6s</code> 双路 OK、<code>380/900</code> 字、<code>trunc=False</code>）、<code>draft_struct</code>（<code>18.3s</code> 双路 OK、<code>977/1600</code> 字、<code>trunc=False</code>）、<code>stderr=0</code>；<code>diagnose.py mcp-report --days 7</code> 零畸形（<code>ok=50/50</code>、<code>err=0/50</code>）。</li>
+</ul>
+<hr>
+<h2>二、怎么解“Opus 额度最短缺”？把终审从“一刀切”改成三级分流</h2>
+<p>你这句话点中了最核心的矛盾：<strong>“平时其实没怎么遇到过 Bug，但 Opus 额度总是最短缺。”</strong></p>
+<p>实测数据直接印证了原因：</p>
+<ul>
+<li>最近 4 天 Antigravity 一共派了 <strong>23 次 <code>claude-opus-5-5-high</code></strong>（11/27 六小时连派 8 次、11/30 四小时连派 6 次），不是因为到处是 Bug，而是现行 <code>cross-model-reviewer.md</code> <strong>没有分级</strong>——不管任务轻重，只要命中“正式交付”就一律派最烧额度的 <code>Opus 5.5 High</code>！</li>
+<li>与此同时，你本机<strong>现成就有两个完全不消耗 Opus 额度的异构池子几乎没在 Antigravity 终审里用上</strong>：</li>
+<li><strong>Codex 无头 <code>GPT-6.2-Astra</code>（独立 OpenAI 额度池、真跨厂异构）</strong>：你本机已经有现成验证过的只读脚本 <code>invoke_codex_review.ps1</code>（自动强制 <code>--ephemeral --sandbox read-only</code>、自动关闭同济防嵌套、支持 <code>-ReasoningEffort high/medium/ultra</code> 控速度与深度）；</li>
+<li><strong>同济免费 <code>delegate_to_deepseek</code>（1000 积分/周、双思考红队）</strong>：近 8 天在 Antigravity 侧被派了 <strong>0 次</strong>（因为被 Opus 全部占满了）。</li>
+</ul>
+<h3>先说清楚：为什么不推荐“用 Gemini 审 Gemini”？</h3>
+<ul>
+<li><strong>同源盲区</strong>：同厂同模型（Antigravity 内 Gemini Neon 审 Gemini Neon）很容易对同一个逻辑假设“两遍都觉得没毛病”，审稿价值远低于跨厂的 <strong>GPT-6.2-Astra</strong> 或 <strong>同济 Kimi+DeepSeek</strong>；</li>
+<li><strong>额度同池</strong>：刚刚实测 <code>swarm(models)</code>，Antigravity 里的所有 Gemini 变体（Neon / Hydrogen / Carbon）共享同一个 Gemini 池（此刻实测只剩 <code>22%</code>），同池双开反而加速消耗 Gemini 主力额度；</li>
+<li><strong>你独立 Pro 账号的 Gemini 网页/客户端</strong>：按 <code>local-windows-env.md</code>（<code>MEM-ENV-010</code>），它没有无头 CLI 且禁脚本操控，最适合人工打包扔大段综述/论文/纯文本头脑风暴，不适合塞进自动化代码审稿链路。</li>
+</ul>
+<h3>建议的「省 Opus 70%+ 三级终审分流方案」（待你拍板，本轮未改全局规则）</h3>
+<p>| 风险级别 | 适用场景（客观可判定） | 默认终审负责方 | Opus 消耗 |</p>
+<p>| :--- | :--- | :--- | :---: |</p>
+<p>| <strong>L0：免终审直出</strong> | 常规单模块功能、已有实测脚本/单测闭环的小中改、日常 PPT/笔记/局部学习追问 | <strong>无需外审</strong>（主模型 + 本地实测闭环直接交付） | <strong>0</strong> |</p>
+<p>| <strong>L1：中度正式交付</strong> | 常规多文件重构、一般脚本/工具方案、常规光学推导整节、日常架构/流程文档 | <strong>Codex 无头 <code>GPT-6.2-Astra</code> (<code>-ReasoningEffort high</code>)</strong> 或 <strong>免费同济 <code>delegate_to_deepseek</code></strong>（按纯代码/方案长文优先 GPT，数理/公式推导优先同济 <code>delegate</code>） | <strong>0</strong> |</p>
+<p>| <strong>L2：高危/顶级交付</strong> | ① 你口头点名 Opus；② 修改全局 <code>always_on</code> 规则/共享核心基础设施/高危并发状态机；③ 论文正式投稿/审稿回复或新专题首次系统立架；④ 前置多模型出现会改变结论的互斥分歧 | <strong><code>Claude Opus 5.5 (High)</code></strong>（若实时查 <code>quota_remaining &lt; 30%</code> 或不可用，自动平滑切给 <strong><code>GPT-6.2-Astra (ultra)</code></strong>，绝不把 Opus 打穿） | <strong>仅占原用量 ~20%</strong> |</p>
+<blockquote><strong>顺手一个小工程提醒</strong>：<code>invoke_codex_review.ps1</code> 里目前硬编码了 Codex 版本哈希目录 <code>05cc0fd428644ef6</code>，若正式接入 <code>cross-model-reviewer.md</code> 成为常规 L1 终审通道，建议顺手改成自动通配 <code>%LOCALAPPDATA%\OpenAI\Codex\bin\*\codex.exe</code>（最新修改时间优先），避免 Codex 自动更新后脚本报错。</blockquote>
+<hr>
+<h2>三、请你拍板 2 个决定（确认后我再按 <code>blast-radius</code> 流程改规则）</h2>
+<ul>
+<li><strong>L1 常规终审默认交给谁？</strong></li>
+<li><strong>方案 1（推荐，最省 Opus 且异构质量最高）</strong>：工程/架构/长文方案默认走 <strong>Codex <code>GPT-6.2-Astra (high)</code></strong>（经 <code>invoke_codex_review.ps1</code>），物理/数理推导默认走 <strong>同济免费 <code>delegate_to_deepseek</code></strong>；<code>Opus 5.5 High</code> 专守 L2（且剩余 <code>&lt;30%</code> 自动降级 GPT <code>ultra</code>）。</li>
+<li><strong>方案 2（最轻量零新脚本依赖）</strong>：不拉外部 Codex CLI，直接收紧 <code>cross-model-reviewer.md</code> 的触发门槛（L0 免审、L1 改回同济 <code>delegate_to_deepseek</code>、仅 L2 或你点名才用 <code>Opus 5.5 High</code>）。</li>
+<li><strong>Opus 保护线设在哪里合适？</strong> 你希望在 <code>quota_remaining</code> 低于多少时自动切去 GPT（比如 <code>&lt;30%</code> 留着应急，还是 <code>&lt;20%</code>）？</li>
+</ul>
+<p>*(注：若你要改造 <code>cross-model-reviewer.md</code>，因它属于全局 <code>always_on</code> 规则且归口 <code>CONTEXT_agent_arch.md</code>，你拍板后我会先只读走完 <code>blast-radius</code> 再动笔。)*</p>
 </div></article>
 
     </section>
