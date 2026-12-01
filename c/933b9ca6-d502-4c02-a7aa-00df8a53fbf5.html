@@ -427,7 +427,7 @@
     }
   </style>
 </head>
-<body data-conv-id="933b9ca6-d502-4c02-a7aa-00df8a53fbf5" data-base-prefix="./" data-turn-count="9" data-update-time="2026-12-01 08:37" data-meta-ver="572f2036" data-is-index="0">
+<body data-conv-id="933b9ca6-d502-4c02-a7aa-00df8a53fbf5" data-base-prefix="./" data-turn-count="10" data-update-time="2026-12-01 08:38" data-meta-ver="572f2036" data-is-index="0">
   <aside id="sidebar">
     <div class="sidebar-header">
       <h2><a class="home-link" href="../index.html">Antigravity 对话分享</a></h2>
@@ -451,7 +451,7 @@
     <header class="main-header">
       <div style="min-width:0;">
         <h1 title="DeepSeek Red Team Prompt Generation">DeepSeek Red Team Prompt Generation</h1>
-        <div class="sub-meta"><span class="header-project-badge" title="ppt">ppt</span><span>会话 ID: 933b9ca6-d502-4c02-a7aa-00df8a53fbf5 | 轮次: 9 | 更新于: 2026-12-01 08:37</span></div>
+        <div class="sub-meta"><span class="header-project-badge" title="ppt">ppt</span><span>会话 ID: 933b9ca6-d502-4c02-a7aa-00df8a53fbf5 | 轮次: 10 | 更新于: 2026-12-01 08:38</span></div>
       </div>
       <div class="header-actions">
         <a class="btn" id="downloadMdBtn" href="./933b9ca6-d502-4c02-a7aa-00df8a53fbf5.md" download="DeepSeek_Red_Team_Prompt_Gen-933b9ca6.md" onclick="return downloadMarkdown(event, './933b9ca6-d502-4c02-a7aa-00df8a53fbf5.md', 'DeepSeek_Red_Team_Prompt_Gen-933b9ca6.md')">⬇️ 下载 Markdown (.md)</a>
@@ -1406,6 +1406,60 @@ if pptx_output is not None:
 <p>| <strong>阶段 2（P1 对齐）</strong> | 7 | <code>references/theme-presets.md</code>, <code>design-system.md</code>, <code>page-types.md</code>, <code>validation.md</code>, <code>maintenance.md</code>, <code>README.md</code>, <code>local-environment.md</code>, <code>requirements.txt</code> | 明确 <code>tongji-dark-research</code> 对 G07 覆写与 G18 语义映射边界；对齐 <code>S01—S21</code>、路由表、通用安装说明、私有环境旧段落及 <code>Pillow</code>/<code>lxml</code> 依赖声明 | 极低 |</p>
 <p>| <strong>阶段 2（P1 对齐）</strong> | 8 | <code>tests/test_native_helpers.py</code>, <code>tests/test_audit_pptx.py</code> | 补齐第四节 5 个对抗性单元测试，运行全量 <code>unittest</code> 与 <code>check_upstream.py</code> 回归 | 极低 |</p>
 <p>| <strong>阶段 3（P2 选做）</strong> | 9 | <code>scripts/render_svg.cjs</code>, <code>scripts/build_deck.py</code>, <code>references/video-rules.md</code>, <code>examples/</code> | 修正 <code>.svg</code> 尾部正则与空目录校验；<code>build_deck.py</code> 前置类型校验；<code>video-rules.md</code> 顶部加静态任务跳读导读与现代样例补齐 | 极低 |</p>
+</div></article>
+<article class="turn assistant" data-role="assistant"><div class="role-tag">Antigravity Assistant</div><div class="bubble"><p><strong>路线 A 的背靠背盲审大获全胜！</strong></p>
+<p>两家模型这次形成了近乎教科书级别的互补：</p>
+<ul>
+<li><strong>纯净 Gemini 精准守住了三项自检护栏</strong>（零误报、零伪代码崩溃、零打挂旧单测），还独家挖出了 <strong>4 个 DeepSeek 完全漏掉的怪物级 P0/P1 真 Bug</strong>，经我刚刚本机实机探针全部坐实；</li>
+<li><strong>DeepSeek 则独家抓到了 3 个 Gemini 没提的真隐患</strong>（<code>strip_shadow</code> 对图表/表格直接抛 <code>NotImplementedError</code>、<code>audit_pptx</code> 漏查全屏图片遮罩、<code>1/14</code> vs <code>1/15</code> 备用页双编号误报）；</li>
+<li>两家独立命中且均获实测坐实的 6 项核心问题，交叉验证置信度 100%。</li>
+</ul>
+<hr>
+<h3>一、纯净 Gemini 独家新发现的实机核验结果（仅 1 处小前提需微调）</h3>
+<p>| Gemini 编号 | 核心指控 | 本机实测结果 | 采纳结论 |</p>
+<p>| :---: | :--- | :--- | :---: |</p>
+<p>| <strong>P0-3</strong> | <code>audit_pptx.py</code> 把 <code>spd=&quot;fast&quot;</code> 映射为 <code>500ms</code>，导致合法快速硬切误报 + <code>mc:AlternateContent</code> 混读 <code>Fallback</code> | <strong>100% 实锤</strong>：实测 <code>&lt;p:transition spd=&quot;fast&quot;&gt;&lt;p:cut/&gt;&lt;/p:transition&gt;</code> 返回 <code>invalid_cut_duration_slides: [1]</code>！ | <strong>必改</strong> |</p>
+<p>| <strong>P0-4</strong> | PowerShell <code>$PWD</code> 与 <code>[IO.Path]::GetFullPath()</code> 相对路径分裂 + 误杀前台 WPS 窗口 + PS 5.1 UTF-8 BOM + 选形崩溃 | <strong>100% 实锤</strong>：<code>README.md</code> 示例 <code>-Output ../runs/...</code> 在 <code>cd</code> 后就会触发路径分裂；结合前轮 <code>probe_editability.ps1</code> L35 二次 Close 泄漏一起根治 | <strong>必改</strong> |</p>
+<p>| <strong>P0-5</strong> | <code>measure_text_fit()</code> 完全漏检横向溢流 + 英文长词空格 &lt;45% 时直接断腰 | <strong>100% 实锤</strong>：实测 28pt 汉字 <code>&quot;标题&quot;</code> 塞进净宽 25px 的框仍返回 <code>fits=True, overflow_in=0.0</code> | <strong>必改</strong> |</p>
+<p>| <strong>P0-6</strong> | <code>audit_pptx.py</code> 遇损坏 ZIP 直接崩 <code>BadZipFile</code>（未输出 <code>zip_valid: false</code>）+ Windows 非 UTF-8 管道打印崩 + 缺父目录崩 | <strong>100% 实锤</strong>：源码确认无 <code>BadZipFile</code> 捕获、无 <code>stdout.reconfigure</code>、无 <code>parent.mkdir</code> | <strong>必改</strong> |</p>
+<p>| <strong>P0-2 细节</strong> | <code>apply_pptmaster_clicks</code> 漏清 <code>&lt;mc:AlternateContent&gt;</code> 转场 + 缺 <code>xmlns:mc</code>/<code>p159</code> 可能抛 <code>XMLSyntaxError</code> | <strong>半实锤</strong>：实测上游 <code>ppt-master 6.10.0</code> 返回的 Morph XML 已自带内联命名空间（不会 <code>XMLSyntaxError</code>），但<strong>漏清已有 <code>&lt;mc:AlternateContent&gt;</code> 导致同页双转场 100% 实锤</strong> | <strong>必改</strong>（顺手补命名空间防回归） |</p>
+<p>| <strong>P1-1</strong> | <code>native_helpers.py</code> 绕过 <code>upstream-lock.json</code> 校验 + <code>sys.path</code> 污染 | <strong>100% 实锤</strong>：实测上游 <code>pptx_animations.py</code> / <code>pptx_transitions.py</code> <strong>零同目录 import</strong>，可用 <code>importlib.util.spec_from_file_location</code> 彻底根除 <code>sys.path</code> 污染 | <strong>必改</strong> |</p>
+<p>| <strong>P1-2</strong> | <code>audit_pptx.py</code> 4 处盲区（缺 S18 字体种数/母版数、<code>alpha=&quot;35%&quot;</code> 误判不透明、<code>notes_latin_word_count</code> 混入 <code>[META]</code>、英文口播 <code>/4.0</code> 估时错、<code>a:defRPr/@sz</code> 漏查） | <strong>100% 实锤</strong>：逐行对照 <code>audit_pptx.py</code> 全部成立 | <strong>高性价比必改</strong> |</p>
+<p>| <strong>P1-3/4/5</strong> | <code>E</code> 规则与皮肤未入清单、<code>pptx_output</code>/<code>page_count</code> 漏检、G07/G18 冲突、<code>S01—S18</code>/<code>maintenance.md</code>/<code>README.md</code>/<code>local-environment.md</code>/<code>requirements.txt</code> 漂移 | <strong>100% 实锤</strong>：均经逐文件核对证实，且严格守住了公私包隔离 | <strong>高性价比必改</strong> |</p>
+<hr>
+<h3>二、三方合体定案：<code>course-ppt-lab v0.5.1</code> 拟修订总清单（暂未写盘）</h3>
+<h4>阶段 1：P0 硬伤止血（6 项）</h4>
+<ul>
+<li><strong>OOXML 有序插入与类型守卫</strong>（<code>native_helpers.py</code>）：新增纯 <code>lxml</code> 按 ECMA-376 顺序插入助手，修复 <code>set_cjk_font()</code>、<code>style_chart_cjk_font()</code>（同步覆盖 <code>a:defRPr</code> 与 <code>a:rPr</code>）与 <code>strip_shadow()</code>（清互斥 <code>a:effectDag</code>、插在 <code>scene3d/sp3d/extLst</code> 之前、并对图表/表格 <code>GraphicFrame</code> 做清晰 <code>TypeError</code> 守卫防 <code>NotImplementedError</code> 裸崩）。</li>
+<li><strong>动画与视频时间轴安全共存</strong>（<code>native_helpers.py</code>）：<code>set_movie_autoplay()</code> 校验 <code>delay_ms &gt;= 0</code> 并支持同页多视频合并（按最大 <code>cTn/@id + 1</code> 追加，不抹掉已有视频或单击轨）；<code>apply_pptmaster_clicks()</code> 同步清理 <code>&lt;mc:AlternateContent&gt;</code> 旧转场、补全命名空间并防止静默抹除既有 <code>&lt;p:video&gt;</code>。</li>
+<li><strong>文本测量双引擎修 Bug</strong>（<code>native_helpers.py</code> + <code>build_deck.py</code>）：<code>measure_text_fit()</code> 补横向溢流校验（<code>horizontal_overflow_in</code> + <code>strict</code> 拦截）；两脚本同步加 <code>len(line) &gt; 1</code> 防幽灵空行及英文空格回退断行（守 D12）。</li>
+<li><strong>审计脚本 P0 修复与盲区补全</strong>（<code>audit_pptx.py</code>）：</li>
+<li>区分 <code>explicit_dur_ms</code> 与 <code>spd</code>，彻底消除 <code>spd=&quot;fast&quot;</code> 硬切误报；优先解析 <code>&lt;mc:Choice&gt;</code> 不混读 <code>Fallback</code>；</li>
+<li>捕获损坏 ZIP 返回 <code>zip_valid: false</code>（CLI 退出码 2）、补 <code>stdout</code> UTF-8 防管道崩、<code>--out</code> 自动建父目录；</li>
+<li>补齐 6 项实锤盲区：全屏图片/渐变遮罩（按正确 <code>&lt;p:pic&gt;/&lt;p:blipFill&gt;</code> 与 <code>&lt;p:sp&gt;/&lt;p:spPr&gt;/&lt;a:blipFill&gt;</code> 路径）、<code>&lt;a:alpha val=&quot;35%&quot;/&gt;</code> 百分比解析、备用页 <code>(n, m)</code> 分母隔离、<code>font_families</code>/<code>font_family_count</code>/<code>master_layout_counts</code>、<code>notes_latin_word_count</code> 剥离 <code>[META]</code> + 英文口播语速分流、<code>a:defRPr/@sz</code>。</li>
+<li><strong>WPS COM 脚本防泄漏与防误杀</strong>（<code>render_wps.ps1</code> + <code>probe_editability.ps1</code>）：改用 <code>GetUnresolvedProviderPathFromPSPath</code> 修相对路径分裂；按打开前 <code>Presentations.Count</code> 保护用户前台 WPS 窗口；关闭即置 <code>$null</code> + 分离 <code>try/catch</code> + <code>ReleaseComObject</code> + <code>GC::Collect</code>；无 BOM UTF-8 写 JSON；探针选形限定 <code>msoAutoShape</code>/<code>msoFreeform</code>。</li>
+</ul>
+<h4>阶段 2：上游锁闭环、规则对齐、文档校准与对抗单测（4 项）</h4>
+<ul>
+<li><strong>上游锁复用与模块隔离</strong>（<code>check_upstream.py</code> + <code>native_helpers.py</code>）：抽离 <code>verify_upstream()</code> 给 <code>native_helpers</code> 复用；改用 <code>spec_from_file_location</code> 消除 <code>sys.path</code> 污染；补接口存在性检查并暴露公开 <code>validate_pptmaster_package()</code>；补 <code>stdout</code> UTF-8 保护。</li>
+<li><strong>规则与清单契约闭环</strong>（<code>build_deck.py</code> + <code>native_helpers.py</code>）：支持 <code>E01–E16</code>（<code>animation-engineering.md</code>）入规则哈希与 ID 校验；加基础规则条数下界防格式漂移；<code>write_native_run_manifest</code> 补 <code>page_count</code>、<code>pptx_output</code> 存在性与 <code>skin_preset</code> 合法性校验；顺手补 <code>build_deck.py</code> <code>palette</code> 类型/前置校验与 <code>render_svg.cjs</code> 尾部正则+空目录防御+双 <code>rAF</code>。</li>
+<li><strong>跨文件规则冲突与陈旧漂移清理（严守公私隔离）</strong>：</li>
+<li>公开层：<code>SKILL.md</code>（清晰双引擎决策树）、<code>theme-presets.md</code>（预设 3 显式覆写 G07）、<code>design-system.md</code>（G07 反向指针 + G18 色相示例定性）、<code>page-types.md</code> &amp; <code>references/validation.md</code>（补齐 <code>S01—S21</code> 与两套测高模型差异注释）、<code>maintenance.md</code>（补全规则路由表）、<code>VALIDATION.md</code>（标注 0.1.0 历史基线）、<code>README.md</code>（改通用安装路径，<strong>绝不混入本机私人路径</strong>）、<code>video-rules.md</code>（顶部加静态汇报跳过后半段导读）、<code>requirements.txt</code>（放宽 <code>Pillow&gt;=12.3.0,&lt;14</code>、补 <code>lxml&gt;=5.0.0</code> 并注明科普可选依赖）。</li>
+<li>私有层：同步清理 <code>local-environment.md</code>（删旧 <code>0.1.4</code> 滞留行、更正主 Python 与 PowerPoint 16 COM 实测状态、更新已归档开发源说明）。</li>
+<li><strong>对抗性回归测试扩充</strong>（<code>test_native_helpers.py</code> + <code>test_audit_pptx.py</code>）：补齐涵盖上述全部 P0/P1 的 8–10 个对抗用例，保证原 7 个用例零破坏 + 新用例全绿 + <code>check_upstream.py</code> 401/401 全绿 + WPS COM 实机双场景验证。</li>
+</ul>
+<ul>
+<li><strong>明确拒采 / 保持不动</strong>：DeepSeek P2-2（会打挂 <code>test_audit_pptx.py</code> L61）、DeepSeek P2-5（会污染公开 <code>README.md</code>）、DeepSeek P2-1（97.5% 已是脚本不放宽锁）、以及强行拆分 <code>video-rules.md</code> 或强行统一两套文本测高公式。</li>
+</ul>
+<hr>
+<h3>三、动盘前请你确认 2 件事</h3>
+<p>确认后我将严格按总卡铁律执行：<strong>只读 <code>blast-radius</code> 影响面评估（≥L4）→ 冷备份原 <code>0.5.0</code> 至 <code>.gemini/skills-archive/</code> → 一次性落盘升 <code>0.5.1</code> → 全量单测 + 样例构建 + WPS 实机验证 → 清理 <code>_tmp_redteam_course-ppt-lab/</code></strong>。</p>
+<ul>
+<li><strong>升级范围</strong>：是否同意按上方清单一次性将 <strong>Antigravity <code>.gemini</code> 端 <code>course-ppt-lab</code> 升至 <code>0.5.1</code></strong>（暂不动 <code>.dsh</code> / <code>.workbuddy</code> 的 <code>0.4.0</code>）？</li>
+<li><strong>两个契约默认值确认</strong>：</li>
+<li><code>E01–E16</code> 接入方式：新增可选 <code>&quot;animation&quot;</code> profile，且当 <code>settings.animation=True</code> 或 <code>reference_profiles</code> 含 <code>&quot;science-video&quot;</code> 时<strong>自动加载 <code>animation-engineering.md</code>（含 <code>E01–E16</code> 哈希与 ID 校验）</strong>，向后兼容旧 JSON 零破坏；</li>
+<li><code>write_native_run_manifest</code> / <code>apply_pptmaster_clicks</code> 上游锁校验：显式传入 <code>ppt_master</code> 时<strong>默认开启 <code>upstream-lock.json</code> 401 文件校验</strong>（保留 <code>verify_lock=False</code> 参数作应急开关）。是否按这两个默认落地？</li>
+</ul>
 </div></article>
 
     </section>
