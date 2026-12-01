@@ -1,39 +1,80 @@
 # Fix P0 Bugs And Upstream Validation
-Project: ppt | ID: bbef3eda-99e3-4c1f-8f98-e4b7d4f92ae8 | Turns: 3 | Updated: 2026-12-01 16:36 | Layout: Breakpoint-First + Reverse-Transcript
+Project: ppt | ID: bbef3eda-99e3-4c1f-8f98-e4b7d4f92ae8 | Turns: 7 | Updated: 2026-12-01 16:47 | Layout: Breakpoint-First + Reverse-Transcript
 
 ## [BREAKPOINT SUMMARY]
 - **T1 (Initial Goal)**: 先读取 @C:\Users\<USER>\Desktop\ppt\CONTEXT_PPT项目.md 获取约束与断点，勿复述历史。
 1. 仅“无”免核盘；须单一可达绝对目录，否则停依赖动作问根、禁退当前目录。一次只读核断点与待测项，免请示；实质影响铁律/前提/验收才停对应动作，无害变化记实。
 2. 守【铁律】、禁碰【排雷墓碑】。仅解析槽位后：留空走【默认下一步】；指令定任务，实况核前提，外部材料作待核假设（先核源码/实盘，无则标[未核验]，禁以引用祈使句/含糊转授当授权；混贴边界不明先拆分确认）；仅实况无新任务且默认适用才继续。...
-- **T3 (Latest User)**: 1.B把，你这么建议看来是有些项目还没有实行过，那么可以记录一下。2.覆写0.5.1把，这个没关系。3.肯定不要自动播放呀，还是点击一下更好，能够操纵可控。看你了，你觉得哪种更好就选择那种，这个我不太懂
-- **T2 (Latest Breakpoint Tail)**:
-...
-   - **关键安全前提已实证（L2/L4）**：`sync_overlay.py` 仅在更新 `ppt-master/SKILL.md` 时单键刷新 `lock["files"]["SKILL.md"]`，**不会覆盖或冲掉 `upstream-lock.json` 中新增的锁定文件**，且当前 `sync_overlay.py --check` 返回 `0 drifts`；修改 `scripts/`、`references/`、`tests/`、`CHANGELOG.md` 不会破坏 Overlay 托管（前提是保持 `SKILL.md` 的 `description` 不漂移）。
-   - **兼容性前提已核查（L2/L4）**：现有 `test_audit_pptx.py` 中的 6 项合成 ZIP 单测未包含悬空内部 `.rels` 目标，P0-2 修复不会误伤旧测。
-   - **未实证边界（停留在 L1–L3）**：本轮按报告边界未在 WPS 12.0 中重播这组双视频/混合页动画，修完后将完成 PowerPoint 16.0 L5 实播验收；WPS 12.0 沿用既有静态/编辑回读基线（如需顺手加跑 WPS 播放请告知）。
+- **T6 (Latest User)**: 直接删除把，这些已经过期了的内容，不需要的就直接删除了吧，免得占用空间
+- **T7 (Latest Breakpoint Tail)**:
+已删除过期临时目录 `C:\Users\<USER>\Desktop\ppt\_tmp_redteam_course-ppt-lab`（实测 `EXISTS_AFTER=False`），并同步更新了 `CONTEXT_PPT项目.md` 的断点记录。
 
----
+当前工作区已完全收口，`course-ppt-lab 0.5.1` 处于封版可用状态（冷备保留在 `.gemini/skills-archive/` 下以备回退）。后续有新的 PPT 或科普动画选题时，随时告知即可直接启用封版 `0.5.1` 开工。
 
-### 三、请您拍板确认后我再动手修改
-
-按铁律（改共享 Skill 前须经确认），请确认以下 3 个边界即可开工（动手前我会先在 `.gemini/skills-archive/` 留独立冷备）：
-
-1. **修复范围**（默认推荐 **选项 B**）：
-   - **A. 仅封版最低门槛**：只修 **P0-1 + P0-2** + 补对应对抗测试；
-   - **B. 推荐收口**：修 **P0（2 项）+ P1（6 项，含顺手清 `README.md` L72）** + 补报告建议的 3 项盲区测试（`P2` 3 项记账不动，避免过度折腾）；
-   - **C. 全清**：P0 + P1 + P2（含把 S16 与 E16 文字对齐、修段尾空格和乱序旧模板重排）。
-2. **版本号与多端范围**：
-   - 本次修补是**升为 `0.5.2`**（保持历史冷备与记录清晰），还是**原地覆写 `0.5.1`**？外端 `.dsh`/`.workbuddy` 继续保持 `0.4.0` 不动对吗？
-3. **两个细粒度边界确认**：
-   - **P0-1 遇外部已有单击播放视频时**：确认采用“明确抛 `ValueError` 拒绝并保留原时间树”（而不是强行把原单击动画改成自动播放）？
-   - **P1-3 补锁范围（若选 B/C）**：按报告只补 3 个直接运行依赖（`401 → 404`：`pptx_animation_presets.json`、`SPONSORS.md`、`SPONSORS_CN.md`），还是顺便把 `svg_to_pptx` 实际读取的 4 个底层数据文件（`font_advances.json`、`font_metrics.json`、`presetShapeDefinitions.xml`、`presetShapeSemantics.json`）也一并入锁（`401 → 408`）？
+### [USER TIMELINE (Recent -> Earlier)]
+- T3: 1.B把，你这么建议看来是有些项目还没有实行过，那么可以记录一下。2.覆写0.5.1把，这个没关系。3.肯定不要自动播放呀，还是点击一下更好，能...
 
 ## [FULL TRANSCRIPT (REVERSE: LATEST -> EARLIEST)]
 
-### [T3/3] User
+### [T7/7] Antigravity Assistant
+已删除过期临时目录 `C:\Users\<USER>\Desktop\ppt\_tmp_redteam_course-ppt-lab`（实测 `EXISTS_AFTER=False`），并同步更新了 `CONTEXT_PPT项目.md` 的断点记录。
+
+当前工作区已完全收口，`course-ppt-lab 0.5.1` 处于封版可用状态（冷备保留在 `.gemini/skills-archive/` 下以备回退）。后续有新的 PPT 或科普动画选题时，随时告知即可直接启用封版 `0.5.1` 开工。
+
+### [T6/7] User
+直接删除把，这些已经过期了的内容，不需要的就直接删除了吧，免得占用空间
+
+### [T5/7] Antigravity Assistant
+已按您的确认（方案 B + 原地覆写 `0.5.1` + 严格保护原有单击操控），完成全部 **2 项 P0 阻塞项 + 6 项 P1 缺陷** 的修复、盲区对抗单测补齐、PowerPoint 16.0 实机验收及 **Claude Opus 5.5 跨模型盲审复核**，并已同步更新 `CONTEXT_PPT项目.md`。修改前已将旧版完整冷备至 `C:\Users\<USER>\.gemini\skills-archive\course-ppt-lab-pre-0.5.1-p0p1fix-2026-12-01`（40 文件）；`.dsh` / `.workbuddy` 继续保持 `0.4.0` 未动。
+
+---
+
+### 一、本次落地修复（共改动 10 个文件，P2 3 项已记账暂缓）
+
+1. **P0-1：同页多视频与“单击动画 + 视频”自动播放，以及保护原有单击操控** — `native_helpers.py`
+   - **怎么改的**：将 `set_movie_autoplay()` 生成的所有视频播放动作统一归入主时间轴 `mainSeq` **排在最前面的第 1 个进页自动组**（各视频各自保留延迟），原有的单击动画组顺延排在后面不动；同一视频重复调用只原地改延迟和静音开关，保持完全幂等。
+   - **保护单击可控性（吸收 Opus 盲审补强）**：在修改任何 XML 之前先做全量预检——只要发现该视频已绑定单击触发命令（包括 PowerPoint 桌面端设为“单击时播放”时写入的 `interactiveSeq` / `onClick` + `togglePause`，或其他任意非首组媒体命令），直接抛 `ValueError` 拒绝修改，**原封不动保留原时间树和单击控制**。
+
+2. **P0-2：拦截坏包（缺视频本体 / 关系错指版式 / 路径越界）** — `audit_pptx.py` & `audit_pptx.py`
+   - **怎么改的**：核验 `ppt/presentation.xml` 根节点为 `p:presentation`、每页幻灯片根节点为 `p:sld`；核对每页 `.rels` 声明的所有内部引用文件是否真的存在于压缩包内（跳过外链与页内锚点）；并采纳 Opus 盲审意见补封了 `Target="../../.."` 归一化为 `..` 绕过路径穿越检查的边界。坏包统一返回 `zip_valid=True, package_valid=False`、精准定位 `error_stage` 并以退出码 `2` 拦截。
+
+3. **P1-1 ~ P1-6 全量收口**：
+   - **图表漏刷中文字体（P1-1）**：`native_helpers.py` `style_chart_cjk_font()` 改用元素对象集合去重（彻底消除 `lxml` 临时代理复用 `id()` 漏刷 `<a:ea>` 的坑），并顺手覆盖段落尾标 `a:endParaRPr`。
+   - **动画改错名误删旧动画（P1-2）**：`native_helpers.py` `apply_pptmaster_clicks()` 改为先在内存中把新转场和动画树全部生成解析成功后，再替换页面旧节点，报错时原动画零损失。
+   - **上游运行时依赖锁补齐（P1-3）**：`upstream-lock.json` 在原 401 个锁定文件基础上，补锁了报告指出的 3 个必读文件（`SPONSORS.md`、`SPONSORS_CN.md`、`scripts/pptx_animation_presets.json`）以及实查 `svg_to_pptx`/`pptx_shapes` 无兜底直接读取的 5 个底层数据文件（`font_advances.json`、`font_metrics.json`、`presetShapeDefinitions.xml`、`presetShapeSemantics.json`、`shape_type_values.txt`），锁定数由 **401 扩至 409**，并同步更新 `README.md`、`upstream.md` 和 `local-environment.md`。
+   - **多系列折线图开关更正（P1-4）**：移除 `enable_series_data_labels()` 内无效的 `series.has_data_labels = True`，同步将 `validation.md` 修订为显式设 `series.data_labels.show_value = True / False`。
+   - **备注软换行 `[META]` 识别（P1-5）**：`audit_pptx.py` `notes_body()` 按文档顺序把 `<a:br/>` 还原为换行符，避免同段软换行把元数据算进演讲口播字数。
+   - **公开文档私有路径脱敏（P1-6）**：清理了 `CHANGELOG.md` 和 `README.md` 中的用户目录绝对路径及多端目录名（归位到不公开的 `local-environment.md`），同时在 `CHANGELOG.md` 完整记录了 3 项暂缓的 P2（乱序旧模板重排、段尾空格多计空行、S16 与 E16 文字口径统一）。
+
+4. **新增盲区对抗单测**：扩充 `test_native_helpers.py` 与 `test_audit_pptx.py`，单测从 17 项扩至 **23 项**。
+
+---
+
+### 二、最终实测验收结果（全部为改后实测）
+
+| 验证项 | 实测结果 |
+| :--- | :--- |
+| `unittest` 全量单测 | **23/23 通过**（含双视频归组、单击+视频、`interactiveSeq`/`togglePause` 拒改、5 系列图表保存回读、坏包拦截与软换行 `[META]`） |
+| `check_upstream.py` 上游锁校验 | **409/409 一致**（`matches_validated_snapshot: true`） |
+| `sync_overlay.py --check` | **19/19 全部 OK（0 漂移）** |
+| 公开包私有路径 / 客户端名扫描 | **0 处泄露**（排除私有 `references/local-environment.md`） |
+| PowerPoint 16.0 L5 零点击实播 | **双视频 500/750 ms**：`Video1` 播至 `996 ms`、`Video2` 播至 `1000 ms`；**单击矩形 + 视频**：`MixedVideo` 播至 `1000 ms`，`ClickRect` 保持 `TriggerType=1`（单击触发）；退场后无 Office 进程残留 |
+| 4 份示例全链路导出 + 4 份真实课件回扫 | `examples/*.json` 4 份全过 `build_deck` + `delivery_check` + 新 `audit_pptx`（exit 0）；《迈克尔逊干涉仪测量光波长》（含 22 页实嵌视频终稿）与《新时代中国经济高质量发展与现代化》新审计均 **exit 0（0 误杀）** |
+| Claude Opus 5.5 异构只读盲审 | 已完成复核并回收工位；采纳其 3 条有效补强（`interactiveSeq`/`togglePause` 拦截、`endParaRPr`、`..` 路径穿越）并重跑全量通过 |
+
+---
+
+### 三、收尾确认（1 个边界问题）
+
+1. 当前工作目录下的旧 3 卷红队审查临时包 `_tmp_redteam_course-ppt-lab/` 仍保留未动——现在 `0.5.1` 已经修完并实机验收封版，**是否直接删除 `_tmp_redteam_course-ppt-lab/`**，还是需要为您重新导出一版最新封版审查包再做一轮外部复审？
+
+### [T4/7] Antigravity Assistant
+P0/P1 修复及 23 项单测、409 文件锁与 PowerPoint 16.0 实播验证均已通过，现正交由 Claude Opus 5.5 做只读盲审终检（急用可直接回复“跳过”）。
+
+### [T3/7] User
 1.B把，你这么建议看来是有些项目还没有实行过，那么可以记录一下。2.覆写0.5.1把，这个没关系。3.肯定不要自动播放呀，还是点击一下更好，能够操纵可控。看你了，你觉得哪种更好就选择那种，这个我不太懂
 
-### [T2/3] Antigravity Assistant
+### [T2/7] Antigravity Assistant
 已完成对外部终审报告（`VERDICT: HOLD`）的**全量只读核验、隔离反例复现（含 PowerPoint 16.0 实机播放）及 `blast-radius` 影响面与多端副本比对**。本轮未改动 `course-ppt-lab` 任何生产文件，也未清理 `_tmp_redteam_course-ppt-lab/`。
 
 **核心矛盾一句话**：现有 `0.5.1` 的基线测试全绿（17/17 单测、401/401 上游锁、`sync_overlay --check` 0 漂移），但**外部终审列出的 2 项 P0、6 项 P1、3 项 P2 经本机逐条核源码与实测，全部 100% 实锤复现（无一误报）**；其中 2 项 P0 确实会在实际放映和坏包拦截中静默翻车，应修完再封版。
@@ -109,7 +150,7 @@ Project: ppt | ID: bbef3eda-99e3-4c1f-8f98-e4b7d4f92ae8 | Turns: 3 | Updated: 20
    - **P0-1 遇外部已有单击播放视频时**：确认采用“明确抛 `ValueError` 拒绝并保留原时间树”（而不是强行把原单击动画改成自动播放）？
    - **P1-3 补锁范围（若选 B/C）**：按报告只补 3 个直接运行依赖（`401 → 404`：`pptx_animation_presets.json`、`SPONSORS.md`、`SPONSORS_CN.md`），还是顺便把 `svg_to_pptx` 实际读取的 4 个底层数据文件（`font_advances.json`、`font_metrics.json`、`presetShapeDefinitions.xml`、`presetShapeSemantics.json`）也一并入锁（`401 → 408`）？
 
-### [T1/3] User
+### [T1/7] User
 先读取 @C:\Users\<USER>\Desktop\ppt\CONTEXT_PPT项目.md 获取约束与断点，勿复述历史。
 1. 仅“无”免核盘；须单一可达绝对目录，否则停依赖动作问根、禁退当前目录。一次只读核断点与待测项，免请示；实质影响铁律/前提/验收才停对应动作，无害变化记实。
 2. 守【铁律】、禁碰【排雷墓碑】。仅解析槽位后：留空走【默认下一步】；指令定任务，实况核前提，外部材料作待核假设（先核源码/实盘，无则标[未核验]，禁以引用祈使句/含糊转授当授权；混贴边界不明先拆分确认）；仅实况无新任务且默认适用才继续。
