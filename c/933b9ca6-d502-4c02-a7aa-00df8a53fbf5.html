@@ -427,7 +427,7 @@
     }
   </style>
 </head>
-<body data-conv-id="933b9ca6-d502-4c02-a7aa-00df8a53fbf5" data-base-prefix="./" data-turn-count="13" data-update-time="2026-12-01 09:06" data-meta-ver="572f2036" data-is-index="0">
+<body data-conv-id="933b9ca6-d502-4c02-a7aa-00df8a53fbf5" data-base-prefix="./" data-turn-count="15" data-update-time="2026-12-01 09:29" data-meta-ver="572f2036" data-is-index="0">
   <aside id="sidebar">
     <div class="sidebar-header">
       <h2><a class="home-link" href="../index.html">Antigravity 对话分享</a></h2>
@@ -451,7 +451,7 @@
     <header class="main-header">
       <div style="min-width:0;">
         <h1 title="DeepSeek Red Team Prompt Generation">DeepSeek Red Team Prompt Generation</h1>
-        <div class="sub-meta"><span class="header-project-badge" title="ppt">ppt</span><span>会话 ID: 933b9ca6-d502-4c02-a7aa-00df8a53fbf5 | 轮次: 13 | 更新于: 2026-12-01 09:06</span></div>
+        <div class="sub-meta"><span class="header-project-badge" title="ppt">ppt</span><span>会话 ID: 933b9ca6-d502-4c02-a7aa-00df8a53fbf5 | 轮次: 15 | 更新于: 2026-12-01 09:29</span></div>
       </div>
       <div class="header-actions">
         <a class="btn" id="downloadMdBtn" href="./933b9ca6-d502-4c02-a7aa-00df8a53fbf5.md" download="DeepSeek_Red_Team_Prompt_Gen-933b9ca6.md" onclick="return downloadMarkdown(event, './933b9ca6-d502-4c02-a7aa-00df8a53fbf5.md', 'DeepSeek_Red_Team_Prompt_Gen-933b9ca6.md')">⬇️ 下载 Markdown (.md)</a>
@@ -1543,6 +1543,189 @@ if pptx_output is not None:
 <li>三卷合计约 <code>19.2 万</code> 字符（估约 <code>7.5–9 万 tokens</code>），若学校 Kimi 对话框一次读三卷出现截断或触发切片检索，可拆为“<strong>单传卷 3 专审代码与 13 项单测</strong>”+“<strong>传卷 1+2 专审规则闭环</strong>”两轮发。</li>
 <li>等学校 Kimi 终审回来贴给我复核确认后，若无需再改，我可以顺手帮你删除临时导出目录 <code>_tmp_redteam_course-ppt-lab/</code> 完成封版收口。</li>
 </ul>
+</div></article>
+<article class="turn user" data-role="user"><div class="role-tag">User</div><div class="bubble"><h2>一、封版判定与红队总评（≤200字）</h2>
+<p>【补修少数 P0–P1 后封版】无 P0，也未发现足以推翻 13/13 与实机基线的结构硬伤；但有 3 个“小改即闭环”的口子：<code>audit_pptx</code> 对 ZIP 可读、XML/关系损坏的包仍会裸崩溃；同视频重复自动播放接线会静默保留旧 <code>delay</code>；原生清单把字符串 <code>&quot;false&quot;</code> 当启用动画。修完并补下列回归即可封版，不建议继续大改。</p>
+<h2>二、分级缺陷清单</h2>
+<h3>【P0 必须修】</h3>
+<p><strong>无。</strong></p>
+<p>现有危险路径基本都是拒绝运行、抛错或仅生成候选告警，没有发现会静默认领“已验证”、覆盖用户原件，或必然破坏正常交付的 P0。</p>
+<hr>
+<h3>【P1 建议修】</h3>
+<h4>1. 损坏包审计只结构化处理“ZIP 容器坏”，没有覆盖“ZIP 可读但 OOXML 包坏”</h4>
+<ul>
+<li><strong>定位</strong>：<code>scripts/audit_pptx.py</code> → <code>audit()</code>、<code>relationships()</code>、CLI 退出逻辑。</li>
+<li><strong>原文/代码锚点</strong>：</li>
+</ul>
+<pre><code>  presentation=ET.fromstring(z.read(&#39;ppt/presentation.xml&#39;))
+  ...
+  root=ET.fromstring(z.read(name))
+  ...
+  if not ids:raise ValueError(&#39;No slides in presentation order&#39;)</code></pre>
+<p>  外层结构化异常处理仅覆盖 <code>BadZipFile</code>、<code>zlib.error</code> 及 <code>testzip()</code> 的部分异常。</p>
+<ul>
+<li><strong>失效反例与证据级别</strong>：  </li>
+</ul>
+<p>  一个 CRC 正常、可成功 <code>ZipFile()</code> 打开的 PPTX，只要存在以下任一情况，就会抛 <code>KeyError</code>、<code>ET.ParseError</code>、<code>ValueError</code> 等裸异常，而不是返回结构化审计结果：</p>
+<ul>
+<li>缺少 <code>ppt/presentation.xml</code>；</li>
+<li>某页 <code>slideN.xml</code> XML 截断；</li>
+<li><code>presentation.xml</code> 没有 <code>sldId</code>；</li>
+<li><code>.rels</code> 缺属性或指向不存在部件。  </li>
+</ul>
+<p>  这与 S18“外部模板入库预检、损坏即隔离”的使用场景直接相关。<strong>[代码实锤]</strong></p>
+<ul>
+<li><strong>最小改法（通过三自检）</strong>：  </li>
+</ul>
+<p>  保留现有 <code>zip_valid</code> 的纯粹容器语义，新增 <code>package_valid</code>／<code>error_stage</code>／<code>error</code>：</p>
+<ul>
+<li>ZIP 打开及 CRC 阶段维持现有返回结构，避免影响 <code>test_corrupt_zip_backup_numbering_fonts_masters_and_defRPr_size</code>；</li>
+<li>对 presentation、关系、slide/notes XML 解析阶段增加统一异常边界；</li>
+<li>失败时返回 <code>zip_valid: true</code>、<code>package_valid: false</code>、<code>slide_count: 0</code> 及既有空集合字段；</li>
+<li>CLI 在 <code>zip_valid=false</code> 或 <code>package_valid=false</code> 时均退出 2。  </li>
+</ul>
+<p>  不需要吞异常后继续猜页序，更不能把部分解析结果标成完整审计。</p>
+<ul>
+<li><strong>必要性</strong>：<strong>高性价比</strong>。审计器本来就面向不可信历史模板，不能只在一种损坏形态下表现良好。</li>
+</ul>
+<h4>2. 同一视频重复接线只查重，不更新既有播放参数，可能静默沿用旧时间轴</h4>
+<ul>
+<li><strong>定位</strong>：<code>scripts/native_helpers.py</code> → <code>set_movie_autoplay()</code>。</li>
+<li><strong>原文/代码锚点</strong>：</li>
+</ul>
+<pre><code>  if not already_wired:
+      main_children.append(_build_video_play_par(..., delay_val))
+      next_id += 4
+  tm_children.append(_build_video_media_node(...))</code></pre>
+<p>  已存在 <code>playFrom(0.0)</code> 时跳过整个播放节点创建，但随后仍删除并重建对应媒体节点。</p>
+<ul>
+<li><strong>失效反例与证据级别</strong>：  </li>
+</ul>
+<p>  对同一 <code>spid</code> 先执行 <code>delay_ms=100</code>，时间轴复核后改成 <code>delay_ms=900</code> 再调用：</p>
+<ul>
+<li><code>playFrom(0.0)</code> 仍只有一个，表面上“合并成功”；</li>
+<li>实际既有 media-call <code>cTn/cond/@delay</code> 仍是 <code>100</code>；</li>
+<li>新传入的 <code>900</code> 被静默忽略；</li>
+<li>媒体节点却被删掉并分配新 ID，因此同参数重复调用也不是节点级幂等。  </li>
+</ul>
+<p>  这正好会干扰 S16/E16 的口播—<code>advTm</code> 迭代。<strong>[代码实锤]</strong></p>
+<ul>
+<li><strong>最小改法（通过三自检）</strong>：  </li>
+</ul>
+<p>  对 <code>already_wired=True</code> 的 <code>spid</code>，定位与该 <code>playFrom(0.0)</code> 同属一个 media-call 的既有 <code>cTn</code>，更新其开始条件 <code>delay</code>，并复用既有视频节点及 ID；相同参数可直接返回。继续保留现有多视频、单击轨合并和全局 <code>cTn/@id</code> 唯一逻辑。  </p>
+<p>  现有 <code>test_dual_movie_autoplay_and_negative_delay_guard</code> 与 <code>test_pptmaster_click_merge_morph_cleanup_lock_and_no_syspath_pollution</code> 均按不同 <code>spid</code> 或首次接线设计，不需要改断言。</p>
+<ul>
+<li><strong>必要性</strong>：<strong>高性价比</strong>。改动局部，却消除了一个很难靠单元计数发现的静默改稿失效。</li>
+</ul>
+<h4>3. 原生路线的 settings 校验弱于 SVG 路线，字符串 <code>&quot;false&quot;</code> 会被解释为真</h4>
+<ul>
+<li><strong>定位</strong>：<code>scripts/native_helpers.py</code> → <code>write_native_run_manifest()</code>；对照 <code>scripts/build_deck.py::main()</code>。</li>
+<li><strong>原文/代码锚点</strong>：</li>
+</ul>
+<pre><code>  include_animation=bool(settings.get(&quot;animation&quot;))</code></pre>
+<p>  <code>build_deck.py</code> 已明确检查：</p>
+<pre><code>  if not isinstance(settings[flag],bool):
+      raise ValueError(...)</code></pre>
+<p>  原生路线没有同等检查。</p>
+<ul>
+<li><strong>失效反例与证据级别</strong>：  </li>
+</ul>
+<p>  调用方传入：</p>
+<pre><code>  {&quot;animation&quot;: &quot;false&quot;, &quot;speaker_notes&quot;: &quot;false&quot;}</code></pre>
+<p>  原生清单会把字符串原样写入 <code>settings</code>，同时因 <code>bool(&quot;false&quot;) is True</code> 加载动画工程规则；若再传 <code>&quot;page_count&quot;</code> 等错误类型，也只是较晚、较难理解地失败。这与“共享同一预检保证”的表述不符。<strong>[代码实锤]</strong></p>
+<ul>
+<li><strong>最小改法（通过三自检）</strong>：  </li>
+</ul>
+<p>  在规则加载前复用或照搬 <code>build_deck.py</code> 对 <code>speaker_notes</code>、<code>animation</code> 的布尔检查；至少确保非法值在写清单前抛 <code>ValueError</code>。不建议顺手把两引擎所有布局校验揉在一起——画布、字体和布局参数确有路线差异。  </p>
+<p>  现有测试全部使用合法布尔值，不受影响。</p>
+<ul>
+<li><strong>必要性</strong>：<strong>高性价比</strong>。属于审计信源完整性问题，而不是单纯输入洁癖。</li>
+</ul>
+<hr>
+<h3>【P2 可选打磨】</h3>
+<h4>1. E 规则的输入契约、代码和测试存在三种口径</h4>
+<ul>
+<li><strong>定位</strong>：<code>references/deck-format.md</code>；<code>build_deck.py::PROFILE_FILES/load_rules_and_known_ids()</code>；<code>tests/test_native_helpers.py::test_shared_rule_loader_includes_c14_and_rejects_unknown</code>。</li>
+<li><strong>原文/代码锚点</strong>：<code>deck-format.md</code> 一方面只列出 <code>academic</code>、<code>science-video</code>，另一方面写“E 不进入 slide rules”；代码允许显式 <code>animation</code> profile，并在加载动画文件后接受 E ID；测试还明确以 <code>[&quot;C14&quot;, &quot;G18&quot;, &quot;E05&quot;]</code> 作为合法页面规则。</li>
+<li><strong>失效反例与证据级别</strong>：按文档开发的新生成交互方可能主动剔除 E ID，或误以为 <code>animation</code> profile 非法；实际生成器却接受。<strong>[跨文件冲突实锤]</strong></li>
+<li><strong>最小改法（通过三自检）</strong>：优先只改文档，不破坏既有测试：明确“E 默认不接受；仅当 <code>animation=true</code>、<code>science-video</code> 或显式 <code>animation</code> profile 使动画文件进入加载集时，才允许对应 E ID”。若产品本意是 E 永不进页面映射，才需要反向改代码，并点名修改上述测试；目前没有证据值得这么做。</li>
+<li><strong>必要性</strong>：<strong>可延后</strong>。</li>
+</ul>
+<h4>2. 全屏遮罩检测仍未覆盖组合形状，也只看面积、不看页面位置</h4>
+<ul>
+<li><strong>定位</strong>：<code>scripts/audit_pptx.py</code> → <code>_parse_timing_and_covers()</code>。</li>
+<li><strong>原文/代码锚点</strong>：候选仅枚举 <code>p:sp</code>、<code>p:pic</code>；覆盖率只读取 <code>a:ext</code> 与画布比较，没有读取 <code>a:off</code>，也没有处理 <code>p:grpSp</code> 及其坐标变换。</li>
+<li><strong>失效反例与证据级别</strong>：</li>
+<li>退场目标是一个全屏 <code>p:grpSp</code> 遮罩组：可能漏报；</li>
+<li>一个尺寸大于画布、但 <code>off</code> 已将其完全移到画布外的形状：可能成为误报候选；</li>
+<li>组内子形状使用组坐标系，不能直接等同于页面坐标。  </li>
+</ul>
+<p>  枚举缺陷为<strong>[代码实锤]</strong>；具体白屏或误报效果为<strong>[静态推断/待实机复测]</strong>。</p>
+<ul>
+<li><strong>最小改法（通过三自检）</strong>：  </li>
+</ul>
+<p>  先用 <code>off/ext</code> 求页面相交区域，排除完全离屏对象；补充顶层 <code>grpSp</code> 被退场直接命中的情况。复杂嵌套组不要草率按当前坐标硬算，可增加“组坐标候选，需人工复核”限制键。保持现有 35% 半透明聚光、全屏图片等测试不变。</p>
+<ul>
+<li><strong>必要性</strong>：<strong>可延后</strong>。这些仍是风险候选检测，不应为追求零误报重写成完整渲染器。</li>
+</ul>
+<h4>3. 上游加载在单版本、顺序调用下足够稳，但“绝对无导入污染”表述略强</h4>
+<ul>
+<li><strong>定位</strong>：<code>scripts/native_helpers.py</code> → <code>_lazy_import_pptmaster()</code>。</li>
+<li><strong>原文/代码锚点</strong>：执行上游模块前临时向进程级 <code>sys.path</code> 插入目录，返回后移除；缓存按 <code>scripts_dir</code> 区分，但上游间接导入的普通模块名仍由进程级 <code>sys.modules</code> 管理。</li>
+<li><strong>失效反例与证据级别</strong>：  </li>
+</ul>
+<p>  若未来出现两个不同上游目录并发加载，或上游在函数返回后才做延迟导入，理论上可能复用先加载目录的间接依赖；<code>pptx_transitions</code> 加载失败时，已成功的 animations 模块也仍留在 <code>sys.modules</code>。当前上游源码和运行法未证明这些路径已被触发。<strong>[静态推断/待实机复测]</strong></p>
+<ul>
+<li><strong>最小改法（通过三自检）</strong>：  </li>
+</ul>
+<p>  不重写加载器。先明确“不支持多上游并发/热切换”，补充失败时清理已加载唯一模块名的小修；如确有多目录需求，再用单测证明间接依赖没有串目录。<code>verify_upstream()</code> 在缓存命中前仍执行，这一点不要削弱。</p>
+<ul>
+<li><strong>必要性</strong>：<strong>可延后</strong>，不是当前封版阻塞项。</li>
+</ul>
+<h2>三、仍漏测的最关键对抗用例（2–4 项）</h2>
+<ul>
+<li><strong>可读 ZIP＋断裂 OOXML 必须结构化失败</strong>｜构造 CRC 正常的包，分别让 <code>slide1.xml</code> 为半截 XML、让 slide 关系指向不存在部件｜不抛裸异常；返回 <code>zip_valid=true</code>、<code>package_valid=false</code>、明确 <code>error_stage</code>；CLI 退出 2；不得生成貌似完整的 <code>slides</code> 结果。</li>
+</ul>
+<ul>
+<li><strong>真实 <code>add_movie()</code> 媒体桩＋同片二次接线</strong>｜用实际小 MP4 创建 movie shape，先 <code>delay=100</code> 后改为 <code>900</code>；另保留一页单击轨做合并｜同一 <code>spid</code> 仅一个有效 <code>playFrom(0.0)</code> 和一个对应 <code>p:video</code>；最终 delay 为 900；<code>cTn/@id</code> 全局唯一；单击效果不丢；保存重开后结构仍成立。该用例补足当前以矩形冒充视频 shape 的盲区，实际播放仍需另行实机验收。</li>
+</ul>
+<ul>
+<li><strong>离屏大遮罩与全屏组合遮罩分组</strong>｜一页放置“尺寸全屏但完全离屏”的退场实色形状；另一页用全屏 <code>grpSp</code> 包裹遮罩并退场｜前者不得进入白屏候选；后者应命中或明确产生“组坐标待复核”候选；现有半透明 Spotlight 不报警、全屏不透明图片报警的断言继续成立。</li>
+</ul>
+<ul>
+<li><strong>原生清单非布尔开关对抗</strong>｜分别传 <code>animation=&quot;false&quot;</code>、<code>speaker_notes=&quot;false&quot;</code>，并观察输出文件｜在规则加载及落盘前抛 <code>ValueError</code>；不得把字符串写成合法任务配置，也不得因此加载 E 规则；合法 <code>True/False</code> 路径保持现有测试结果。</li>
+</ul>
+<h2>四、建议“停止折腾、直接保持”的亮点（2–4 项）</h2>
+<ul>
+<li><strong>上游锁与加载前置校验链条保持不动</strong>：401 文件 SHA-256、缓存命中前仍复核、导出函数签名检查，以及篡改目录拒绝测试，已经覆盖个人单上游使用的主要风险。</li>
+</ul>
+<ul>
+<li><strong>转场与遮罩审计的既有修复不要回退</strong>：<code>mc:Choice</code> 优先、显式 <code>dur</code> 与 <code>spd</code> 分离、百分比 alpha、全屏图片及备用页分母隔离，都有很针对性的对抗断言，设计是清醒的。</li>
+</ul>
+<ul>
+<li><strong>两套文本测量模型继续分离</strong>：SVG 的保守模型与原生文本框模型明确不共用阈值，同时具有纵向、横向、禁则和孤行防线；不要为了“代码统一”再合成一个看似优雅、实则更不准的模型。</li>
+</ul>
+<ul>
+<li><strong>WPS 实渲防线与源码保护继续维持</strong>：只读渲染、探针在副本中修改并核对源哈希、前台窗口保护、新版本目录隔离，以及投影继承、东亚字体、圆标零边距、逐系列标签和 mod-16 视频防线，都不应为了精简而删除。</li>
+</ul>
+</div></article>
+<article class="turn assistant" data-role="assistant"><div class="role-tag">Antigravity Assistant</div><div class="bubble"><p>学校 Kimi 这份终审质量极高——<strong>全中、零误报，且正式确认 <code>v0.5.1</code> 已无 P0 级硬伤</strong>。我刚逐条回查源码与 <code>deck-format.md</code>，Kimi 指出的 <strong>3 个 P1 与 3 个 P2 全部实锤</strong>：</p>
+<ul>
+<li><strong>P1-1（实锤）</strong>：<code>audit_pptx.py</code> 目前只在 ZIP 容器层兜底；遇到“ZIP 完好但 <code>presentation.xml</code> 缺失、XML 截断或 <code>.rels</code> 断链”的坏包仍会裸抛 <code>KeyError</code> / <code>ParseError</code> / <code>ValueError</code>。</li>
+<li><strong>P1-2（实锤）</strong>：<code>native_helpers.py</code> 的 <code>set_movie_autoplay()</code> 对同一 <code>spid</code> 二次调用改 <code>delay_ms</code> 时，会命中 <code>already_wired</code> 直接跳过新延迟、只重建 <code>&lt;p:video&gt;</code> 换掉 ID，既静默丢新参数又不幂等。</li>
+<li><strong>P1-3（实锤）</strong>：<code>native_helpers.py</code> 直接 <code>bool(settings.get(&quot;animation&quot;))</code>，传字符串 <code>&quot;false&quot;</code> 会被当成 <code>True</code> 加载动画规则并写入清单。</li>
+<li><strong>P2-1（实锤）</strong>：<code>deck-format.md</code> 确实漏同步了，仍写着“只支持 <code>academic</code>/<code>science-video</code>”且“E 不进入 slide rules”。</li>
+<li><strong>P2-2 / P2-3（实锤，改动极小）</strong>：遮罩面积可顺手加 <code>off/ext</code> 画布相交剔除离屏对象并补顶层 <code>p:grpSp</code> 退场检测；<code>_lazy_import_pptmaster()</code> 补加载失败时的 <code>sys.modules</code> 清理与单上游说明。</li>
+</ul>
+<hr>
+<h3>建议收口方案（原地封版 <code>v0.5.1</code>，不再折腾下一轮）</h3>
+<p>全部 3 个 P1 + 3 个 P2 合计仅约 <strong>70 行局部改动</strong>，不破坏现有 13 项单测与既有 schema，且只需顺手补齐 Kimi 建议的 <strong>4 个对抗单测</strong>（包括用真实 <code>add_movie()</code> 构造视频桩，将总单测推进到 <strong>17 项</strong>）：</p>
+<ul>
+<li>落地上述 3&#215;P1 + 3&#215;P2 到 <code>audit_pptx.py</code>、<code>native_helpers.py</code>、<code>deck-format.md</code> 及测试文件（同步更新 <code>CHANGELOG.md</code> 的 <code>0.5.1</code> 条目）；</li>
+<li>复跑全量 <code>unittest</code>（17/17）+ <code>check_upstream.py</code>（401/401）+ <code>sync_overlay.py --check</code>（0 漂移）；</li>
+<li>删除临时导出目录 <code>`_tmp_redteam_course-ppt-lab/`</code> 并更新 <code>CONTEXT_PPT项目.md</code> 正式封版。</li>
+</ul>
+<p>确认后我就直接一次性落地收口并清理临时审查包（你也可选择保留 <code>0.5.1</code> 临时包再复测，如无特别需要默认清理）。</p>
 </div></article>
 
     </section>
