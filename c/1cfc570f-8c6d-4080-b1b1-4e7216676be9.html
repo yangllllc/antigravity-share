@@ -427,7 +427,7 @@
     }
   </style>
 </head>
-<body data-conv-id="1cfc570f-8c6d-4080-b1b1-4e7216676be9" data-base-prefix="./" data-turn-count="6" data-update-time="2026-11-27 13:10" data-meta-ver="3c64fb87" data-is-index="0">
+<body data-conv-id="1cfc570f-8c6d-4080-b1b1-4e7216676be9" data-base-prefix="./" data-turn-count="8" data-update-time="2026-12-01 18:13" data-meta-ver="3c64fb87" data-is-index="0">
   <aside id="sidebar">
     <div class="sidebar-header">
       <h2><a class="home-link" href="../index.html">Antigravity 对话分享</a></h2>
@@ -451,7 +451,7 @@
     <header class="main-header">
       <div style="min-width:0;">
         <h1 title="MCP 遥测核查与优化方案评估">MCP 遥测核查与优化方案评估</h1>
-        <div class="sub-meta"><span class="header-project-badge" title="mcp">mcp</span><span>会话 ID: 1cfc570f-8c6d-4080-b1b1-4e7216676be9 | 轮次: 6 | 更新于: 2026-11-27 13:10</span></div>
+        <div class="sub-meta"><span class="header-project-badge" title="mcp">mcp</span><span>会话 ID: 1cfc570f-8c6d-4080-b1b1-4e7216676be9 | 轮次: 8 | 更新于: 2026-12-01 18:13</span></div>
       </div>
       <div class="header-actions">
         <a class="btn" id="downloadMdBtn" href="./1cfc570f-8c6d-4080-b1b1-4e7216676be9.md" download="MCP_遥测核查与优化方案评估-1cfc570f.md" onclick="return downloadMarkdown(event, './1cfc570f-8c6d-4080-b1b1-4e7216676be9.md', 'MCP_遥测核查与优化方案评估-1cfc570f.md')">⬇️ 下载 Markdown (.md)</a>
@@ -670,6 +670,106 @@
 <ul>
 <li><strong>重载 MCP 后首次观察</strong>：重载后下一次 <code>draft_struct</code> 或 <code>deep_panel</code> 出现时，可以顺手跑一次 <code>diagnose.py mcp-report --days 7</code> 确认 <code>ver</code> 已出现 <code>5.4.1</code> 且 Kimi 超时降级率是否明显下降。</li>
 <li><strong>AIRadar 预算阈值怎么定更合适</strong>：你每周大约会用 <code>AIRadar</code> 刷多少条新资讯？如果日均几百条，给同济侧设一个保守起步上限（比如每天最多 200–300 次翻译调用、其余回退 <code>glm-4-flash</code>），跑 1 周看同济后台实际扣了多少积分再往上放开，是最不会误把 MCP 额度烧干的办法。</li>
+</ul>
+</div></article>
+<article class="turn user" data-role="user"><div class="role-tag">User</div><div class="bubble"><p>mcp在经历了那么多次使用后，目前的效果怎么样，理想嘛？然后有没有出现什么问题，不足的地方，告诉我为什么这样，我们应该怎么修改，和我讨论一下，然后需不需要学校的两个模型，gemini进行轮番审查什么的</p>
+</div></article>
+<article class="turn assistant" data-role="assistant"><div class="role-tag">Antigravity Assistant</div><div class="bubble"><p>我把 <code>v5.4.1</code> 上线至今（<code>11/27 13:10 – 12/01 18:08</code>，共 4.2 天）的全部 <code>tongji_mcp_metrics.jsonl</code>（现已累计 67 条）、44 场 Antigravity 主会话日志和 23 次 Opus 盲审记录全部拉出来做了对照（本轮严格只读，未改任何文件）。</p>
+<p>先给一句话总评：</p>
+<ul>
+<li><strong>整体效果已经非常理想</strong>：<code>v5.4.1</code> 把工程降级率从 <code>33.3%</code> 直接打到 <strong><code>5.4%</code></strong>，头号主力 <code>draft_struct</code> 实现 <strong><code>23/23</code> 零超时全胜</strong>，日均真实使用频次翻了近 4 倍（<code>2.25 → 8.3 次/天</code>）；</li>
+<li><strong>但仍暴露了 3 个具体小短板</strong>（都集中在 <code>code_audit</code> 和 Wave 2 过度压缩）；</li>
+<li><strong>关于“学校双模型 + Gemini 轮番审查”</strong>：<strong>强烈不建议</strong>做多轮互审，你现在这套“单通三明治流水线”已经是最优形态，硬加轮番审查反而会把代码越审越臃肿。</li>
+</ul>
+<hr>
+<h2>一、目前效果怎么样？用 <code>v5.4.0</code> vs <code>v5.4.1</code> 实测数据说话</h2>
+<p>| 指标（实测） | 升级前 <code>v5.4.0</code>（30 次） | 升级后 <code>v5.4.1</code>（37 次，含 35 生产 + 2 E2E） | 变化判断 |</p>
+<p>| :--- | :---: | :---: | :--- |</p>
+<p>| 调用级成功率 / 报错数 | <code>30/30</code>（0 错） | <code>37/37</code>（0 错、0 漏记） | 保持 100% 稳定 |</p>
+<p>| <strong>单路降级率</strong>（最关键指标） | <strong><code>33.3%</code> (10/30)</strong>（近生产 44.4%） | <strong><code>5.4%</code> (2/37)</strong> | <strong>断崖式改善</strong> |</p>
+<p>| <strong><code>draft_struct</code> 零降级率</strong> | <code>7/10</code>（3 次撞 48s 墙） | <strong><code>23/23 (100%)</code></strong> | <strong>彻底治愈</strong>（Kimi 最慢仅 <code>32.7s</code>） |</p>
+<p>| 响应速度（P50 / 最慢） | <code>28.4s</code> / <code>101.1s</code> | <strong><code>23.0s</code> / <code>36.0s</code></strong> | 变快且消除长尾卡顿 |</p>
+<p>| 真实生产日均调用量 | <code>2.25 次/天</code> | <strong><code>8.3 次/天</code></strong> | 活跃度翻近 4 倍 |</p>
+<p>| 3 路并发撞 429 次数 | 1 次（L06） | <strong><code>0 次</code></strong>（2 组 3 路并发 6/6 全过） | 双 VIP 轮询 <code>pin_seed</code> 实测见效 |</p>
+<p><strong>实际干活中的正向案例（实测从近期会话提取）</strong>：</p>
+<ul>
+<li><code>36e6d21c</code>（<code>math_check</code>）：直接算出浮点坐标在 $c \to 0$ 须切平面分支、$|z_0| \to 10^{12}$ 下的取消比特位数要求与近切区间判号，直接修正了 Gemini 的初始浮点假设；</li>
+<li><code>3253ff6e</code>（<code>code_audit</code>）：直接抓出“错误体回显其他槽位 API Key + 先脱敏再 <code>JSON.parse</code> 破坏 JSON 结构”的真实安全 Bug；</li>
+<li><code>80e4eb01</code>、<code>a73b0d9a</code>：一次并发 3 路（<code>code_audit &#215;2 + test_forge</code> / <code>draft_struct &#215;2 + test_forge</code>），30 秒内同时拿齐架构骨架与边界测试清单。</li>
+<li>同时你已顺利完成 Antigravity MCP 重载，<code>delegate_to_deepseek.json</code> 已刷新为 <code>v5.4.1</code>。</li>
+</ul>
+<hr>
+<h2>二、现在还有哪些真实问题和不足？（讲清“为什么”与“怎么改”）</h2>
+<p>目前没有大故障，但数据里非常干净地暴露出 <strong>3 个具体短板 + 2 个待继续观察的盲区</strong>：</p>
+<h3>短板 1：<code>code_audit</code> 是目前唯一还在“掉链子”的模式（实测）</h3>
+<ul>
+<li><strong>现象</strong>：<code>v5.4.1</code> 全部 37 次里仅有的 1 次真超时降级（<code>L58</code>）和全站 67 次里唯一的 1 次回包硬截断（<code>L60</code>，<code>trunc=true</code>），<strong>全发生在 <code>code_audit</code></strong>！</li>
+<li><code>L58</code>（输入 1435 字）：DeepSeek 跑到 <code>29.7s</code> 触发 <code>thinking limit</code>（思考写满没来得及吐正文），同一轮 Kimi 在 <code>25.1s</code> 撞超时墙（双路同时失手，幸亏第二阶段抢救了 DeepSeek 思考尾段吐出 431 字才没报错）。</li>
+<li><code>L60</code>（输入 1780 字）：双路都成功了，但整合结果撞到 <code>900</code> 字天花板，结尾被一刀砍掉（<code>894 字 + …（已截断）</code>）。</li>
+<li><strong>为什么会这样（底层原因）</strong>：</li>
+<li><strong>上次漏调了 Kimi 的时间</strong>：<code>v5.4.1</code> 把 <code>code_audit</code> 的第一轮总时间放宽到了 <code>48s</code>、DeepSeek 放宽到了 <code>45s</code>，<strong>却把 Kimi 留在了旧的 <code>25s</code></strong>。代码片段一长（&gt;1400 字），Kimi 读完刚写到一半就在 25 秒被强杀，哪怕队友 DeepSeek 当时还在跑到 30 秒，白白浪费了现成窗口。</li>
+<li><strong>DeepSeek 思考配额略紧</strong>：<code>code_audit</code> 开了思考模式，但总长度上限只有 <code>3600</code> token（而 <code>math_check</code> 给 <code>4800</code>、<code>deep_panel</code> 给 <code>4200</code>）。复杂代码逻辑一多，DeepSeek 在脑内把 3600 token 全花在打草稿上，来不及落笔写正式结论（历史 8 次 <code>code_audit</code> 已撞 2 次 <code>thinking limit</code>）。</li>
+<li><strong>900 字硬上限对带代码的审查偏窄</strong>：让整理阶段写出“3~4 条最高危 Bug + 触发条件 + 最小修复代码”，很容易刚过 900 字就被硬截断。</li>
+<li><strong>建议改法（极小微调）</strong>：</li>
+<li><code>code_audit</code> 的 Kimi 时限从 <code>25s → 40s</code>（完全藏在 DeepSeek <code>45s</code> 影子里，不增加你等待的总时间）；</li>
+<li>DeepSeek 的 <code>code_audit</code> 给一条更明确的“草稿防拖长”指令，并把 token 上限从 <code>3600</code> 微调到 <code>4000</code>（远低于易打转的 <code>6500</code> 红线）；</li>
+<li><code>code_audit</code> 允许按需传入上限 <code>Max 1200</code>（默认仍守 <code>900</code> 不膨胀日常上下文），避免复杂审计被一刀切尾。</li>
+</ul>
+<h3>短板 2：第二阶段（Wave 2）“二次压缩”下手太狠，把干货压瘦了一半（实测）</h3>
+<ul>
+<li><strong>现象</strong>：看 <code>v5.4.1</code> 全部 23 次 <code>draft_struct</code>（同样是 1600 字上限）：</li>
+<li><strong>没走 Wave 2</strong>（两路加起来 ≤1600 字直接拼回，9 次）：中位返回 <strong><code>1228 字</code></strong>（上限利用率 <strong>76.8%</strong>，具体参数和边界全在）；</li>
+<li><strong>走了 Wave 2</strong>（两路加起来 &gt;1600 字，交由 DeepSeek 二次总结，14 次）：中位返回骤降到 <strong><code>792 字</code></strong>（上限利用率跌到 <strong>50.4%</strong>！有好几次只吐 <code>648–733 字</code>；<code>L41</code> <code>math_check</code> 1500 上限更是被压成 <strong><code>336 字</code></strong>），而且还额外多等了 <strong>2–8 秒</strong>。</li>
+<li><strong>为什么会这样</strong>：</li>
+<li>源码 <code>tongji_deepseek_mcp.ps1</code> 为了防止截断，把 Wave 2 的目标字数乘了一个很保守的 <code>0.68</code>（1600 &#215; 0.68 = 1088 字），又在提示词里写了“严格控制在 X 字以内”。关思考的 DeepSeek 非常“听话怕超标”，通常只写到要求字数的 65%–75%，等于打了两次折（$0.68 \times 0.72 \approx 0.49$），把原本两路模型写得很好的具体字段、边界条件和反例给概括丢了。</li>
+<li><strong>建议改法</strong>：</li>
+<li>把宽模式（<code>draft_struct</code>/<code>deep_panel</code>/<code>test_forge</code>/<code>math_check</code>）的压缩系数从 <code>0.68</code> 提到 <strong><code>0.82</code></strong>，并把整理提示词从“严格压缩”微调为“去重合并，<strong>完整保留具体参数、边界条件、反例与可执行细节</strong>，篇幅控制在目标上限内”。这样多花 3 秒整理换回的是高密度 <code>1100–1350</code> 字，而不是缩水版 <code>700</code> 字。</li>
+</ul>
+<h3>短板 3：<code>test_forge</code> Kimi 偶尔轻度触顶（实测）</h3>
+<ul>
+<li><strong>现象</strong>：<code>L54</code>（<code>test_forge</code>，输入 1545 字）Kimi 跑到 <code>27.3s</code> 撞到 <code>MaxTokens=1100</code> 报 <code>content limit</code>（虽然有正文进了 Wave 2 没丢内容，不算严重故障）。</li>
+<li><strong>建议改法</strong>：<code>test_forge</code> Kimi <code>MaxTokens</code> 从 <code>1100 → 1300</code>（时间上限本来就有 <code>45s</code>，<code>27s</code> 离墙还很远，基本零风险）。</li>
+</ul>
+<h3>另外两个客观现状（未验证项，顺带对齐预期）</h3>
+<ul>
+<li><strong><code>deep_panel</code> 尚未经 <code>v5.4.1</code> 实测（未验证）</strong>：近 4 天你主要在推工程项目，一次 <code>deep_panel</code> 都没用到，新参数（<code>60s / 1400 tok</code>）需等下次光学深度复习时自然验证。</li>
+<li><strong>早失败重试仍为 <code>0/37</code>（实机未验证，离线 Mock 已验证）</strong>：不是失效，而是 <code>pin_seed</code> 轮询把双内网 VIP 压力摊平了，连两次 3 路并发都 <code>0</code> 次触发 429，目前作为零开销保险丝待命即可。</li>
+</ul>
+<hr>
+<h2>三、核心架构讨论：需不需要“学校两个模型 + Gemini（+ Opus）轮番审查”？</h2>
+<p><strong>我的明确判断：不需要，而且如果硬做成“多轮轮番互审”，大概率是负优化。</strong></p>
+<p>先把你这 4 天自己跑出来的真实战绩摆出来——你可能没意识到你现在这套组合有多强：</p>
+<ul>
+<li><strong>前置外脑（同济双核 Kimi + DeepSeek）</strong>：35 次，每次 <code>13–28s</code>、免费，负责<strong>动手前</strong>列架构盲区、做公式硬算、锻造边界测试用例；</li>
+<li><strong>主力执行（Gemini 4 Neon XHigh）</strong>：拥有完整本地仓库视野和终端实测权，吸收外脑骨架后落地代码与实测；</li>
+<li><strong>异构终审（Claude Opus 5.5 Swarm）</strong>：近 4 天派了 23 次，拿到有效回帖的 <strong>21/21（100%）全都精准抓出了具体可检验的 <code>[SPEC]</code> 漏项或 <code>[QUAL]</code> 真 Bug</strong>（平均每次抓 1–2 个需求偏差 + 4–5 个逻辑/边界问题），且单轮 60–100 秒收工。</li>
+</ul>
+<h3>为什么“轮番审查（A 审 B → B 改 → C 再审 → A 再改）”反而更差？（4 个底层原理）</h3>
+<ul>
+<li><strong>信息不对等导致“外行指导内行”的误报</strong>：</li>
+<li>Gemini 和 Opus 能直接看到你的项目结构、真实报错日志和上下游约束；但学校的两个模型在 MCP 里是<strong>无状态、看不到本地仓库</strong>的，只能看到主模型喂给它的 1000 多字摘要。</li>
+<li><strong>动手前</strong>让学校双核发散找盲区极值钱；但<strong>代码写完后</strong>，如果把经过 Gemini + Opus 打磨好的成稿再反复送回看不到全貌的学校双核去“挑刺”，它们很容易因为不知道仓库里已有保护逻辑而报假 Bug（你在 <code>80e4eb01</code> 里就实测撞过一次：同济建议加多文件原子锁，查源码发现早就有更稳的现成实现）。</li>
+<li><strong>“审稿乒乓效应”（过度设计 + 越改越碎）</strong>：</li>
+<li>大模型有一个普遍心理惯性：只要你反复问它“你再审一遍看看还有没有问题”，即使方案已经 98 分，它为了显得尽责也会硬造出“防御过度”的建议（加多层抽象、加多余开关、把简单逻辑改复杂）。</li>
+<li>工程实证里，<strong>第 1 轮异构审稿能抓掉 85%+ 的真 Bug；第 2 轮以后真 Bug 断崖下跌，假 Bug 和架构膨胀直线上升</strong>。</li>
+<li><strong>时间与注意力成本划不来</strong>：</li>
+<li>现在“同济前置（25s）+ Opus 单轮终审（70s）”总等待约 1.5 分钟，不打断思路；</li>
+<li>一旦变成三方轮番审（同济 → Gemini → 同济 → Opus → Gemini → Opus），一个需求光等审稿就要 5–8 分钟，主模型还要花大量精力去裁决“谁在胡说”，反而拉低产出效率。</li>
+<li><strong>只有 2 种极少数场景值得“加一轮定向复核”，但都不是“轮番审查”</strong>：</li>
+<li><strong>场景 A（数理/物理公式互斥裁决）</strong>：Gemini 和 Opus 对同一个公式的正负号、系数或极限行为各执一词时，<strong>单次</strong>扔给 <code>math_check</code> 做独立数值代入裁判（这是“第三方验算”，不是轮番改稿）；</li>
+<li><strong>场景 B（第一轮 Opus 抓出 P0 级伤筋动骨大改后的封口验证）</strong>：就像你在 <code>2d82d6f3</code>（接力协议 <code>v4.5 → v4.8</code>）里做的——第一轮审出核心状态机重改，改完后只请 Opus 做 <strong>1 次封口复核（最多 2 轮封顶）</strong>，依然不拉同济下场轮番互审。</li>
+</ul>
+<hr>
+<h2>四、和你讨论的 2 个收敛问题（待你拍板后再决定改不改）</h2>
+<ul>
+<li><strong>是否顺手做一个小版本 <code>v5.4.2</code>（纯参数与提示词微调，不改核心状态机，约 10 行改动）</strong>，一口气修掉上面实测到的 3 个小短板：</li>
+<li><code>code_audit</code>：Kimi 超时 <code>25s → 40s</code>、DeepSeek <code>MaxTokens 3600 → 4000</code> + 防草稿拖长提示、<code>output_limit</code> 放宽至 <code>默认 900 / 上限 1200</code>；</li>
+<li>Wave 2 宽模式整理：<code>targetRatio 0.68 → 0.82</code> + “保留具体细节不过度缩写”提示词；</li>
+<li><code>test_forge</code>：Kimi <code>MaxTokens 1100 → 1300</code>。</li>
+</ul>
+<p>   还是觉得目前 <code>5.4%</code> 降级率已经足够顺手，先不动代码继续跑 1–2 周？</p>
+<ul>
+<li><strong>关于你问“轮番审查”的背后诉求</strong>：你是觉得最近某些任务里 <strong>经过 Gemini + Opus 单轮审完后，实际跑起来还是漏了真 Bug</strong>（所以才想加审稿轮次），还是担心<strong>单轮审稿不够稳妥、想把学校闲置模型也利用起来</strong>？如果是前者，告诉我具体哪一类任务漏过 Bug，我们可以对症补“实机验证脚本/测试断言”（硬验证比多找 3 个模型嘴上轮番审管用 10 倍）。</li>
 </ul>
 </div></article>
 
