@@ -427,7 +427,7 @@
     }
   </style>
 </head>
-<body data-conv-id="bbef3eda-99e3-4c1f-8f98-e4b7d4f92ae8" data-base-prefix="./c/" data-turn-count="1" data-update-time="2026-12-01 16:20" data-meta-ver="cdd11e86" data-is-index="1">
+<body data-conv-id="bbef3eda-99e3-4c1f-8f98-e4b7d4f92ae8" data-base-prefix="./c/" data-turn-count="3" data-update-time="2026-12-01 16:33" data-meta-ver="cdd11e86" data-is-index="1">
   <aside id="sidebar">
     <div class="sidebar-header">
       <h2><a class="home-link" href="./index.html">Antigravity 对话分享</a></h2>
@@ -451,7 +451,7 @@
     <header class="main-header">
       <div style="min-width:0;">
         <h1 title="Fix P0 Bugs And Upstream Validation">Fix P0 Bugs And Upstream Validation</h1>
-        <div class="sub-meta"><span class="header-project-badge" title="ppt">ppt</span><span>会话 ID: bbef3eda-99e3-4c1f-8f98-e4b7d4f92ae8 | 轮次: 1 | 更新于: 2026-12-01 16:20</span></div>
+        <div class="sub-meta"><span class="header-project-badge" title="ppt">ppt</span><span>会话 ID: bbef3eda-99e3-4c1f-8f98-e4b7d4f92ae8 | 轮次: 3 | 更新于: 2026-12-01 16:33</span></div>
       </div>
       <div class="header-actions">
         <a class="btn" id="downloadMdBtn" href="./c/bbef3eda-99e3-4c1f-8f98-e4b7d4f92ae8.md" download="Fix_P0_Bugs_And_Upstream_Val-bbef3eda.md" onclick="return downloadMarkdown(event, './c/bbef3eda-99e3-4c1f-8f98-e4b7d4f92ae8.md', 'Fix_P0_Bugs_And_Upstream_Val-bbef3eda.md')">⬇️ 下载 Markdown (.md)</a>
@@ -557,6 +557,76 @@
 <p>只把两项 P0 作为封版门槛。 按上述反例复验通过，再跑原 17 项即可封版。视频新反例及修法已在 PowerPoint 实播；WPS 12.0 的渲染、编辑回读和前台保护沿用你提供的基线，本轮未在 WPS 重播这组视频。</p>
 <p>保留已经解决实际渲染问题的防线。 WPS 投影隔离、东亚字体、圆标零边距、逐系列标签和 mod-16 编码都有明确用途。SVG 与原生文本框继续各用自己的测高参数。</p>
 <p>审计修到能识别上述坏包即可。 遮罩、Morph、字体继承和语速继续作为人工复核线索。本轮没有依据把它们升级为完整 OOXML 校验器，也没有发现需要重写两份 PowerShell 脚本或 render_svg.cjs 的封版阻塞项。</p>
+</div></article>
+<article class="turn assistant" data-role="assistant"><div class="role-tag">Antigravity Assistant</div><div class="bubble"><p>已完成对外部终审报告（<code>VERDICT: HOLD</code>）的<strong>全量只读核验、隔离反例复现（含 PowerPoint 16.0 实机播放）及 <code>blast-radius</code> 影响面与多端副本比对</strong>。本轮未改动 <code>course-ppt-lab</code> 任何生产文件，也未清理 <code>_tmp_redteam_course-ppt-lab/</code>。</p>
+<p><strong>核心矛盾一句话</strong>：现有 <code>0.5.1</code> 的基线测试全绿（17/17 单测、401/401 上游锁、<code>sync_overlay --check</code> 0 漂移），但<strong>外部终审列出的 2 项 P0、6 项 P1、3 项 P2 经本机逐条核源码与实测，全部 100% 实锤复现（无一误报）</strong>；其中 2 项 P0 确实会在实际放映和坏包拦截中静默翻车，应修完再封版。</p>
+<hr>
+<h3>一、逐条实盘核验结果（通俗原理 + 实测证据）</h3>
+<h4>1. P0 阻塞项（2 项，均已本机实测实锤）</h4>
+<ul>
+<li><strong>P0-1：同页双视频，或“单击动画 + 视频”，进页时视频会卡死在首帧</strong></li>
+<li><strong>底层原理（为什么会这样）</strong>：PowerPoint 页面的主动画时间轴 <code>mainSeq</code> 像一条“单车道排队队列”，里面的每个顶层分组都是按顺序一步一步推进的。当前 <code>native_helpers.py</code> 每调一次 <code>set_movie_autoplay()</code>，都会往队尾<strong>新塞一个独立分组</strong>。结果：</li>
+<li>同页放 2 个视频时，第 1 个占着第 1 组播完了，第 2 个排在后面等“下一步指令”，零点击下根本轮不到它；</li>
+<li>按文档 E06 先加单击动画、再加视频时，单击动画排在第 1 组死等鼠标点击，排在队尾的视频被彻底堵死；</li>
+<li>如果页面里原本就有一个“点一下才播”的视频命令，现代码只改了它内部的延迟秒数，没检查它外面套的壳是不是“单击触发”，改完后依然要靠鼠标点才播。</li>
+<li><strong>本机实测证据（L5 PowerPoint 16.0 实播 + XML）</strong>：</li>
+<li>同页双 1 秒 H.264 视频（延迟 500 / 750 ms）：上游校验通过，PowerPoint 16.0 零点击实播 <code>Video1</code> 播至 <code>874 ms</code>（持续推进），<code>Video2</code> 全程 <code>0 ms</code>；</li>
+<li>单击矩形 + 自动视频：上游校验通过，PowerPoint 16.0 回读 <code>ClickRect</code>（<code>trigger_type=1</code>）排第 1、<code>MixedVideo</code>（<code>trigger_type=2</code>）排第 2，零点击下 <code>MixedVideo</code> 全程 <code>0 ms</code>；</li>
+<li>已有单击播放命令重设 <code>delay_ms=900</code>：内层 <code>nodeType</code> 仍停在 <code>clickEffect</code>，外层触发仍是 <code>delay=&quot;indefinite&quot;</code>，PowerPoint 零点击实播 <code>0 ms</code>。</li>
+<li><strong>修法思路</strong>：让所有自动播放视频共享 <code>mainSeq</code> <strong>排在最前面的第 1 个进页自动触发组</strong>（已验证上游 PPTMaster 自身也是这个标准嵌套结构），组内各视频各自保留独立延迟，后续单击组顺延排在后面不动；如果检测到目标视频已经挂在外部单击组里，直接清晰报错并<strong>原封不动保留原时间树</strong>，不擅自拆改用户原有编排。</li>
+</ul>
+<ul>
+<li><strong>P0-2：损坏的 PPTX（缺视频本体 / 页关系错指版式）仍被审计放行</strong></li>
+<li><strong>底层原理</strong>：PPTX 本质是压缩包，里面有一张“目录清单（<code>.rels</code>）”指明每页引用了哪些图片、视频和 XML 文件。当前 <code>audit_pptx.py</code> 做体检时有两个盲区：① 打开页面 XML 后只看“语法能不能解析”，没核对它到底是不是一张真正的幻灯片（根节点必须是 <code>p:sld</code>）；② 读到该页的目录清单后，只打开了备注文件，没核对清单里声明的视频、图片等内部文件是不是真的还在压缩包里。</li>
+<li><strong>本机实测证据（L4 隔离复现）</strong>：</li>
+<li>从有效单页视频 PPTX 删除 <code>ppt/media/media1.mp4</code> 保留关系后，现脚本仍返回 <code>zip_valid=True, package_valid=True</code>；</li>
+<li>将幻灯片关系指向 <code>slideLayouts/slideLayout1.xml</code> 后，现脚本返回 <code>zip_valid=True, package_valid=True</code>，而 <code>python-pptx</code> 读第 1 页直接崩溃（<code>AttributeError: &#39;SlideLayoutPart&#39; object has no attribute &#39;slide&#39;</code>）。</li>
+<li><strong>修法思路</strong>：解析每页 XML 时核对根节点为 <code>p:sld</code>；遍历该页 <code>.rels</code> 所有内部关系（跳过 <code>TargetMode=&quot;External&quot;</code> 外链），用 <code>ZipFile.getinfo()</code> 核实目标文件确实在包内，缺失则按既有结构化契约报 <code>package_valid=False</code> 并以退出码 <code>2</code> 拦截。</li>
+</ul>
+<hr>
+<h4>2. P1 缺陷（6 项，全部实测实锤 + 2 处额外发现）</h4>
+<p>| 编号 | 定位 | 通俗原理（为什么出问题） | 本机实测结果 |</p>
+<p>| :--- | :--- | :--- | :--- |</p>
+<p>| <strong>P1-1</strong> | <code>native_helpers.py</code> <code>style_chart_cjk_font()</code> | 代码用 Python 的内存编号 <code>id(rpr)</code> 给图表字体节点去重。但 <code>lxml</code> 遍历完一个临时节点对象后会立刻销毁它，下一个新节点可能正好分配到刚腾出来的同一个内存编号，被误当成“处理过了”而跳过，导致图表里漏刷中文字体。改存节点对象本身即可根治。 | <strong>[实测实锤]</strong> 连续 4 次测试均为 <strong>4/5 节点有 <code>&lt;a:ea&gt;</code></strong>，每次都漏掉 1 个 <code>pPr/defRPr</code>。 |</p>
+<p>| <strong>P1-2</strong> | <code>native_helpers.py</code> <code>apply_pptmaster_clicks()</code> | 函数先删掉了页面原有的转场和动画，再去生成新动画；一旦调用方手滑传错效果名报错退出，原来的动画已经被删光、无法复原。改为“在内存中全部生成校验成功后再替换”即可实现原子更新。 | <strong>[实测实锤]</strong> 传 <code>&quot;typo&quot;</code> 抛 <code>ValueError</code> 后，原页 <code>transition</code> 与 <code>timing</code> 均由 <code>1</code> 变 <code>0</code>。 |</p>
+<p>| <strong>P1-3</strong> | <code>upstream-lock.json</code> | 锁文件只锁了上游 <code>.py</code> 脚本和少量文档，漏锁了运行时直接读取的 3 个非 <code>.py</code> 文件：<code>scripts/pptx_animation_presets.json</code>（动画模块启动必读）和 <code>SPONSORS.md</code> / <code>SPONSORS_CN.md</code>（署名守卫必读）。 | <strong>[实测实锤]</strong> 3 文件均在盘且均未入锁；<strong>额外发现</strong>：<code>svg_to_pptx</code> 链路还会读取 4 个数据文件（见下方决策项）。 |</p>
+<p>| <strong>P1-4</strong> | <code>validation.md</code> &amp; <code>native_helpers.py</code> | 在 <code>python-pptx 1.0.2</code> 里，单个数据系列（<code>LineSeries</code>）压根没有 <code>has_data_labels</code> 这个属性（只有 <code>plot</code> 有）；给 <code>series.has_data_labels</code> 赋值只是在 Python 对象身上贴了张废纸条，完全不会改底层 XML，关不掉参照线数值标签。应改用 <code>series.data_labels.show_value = False/True</code>。 | <strong>[实测实锤]</strong> <code>hasattr(_BaseSeries, &#39;has_data_labels&#39;) == False</code>；设 <code>False</code> 后系列 XML 逐字节不变、<code>show_value</code> 仍为 <code>True</code>。 |</p>
+<p>| <strong>P1-5</strong> | <code>audit_pptx.py</code> <code>notes_body()</code> | 在 PPT 备注里按 <code>Shift+Enter</code> 打出的软换行在底层是 <code>&lt;a:br/&gt;</code> 标签。现代码只把文字片段 <code>&lt;a:t&gt;</code> 硬拼在一起，吞掉了 <code>&lt;a:br/&gt;</code>，导致同段落里靠软换行隔开的 <code>[META]</code> 分隔符粘在正文里识别不出来，把后面的元数据全算成了口播字数。 | <strong>[实测实锤]</strong> 软换行写 <code>[META]</code> 后 <code>notes_has_meta_section=False</code>，词数暴增至 <code>47</code> 并误报 <code>adv_too_short</code>。 |</p>
+<p>| <strong>P1-6</strong> | <code>CHANGELOG.md</code>（及 <code>README.md</code>） | 公开变更记录里混入了本机绝对路径（<code>C:\Users\&lt;USER&gt;\...</code>）与私有客户端目录名（<code>.gemini</code>/<code>.dsh</code>/<code>.codex</code>/<code>.workbuddy</code> 等），对外分发时排除 <code>local-environment.md</code> 仍会泄露本机环境信息。 | <strong>[实测实锤]</strong> 全包扫描检出 <code>CHANGELOG.md</code> 11 处（含第 5/19/48 行绝对路径），<strong>额外发现</strong> <code>README.md</code> L72 也含 <code>Antigravity .gemini</code> 字样。 |</p>
+<h4>3. P2 记账项（3 项，均已实测复现，建议按报告暂缓/顺手定）</h4>
+<ul>
+<li><strong>P2-1</strong>：<code>native_helpers.py</code> <code>_get_or_insert_before()</code> 遇本身就乱序的旧模板（<code>a:hlinkClick</code> 在 <code>a:ea</code> 前）时不会主动重排（实测输出 <code>[&#39;cs&#39;, &#39;hlinkClick&#39;, &#39;solidFill&#39;, &#39;latin&#39;, &#39;ea&#39;]</code>）。</li>
+<li><strong>P2-2</strong>：<code>native_helpers.py</code> 与 <code>build_deck.py</code> 遇刚好卡在框宽边界的段尾空格时，会多挤出一条空行（实测 Arial 18pt 零边距下 <code>&quot;Paper&quot;</code> 1 行 <code>0.287 in</code>，<code>&quot;Paper &quot;</code> 变 2 行 <code>[&#39;Paper&#39;, &#39;&#39;]</code>、<code>0.607 in</code>）。</li>
+<li><strong>P2-3</strong>：<code>science-video.md</code> S16 字面写成“口播 + 动画 + 缓冲”相加，与 <code>animation-engineering.md</code> E16 的 <code>max(...)</code> 存在表述冲突。</li>
+</ul>
+<hr>
+<h3>二、只读 <code>blast-radius</code> 与多端副本差异评估（L4/L5）</h3>
+<ul>
+<li><strong>多端副本现状（实测）</strong>：</li>
+<li><code>.gemini</code>（<code>0.5.1</code>）：40 个源码文件（另有 6 个 <code>__pycache__/*.pyc</code>）；</li>
+<li><code>.dsh</code> 与 <code>.workbuddy</code>（<code>0.4.0</code>）：各 38 个文件，两者除 <code>references/local-environment.md</code> 外哈希完全一致；与 <code>.gemini</code> 相比少 <code>scripts/native_helpers.py</code>、<code>tests/test_native_helpers.py</code>，另有 26 个文件存在版本差异（因两外端配套 <code>ppt-master v6.9.0</code>，维持暂缓联升）。</li>
+<li><strong>外部引用与隐蔽破坏面核查（L4 实测）</strong>：</li>
+<li>扫描 <code>.gemini/config/rules/</code>、<code>skills-meta/</code> 及其他所有 Skill：仅 <code>local-overlay.json</code>、<code>sync_overlay.py</code> 与 <code>blast-radius/SKILL.md</code> 引用了 <code>course-ppt-lab</code> / <code>upstream-lock.json</code>，无外部脚本直接导入 <code>native_helpers.py</code> 或 <code>audit_pptx.py</code>。</li>
+<li><strong>关键安全前提已实证（L2/L4）</strong>：<code>sync_overlay.py</code> 仅在更新 <code>ppt-master/SKILL.md</code> 时单键刷新 <code>lock[&quot;files&quot;][&quot;SKILL.md&quot;]</code>，<strong>不会覆盖或冲掉 <code>upstream-lock.json</code> 中新增的锁定文件</strong>，且当前 <code>sync_overlay.py --check</code> 返回 <code>0 drifts</code>；修改 <code>scripts/</code>、<code>references/</code>、<code>tests/</code>、<code>CHANGELOG.md</code> 不会破坏 Overlay 托管（前提是保持 <code>SKILL.md</code> 的 <code>description</code> 不漂移）。</li>
+<li><strong>兼容性前提已核查（L2/L4）</strong>：现有 <code>test_audit_pptx.py</code> 中的 6 项合成 ZIP 单测未包含悬空内部 <code>.rels</code> 目标，P0-2 修复不会误伤旧测。</li>
+<li><strong>未实证边界（停留在 L1–L3）</strong>：本轮按报告边界未在 WPS 12.0 中重播这组双视频/混合页动画，修完后将完成 PowerPoint 16.0 L5 实播验收；WPS 12.0 沿用既有静态/编辑回读基线（如需顺手加跑 WPS 播放请告知）。</li>
+</ul>
+<hr>
+<h3>三、请您拍板确认后我再动手修改</h3>
+<p>按铁律（改共享 Skill 前须经确认），请确认以下 3 个边界即可开工（动手前我会先在 <code>.gemini/skills-archive/</code> 留独立冷备）：</p>
+<ul>
+<li><strong>修复范围</strong>（默认推荐 <strong>选项 B</strong>）：</li>
+<li><strong>A. 仅封版最低门槛</strong>：只修 <strong>P0-1 + P0-2</strong> + 补对应对抗测试；</li>
+<li><strong>B. 推荐收口</strong>：修 <strong>P0（2 项）+ P1（6 项，含顺手清 <code>README.md</code> L72）</strong> + 补报告建议的 3 项盲区测试（<code>P2</code> 3 项记账不动，避免过度折腾）；</li>
+<li><strong>C. 全清</strong>：P0 + P1 + P2（含把 S16 与 E16 文字对齐、修段尾空格和乱序旧模板重排）。</li>
+<li><strong>版本号与多端范围</strong>：</li>
+<li>本次修补是<strong>升为 <code>0.5.2</code></strong>（保持历史冷备与记录清晰），还是<strong>原地覆写 <code>0.5.1</code></strong>？外端 <code>.dsh</code>/<code>.workbuddy</code> 继续保持 <code>0.4.0</code> 不动对吗？</li>
+<li><strong>两个细粒度边界确认</strong>：</li>
+<li><strong>P0-1 遇外部已有单击播放视频时</strong>：确认采用“明确抛 <code>ValueError</code> 拒绝并保留原时间树”（而不是强行把原单击动画改成自动播放）？</li>
+<li><strong>P1-3 补锁范围（若选 B/C）</strong>：按报告只补 3 个直接运行依赖（<code>401 → 404</code>：<code>pptx_animation_presets.json</code>、<code>SPONSORS.md</code>、<code>SPONSORS_CN.md</code>），还是顺便把 <code>svg_to_pptx</code> 实际读取的 4 个底层数据文件（<code>font_advances.json</code>、<code>font_metrics.json</code>、<code>presetShapeDefinitions.xml</code>、<code>presetShapeSemantics.json</code>）也一并入锁（<code>401 → 408</code>）？</li>
+</ul>
+</div></article>
+<article class="turn user" data-role="user"><div class="role-tag">User</div><div class="bubble"><p>1.B把，你这么建议看来是有些项目还没有实行过，那么可以记录一下。2.覆写0.5.1把，这个没关系。3.肯定不要自动播放呀，还是点击一下更好，能够操纵可控。看你了，你觉得哪种更好就选择那种，这个我不太懂</p>
 </div></article>
 
     </section>
