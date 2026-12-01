@@ -427,7 +427,7 @@
     }
   </style>
 </head>
-<body data-conv-id="68084f85-981c-4b9a-afe1-e6b703e86957" data-base-prefix="./" data-turn-count="10" data-update-time="2026-12-01 08:38" data-meta-ver="32ada690" data-is-index="0">
+<body data-conv-id="68084f85-981c-4b9a-afe1-e6b703e86957" data-base-prefix="./" data-turn-count="11" data-update-time="2026-12-01 09:04" data-meta-ver="32ada690" data-is-index="0">
   <aside id="sidebar">
     <div class="sidebar-header">
       <h2><a class="home-link" href="../index.html">Antigravity 对话分享</a></h2>
@@ -451,7 +451,7 @@
     <header class="main-header">
       <div style="min-width:0;">
         <h1 title="DeepSeek Red Team Prompt Generation">DeepSeek Red Team Prompt Generation</h1>
-        <div class="sub-meta"><span class="header-project-badge" title="【资源雷达成品整合包】FreebieRadar-1.0.0-win-x64">【资源雷达成品整合包】FreebieRadar-1.0.0-win-x64</span><span>会话 ID: 68084f85-981c-4b9a-afe1-e6b703e86957 | 轮次: 10 | 更新于: 2026-12-01 08:38</span></div>
+        <div class="sub-meta"><span class="header-project-badge" title="【资源雷达成品整合包】FreebieRadar-1.0.0-win-x64">【资源雷达成品整合包】FreebieRadar-1.0.0-win-x64</span><span>会话 ID: 68084f85-981c-4b9a-afe1-e6b703e86957 | 轮次: 11 | 更新于: 2026-12-01 09:04</span></div>
       </div>
       <div class="header-actions">
         <a class="btn" id="downloadMdBtn" href="./68084f85-981c-4b9a-afe1-e6b703e86957.md" download="DeepSeek_Red_Team_Prompt_Gen-68084f85.md" onclick="return downloadMarkdown(event, './68084f85-981c-4b9a-afe1-e6b703e86957.md', 'DeepSeek_Red_Team_Prompt_Gen-68084f85.md')">⬇️ 下载 Markdown (.md)</a>
@@ -1096,6 +1096,178 @@ SELECT * FROM ranked WHERE rn &lt;= 300</code></pre>
 1. **终审挑刺清单（按 P0 / P1 / P2 排序）**：每条含 `[严重度 + 文件:L行号]`、`[大白话出事场景]`、`[代码级触发链]`、`[最小修改方案]`、`[怎么测才算修好]`。若某方向经核查确实无硬伤，直接写 `PASS | 检查了哪处具体逻辑`。
 2. **发版决策建议**：明确区分 **必须修完再 push** vs **可上线后观察** vs **无需改动**。</code></pre>
 <blockquote>建议在 Gemini 网页/客户端的<strong>正式对话</strong>里（勿用临时对话）直接拖入这 3 个 <code>.md</code> 文件并粘贴上方提示词；拿到结果贴回来后，我们做完最终收口就重打 <code>AIRadar.exe</code> 并 <code>git commit &amp; push</code>！</blockquote>
+</div></article>
+<article class="turn user" data-role="user"><div class="role-tag">User</div><div class="bubble"><h2>1. 终审挑刺清单</h2>
+<h3>P0（上线即踩雷，必须修完再 push）</h3>
+<p><strong>[P0 | <code>.github/workflows/static-pages.yml:L59-L99, L300-L331</code> + <code>scripts/build-static-web.mjs:L26-L51</code>]</strong></p>
+<ul>
+<li><strong>大白话出事场景</strong>：首次把项目推上 Cloudflare Pages（项目还不存在）时，或站点刚建好但还没生成过 <code>digest-lite.json</code> 时，CI 会把这两类“首次建站”当成“网络抖动”直接跳过，导致云端兜底永久死锁、发不出去（除非每次手动去 Actions 勾 <code>force_deploy</code>）。</li>
+<li><strong>代码级触发链</strong>：<code>static-pages.yml:L67-L75</code> 与 <code>L310-L322</code> 只把 <code>res.status === 404</code> 判为首次建站（<code>state: &quot;missing&quot;</code>），其余一律归入 <code>state: &quot;error&quot;</code> 并在 <code>L93-L99</code> / <code>L325-L331</code> 直接置 <code>should_run=false</code> / <code>enabled=false</code>。但 Cloudflare Pages 有两个真实行为：第一，未创建项目的 <code>*.pages.dev</code> 子域不会返回 HTTP 404，而是直接 DNS <code>ENOTFOUND</code>（<code>fetch</code> 抛 <code>fetch failed</code>）；第二，<code>build-static-web.mjs</code> 未生成 <code>dist-static/404.html</code>，触发了 Cloudflare Pages 默认的 SPA 回退——请求不存在的 <code>/data/digest-lite.json</code> 会返回 **HTTP 200 + <code>index.html**</code>，<code>res.json()</code> 抛 <code>SyntaxError</code> 后同样落入 <code>state: &quot;error&quot;</code> 被拦死。</li>
+</ul>
+<ul>
+<li><strong>最小修改方案</strong>：</li>
+<li>在 <code>scripts/build-static-web.mjs</code> 末尾顺手输出一个极简 <code>dist-static/404.html</code>（确保 <code>/data/*</code> 缺失时 Cloudflare 返回真 HTTP 404 而非 200 HTML）。</li>
+<li>在 <code>static-pages.yml</code> 的 <code>probeLiveSnapshot</code>（以及 <code>cf_check</code>）中：检查响应 <code>content-type</code> 若为 <code>text/html</code>（SPA 假 200）按 <code>missing</code> 或明确提示处理；若 <code>fetch</code> 因 <code>ENOTFOUND</code>/DNS 失败且已配 <code>CF_TOKEN</code>+<code>CF_ACCOUNT</code>，加一步幂等 <code>GET /accounts/${CF_ACCOUNT}/pages/projects/${CF_PROJECT_NAME}</code>，仅当该 API 明确返回 <code>404</code>（证实项目尚未创建）时放行 <code>missing</code>，其余网络错误继续 fail-closed 跳过。</li>
+</ul>
+<ul>
+<li><strong>怎么测才算修好</strong>：1）用不存在的 <code>*.pages.dev</code> 子域跑探测逻辑，确认项目 API 返回 404 时放行、模拟超时 502 时安全跳过；2）部署不含 <code>/data/digest-lite.json</code> 的目录到 Cloudflare Pages，确认请求该路径返回真 HTTP 404 而非 200 HTML。</li>
+</ul>
+<hr>
+<p><strong>[P0 | <code>src/server/static-export.ts:L842, L870</code> + <code>src/web/src/lib/repo-static.ts:L138-L141, L221-L226, L250, L259</code>]</strong></p>
+<ul>
+<li><strong>大白话出事场景</strong>：只要线上在“电脑本地直推”和“超过 12 小时 CI 云端兜底”之间切换一次（或者连续 7 天本地正常推送导致 GitHub Actions Cache 过期重建 <code>ci-radar.db</code>），所有访问你公开站的朋友在浏览器里存的<strong>已读、收藏、隐藏、浏览史</strong>会全部串台（收藏的 A 文章突然变成 B 文章）或整批失效。</li>
+<li><strong>代码级触发链</strong>：本地 <code>release/data/radar.db</code> 与云端 <code>data/ci-radar.db</code> 是两套各自独立自增的 SQLite 库，<code>items.id</code> 完全不同。<code>static-export.ts:L842</code> 直接把 SQLite 自增 <code>row.id</code> 导出为静态站 <code>id</code>（连带 <code>detailsRecord</code>、<code>focusIds</code>、<code>topPicks</code>、<code>digests.itemIds</code>），而 <code>repo-static.ts:L138-L141</code> 与 <code>L221-L226</code> 全部用这个数字 <code>lite.id</code> 去索引 <code>localStorage</code> 中的 <code>guest.read / starred / hidden / history</code>。</li>
+</ul>
+<ul>
+<li><strong>最小修改方案</strong>：在 <code>static-export.ts</code> 导出组装前，为每条公开条目生成<strong>基于规范化链接（<code>row.url_key || row.url</code>）的确定性 53 位正整数哈希 ID</strong>（直接复用已有 <code>blake3(key)</code> 取前 6 字节转安全正整数，单次导出内用 <code>Set</code> 防极小概率冲突 <code>+1</code>），统一写入 <code>itemsLite.id</code>、<code>detailsRecord</code> 键、<code>focusIds</code>、<code>topPicks</code>、<code>hot.top.id</code>、<code>digests.itemIds</code> 及 <code>related.id</code>。这样前后端数据结构与 <code>repo-static.ts</code> 零改动，本地与 CI 两套库导出同一篇新闻永远得到同一个 <code>id</code>。</li>
+<li><strong>怎么测才算修好</strong>：构造两份内存 SQLite 库，插入相同 <code>url</code> 但不同自增主键（如库 A <code>id=901</code>、库 B <code>id=3</code>），分别跑 <code>exportStaticSnapshot</code>，断言导出的 <code>lite.items[0].id</code>、<code>details</code> 键、<code>focusIds.all[0]</code> 完全一致。</li>
+</ul>
+<hr>
+<h3>P1（新补丁引入的真实漏洞/边界缺陷，建议修完再 push）</h3>
+<p><strong>[P1 | <code>src/server/enrich/ai-settings.ts</code>（01 Diff <code>getAiSettings</code> / <code>saveAiSettings</code>）]</strong></p>
+<ul>
+<li><strong>大白话出事场景</strong>：新补丁用内存覆写防止 CI 密钥落盘，但 <code>saveAiSettings()</code> 写库前会先调 <code>getAiSettings()</code> 拿“当前配置”——在 CI 内存覆写期间，这就等于把内存里的三把明文免费模型 Key 读出来直接写进 <code>ci-radar.db</code>。现在或以后只要采集/审校/路由链路里任意一处调用了 <code>saveAiSettings</code>，零落盘防线就会被自己打破。</li>
+<li><strong>代码级触发链</strong>：<code>01</code> Diff 显示 <code>getAiSettings()</code> 在 <code>runtimeAiSettingsOverride</code> 非空时返回含 <code>apiKey</code> 和 <code>freePool[*].apiKey</code> 的快照，而紧随其后的 <code>saveAiSettings(patch)</code> 第一句正是 <code>const cur = getAiSettings(); const next = normalizeSettings(patch, cur);</code>（<code>saveAiSettings</code> 完整落盘实现及运行期调用点标 <code>【待查源码】</code>）。</li>
+</ul>
+<ul>
+<li><strong>最小修改方案</strong>：在 <code>saveAiSettings()</code> 入口直接加硬门禁：<code>if (runtimeAiSettingsOverride) throw new Error(&quot;运行态内存覆写期间禁止持久化 AI 配置&quot;);</code>，从根上杜绝任何路径把内存密钥写回 SQLite。</li>
+<li><strong>怎么测才算修好</strong>：单测先调 <code>setRuntimeAiSettingsOverride({ apiKey: &quot;ci-test-key&quot; })</code>，再调 <code>saveAiSettings({ enabled: true })</code>，断言直接抛异常且 <code>SELECT * FROM settings WHERE key=&#39;ai&#39;</code> 为空。</li>
+</ul>
+<hr>
+<p><strong>[P1 | <code>src/server/static-export.ts:L189-L232</code>（<code>isPrivateOrLocalImageHost</code> / <code>sanitizeStaticImageUrl</code>）]</strong></p>
+<ul>
+<li><strong>大白话出事场景</strong>：新加的图片私网拦截同时存在<strong>误杀</strong>和<strong>绕过</strong>：1）所有以 <code>fc</code> 或 <code>fd</code> 开头的正常公网域名（如 <code>fdroid.org</code>、<code>fcdn.xxx.com</code>）配图会被误当成内网 IPv6 全部干掉；2）域名末尾加一个点（如 <code>http://localhost./x.png</code>、<code>[https://pbs.twimg.com](https://pbs.twimg.com)./a.jpg</code>）、IPv6 链路本地段 <code>fe90::</code>–<code>febf::</code>、以及单标签局域网主机名（如 <code>http://nas/a.png</code>、<code>http://router/a.png</code>）全部可以绕过拦截。</li>
+<li><strong>代码级触发链</strong>：<code>static-export.ts:L190</code> 与 <code>L226</code> 未去掉 DNS 合法尾部点 <code>.</code>；<code>L200-L201</code> 的 <code>host.startsWith(&quot;fc&quot;) || host.startsWith(&quot;fd&quot;)</code> 没有判断是否含 <code>:</code>（是否是 IPv6）；<code>L199</code> 的 <code>host.startsWith(&quot;fe80:&quot;)</code> 漏掉了 <code>fe80::/10</code> 中的 <code>fe81:</code>–<code>febf:</code>；整段逻辑未拦截不含 <code>.</code> 的内网短主机名。</li>
+</ul>
+<ul>
+<li><strong>最小修改方案</strong>：</li>
+<li><code>L190</code> 与 <code>L226</code> 统一改为 <code>.toLowerCase().replace(/^\[|\]$/g, &quot;&quot;).replace(/\.+$/, &quot;&quot;)</code>；</li>
+<li>IPv6 判断收拢到 <code>if (host.includes(&quot;:&quot;))</code> 内，用 <code>/^(?:fe[89ab][0-9a-f]:|f[cd][0-9a-f]{2}:|::ffff:|::1$|::$)/</code> 匹配；</li>
+<li>非 IPv6 且 <code>!host.includes(&quot;.&quot;)</code>（单标签主机名）直接返回 <code>true</code> 拦截。</li>
+</ul>
+<ul>
+<li><strong>怎么测才算修好</strong>：单测验证 <code>[https://fdroid.org/icon.png](https://fdroid.org/icon.png)</code> 放行，而 <code>http://localhost./a.png</code>、<code>[https://pbs.twimg.com](https://pbs.twimg.com)./a.jpg</code>、<code>[http://[fe90::1]/a.png](http://[fe90::1]/a.png)</code>、<code>http://nas/a.png</code> 均返回 <code>null</code>。</li>
+</ul>
+<hr>
+<p><strong>[P1 | <code>src/server/static-export.ts:L615-L616, L628, L651, L659, L694</code> + <code>src/server/focus-selection.ts:L55, L709</code> + <code>scripts/export-static.ts:L73</code> + <code>src/server/public-share.ts:L407</code>]</strong></p>
+<ul>
+<li><strong>大白话出事场景</strong>：遇到脏 RSS 时间戳时仍有 3 处漏网：1）如果某条记录的 <code>published_at</code> 是非 ISO 文本（如 <code>&quot;Tue, 01 Dec 2020 ...&quot;</code>）或空串 <code>&quot;&quot;</code>，SQLite 的 <code>julianday()</code> 会算出 <code>NULL</code>，<code>CASE WHEN</code> 直接放过它并把原始文本拿来按字母表排序——因为 <code>&#39;T&#39; &gt; &#39;2&#39;</code>，一篇 2020 年的老帖会永久置顶；若含 <code>+08:00</code> 时区偏移，字符串比较也会比 UTC <code>Z</code> 凭空快 8 小时（采集端是否 100% 强制归一化 <code>published_at</code> 与 <code>first_seen_at</code> 格式标 <code>【待查源码】</code>）；2）本地半小时精选 <code>focus-selection.ts</code> 只钳位了 <code>ORDER BY</code> 没钳位 <code>WHERE</code>，一篇标着明年的脏新闻会赖在精选池里一整年；3）静态导出跨源去重器 <code>TitleDeduper</code> 仍用未钳位时间，脏源时间偏差超 48 小时会导致同一新闻折叠失败。</li>
+<li><strong>代码级触发链</strong>：<code>static-export.ts:L615-L616</code> 返回字符串，在 <code>L628</code>/<code>L651</code>/<code>L659</code> 做文本 <code>&gt;= ?</code> 与 <code>ORDER BY ... DESC</code>；<code>static-export.ts:L694</code> 传入原始 <code>row.published_at ?? row.first_seen_at</code>；<code>focus-selection.ts:L709</code>、<code>scripts/export-static.ts:L73</code>、<code>public-share.ts:L407</code> 的 <code>WHERE</code> 均为未钳位的 <code>COALESCE(published_at, first_seen_at) &gt;= ?</code>。</li>
+</ul>
+<ul>
+<li><strong>最小修改方案</strong>：</li>
+<li>将 <code>clampedTsSql</code> 改为返回<strong>数值型儒略日</strong>：<code>CASE WHEN published_at IS NOT NULL AND julianday(published_at) IS NOT NULL AND julianday(published_at) &lt;= julianday(?, &#39;+5 minutes&#39;) THEN julianday(published_at) ELSE julianday(first_seen_at) END</code>，并用 <code>&gt;= julianday(?)</code> 过滤、数值 <code>DESC</code> 排序；</li>
+<li>把同一套数值钳位表达式同步到 <code>focus-selection.ts:L55 &amp; L709</code>、<code>scripts/export-static.ts:L73</code>、<code>public-share.ts:L407</code>；</li>
+<li><code>static-export.ts:L694</code> 改用 <code>clampPublishedAtIso(row, nowMs) ?? row.first_seen_at</code>。</li>
+</ul>
+<ul>
+<li><strong>怎么测才算修好</strong>：在内存 SQLite 插入 4 条脏数据（<code>published_at</code> 分别为 <code>&quot;2099-01-01T00:00:00Z&quot;</code>、<code>&quot;&quot;</code>、<code>&quot;Tue, 01 Dec 2020 00:00:00 GMT&quot;</code>、<code>&quot;2026-11-30T10:00:00+08:00&quot;</code>），验证 <code>exportStaticSnapshot</code> 和 <code>selectFocusItemsForPreset</code> 均无老帖霸榜、无跨年僵尸滞留且跨源折叠正常。</li>
+</ul>
+<hr>
+<p><strong>[P1 | <code>src/server/public-share.ts:L318-L335</code> + <code>src/server/static-export.ts:L538-L545</code>]</strong></p>
+<ul>
+<li><strong>大白话出事场景</strong>：在 Windows 下运行单文件 <code>AIRadar.exe</code>，刚写完 <code>.env.local.tmp-*</code> 时 Windows Defender 实时扫描或编辑器会短暂锁住文件几毫秒，紧接着的 <code>renameSync</code> 直接报 <code>EPERM</code>/<code>EBUSY</code>，导致用户在网页点“保存 Cloudflare 凭据”偶发失败；<code>static-export.ts</code> 原子替换目录时在 Windows 下同样易撞锁失败。</li>
+<li><strong>代码级触发链</strong>：<code>public-share.ts:L321-L327</code> <code>writeFileSync</code> 后无重试直接 <code>renameSync(tmpPath, envPath)</code>，失败进 <code>catch</code> 删临时文件并把原始系统报错（含本机磁盘绝对路径）经 <code>routes.ts:L1445</code> 返回前端；<code>static-export.ts:L538-L541</code> 两次 <code>renameSync</code> 同样零重试。</li>
+</ul>
+<ul>
+<li><strong>最小修改方案</strong>：新增同步退避重试辅助函数 <code>renameSyncWithRetry(src, dest, maxRetries = 5)</code>，仅对 <code>EPERM</code>/<code>EBUSY</code>/<code>EACCES</code> 退避 40ms/80ms/120ms/160ms（用 <code>Atomics.wait</code>）后重试；<code>routes.ts:L1445</code> 对文件 I/O 报错做脱敏，避免吐出本机绝对路径。</li>
+<li><strong>怎么测才算修好</strong>：单测 mock <code>renameSync</code> 前 2 次抛 <code>EPERM</code>、第 3 次成功，断言 <code>.env.local</code> 原子更新成功且无残留 <code>.tmp-*</code> 文件。</li>
+</ul>
+<hr>
+<p><strong>[P1 | <code>src/server/enrich/ai-focus-curator.ts:L470-L500</code>（01 Diff）]</strong></p>
+<ul>
+<li><strong>大白话出事场景</strong>：假如今天 <code>models</code> 板块你已经全部看完了（只剩几条已读老帖），而 <code>tools</code> 板块刚抓到 10 条未读新帖，后台定向 AI 审译会先把 <code>models</code> 里的<strong>已读老帖</strong>排到第 1 位，抢在 <code>tools</code> 的未读新帖之前花掉校内免费主力模型的每日配额，违背了注释里写的“未读 &gt; 新收录 &gt; 跨板块均衡”。</li>
+<li><strong>代码级触发链</strong>：<code>ai-focus-curator.ts:L471-L498</code> 把 <code>isUnread</code> 和 <code>isNew</code> 放在桶内排序函数 <code>compareWithinBucket</code> 里，但外层 <code>while (progressed)</code> 无视读态按 <code>bucketOrder</code> 强行每桶轮流 <code>shift()</code> 一个；此外若出现不在 <code>bucketOrder</code> 中的桶名会被静默丢弃。</li>
+</ul>
+<ul>
+<li><strong>最小修改方案</strong>：先按 <code>(isUnread, isNew)</code> 把 <code>candidates</code> 分为 3 层（<code>未读+新收录</code>、<code>未读+非新</code>、<code>已读</code>），在<strong>每一层内部</strong>再按 <code>bucketOrder</code>（外加兜底剩余桶）做跨板块轮询交错，最后顺序拼接 3 层。</li>
+<li><strong>怎么测才算修好</strong>：构造 <code>models</code> 1 条已读 + <code>tools</code> 2 条未读，断言排序后 2 条未读全在已读之前；再构造 <code>models</code>/<code>tools</code> 各 2 条未读，断言两者按轮询交错输出。</li>
+</ul>
+<hr>
+<p><strong>[P1 | <code>src/web/src/lib/repo-static.ts:L65-L120</code>]</strong></p>
+<ul>
+<li><strong>大白话出事场景</strong>：公开站访客在手机弱网下打开页面或点开详情抽屉，只要网络闪断 1 秒导致 <code>fetch</code> 失败，页面就会永远卡死在报错状态——即使 2 秒后信号恢复，怎么点别的频道或别的文章都打不开，必须强刷整页（F5）。</li>
+<li><strong>代码级触发链</strong>：<code>repo-static.ts:L84-L90</code> 仅在 <code>!res.ok</code> 时把 <code>litePromise = null</code>，当 <code>fetch</code> 本身因断网 reject 时 <code>.then()</code> 不执行，<code>litePromise</code> 永久保留 rejected Promise；<code>L71-L81</code> 的 <code>loadLite(true)</code> 在 <code>!res.ok</code> 与网络错误下均未重置 <code>litePromise</code>；<code>L99-L117</code> 的 <code>loadDetails</code> 存在完全相同的断网死锁。</li>
+</ul>
+<ul>
+<li><strong>最小修改方案</strong>：在 <code>loadLite</code>（含 <code>force</code> 与非 <code>force</code> 分支）与 <code>loadDetails</code> 的 Promise 链末尾统一增加 <code>.catch((err) =&gt; { /* 清空对应 promise 缓存与 versionTag */ throw err; })</code>。</li>
+<li><strong>怎么测才算修好</strong>：单测 mock 首次 <code>fetch(&quot;./data/digest-lite.json&quot;)</code> 与 <code>fetch(&quot;./data/details.json?v=...&quot;)</code> 均 reject <code>TypeError(&quot;Failed to fetch&quot;)</code>，第二次返回 200 JSON，连续调用两次接口验证第二次正常恢复。</li>
+</ul>
+<hr>
+<h3>P2（体验与纵深加固，可修完再推或上线后补）</h3>
+<p><strong>[P2 | <code>src/server/mobile-access.ts:L295-L304, L501-L508, L592</code>]</strong></p>
+<ul>
+<li><strong>大白话出事场景</strong>：1）非本机客户端发来带非法 <code>%</code> 编码的 Cookie 时，接口直接报 500 内部异常而非 401；2）扫码 <code>?pair=PIN</code> 验过后的 302 跳转直接复用了 <code>path</code>，遇到 <code>//evil.com?pair=PIN</code> 会触发协议相对开放重定向；3）本机 Host 白名单校验在遇到 <code>[::1]junk</code> 这类畸形 Host 时只截到第一个 <code>]</code> 就放行了。</li>
+<li><strong>代码级触发链</strong>：<code>mobile-access.ts:L301</code> <code>decodeURIComponent</code> 无 <code>try/catch</code>；<code>L592</code> <code>c.redirect(path === &quot;/&quot; ? &quot;/&quot; : path, 302)</code> 未拦截 <code>//</code> 或 <code>\</code>；<code>L501-L503</code> 未校验 <code>]</code> 之后只能为空或 <code>:\d+</code>。</li>
+</ul>
+<ul>
+<li><strong>最小修改方案</strong>：<code>L301</code> 包 <code>try/catch</code> 失败返回 <code>&quot;&quot;</code>；<code>L592</code> 仅在 <code>path.startsWith(&quot;/&quot;) &amp;&amp; !path.startsWith(&quot;//&quot;) &amp;&amp; !path.includes(&quot;\\&quot;)</code> 时跳 <code>path</code> 否则跳 <code>&quot;/&quot;</code>；<code>L500-L508</code> 改用严格正则 <code>/^(?:127\.0\.0\.1|localhost|\[::1\])(?::\d{1,5})?$/i.test(rawHost)</code>。</li>
+<li><strong>怎么测才算修好</strong>：单测发 `Cookie:[REDACTED_COOKIE]</li>
+</ul>
+<hr>
+<p><strong>[P2 | <code>src/server/public-share.ts:L103, L442-L457, L580-L632</code>]</strong></p>
+<ul>
+<li><strong>大白话出事场景</strong>：1）开启代理和自动同步后，每同步一次会新建一个 <code>undici.ProxyAgent</code> 连接池却从不关闭，常驻多日会缓慢累积泄漏句柄/定时器；2）如果代理配置的是 <code>socks5h://user:pass@host</code>，报错脱敏正则漏匹配了 <code>h</code>，可能把代理账密写进 SQLite <code>lastError</code>；3）极慢代理下分批上传若超出 Cloudflare <code>upload-token</code> 临时 JWT 寿命（约数分钟）会直接 401 中断（好在重推可幂等续传，不会破坏线上站）。</li>
+<li><strong>代码级触发链</strong>：<code>public-share.ts:L451</code> 创建 <code>agent</code> 未回收；<code>L103</code> <code>socks5?</code> 不匹配 <code>socks5h</code> / <code>socks4a</code>；<code>L580-L632</code> <code>jwt</code> 仅获取一次无 401 续期。</li>
+</ul>
+<ul>
+<li><strong>最小修改方案</strong>：<code>createCloudflareFetch</code> 返回 <code>{ cfFetch, close }</code> 并在 <code>deployStaticAssetsToCloudflarePages</code> 的 <code>finally</code> 中 <code>await close()</code>；<code>L103</code> 协议正则改为 <code>(?:https?|socks(?:4a?|5h?)?):\/\/</code>；分片上传遇 401 时刷新一次 JWT 重试当前分片。</li>
+<li><strong>怎么测才算修好</strong>：单测 <code>sanitizeShareError(&quot;err socks5h://u:p@10.0.0.1:7890&quot;)</code> 确认不含账密与 IP；mock 上传分片首次 401、二次 200 验证自动续期成功。</li>
+</ul>
+<hr>
+<p><strong>[P2 | <code>src/web/src/components/PublicShareCard.tsx:L107-L109</code> + <code>.github/workflows/static-pages.yml:L55, L85, L192-L252</code> + <code>scripts/export-static.ts:L149-L151</code>]</strong></p>
+<ul>
+<li><strong>大白话出事场景</strong>：1）若后台正自动同步时打开“公开分享站”卡片，按钮会卡在“同步中”直到重新打开页面；2）本地刚推完 12 小时内做 <code>git push</code>，CI 会连同“静态站构建 + 禁用词防泄漏扫描”一起跳过，改坏静态前端要等 12 小时后兜底触发才会发现；3）CI 的 <code>export-static.ts</code> 只关掉了 <code>politics</code> 信源，没顺手关掉同样被排除的 <code>papers</code>/<code>industry</code> 信源；4）写 <code>$GITHUB_OUTPUT</code> 时未剥离 <code>\r\n</code>。</li>
+<li><strong>代码级触发链</strong>：<code>PublicShareCard.tsx:L107-L109</code> 仅挂载时 <code>load()</code> 一次；<code>static-pages.yml:L192-L252</code> 绑定了 <code>stale_guard.outputs.should_run == &#39;true&#39;</code>；<code>static-pages.yml:L55</code> 直接拼接 <code>v</code>；<code>export-static.ts:L149-L151</code> 仅判断 <code>excludedSet.has(&quot;politics&quot;)</code>。</li>
+</ul>
+<ul>
+<li><strong>最小修改方案</strong>：<code>PublicShareCard.tsx</code> 在 <code>status?.publishing &amp;&amp; !publishing</code> 时每 3 秒轮询 <code>load()</code>；<code>static-pages.yml:L55</code> 对 <code>v</code> 做 <code>.replace(/[\r\n]/g, &quot;&quot;)</code>；<code>export-static.ts:L149</code> 按 <code>excluded</code> 列表统一禁用对应分类信源；<code>static-pages.yml</code> 对 <code>push</code> 事件可考虑单独保留“只编译+扫禁用词、不采集不发布”的轻检分支。</li>
+<li><strong>怎么测才算修好</strong>：mock <code>publishing: true -&gt; false</code> 验证卡片自动刷新；确认 <code>push</code> 改动静态前端时门禁能即时检出禁用词。</li>
+</ul>
+<hr>
+<h3>已核查无硬伤项（PASS）</h3>
+<ul>
+<li><strong><code>PASS | src/server/blake3.ts:L1-L213</code></strong>：逐行核验了 IV、消息置换表 <code>MSG_PERMUTATION</code>、<code>rotr32</code>、<code>g()</code> 无符号 32 位加法无精度溢出（最大 <code>3*(2^32-1) &lt; 2^53</code>）、7 轮 6 置换、<code>0 / 64 / 65 / 1024 / 1025 / 2048 / 3072 / 4096</code> 字节单/多 chunk Merkle 树归约，以及 <code>cloudflarePagesAssetHash(base64 + ext)</code>，与官方 BLAKE3 规范及 Wrangler 口径完全一致。</li>
+</ul>
+<ul>
+<li><strong><code>PASS | src/server/public-share.ts:L635-L662</code>（RFC 7578 multipart 与 <code>_headers</code>）</strong>：<code>name</code>、<code>filename</code>、<code>branch</code> 均为受控常量，<code>_headers</code> 源自构建产物且已从 <code>manifest</code> 中剔除，无 multipart 头部注入路径（仅顺手可将 boundary 随机数由 <code>Math.random()</code> 换为 <code>crypto.randomBytes(16).toString(&quot;hex&quot;)</code>）。</li>
+</ul>
+<ul>
+<li><strong><code>PASS | src/server/security.ts:L73-L88</code> + <code>src/server/routes.ts:L570-L579</code>（回环 + Host + CSRF 组合防线）</strong>：<code>/api/public-share*</code> 写接口仅信底层 socket IP 且强制 Host 校验，<code>security.ts</code> 对跨站 <code>Origin</code>（含 <code>Origin: null</code>）与 <code>Sec-Fetch-Site: cross-site</code> 均 fail-closed 拦截。仅需核对 <code>src/server/index.ts</code>【待查源码】确保 <code>registerSecurity(app)</code> 早于 <code>registerMobileAccessGuard(app)</code> 注册，让 <code>/api/mobile-access/unlock</code> 同享 <code>bodyLimit</code> 与安全头。</li>
+</ul>
+<ul>
+<li><strong><code>PASS | .github/workflows/static-pages.yml</code>（YAML 语法、引号转义与 <code>VACUUM</code> 顺序）</strong>：4 段 <code>node -e &#39;...&#39;</code> 内部均无未转义单引号，所有 <code>if:</code> 均通过 <code>env:</code> 中转未直引 <code>secrets.*</code>；<code>export-static.ts:L255-L257</code> 的 <code>wal_checkpoint(TRUNCATE)</code> → <code>journal_mode = DELETE</code> → <code>VACUUM</code> 顺序正确，不会在只读导出时再生 <code>-wal</code>/<code>-shm</code>。</li>
+</ul>
+<hr>
+<h3>发布前最该删繁就简 / 最隐蔽的 2 个点</h3>
+<ul>
+<li><strong>防竞态与兜底判定逻辑“一式三份”极易改飘</strong>：同一套判定口径现在同时散落在 <code>public-share.ts:L854-L917</code>、<code>static-pages.yml:L59-L120</code> 和 <code>static-pages.yml:L300-L345</code> 三处，而且 <code>probeLiveSnapshot</code> 在同一个 YAML 里都手抄了两遍。<code>stale_guard</code> 因为在 <code>checkout</code> 之前运行不得不内联，但 <code>cf_check</code> 在 <code>checkout</code> 之后，直接 <code>npx tsx</code> 调仓库里的 <code>evaluateCiFallbackDecision</code> 即可砍掉一套重复实现，避免以后改一处漏两处。</li>
+</ul>
+<ul>
+<li><strong>“首建日 + 第 8 天兜底日”双重盲区</strong>：上述两个 P0（首次建站被 SPA 200 / DNS 报错误杀 + 本地/CI 切换导致 <code>localStorage</code> ID 串台）在本机单测和已有线上站点的日常测试中都<strong>不会触发</strong>，偏偏会在“第一次给朋友发链接”和“出差一周由 CI 接管”两个最关键节点同时爆雷，务必在 push 前一并收口。</li>
+</ul>
+<hr>
+<h2>2. 发版决策建议</h2>
+<ul>
+<li><strong>必须修完再 push</strong>（预计共 ~120 行改动，全部是小而硬的修复）：</li>
+<li><strong>P0-1</strong>：补 <code>dist-static/404.html</code> + 修复 <code>static-pages.yml</code> 对首次建站 DNS 失败/SPA HTML 200 的死锁。</li>
+<li><strong>P0-2</strong>：<code>static-export.ts</code> 改用基于规范化 URL 的确定性哈希 ID，根治本地↔CI 切换后访客 <code>localStorage</code> 串台。</li>
+<li><strong>P1-3</strong>：<code>ai-settings.ts</code> 的 <code>saveAiSettings</code> 在内存覆写期拒绝写盘。</li>
+<li><strong>P1-4</strong>：修复 <code>isPrivateOrLocalImageHost</code> 误杀 <code>fc*</code>/<code>fd*</code> 正常域名与尾部点/IPv6/单标签主机名绕过。</li>
+<li><strong>P1-5</strong>：统一把 <code>clampedTsSql</code> 改为数值型 <code>julianday</code> 比较排序，并补齐 <code>focus-selection.ts:L709</code> 与 <code>TitleDeduper</code> 钳位。</li>
+<li><strong>P1-6</strong>：给 <code>public-share.ts</code> / <code>static-export.ts</code> 的 <code>renameSync</code> 加 Windows <code>EPERM</code>/<code>EBUSY</code> 退避重试。</li>
+<li><strong>P1-7</strong>：修复 <code>ai-focus-curator.ts</code> 跨板块轮询覆盖 <code>isUnread</code>/<code>isNew</code> 优先级。</li>
+<li><strong>P1-8</strong>：修复 <code>repo-static.ts</code> 中 <code>loadLite</code>/<code>loadDetails</code> 断网后 rejected Promise 永久死锁。</li>
+</ul>
+<ul>
+<li><strong>可上线后观察 / 下个小版本顺手收口</strong>：</li>
+<li><strong>P2-9</strong>（<code>mobile-access.ts</code> <code>parseCookie</code> try/catch、开放重定向与 <code>[::1]</code> 严格正则）与 <strong>P2-10</strong>（<code>ProxyAgent.close()</code>、<code>socks5h://</code> 脱敏、上传 401 续期 JWT）——改动量很小，有空建议本次一并改掉，尤其是 <code>parseCookie</code> 和 <code>socks5h://</code> 都是 2 行搞定。</li>
+<li><strong>P2-11 / P2-12</strong>（<code>PublicShareCard</code> 轮询、<code>push</code> 轻检门禁、禁用 <code>papers</code>/<code>industry</code> 源、<code>$GITHUB_OUTPUT</code> 去换行）可观察后再做。</li>
+</ul>
+<ul>
+<li><strong>无需改动</strong>：</li>
+<li><code>blake3.ts</code> 全量实现、<code>public-share.ts</code> 的 RFC 7578 multipart 序列化、<code>routes.ts</code> + <code>security.ts</code> 的本机回环写保护框架、<code>export-static.ts</code> 的 <code>WAL/DELETE/VACUUM</code> 清理顺序，经逐行核查均扎实可靠。审查落地完后，可以交给我kimi模型审查的提示词</li>
+</ul>
 </div></article>
 
     </section>
