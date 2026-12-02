@@ -427,7 +427,7 @@
     }
   </style>
 </head>
-<body data-conv-id="54bc4d23-761a-4d97-87fd-66cb6e18cd36" data-base-prefix="./" data-turn-count="5" data-update-time="2026-12-02 17:08" data-meta-ver="02e55a26" data-is-index="0">
+<body data-conv-id="54bc4d23-761a-4d97-87fd-66cb6e18cd36" data-base-prefix="./" data-turn-count="7" data-update-time="2026-12-02 17:11" data-meta-ver="02e55a26" data-is-index="0">
   <aside id="sidebar">
     <div class="sidebar-header">
       <h2><a class="home-link" href="../index.html">Antigravity 对话分享</a></h2>
@@ -451,7 +451,7 @@
     <header class="main-header">
       <div style="min-width:0;">
         <h1 title="Update Agy-Capsule Skill">Update Agy-Capsule Skill</h1>
-        <div class="sub-meta"><span class="header-project-badge" title="skills">skills</span><span>会话 ID: 54bc4d23-761a-4d97-87fd-66cb6e18cd36 | 轮次: 5 | 更新于: 2026-12-02 17:08</span></div>
+        <div class="sub-meta"><span class="header-project-badge" title="skills">skills</span><span>会话 ID: 54bc4d23-761a-4d97-87fd-66cb6e18cd36 | 轮次: 7 | 更新于: 2026-12-02 17:11</span></div>
       </div>
       <div class="header-actions">
         <a class="btn" id="downloadMdBtn" href="./54bc4d23-761a-4d97-87fd-66cb6e18cd36.md" download="Update_Agy-Capsule_Skill-54bc4d23.md" onclick="return downloadMarkdown(event, './54bc4d23-761a-4d97-87fd-66cb6e18cd36.md', 'Update_Agy-Capsule_Skill-54bc4d23.md')">⬇️ 下载 Markdown (.md)</a>
@@ -476,6 +476,50 @@
 </div></article>
 <article class="turn assistant" data-role="assistant"><div class="role-tag">Antigravity Assistant</div><div class="bubble"><p>已派发 <strong>Claude Opus 5.5 (High)</strong> 对本次 <code>cross-model-reviewer.md</code> 与 <code>CONTEXT_agent_arch.md</code> 分级超时改动做只读盲审（常规档 180s，<code>deadline=17:11:10</code>）；急用可回复“跳过”直接收口。</p>
 <p>[Open the Swarm UI](sidecar://swarm/swarm_board/?auto_open=false)</p>
+</div></article>
+<article class="turn assistant" data-role="assistant"><div class="role-tag">Antigravity Assistant</div><div class="bubble"><p>Claude Opus 5.5 (High) 已于 30 秒内完成 L2 只读盲审：确认全部变动符合用户范围，并指出了 2 处真实细节边界（① <code>invoke_codex_review.ps1</code> 缺省 <code>-ReasoningEffort</code> 为 <code>ultra</code>，若常规短盲审漏传 <code>high</code> 会误配 <code>180s</code> 触发误杀与熔断计数；② 中文稿件“&gt;~1,500 词”计量单位模糊）。接下来回收审稿工位并吸收这两项最小修正，随后执行全项验收自检与状态卡更新。</p>
+</div></article>
+<article class="turn assistant" data-role="assistant"><div class="role-tag">Antigravity Assistant</div><div class="bubble"><p>两项授权改动均已落地，并完成 <code>blast-radius</code> 影响面核查、<strong>Claude Opus 5.5 (High)</strong> L2 异构盲审收口与全项实测验收。</p>
+<h3>1. 跨模型审稿超时分级落盘（180s 常规 / 300s 红队）</h3>
+<ul>
+<li><strong>改动文件</strong>：</li>
+<li><code>cross-model-reviewer.md</code>（L3 摘要、L25 参数显式要求、L37 分级超时与绝对截止时刻）</li>
+<li><code>CONTEXT_agent_arch.md</code>（L8 同步超时铁律、L25 刷新断点）</li>
+<li><code>CONTEXT_skills.md</code>（同步两项任务验收结果与新断点）</li>
+<li><strong>生效口径</strong>：</li>
+<li><strong>常规盲审 <code>180s</code></strong>：原生 <code>swarm</code> 及无头 Codex <code>-RawPrompt</code> 且显式传 <code>-ReasoningEffort high</code>。</li>
+<li><strong>长文红队 <code>300s</code></strong>：命中<strong>实际生效 <code>ultra</code>（含未传 <code>-ReasoningEffort</code> 落回脚本缺省 <code>ultra</code>）</strong>、默认 <code>scheme-redteam-review</code> 红队模式，或待审材料 <strong>&gt;~1,500 英文词 / ~2,500 中文字符</strong>任一即升档；同济 MCP 维持 <code>145s</code> 不变。</li>
+<li><strong>绝对截止时刻</strong>：派工时锚定 <code>deadline = now + T</code>，中途被无关消息取消 <code>schedule</code> 计时时仅按剩余秒数 <code>rem = int(deadline - now)</code> 补挂，绝不重置总预算；无头 Codex 统一以 <code>WaitMsBeforeAsync=500</code> + <code>NotificationTimeoutSeconds=T</code> 后台运行，到点仍在跑即强杀收口。</li>
+<li><strong>L2 盲审吸收的 2 处修正</strong>（Claude Opus 5.5 High，30s 回执后已回收工位 <code>op-54bc-1</code>）：</li>
+<li>排查出 <code>invoke_codex_review.ps1</code> 脚本缺省 <code>-ReasoningEffort = &quot;ultra&quot;</code>——若常规盲审漏传 <code>high</code> 会实际跑 <code>ultra</code> 却只给 <code>180s</code> 导致误杀并计入熔断。因此未改脚本默认行为（保留独立红队调用语义），改为在规则 L25/L37 明确“常规须显式传 <code>high</code>，漏传落回 <code>ultra</code> 按 <code>300s</code> 计”。</li>
+<li>将原先模糊的 <code>&gt;~1,500 词</code> 明确为 <code>&gt;~1,500 英文词 / ~2,500 中文字符</code>，消除中英文计数歧义。</li>
+</ul>
+<hr>
+<h3>2. <code>agy-capsule</code> 升级至 <code>v1.6.4</code>（已热重载）</h3>
+<ul>
+<li><strong>升级前核查（实测）</strong>：</li>
+<li>审查 <code>v1.5.2..v1.6.4</code> 改动：除版本号外 <code>plugin.json</code> 无权限扩张（无新增 Hook/MCP/Skill/Agent）；无新增外网遥测请求（仅新增本地 <code>loopbackFetch</code>）；新视觉功能（启动面板 <code>launchPanel</code>、输入框桌宠 <code>inputPet</code>、桌面宠物 <code>showDesktopPet</code>）在 <code>settings.mjs</code> 中默认均为 <code>false</code>，不会升级后突兀弹窗（注：右侧对话时间轴 <code>showTimeline</code> 默认开启，可在侧栏设置随时关）。</li>
+<li>本机 Node 22 跑通核心单测 <strong>61/61 全绿</strong>（耗时 7.4s）；修改前完整快照（含旧版 <code>v1.5.2</code> 插件与你的配置）已留存于会话 <code>scratch/pre_edit_backup_20261202/</code>，未污染插件扫描目录。</li>
+<li><strong>执行与热重载验证（实测）</strong>：</li>
+<li>运行官方脚本 <code>manage-plugin.ps1</code>（<code>-Action install</code>，退出码 <code>0</code>）。</li>
+<li>已安装插件 <code>plugin.json</code> 确认为 <code>1.6.4</code>，文件数 <code>55/55</code> 与源码对齐；你的个人配置 <code>settings.json</code> SHA-256 逐字节未变（<code>E84C5920...</code>）。</li>
+<li><code>agy_capsule</code> 后台 <code>server.mjs</code> sidecar 已自动触发热重载（旧进程 PID <code>5376</code> 退出，新进程 PID <code>9116</code> 于 <code>17:06:58</code> 拉起），无需重启 Antigravity。</li>
+</ul>
+<hr>
+<h3>3. 全项外部验证判据（实测）</h3>
+<p>| 验收项 | 实测结果 |</p>
+<p>| :--- | :--- |</p>
+<p>| <code>sync_overlay.py --check</code> | <code>ALL OVERLAY CHECKS PASSED (0 drifts)</code>（退出码 <code>0</code>） |</p>
+<p>| 全局自定义 Skill &amp; <code>~/.agents/skills</code> | <code>20</code> 自动 + <code>5</code> 联动（合计 <code>25</code>），<code>~/.agents/skills</code> 为 <code>0</code> |</p>
+<p>| 4 份 <code>always_on</code> 规则体积与旧残留 | 合计 <strong>19,755 B</strong>（<code>cross-model-reviewer.md</code> 8,578 B，远低于 24 KB 截断线），旧 <code>150s</code> 残留 <strong>0 处</strong> |</p>
+<p>| PreToolUse Hook <code>errors.jsonl</code> | 不存在（零报错记录） |</p>
+<p>| 状态卡体量防膨胀 | <code>CONTEXT_skills.md</code> 非空 <code>29</code> 行、<code>CONTEXT_agent_arch.md</code> 非空 <code>24</code> 行（均 ≤ 35 行） |</p>
+<blockquote>注：新写入的全局 <code>always_on</code> 规则对<strong>后续新开对话</strong>生效，当前对话仍沿用启动时的规则快照。</blockquote>
+<h3>两个针对性边界提醒</h3>
+<ul>
+<li><code>agy-capsule v1.6.4</code> 默认打开了右侧<strong>对话时间轴（<code>showTimeline: true</code>）</strong>——如果你觉得右侧边栏多了时间轴圆点碍眼，直接在侧栏 <code>Extensions → agy-capsule → 设置</code> 中关掉即可；如果想尝鲜新对话页的<strong>启动面板</strong>或<strong>输入框小猫</strong>，也是在那里手动开启。</li>
+<li>你近期是否需要在某个新开对话里跑一次无头 Codex 默认红队模式（<code>300s</code> 档）实测回归，还是直接按现状进入自然观测期？</li>
+</ul>
 </div></article>
 
     </section>
