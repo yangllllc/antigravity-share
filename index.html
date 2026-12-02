@@ -427,7 +427,7 @@
     }
   </style>
 </head>
-<body data-conv-id="304e9301-f10f-49c5-a946-4c11517bc861" data-base-prefix="./c/" data-turn-count="7" data-update-time="2026-12-02 08:32" data-meta-ver="48b3470f" data-is-index="1">
+<body data-conv-id="304e9301-f10f-49c5-a946-4c11517bc861" data-base-prefix="./c/" data-turn-count="8" data-update-time="2026-12-02 08:35" data-meta-ver="48b3470f" data-is-index="1">
   <aside id="sidebar">
     <div class="sidebar-header">
       <h2><a class="home-link" href="./index.html">Antigravity 对话分享</a></h2>
@@ -451,7 +451,7 @@
     <header class="main-header">
       <div style="min-width:0;">
         <h1 title="Migrate And Review Learning Files">Migrate And Review Learning Files</h1>
-        <div class="sub-meta"><span class="header-project-badge" title="【资源雷达成品整合包】FreebieRadar-1.0.0-win-x64">【资源雷达成品整合包】FreebieRadar-1.0.0-win-x64</span><span>会话 ID: 304e9301-f10f-49c5-a946-4c11517bc861 | 轮次: 7 | 更新于: 2026-12-02 08:32</span></div>
+        <div class="sub-meta"><span class="header-project-badge" title="【资源雷达成品整合包】FreebieRadar-1.0.0-win-x64">【资源雷达成品整合包】FreebieRadar-1.0.0-win-x64</span><span>会话 ID: 304e9301-f10f-49c5-a946-4c11517bc861 | 轮次: 8 | 更新于: 2026-12-02 08:35</span></div>
       </div>
       <div class="header-actions">
         <a class="btn" id="downloadMdBtn" href="./c/304e9301-f10f-49c5-a946-4c11517bc861.md" download="Migrate_And_Review_Learning-304e9301.md" onclick="return downloadMarkdown(event, './c/304e9301-f10f-49c5-a946-4c11517bc861.md', 'Migrate_And_Review_Learning-304e9301.md')">⬇️ 下载 Markdown (.md)</a>
@@ -479,6 +479,55 @@
 <article class="turn assistant" data-role="assistant"><div class="role-tag">Antigravity Assistant</div><div class="bubble"><p>GPT-6.2 盲审已收口（采纳并补齐了 5 处竞态/未读偏移翻页/CI 缓存自愈/队列隔离加固），72/72 单测全绿；正在执行双形态构建、原子重编 <code>release/AIRadar.exe</code> 与验收自检，完成后即汇报。</p>
 </div></article>
 <article class="turn assistant" data-role="assistant"><div class="role-tag">Antigravity Assistant</div><div class="bubble"><p>已通过内置 <code>.shutdown-token</code> 优雅停服今早开机自启的旧版 <code>AIRadar.exe</code>，正在原子重编新版 <code>release/AIRadar.exe</code> 并执行全套验收自检（重编后不会替你启动，守禁托管红线）。</p>
+</div></article>
+<article class="turn assistant" data-role="assistant"><div class="role-tag">Antigravity Assistant</div><div class="bubble"><p>已无缝接续昨晚暂停前的进度，按你确认的 2 项口径（存量 <code>tools</code> 统一迁并进 <code>learning</code>、公开静态站先保留 <code>cctv-tech</code> 观察）完成全部 <strong>P0 + P1 + P2 修复、GPT-6.2 终审闭环、72/72 全量测试、双形态构建与 <code>release/AIRadar.exe</code> 原子重编</strong>（提交至本地 <code>main@ec8d559</code>，未推送远端；已同步更新 <code>CONTEXT_ai_radar.md</code>）。</p>
+<hr>
+<h3>一、关于「是否调用 GPT 审查」的判断与实际战果</h3>
+<ul>
+<li><strong>时机选择</strong>：改前没重复审 <code>6fd63a2</code> 旧码（已由 Opus 5.5 审过），而是在本次 20 个源码文件全部修完、72/72 跑绿后，调了 1 次无头 <strong>GPT-6.2 (High)</strong> 对本次完整修复 diff 做独立只读盲审，<strong>确实抓出 3 个隐藏硬伤 + 2 处加固点并当场闭环</strong>：</li>
+<li><strong>[已采纳 &#183; 硬伤] 「仅看未读」翻页跳空</strong>：在「搜索 / 全部收录 + 仅看未读」时，把第 1 页 18 条标已读会让未读列表从前面自然缩短（如 36 条缩成 18 条），此时如果再把 <code>offset</code> 加 18 就会跳到空页。已修复为 <code>unreadOnly</code> 开启时固定保持 <code>offset=0</code> 重拉，绝不跳漏未读。</li>
+<li><strong>[已采纳 &#183; 硬伤] 翻页请求在途切频道串台</strong>：在 <code>App.tsx</code> <code>advanceWatermark</code> 发起 <code>POST /api/watermark/advance</code> 期间如果立刻切频道，返回后可能把旧频道算出来的页码/偏移写到新频道。已补齐 <code>frozenGenRef</code> + <code>itemsQueryKey</code> 代际校验。</li>
+<li><strong>[已采纳 &#183; 硬伤] CI 缓存库 <code>cctv-tech</code> 永久停摆</strong>：GitHub Actions 复用旧缓存 <code>data/ci-radar.db</code> 时，此前通配 <code>%cctv%</code> 已把 <code>cctv-tech</code> 写成了 <code>enabled=0</code>；光加豁免不会自动救活。已在 <code>export-static.ts</code> 加了 CI 显式恢复 <code>cctv-tech.enabled=1</code>。</li>
+<li><strong>[已采纳 &#183; 加固] 后台队列强制隔离 TokenHub + 全局水位线二次守卫</strong>：<code>ai-queue.ts</code> <code>drain()</code> 无论开关一律传 <code>excludePaidOverageRisk: true</code>；推进全局水位线前额外校验 <code>stats.newSinceWatermark</code> 无精选外剩余未读新增。</li>
+<li><strong>[已驳回 3 条]</strong>：GPT 建议在无 Key 降级时也彻底拒掉未审 <code>explore</code> 与 <code>score&gt;=84</code> 时政（违背「无 Key 可纯规则运行」红线）、国内仅 1 条时把唯一 1 条严肃国际新闻也压成 0（打破小样本冷启动测试）、v39 强行覆盖用户自定义预算（不尊重人工配置）——均已核实驳回。</li>
+</ul>
+<hr>
+<h3>二、核心修复落地清单（含通俗原理解说）</h3>
+<ul>
+<li><strong>🔴 P0-1 AI 队列隔离与 TokenHub 防穿透</strong></li>
+<li><strong>为什么之前会漏</strong>：打开全量续审（<code>onlyFocusItems=false</code>）后，每抓完一个源就会直接丢进旧异步队列开跑，不仅抢走精选的同济额度，还漏传了 TokenHub 拦截开关与时政 L1/L2 门禁。</li>
+<li><strong>怎么修的</strong>：单机无推送模式下 <code>collectors/index.ts</code> 不再投喂旧 <code>ai-queue</code>，全部收归「精选优先 → 其余再续审」的精选管家统一调度；同时给 <code>ai-queue.ts</code>、<code>ai-dedup.ts</code>、<code>ai-focus-curator.ts</code> 与 <code>ai-admin.ts</code> 全链路补齐 <code>excludePaidOverageRisk: true</code>、时政 L1+L2 严审与静默源过滤。</li>
+<li><strong>🔴 P0-2 翻书式双模式分页、水位线与前端竞态</strong></li>
+<li><code>App.tsx</code>、<code>routes.ts</code> 与 <code>repo-static.ts</code> 协同：</li>
+<li>默认「半小时精选」保持未读流翻书，未读全看完后自动无缝接管 <code>offset</code> 翻阅后续已读页；「全部收录 / 搜索 / 7天&#183;30天&#183;不限时间 / 高分&#183;最早排序」走真实 <code>offset</code> 分页并配「上一页 / 回到第 1 页」，彻底根治卡死第 1 页。</li>
+<li>中间翻页传 <code>advanceWatermark: false</code> 只标已读不误清后方和其他频道 <code>NEW</code> 徽标；仅在全部情报无筛选翻完末页时，将水位线单调推进到本页最大 <code>first_seen_at</code>（不吞阅读期间新抓入库的条目）。</li>
+<li>收藏/已读改为原地乐观更新（不触发 <code>items.reload()</code> 导致同页已读条目蒸发）；预译原地合并补齐代际校验；<code>GET /api/items?ids=...</code> 套用同源屏蔽词/时政/可见性门禁。</li>
+<li><strong>🔴 P0-3 CI 4 板块白名单、<code>--ci-collect</code> 关库防竞态与 <code>cctv-tech</code> 保留</strong></li>
+<li><code>.github/workflows/static-pages.yml</code>、<code>static-export.ts</code> 与 <code>export-static.ts</code> 统一收口白名单为 <code>{learning, models, explore, science}</code>，补排 <code>tech</code>/<code>tools</code>，显式保留并 CI 自愈 <code>cctv-tech</code>（<code>science</code>），并在 <code>--ci-collect</code> 期间压制旧异步队列杜绝 <code>VACUUM</code>/<code>closeDb</code> 竞态。</li>
+<li><strong>🟠 P1 老库 v39 幂等迁移、5 板块收口、续审 SQL 分桶与精选配比</strong></li>
+<li><code>db.ts</code> 新增 <strong>v39 幂等迁移</strong>：全部存量 <code>tools</code> 条目无损迁并进 <code>learning</code>（保留收藏/已读与人工分类覆写），同步 9 个活跃源新检索词/关键词/<code>categoryHint</code>（不覆写用户开关与游标），并将 <code>quotas.tools</code> 并入 <code>learning</code> 清零为 <code>0</code>。</li>
+<li><code>taxonomy.ts</code>、<code>ai-settings.ts</code>、<code>enrich/index.ts</code> 与 <code>ai-budget-policy.ts</code> 统一收口到 5 大启用板块（模型提示词与规则分类器不再产出 <code>tools</code>/<code>papers</code>）。</li>
+<li><code>ai-focus-curator.ts</code> 全量续审把活跃分类过滤与分桶窗口下推进 SQL，避免未审常规时政与退隐板块堵死 <code>models</code>/<code>explore</code>。</li>
+<li><code>focus-selection.ts</code> 抽离单源 <code>selectBalancedPolitics</code>（单频道与全频道共用：国际优先 ≥4★ 且国内偏少时自适应压帽 <code>floor(D * 35 / 65)</code> ≤35%），动态席位流转重验 <code>explore ≥3★ &amp; ≤15</code>、<code>politics 国际 ≤35%</code>、<code>learning GitHub ≤40%</code>。</li>
+<li><strong>🟡 P2 联动统计与文案同步</strong></li>
+<li>更新 <code>public-share.ts</code>、<code>digest.ts</code>、<code>routes.ts</code>（<code>/api/stats</code> 未读与本次新增剔除 <code>ai_keep=0</code>/未过门禁时政/退隐板块）、<code>AiPanel.tsx</code> 与 <code>build-sea.mjs</code> / <code>使用说明.txt</code>。</li>
+</ul>
+<hr>
+<h3>三、实测验收结果 <code>[全部实测]</code></h3>
+<ul>
+<li><strong>单元测试（<code>ai-radar.test.ts</code>）</strong>：<strong>72/72 全绿</strong>（含新增 3 组全面覆盖 P0/P1/P2 的对抗回归用例，Node <code>v22.22.2</code>）。</li>
+<li><strong>双形态编译与静态零泄漏</strong>：<code>npm run build</code> + <code>npm run build:static</code> 全绿；<code>dist-static/</code> 含 <code>404.html</code>，零管理端路由/零「单机」/零「国内外时政」残留。</li>
+<li><strong>实盘临时副本库端到端演练</strong>：拷贝 <code>release/data/radar.db</code> 至临时目录预演迁移后，<code>user_version=39</code>、<code>tools</code> 存量归 <code>0</code>（原存量已无损并入 <code>learning</code>）、公开静态导出 180 条（<code>learning: 87, models: 36, science: 36, explore: 21</code>）全部通过 CI 4 板块白名单与 <code>ai_keep=1 &amp;&amp; &gt;=3★</code> 门禁。</li>
+<li><strong>单文件重编与禁托管红线</strong>：今早 06:38 开机自启的旧版 <code>AIRadar.exe</code>（当时已把库升至 <code>v38</code>，多亏做成独立 <code>v39</code> 迁移才零遗漏）已通过内置 <code>.shutdown-token</code> 优雅停服并原子重编出新版 <code>release/AIRadar.exe</code>（<strong>98.66 MB</strong>，<code>2026-12-02 08:33</code>）；原 <code>release/data/radar.db</code> 与 <code>.env.local</code> 完好未覆盖；当前 <code>ProcessRunning=False</code>（未替你启动），<code>launch-hidden.vbs</code> 为严格 <code>UTF-16LE</code>（<code>FF FE</code>），3 个 <code>.bat</code> 为严格 <code>CRLF</code>（0 裸 LF），<code>git ls-files .env.local release/data data</code> 为空。</li>
+</ul>
+<hr>
+<h3>下一步 &amp; 2 个边界确认</h3>
+<p>你现在可以直接双击 <code>启动AI情报雷达.bat</code> 或 <code>launch-hidden.vbs</code> 启动新版 <code>AIRadar.exe</code>（会自动完成 <code>v38 → v39</code> 无损迁库，并在 <code>http://127.0.0.1:8788</code> 就绪）。</p>
+<p>顺手向你确认 2 个边界问题：</p>
+<ul>
+<li>本地 <code>main</code> 目前领先 <code>origin/main</code> 4 个提交（包含本次 <code>ec8d559</code> 修正后的 CI 4 板块白名单与 <code>cctv-tech</code> 缓存自愈）：你体验完本地新版确认满意后，要不要由我帮（或你自行）<code>git push</code> 到远端，免得下次 GitHub Actions 定时任务仍跑旧的 4 板块白名单报错？</li>
+<li>昨晚旧版今早 06:38–08:32 后台运行了约 2 小时，待你启动新版后，可以在「AI 引擎」面板顺眼看一眼 TokenHub 槽位的今日/累计计数是否符合预期，如果有异常消耗我们再针对性复核。</li>
+</ul>
 </div></article>
 
     </section>
