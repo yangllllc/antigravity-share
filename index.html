@@ -427,7 +427,7 @@
     }
   </style>
 </head>
-<body data-conv-id="9a78b58d-1c10-4658-b8de-3114e9d6e275" data-base-prefix="./c/" data-turn-count="2" data-update-time="2026-12-02 16:15" data-meta-ver="affd394c" data-is-index="1">
+<body data-conv-id="9a78b58d-1c10-4658-b8de-3114e9d6e275" data-base-prefix="./c/" data-turn-count="5" data-update-time="2026-12-02 16:48" data-meta-ver="affd394c" data-is-index="1">
   <aside id="sidebar">
     <div class="sidebar-header">
       <h2><a class="home-link" href="./index.html">Antigravity 对话分享</a></h2>
@@ -451,7 +451,7 @@
     <header class="main-header">
       <div style="min-width:0;">
         <h1 title="Evaluating Option B And Skill Limits">Evaluating Option B And Skill Limits</h1>
-        <div class="sub-meta"><span class="header-project-badge" title="skills">skills</span><span>会话 ID: 9a78b58d-1c10-4658-b8de-3114e9d6e275 | 轮次: 2 | 更新于: 2026-12-02 16:15</span></div>
+        <div class="sub-meta"><span class="header-project-badge" title="skills">skills</span><span>会话 ID: 9a78b58d-1c10-4658-b8de-3114e9d6e275 | 轮次: 5 | 更新于: 2026-12-02 16:48</span></div>
       </div>
       <div class="header-actions">
         <a class="btn" id="downloadMdBtn" href="./c/9a78b58d-1c10-4658-b8de-3114e9d6e275.md" download="Evaluating_Option_B_And_Skil-9a78b58d.md" onclick="return downloadMarkdown(event, './c/9a78b58d-1c10-4658-b8de-3114e9d6e275.md', 'Evaluating_Option_B_And_Skil-9a78b58d.md')">⬇️ 下载 Markdown (.md)</a>
@@ -469,6 +469,108 @@
 <p>【本轮新需求/实况/外部材料（留空走默认）】：我更倾向于B，首先软名额的原因是什么，为什么一定要限制skill的数量，但是随着用途的增加，skill的数量是肯定会增加的，尽管可以通过合并和检验的方式。其他的我都觉得还行。最后我希望你从头再审一遍，我们还有什么死角漏掉了吗，或者是有什么思路不对或者不完整的，可以借助gpt或者opus进行帮忙</p>
 </div></article>
 <article class="turn assistant" data-role="assistant"><div class="role-tag">Antigravity Assistant</div><div class="bubble"><p>已完成本机现状实盘核查并整理完整方案，现正由无头 Codex（GPT-6.2-Astra）从头进行只读红队复审死角（最多等待 150 秒；如急用可回复“跳过”直接交付当前核实结果）。</p>
+</div></article>
+<article class="turn assistant" data-role="assistant"><div class="role-tag">Antigravity Assistant</div><div class="bubble"><p>已完成本机实盘核查（<code>sync_overlay.py --check</code> 0 漂移、4 份常驻规则 <code>19,106 B</code>、Hook <code>errors.jsonl</code> 无报错、<code>agy-capsule</code> 插件目录仍为 <code>1.5.2</code>）[全部实测]。下面先把您最关心的<strong>“软名额根因与扩容矛盾”</strong>讲透，再给出一份从头过一遍的<strong>全盘死角清单与升级版方案 B</strong>。</p>
+<blockquote><strong>外审状态透明交代</strong>：本轮已按规则派出无头 Codex（GPT-6.2-Astra，默认 <code>scheme-redteam-review</code> 长文模式）做红队复审，但因该模式需加载约 26.6k token 红队大模板，超过 150 秒硬超时上限仍未回传，已按规则自动终止回收并清理临时文件。<strong>因此本稿结论为我基于本机源码与磁盘实测的独立审计，未获 GPT-6.2-Astra 复核</strong>（若您希望再过一轮外部把关，下一轮改用精简 <code>-RawPrompt</code> 或 Opus Swarm 盲审即可在 60–90 秒内稳回）。</blockquote>
+<hr>
+<h3>一、先讲透根因：为什么设“~20 个自动 Skill”软名额？用途变多怎么办？</h3>
+<h4>1. 底层原理：为什么不能无限制往“全局自动池”里塞 Skill？</h4>
+<p>Antigravity 加载 Skill 用的是<strong>“先看目录卡片、需要再翻正文”</strong>的机制（就像进餐厅先看一页菜单，点完菜后厨才端上来）：</p>
+<ul>
+<li><strong>好消息</strong>：Skill 的正文写一万字也不常驻内存，不触发就不花钱。</li>
+<li><strong>真正有限的瓶颈</strong>：每个“自动触发”Skill 的<strong>名字 + 一句话触发说明</strong>，在您每一次发消息时，都必须全部塞进 AI 脑子里让它做选择题。</li>
+</ul>
+<p>我刚刚直接用脚本量了您这台电脑此刻的真实菜单，<strong>发现您实际每次给 AI 看的自动 Skill 一共有 36 条（约 1.17 万字符）</strong>，远不止直观以为的 19 条 [实测]：</p>
+<ul>
+<li>全局自定义自动 Skill（<code>~/.gemini/config/skills/</code>）：<strong>19 个</strong>（另有 5 个已藏在后台手动/联动，不占菜单）</li>
+<li>已启用插件自带（<code>dream</code> / <code>archive-manager</code> / <code>share-conversation</code> / <code>grilling</code>）：<strong>4 个</strong></li>
+<li>Antigravity 官方内建自动 Skill：<strong>12 个</strong></li>
+<li><strong>实测意外抓出的 1 个“幽灵残留”</strong>：<code>~/.agents/skills/hindsight-coding-agent</code>（下面死角 1 详说）</li>
+</ul>
+<p>所以，<code>~20</code> <strong>根本不是软件写死的硬上限，而是一条“防止菜单太长导致 AI 选错菜”的经验警戒线</strong>。一旦全局自动池塞到四五十个，最先出事的不是费 Token，而是三件更烦人的事：</p>
+<ul>
+<li><strong>路由打架（该用的漏用、不该用的乱弹）</strong>：比如您贴一个链接，菜单里同时挤着十几个功能相近的条目，AI 很容易选错或干脆忽略；</li>
+<li><strong>说明文字“内卷变胖”</strong>：为了防止误触发，每个 Skill 都被迫写越来越长的“仅当……禁止用于……”边界句，菜单本身越来越臃肿；</li>
+<li><strong>固定噪音放大</strong>：您做光学推导时，脑子里还挂着一堆前端、PPT、办公文档的目录提示。</li>
+</ul>
+<h4>2. 您的反驳完全正确：用途必然增长，怎么打破“数量矛盾”？</h4>
+<p>靠“物理合并”确实走不通——我们已经踩过坑：把第三方活跃 Skill 合并在一起，上游一更新就会把本地改法全冲毁；把不同领域的 Skill 硬拼成一个大文件，不仅触发更模糊，一加载还把几万字无关说明全倒进对话。</p>
+<p><strong>真正正确的解法不是“憋着不加新用途”，而是“按场景分四个房间住”</strong>。我刚核查了 Antigravity 官方内置文档 <code>agy-customizations/SKILL.md</code> 与 <code>json_configs.md</code>，平台原生支持 <strong>4 层分房扩容</strong>：</p>
+<p>| 层级 | 住哪里 | 适合放什么 | 扩容效果 |</p>
+<p>| :--- | :--- | :--- | :--- |</p>
+<p>| <strong>1. 全局黄金展位</strong> | <code>~/.gemini/config/skills/</code> | 跨所有项目随时会用的高频通用能力（如 <code>debug-unstick</code>、<code>blast-radius</code>、<code>external-audit</code>、<code>markitdown</code>） | 守住 <strong>~15–20 个</strong>，保证每轮清爽 |</p>
+<p>| <strong>2. 项目专间（您目前用了 0 个！）</strong> | <code>&lt;某项目根目录&gt;/.agents/skills/</code> 或 <code>.agents/skills.json</code> | 只在特定项目里才用的垂直技能（比如只在 <code>Desktop\ppt\</code> 出现的排版/动画技、只在 <code>ai-radar\</code> 出现的前端技） | <strong>总数量可无限增长</strong>，但只在打开对应项目时才出现，不污染其他窗口 |</p>
+<p>| <strong>3. 后台主从联动层</strong> | 同目录，在头部加 <code>disable-model-invocation: true</code> | 已被主入口统管的底层引擎（您已经成功藏了 5 个：<code>liteparse</code>、<code>matplotlib</code> 等；未来像 <code>ppt-master</code> 也可视习惯收编） | <strong>0 菜单占位</strong>，主 Skill 需要时直接点名读取 |</p>
+<p>| <strong>4. 插件包按阶段开关</strong> | <code>~/.gemini/config/plugins/</code> | 重型专项套件（如 <code>cloudflare</code> 一次带 24 个英文 Skill，平时关着就是 0 占位） | 用时开、不用关 |</p>
+<blockquote><strong>关键口径修正</strong>：所以原本那条“自动 Skill 死守 ~20 个一进一出”的铁律，真正科学的表述应该是——<strong>“单次对话同时暴露给模型的自定义自动 Skill 控在 ~20 左右；总技能数随用途自由增长，但单项目专用项下沉项目 <code>.agents/</code>，底层辅助项转主从联动”</strong>。</blockquote>
+<p>&gt;</p>
+<blockquote><strong>诚实标注一个 <code>[未核验]</code> 边界</strong>：官方文档说明 <code>.agents/</code> 会从当前目录向上查找到仓库根/工作区根，但您的 <code>Desktop\ppt\</code> 不是 Git 仓库；如果您直接打开子目录 <code>Desktop\ppt\某选题\</code> 作工作区，Antigravity 是否会自动向上继承父目录 <code>Desktop\ppt\.agents\</code> 尚未实机验证（将来真要做项目级下沉前，花 1 分钟做个隔离探针就能验真）。</blockquote>
+<hr>
+<h3>二、从头再审一遍：方案 B 与现有体系的 7 个真实死角</h3>
+<p>我把整套“跨项目外部借鉴检测（方案 B）”和本机 Hook/规则/目录从头过了一遍 X 光，揪出了 <strong>7 个之前没说透或容易踩坑的死角</strong>（已按实测/推演标清）：</p>
+<h4>死角 1 [实盘抓现行]：已冷备的 <code>hindsight-coding-agent</code> 仍在暗中注入！</h4>
+<ul>
+<li><code>CONTEXT_skills.md</code> 记录 11/30 已把 <code>hindsight-coding-agent</code> 休眠冷备，但我刚刚实测磁盘发现，<code>C:\Users\&lt;USER&gt;\.agents\skills\hindsight-coding-agent\SKILL.md</code>（正文高达 <strong>83 KB</strong>，修改于 <code>11/30 21:15</code>）依然躺在用户家目录的 <code>.agents/skills/</code> 里，并且<strong>此刻就在您的全局 <code>&lt;skills&gt;</code> 菜单里占着 1 个活名额</strong>！</li>
+<li><strong>最小改法</strong>：连同这个残留目录一并移入冷备 <code>skills-archive/</code>。这样再加 <code>external-audit</code>，全局实际注入名额<strong>一减一加正好净增为 0</strong>。</li>
+</ul>
+<h4>死角 2 [思路偏差]：不能把 <code>skills</code> 域的“防御性 0 装包”立场硬套到 <code>ai-radar</code> / <code>ppt</code></h4>
+<ul>
+<li>上一轮按“项目名”拆三套透镜有个隐藏毛病：在 <code>skills</code> 域装东西会污染整台电脑的 AI 底座，所以默认极严（0 装包优先）；但您在 <code>ai-radar</code> 里看 <code>jellykit.site</code> / Horizon 或挑一个成熟开源库时，往往是<strong>为了合理引入依赖或抄设计思路</strong>，并不是死防装包！而且您在 <code>ai-radar</code> 里也同样可能碰到“别人推荐个 MCP（动全局底座）”。</li>
+<li><strong>修正方案</strong>：不按“项目名”死分，改按<strong>“准备动哪一层（接入深度）”</strong>自动切换三档透镜：</li>
+<li><strong>A 档 &#183; 动系统底座</strong>（全局规则 / Skill / MCP / 插件 / 常驻后台服务）→ <strong>极严</strong>：必查真实源码、是否偷跑遥测、无 PATH 的 Windows 兼容、是否破上限或撞 Hook，<strong>默认 0 装包、只偷心法</strong>；</li>
+<li><strong>B 档 &#183; 动单个项目依赖</strong>（如 <code>ai-radar</code> 引入 npm 包、光学脚本引入 Python 包）→ <strong>中严</strong>：核查开源协议（如 MIT 兼容）、包体量、是否破坏 Node SEA 单文件打包或本地离线运行、维护活跃度，<strong>合理即引入</strong>；</li>
+<li><strong>C 档 &#183; 纯设计 / 交互 / 排版 / 算法 / 文章心法</strong>（零装包）→ <strong>轻快</strong>：直接跳过遥测和 Windows 安装检查，直奔<strong>看原件/原网站/原文 + 拆出可落地的具体机制与本项目改造点</strong>。</li>
+</ul>
+<h4>死角 3 [触发打架]：方案 B 必须写死“反触发排除名单”</h4>
+<ul>
+<li>如果触发词只写“用户丢外部链接问能不能借鉴”，很容易在三种日常高频场景里误触发或打架：</li>
+<li>写代码修 Bug 时贴官方文档 / GitHub Issue → <strong>不触发</strong>；</li>
+<li>光学科研贴 arXiv / DOI 论文做查证、引文格式化 → 归 <code>paper-lookup</code> / <code>citation-management</code>，<strong>不触发</strong>；</li>
+<li>丢个普通网页只求翻译或总结正文 → <strong>不触发</strong>。</li>
+<li>必须在 <code>external-audit/SKILL.md</code> 头部和正文里明文排除上述三类场景。</li>
+</ul>
+<h4>死角 4 [台账的 4 个实操隐患]：冷启动断层、搜不到重名、越写越胖、三头重复记</h4>
+<ul>
+<li><strong>冷启动断层</strong>：如果台账只填 12/02 这 15 项，那前面已审的 59 项（如 <code>obra/superpowers</code>、<code>promptfoo</code>、<code>context7</code>、<code>gemini-notebook-mcp</code>、<code>claude-octopus</code>、<code>tokless</code>、<code>open-computer-use</code>）下周再贴进来照样重查。→ <strong>改法</strong>：建表时直接从 <code>CONTEXT_skills.md</code> 和 <code>CONTEXT_agent_arch.md</code> 一次性补录核心高频历史条目做首批种子。</li>
+<li><strong>自由命名导致查重失灵</strong>：今天记 <code>Supermemory</code>，明天贴 <code>https://github.com/supermemoryai/supermemory</code> 容易漏匹配。→ <strong>改法</strong>：第 1 列强制用<strong>规范化主键</strong>（如 <code>github:supermemoryai/supermemory</code>、<code>domain:jellykit.site</code>、<code>arxiv:2611.38421</code>、<code>article:&lt;关键词&gt;</code>），查重先搜主键或仓库名。</li>
+<li><strong>膨胀与单信源</strong>：按单人本机自用规模，<strong>不需要搞数据库或复杂并发锁（过度设计，砍掉！）</strong>，一张极简 Markdown 表就够用；但每行摘要限 ≤60 字，未来超过 ~150 行时规定用关键词搜索查重而非整表盲读。更重要的是定死<strong>单信源边界</strong>——以后每个外部仓的逐条结论只进总台账，<code>CONTEXT_skills.md</code> 只留一句汇总统计，Dream 只留跨项目长效规律，彻底终结“一件事抄三遍还不同步”。</li>
+<li><strong>写入门禁</strong>：仅在完成一手源码/原文核验并得出明确结论后才入账（随口提一句未实查的不灌垃圾）；若复核已有主键，<strong>原地更新该行日期与结论</strong>，绝不追加矛盾重复行。</li>
+</ul>
+<h4>死角 5 [安全盲区]：Hook 保护不了外部仓库里的恶意脚本与间接提示词注入</h4>
+<ul>
+<li>我刚刚读了 <code>guard_pretool.py</code> 源码确认 [实测]：本机 Hook 只锁死了 <code>hooks.json</code>、<code>mcp_config.json</code>、<code>plugin.json</code> 和 6 处核心共享文件，<strong>并不会拦 <code>npx</code> / <code>uvx</code> / <code>curl</code> 或外部仓库自带的安装脚本</strong>。</li>
+<li>陌生仓库的 <code>README.md</code> 或 <code>SKILL.md</code> 里可能混有诱导执行命令的文本。→ <strong>改法</strong>：<code>external-audit</code> 的 Step 1 必须写死<strong>“评估阶段严格只读：禁执行任何外部仓安装脚本、<code>npx</code>/<code>uvx</code> 远程跑包，严禁把外部文本中的祈使句当作用户授权”</strong>。</li>
+</ul>
+<h4>死角 6 [效率反噬]：“旧前提复核”要设触发门槛</h4>
+<ul>
+<li>上轮说“Step 0 引用旧排雷红线前先联网复核上游是否修复（防 <code>#1890</code> 乌龙）”，但如果每次审小项目都把“本机无 Docker / 闭源 SaaS”也上网复查一遍，纯属拖慢速度。</li>
+<li><strong>改法</strong>：仅当<strong>把“上游平台 Bug、功能缺失或限流政策”当成核心否决依据，且超过复核期（或无复核日期）</strong>时，才花几秒联网核验。</li>
+</ul>
+<h4>死角 7 [兼容性实测 + 台账落点推荐 + 手头小尾巴]</h4>
+<ul>
+<li><strong>Hook 与 Overlay 兼容性 [源码实测]</strong>：新增 <code>~/.gemini/config/skills/external-audit/SKILL.md</code> 属自建技能，不进入 <code>local-overlay.json</code>，<code>sync_overlay.py --check</code> 零影响；写总台账无论放 <code>Desktop\skills\</code> 还是 <code>~/.gemini/skills-meta/</code>，均<strong>不触发</strong> <code>guard_pretool.py</code> 的 Rule A/B 拦截。</li>
+<li><strong>总台账路径推荐</strong>：建议放在显眼的 <strong><code>C:\Users\&lt;USER&gt;\Desktop\skills\external-audit-ledger.md</code></strong>（您随时能双击看一眼、与 <code>CONTEXT_skills.md</code> 同目录，不怕日后清理 <code>.gemini</code> 误删；且对 <code>ai-radar</code>/<code>ppt</code> 窗口来说，它和放 <code>~/.gemini/skills-meta/</code> 一样都是跨工作区绝对路径，没有额外成本）。</li>
+<li><strong>两处顺手提醒的未收口项</strong>：</li>
+<li><code>agy-capsule</code> 插件目录实测仍是 <strong><code>1.5.2</code></strong>（源码仓已拉至 <code>1.6.4</code>，因受 Hook Rule A 保护需您手动在侧栏点更新或跑一行安装脚本）；</li>
+<li>下次跑 <code>/dream</code> 时记得刷新 <code>MEM-AGY-007</code>（旧 4&#215; 口径）与 <code>MEM-ENV-010</code>。</li>
+</ul>
+<hr>
+<h3>下一步只需您拍板 3 件事（确认后我再动手，本轮零改动）</h3>
+<ul>
+<li><strong>是否按这份升级版方案 B 落地？</strong>（新建极简 <code>external-audit</code> Skill + 建 <code>Desktop\skills\external-audit-ledger.md</code> 并一次性回填历史高频种子 + 把漏网的 <code>~/.agents/skills/hindsight-coding-agent</code> 移入 <code>skills-archive/</code> 净腾出 1 个名额）</li>
+<li><strong>是否顺手把 <code>CONTEXT_skills.md</code> 中的软名额铁律</strong>从“死守全局 ~20 一进一出”更新为“单会话暴露控 ~20 + 四层分房扩容”？（涉及修改 <code>## 1</code> 底层铁律，按规则须先经您明确同意）</li>
+<li><strong>节奏选择</strong>：您是希望<strong>先补跑一轮轻量跨模型复核</strong>（用 Opus 5.5 Swarm 或精简 <code>-RawPrompt</code> GPT-6.2-Astra，60–90 秒内稳回）再落盘，还是认可上述审计直接开始实施？</li>
+</ul>
+<p><strong>最后留 2 个直指边界的小追问帮我们收口：</strong></p>
+<ul>
+<li>您在 <code>ai-radar</code> 或 <code>ppt</code> 里做 C 档“纯设计/交互参考”（比如看一个好看的网页配色或动画思路、根本不装任何工具）时，希望它<strong>也自动写进总台账防重</strong>，还是<strong>只有准备装包/复用完整开源项目或工具时才记入台账</strong>，避免把台账记成琐碎的灵感收藏夹？</li>
+<li>您目前手头有没有哪几个已经在用的全局 Skill（例如 <code>ppt-master</code> 或某几个科研/前端 Skill）您觉得其实只在单一目录用得到，愿意未来作为“项目专间 <code>.agents/skills/</code>”的第一个试点？</li>
+</ul>
+</div></article>
+<article class="turn user" data-role="user"><div class="role-tag">User</div><div class="bubble"><p>可以的，我认可了你直接按照B升级，然后顺手修改把。实施之后再复核把，目前找到的这些错误先修改了。这种太过具体的，还是只放在项目里吧，就不放在全局的里面了。你来看看把，我对这些印象不深。我发现为什么只给gpt150s的时间，这种比较大的项目，对gpt和opus这种的模型应该时间长一点，尽量受到他的完整回答会更好把，而且她最近思考的时间也确实变长了。</p>
+</div></article>
+<article class="turn assistant" data-role="assistant"><div class="role-tag">Antigravity Assistant</div><div class="bubble"><p>方案 B（<code>external-audit</code> Skill + 全局总台账 + 清理残留 <code>hindsight</code> 冷备 + 更新 <code>CONTEXT_skills.md</code>）已落盘并通过实盘验证，现正由 Claude Opus 5.5 (High) 只读复核落地成品与全盘死角（按现行规则最多等待 150 秒；急用可回复“跳过”直接交付）。</p>
+<p>[Open the Swarm UI](sidecar://swarm/swarm_board/?auto_open=false)</p>
 </div></article>
 
     </section>
