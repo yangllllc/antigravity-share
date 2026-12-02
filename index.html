@@ -427,7 +427,7 @@
     }
   </style>
 </head>
-<body data-conv-id="a1b796fe-63b6-424e-8ceb-901a83920d92" data-base-prefix="./c/" data-turn-count="1" data-update-time="2026-12-02 15:15" data-meta-ver="853c6eed" data-is-index="1">
+<body data-conv-id="a1b796fe-63b6-424e-8ceb-901a83920d92" data-base-prefix="./c/" data-turn-count="2" data-update-time="2026-12-02 15:21" data-meta-ver="853c6eed" data-is-index="1">
   <aside id="sidebar">
     <div class="sidebar-header">
       <h2><a class="home-link" href="./index.html">Antigravity 对话分享</a></h2>
@@ -451,7 +451,7 @@
     <header class="main-header">
       <div style="min-width:0;">
         <h1 title="Fix Message Sorting And Updates">Fix Message Sorting And Updates</h1>
-        <div class="sub-meta"><span class="header-project-badge" title="【资源雷达成品整合包】FreebieRadar-1.0.0-win-x64">【资源雷达成品整合包】FreebieRadar-1.0.0-win-x64</span><span>会话 ID: a1b796fe-63b6-424e-8ceb-901a83920d92 | 轮次: 1 | 更新于: 2026-12-02 15:15</span></div>
+        <div class="sub-meta"><span class="header-project-badge" title="【资源雷达成品整合包】FreebieRadar-1.0.0-win-x64">【资源雷达成品整合包】FreebieRadar-1.0.0-win-x64</span><span>会话 ID: a1b796fe-63b6-424e-8ceb-901a83920d92 | 轮次: 2 | 更新于: 2026-12-02 15:21</span></div>
       </div>
       <div class="header-actions">
         <a class="btn" id="downloadMdBtn" href="./c/a1b796fe-63b6-424e-8ceb-901a83920d92.md" download="Fix_Message_Sorting_And_Upda-a1b796fe.md" onclick="return downloadMarkdown(event, './c/a1b796fe-63b6-424e-8ceb-901a83920d92.md', 'Fix_Message_Sorting_And_Upda-a1b796fe.md')">⬇️ 下载 Markdown (.md)</a>
@@ -467,6 +467,53 @@
 </ul>
 <hr>
 <p>【本轮新需求/实况/外部材料（留空走默认）】：我发现它有时候的排序很奇怪，明明我上次全部已读了，然后再一次点开却仍然还是已读和未读穿插的排列，看着有点不舒服。然后更新的话也是同样，这样子看还挺麻烦的，我必须往下拉才能看到是否有更新。先将所有的落地先把。</p>
+</div></article>
+<article class="turn assistant" data-role="assistant"><div class="role-tag">Antigravity Assistant</div><div class="bubble"><p>问题根因已从你的实盘数据库与源码定位清楚，并且全套修复、测试、双端构建和单文件 <code>AIRadar.exe</code> 重编已全部落地（本地提交 <code>main@5e75051</code>，未执行 <code>git push</code>，也遵守铁律未代启 exe；启动前核盘记录到原 <code>AIRadar.exe</code> 进程未在运行，<code>radar.db</code> 完好未动）。</p>
+<hr>
+<h3>一、为什么会出现「已读/未读穿插」和「更新被埋在下面」？（大白话拆解 + 实测证据）</h3>
+<p>只读抽查你当前的 <code>radar.db</code> 后，发现不是单一小问题，而是 <strong>5 个叠加原因</strong> 一起把新消息压到了后面：</p>
+<ul>
+<li><strong>「全部畅读」模式以前只按发布时间排，根本不管已读/未读</strong>（最主要原因）</li>
+<li>上个阶段把本地默认改成了「全部畅读」，但后端默认排序只有“发布时间倒序”，没有把“未读排前面、已读沉到底”。所以只要已读帖子的发布时间更晚，就会直接压在新抓到的未读帖子上面。</li>
+<li><strong>部分中文源（实测 <code>rss-infoq-cn</code> 共 100 条）把北京时间错标成了国际标准时间（超前 8 小时）</strong></li>
+<li>相当于文章写着“未来 8 小时后发布”。实测你库里前 6 条全部是被你读过的 InfoQ 旧文（标着 <code>11:00Z</code>、<code>10:38Z</code>），它们会被强行钉在首页最顶上长达半天，把所有真正的新闻挤到下面。</li>
+<li><strong>GitHub 热门项目（实测 410 条）每次重抓都用最新 commit 时间覆盖了发布时间</strong></li>
+<li>只要某个你上周就读过的 GitHub 仓库（如 <code>lobehub</code>、<code>n8n</code>）1 分钟前有人提交了代码，重新抓取就会把它的时间改写成“刚刚”，导致十几个已读老项目每隔两小时又霸占首页第 7–23 行，新情报直接被挤到第 2 页。</li>
+<li><strong>「精选速览」单频道也有 3 处代码漏口会破坏“未读在前”</strong></li>
+<li>静默源破格推荐（未读）被直接拼在已读列表末尾；未审留位替换尾部已读项时没有重新归位；时政/AI 实战拼接次级候选池时也会把未读塞到已读后面。</li>
+<li><strong>点「立即抓取」后页面被翻书锁定拦住，且 0 新增时没提示</strong></li>
+<li>原来翻书模式在手动点「立即抓取」后不会自动刷新首页，如果没新增也不会弹提示，你只能往下翻猜有没有更新；而且「全部畅读」里点「本页已读并翻下一页」以前按页码偏移跳页，如果后端已读沉底但前端还加偏移，还会跳过整整 18 条未读。</li>
+</ul>
+<hr>
+<h3>二、本轮已落地的全部修复</h3>
+<ul>
+<li><strong>排序彻底分层，永不穿插</strong>（<code>routes.ts</code>、<code>focus-selection.ts</code>、<code>repo-static.ts</code>）</li>
+<li>无论「全部畅读」还是「精选速览」，在默认「最新」排序下都严格执行三层顺序：<strong>① 未读且本次新收录（<code>NEW</code>）置顶 → ② 其余未读按有效发布时间倒序 → ③ 所有已读沉底并按时间自然排好</strong>（个人视图「我的收藏/最近浏览/已忽略」及手动选「高分/最早」保持原有顺序）。</li>
+<li>封堵 <code>focus-selection.ts</code> 中破格推荐、未审留位、时政与 GitHub 次级池 3 处漏口，确保单频道与全频道都绝不穿插；<code>/api/board</code> 兜底快照同步补齐未读前置。</li>
+<li><strong>源头堵死未来时间与 GitHub 老帖复活 + v41 无损清洗</strong>（<code>collectors/index.ts</code>、<code>db.ts</code>）</li>
+<li>新入库时若 <code>published_at</code> 超过当前时间 5 分钟以上，自动钳回抓取时间；重复抓到老条目时永不覆写已有的 <code>published_at</code>。</li>
+<li>新增 <strong>v41 无损迁移</strong>：你下次启动新版 <code>AIRadar.exe</code> 时，会自动把存量 <strong>518 条</strong>“超前未来时间 / 被 GitHub 刷新的老帖”温和修正为首次收录时间（保留全部已读、收藏、AI 译文，跳过含截止时间的条目）。</li>
+<li><strong>更新自动置顶 + 翻书不漏页 + 一键「当前列表全标已读」</strong>（<code>App.tsx</code>、<code>FeedToolbar.tsx</code>、<code>security.ts</code>、<code>build-sea.mjs</code>）</li>
+<li>后端新增 <code>unreadSinkApplied</code> 字段让前端翻书状态机严格对齐：「全部畅读」未读未看完时点「本页已读并翻下一页」保持 <code>offset=0</code> 顺滑顶出下一批未读，全部看完后正确推进全局水位线并允许继续向后翻阅已读存档。</li>
+<li>修复前端首挂轮询把上次历史抓取当成新收录的误报；手动点「立即抓取」完工后，只要你在第 1 页且没打开详情窗，有新情报会自动解锁置顶并滚到顶部，无新情报也会明确提示“当前暂无新情报”。</li>
+<li>新增 <code>POST /api/items/mark-all-read</code>（并在 <code>security.ts</code> 白名单放行），在工具栏 <code>&#183;&#183;&#183;</code> 菜单新增<strong>「当前列表全标已读」</strong>（带二次确认，只作用于当前频道/筛选；无筛选全标时同步推进水位线）。</li>
+</ul>
+<hr>
+<h3>三、实测验证结果</h3>
+<p>| 验证项 | 结果 | 状态 |</p>
+<p>| :--- | :--- | :--- |</p>
+<p>| 单元测试（<code>ai-radar.test.ts</code> 新增 3 项完整回归） | <strong>78/78 全绿</strong>（覆盖全量畅读未读置顶、未来时间钳位、GitHub 重抓防覆写、v41 迁库、精选 3 处穿插、作用域全标已读） | <strong>实测通过</strong> |</p>
+<p>| TypeScript + 本地/静态双形态前端构建 | <code>tsc --noEmit</code>、<code>vite build</code>、<code>build-static-web.mjs</code> 全部 0 错 | <strong>实测通过</strong> |</p>
+<p>| 实盘只读排序模拟（基于当前 <code>release/data/radar.db</code>） | <code>all</code>/<code>learning</code>/<code>models</code>/<code>explore</code> 穿插数均降为 <strong>0</strong>，v41 精准命中 <strong>518</strong> 条异常时间戳 | <strong>实测通过</strong> |</p>
+<p>| 单文件 EXE 原子重编与密钥隔离 | <code>AIRadar.exe</code>（<code>101.09 MB</code>）已原子替换，<code>git ls-files .env.local release/data data</code> 为空 | <strong>实测通过</strong> |</p>
+<p>| 新版进程运行态 + v41 实际落库 | 待你通过 <code>launch-hidden.vbs</code> 或 <code>AIRadar.exe</code> 自行启动后确认 <code>user_version=41</code> 与实机观感 | <strong>待实机验真</strong> |</p>
+<p>状态锚点已同步更新至 <code>CONTEXT_ai_radar.md</code>。</p>
+<hr>
+<h3>两个边界追问（供你用完后决定）</h3>
+<ul>
+<li><strong>关于老博客/公众号补抓时间</strong>：当前在“都是未读且都属于本次新收录（<code>NEW</code>）”的帖子内部，是按<strong>文章真实发布时间</strong>排的（所以今天刚发的快讯排在前面，昨天发的公众号或几天前的深度长文排在其后，都在所有已读之前）。如果你更希望“哪怕是昨天发的公众号，只要是<strong>刚刚这一轮点抓取新进来的</strong>，就直接压过今天上午已入库但还没读的旧未读”，我们还可以把 <code>first_seen_at</code> 按抓取轮次再细化一层——你先体验一轮看看目前手感想不想再调？</li>
+<li><strong>「当前列表全标已读」入口位置</strong>：目前放在列表右上角 <code>&#183;&#183;&#183;</code> 菜单里避免主工具条拥挤，如果你高频需要清零整个频道的未读，要不要把它直接放到「本页已读并翻下一页」旁边做成外露按钮？</li>
+</ul>
 </div></article>
 
     </section>
