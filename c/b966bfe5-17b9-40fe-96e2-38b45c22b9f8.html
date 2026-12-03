@@ -427,7 +427,7 @@
     }
   </style>
 </head>
-<body data-conv-id="b966bfe5-17b9-40fe-96e2-38b45c22b9f8" data-base-prefix="./" data-turn-count="7" data-update-time="2026-12-03 14:58" data-meta-ver="402d112a" data-is-index="0">
+<body data-conv-id="b966bfe5-17b9-40fe-96e2-38b45c22b9f8" data-base-prefix="./" data-turn-count="8" data-update-time="2026-12-03 15:04" data-meta-ver="402d112a" data-is-index="0">
   <aside id="sidebar">
     <div class="sidebar-header">
       <h2><a class="home-link" href="../index.html">Antigravity 对话分享</a></h2>
@@ -451,7 +451,7 @@
     <header class="main-header">
       <div style="min-width:0;">
         <h1 title="Adjusting Workflow And Optimization Goals">Adjusting Workflow And Optimization Goals</h1>
-        <div class="sub-meta"><span class="header-project-badge" title="【资源雷达成品整合包】FreebieRadar-1.0.0-win-x64">【资源雷达成品整合包】FreebieRadar-1.0.0-win-x64</span><span>会话 ID: b966bfe5-17b9-40fe-96e2-38b45c22b9f8 | 轮次: 7 | 更新于: 2026-12-03 14:58</span></div>
+        <div class="sub-meta"><span class="header-project-badge" title="【资源雷达成品整合包】FreebieRadar-1.0.0-win-x64">【资源雷达成品整合包】FreebieRadar-1.0.0-win-x64</span><span>会话 ID: b966bfe5-17b9-40fe-96e2-38b45c22b9f8 | 轮次: 8 | 更新于: 2026-12-03 15:04</span></div>
       </div>
       <div class="header-actions">
         <a class="btn" id="downloadMdBtn" href="./b966bfe5-17b9-40fe-96e2-38b45c22b9f8.md" download="Adjusting_Workflow_And_Optim-b966bfe5.md" onclick="return downloadMarkdown(event, './b966bfe5-17b9-40fe-96e2-38b45c22b9f8.md', 'Adjusting_Workflow_And_Optim-b966bfe5.md')">⬇️ 下载 Markdown (.md)</a>
@@ -585,6 +585,52 @@
 </div></article>
 <article class="turn assistant" data-role="assistant"><div class="role-tag">Antigravity Assistant</div><div class="bubble"><p>三步改造均已落盘并通过本地 <code>84/84</code> 单测、<code>tsc</code> 及双形态前端构建，现已派发 <strong>Claude Opus 5.5（High 档，预算 180 秒）</strong> 进行独立只读验收（如急用可随时回复“跳过”）。</p>
 <p>[Open the Swarm UI](sidecar://swarm/swarm_board/?auto_open=false)</p>
+</div></article>
+<article class="turn assistant" data-role="assistant"><div class="role-tag">Antigravity Assistant</div><div class="bubble"><p>按你拍板的 <strong>1 → 2 → 3</strong> 顺序全部做完了，也已经过 <strong>Claude Opus 5.5（High 档）</strong> 独立只读验收并将它抓出的 5 处边界漏洞全部修闭复测。状态锚点已同步写入 <code>CONTEXT_ai_radar.md</code>。</p>
+<hr>
+<h3>一、已落地成果总览</h3>
+<h4>1. RSS P0 修复 + 顺手阅读流重构（翻页/已读解耦 + 跨页待读篮）</h4>
+<ul>
+<li><strong>修好 BestBlogs 公众号乱码摘要与 343 条脏链接</strong>：</li>
+<li><code>normalize.ts</code> 改为<strong>先解码 HTML 实体再剥离标签</strong>（保留 <code>&lt; 1 KB</code>、<code>&lt;1ms</code> 这类非标签文本），补全常用排版实体，并清洗历史 <code>&amp;amp;</code> / <code>amp%3B</code> 脏参数；</li>
+<li><code>rss.ts</code> 抓取时先解码链接，同时把 BestBlogs 自带的 ~11KB 结构化中文精读完整落进 <code>items.content</code>（详情弹窗明示为「BestBlogs 结构化精读摘要」，不伪装成微信全文）；</li>
+<li><code>db.ts</code> 新增无损 <strong><code>v44</code> 迁库</strong>（修复历史 343 条脏 URL 并防 <code>url_key</code> 冲突、清掉 136 条 <code>&lt;h3 style=...</code> 残摘要、给 <code>rss-quanta-ieee</code> 补 25s 超时、给 <code>github-ai-trending</code> 补 18s 超时）。</li>
+<li><strong>完全顺着你左键习惯的列表交互</strong>：</li>
+<li>彻底撤掉单条详情里的「拆解落地步骤」模块；</li>
+<li><code>ItemView.tsx</code> 中<strong>普通左键点标题（原生 <code>&lt;a&gt;</code>）直接新标签打开原文</strong>，<strong>左键点行内其他空白/来源区域照旧弹出站内居中摘要框</strong>，给别人用也完全零学习成本；打开原文、勾选、翻页<strong>全部不偷偷标已读</strong>；</li>
+<li><code>App.tsx</code> 与 <code>routes.ts</code> / <code>focus-selection.ts</code> 彻底拆开 <strong><code>上一页</code> / <code>下一页</code></strong>（纯翻页）与 <strong><code>本页标已读</code> / <code>已选标已读</code></strong>（显式原子写库），靠 <code>readAnchor</code> 会话快照 + 精选页客户端切片，把第 1 页标已读后翻第 2 页再翻回第 1 页，条目和顺序<strong>纹丝不动、零漏看</strong>；</li>
+<li>新增跨页待读篮 <code>ReadingBasketBar.tsx</code>：每行左侧勾选框 + 页头「选本页」 + <code>Shift</code> 连选，跨页记住已选条目，底部浮出极简操作条提供 <strong><code>复制网址</code></strong>（纯网址每行 1 条直贴记事本）、<strong><code>批量开 8 篇</code></strong>（分批防卡顿、弹窗被拦不丢勾选）、<strong><code>存 .txt</code></strong> 与 <strong><code>已选标已读</code></strong>。</li>
+</ul>
+<h4>2. Edge 极简公众号导出 <code>.md</code> 扩展（零联网、不绕验证）</h4>
+<ul>
+<li>交付在 <code>tools/wechat-exporter/</code>（含 <code>manifest.json</code>、<code>extract.js</code>、<code>popup.html</code>、<code>popup.js</code> 与 <code>安装与使用说明.md</code>）：</li>
+<li>仅作用于 <code>https://mp.weixin.qq.com/*</code>，<strong>零网络请求、绝不绕过微信任何验证</strong>，只读取你已经在 Edge 里点开并正常加载的 <code>#js_content</code> 正文；遇到卡在「环境异常/请完成验证」或未加载完的标签页直接跳过并在弹窗汇报；</li>
+<li>砍掉多余格式切换，<strong>直接导出 <code>.md</code></strong>：支持 <strong>「仅导出当前标签页 (.md)」</strong> 和 <strong>「合并导出全部已打开公众号 (.md)」</strong>（按标签页顺序带目录合成 1 个文件直接落进下载目录，拖给 Gemini 或这里即可）。</li>
+<li><strong>Edge 30 秒加载方式</strong>：地址栏进 <code>edge://extensions</code> → 开「开发人员模式」→ 点「加载解压缩的扩展」→ 选中 <code>C:\Users\&lt;USER&gt;\Desktop\ai-radar\tools\wechat-exporter</code>。</li>
+</ul>
+<h4>3. 底层瘦身 + 阶段 2B 界面精修（仿 <code>jellykit.site</code>）</h4>
+<ul>
+<li><strong>清理 ~9,500 行历史包袱与拆分巨型文件</strong>：物理删除 11 个已退役的多用户/Telegram 推送旧文件（<code>PushPanel.tsx</code> / <code>UserPushPanel.tsx</code> / <code>SiteAdminPanel.tsx</code> / <code>AuthModal.tsx</code> / <code>push.ts</code> / <code>user-push.ts</code> / <code>telegram.ts</code> / <code>webhook.ts</code> / <code>instant.ts</code> 及对应 i18n），清净 <code>access.ts</code> 旧文案；将 1,515 行信源清单拆入 <code>builtin-sources.ts</code>（<code>collectors/index.ts</code> 从 2,590 行减半至 ~1,025 行），将详情弹窗与快捷屏蔽拆入 <code>ItemDetailDrawer.tsx</code> 与 <code>QuickBlockModal.tsx</code>，并在单测里锁上行数防膨胀棘轮（<code>size_ratchet</code>）。</li>
+<li><strong>阶段 2B 视觉与交互精修</strong>：参考 <strong>Modern Web Guidance</strong> 规范更新 <code>styles.css</code>、<code>ThemeSwitch.tsx</code>、<code>theme.ts</code> 与 <code>CommandPalette.tsx</code>——消除硬编码色值，改用 <code>oklab</code> 混色与成对语义变量、圆角卡片与胶囊频道栏、无布局跳动的勾选高亮以及高对比焦点框；<strong>本地版锁定 1 套护眼暖纸 + 字号切换，云端静态站保留 3 套护眼主题切换</strong>。</li>
+</ul>
+<hr>
+<h3>二、Opus 5.5 验收与实测结果</h3>
+<ul>
+<li><strong>Claude Opus 5.5 验收闭环</strong>：独立审出 5 处隐蔽边界问题，已全部核实并修复补测：① <code>PATCH /api/items/:id</code> 标已读改用 <code>COALESCE(read_at, ?)</code> 防旧已读错位抬升；② 精选模式改客户端切片翻页防后台 AI 改分跳页；③ 列表点「不想看」忽略后按实际页长步进防漏条；④ Edge 扩展改用 <code>data:</code> Base64 URL 导出（≤1.5MB）防点击弹窗外中断下载；⑤ 过滤 Windows 保留设备名（<code>CON/NUL</code> 等）与控制字符防下载报错。（Opus 注明在时限内重点深审了 SQL、分页与 Edge 扩展，未覆盖 <code>normalize/rss/v44/theme</code>——这四块均由下方本地单测与双构建全覆盖验证。）</li>
+<li><strong>本地实测全部绿灯 <code>[实测]</code></strong>：</li>
+<li>单元测试：<code>84/84</code> 全部通过（4.7s，含新增 Suite 21 全套回归与 <code>size_ratchet</code>）；</li>
+<li>TypeScript 校验（<code>tsc --noEmit</code>）与 Edge 扩展 <code>node --check</code>：0 报错；</li>
+<li>双形态前端构建：本地 <code>dist/web/</code>（4.14s）与静态站 <code>dist-static/</code>（3.95s）双绿；</li>
+<li>隐私核查：<code>git ls-files .env.local release/data data</code> 为 0。</li>
+</ul>
+<hr>
+<h3>三、当前待你操作（非常重要）</h3>
+<p>因为你电脑上旧版 <code>release/AIRadar.exe</code>（<code>pid: 15900</code>）目前正在运行，我严格遵守铁律<strong>没有私自关闭你的进程、也没有强行覆盖重打 EXE</strong>，代码也暂未 <code>git commit</code> / <code>git push</code>。</p>
+<p>接下来你可以这样走：</p>
+<ul>
+<li>先把正在运行的旧 <code>AIRadar.exe</code> 关掉，告诉我一声，我马上帮你重打新版 <code>release/AIRadar.exe</code>（并可按你意愿顺手 <code>git commit</code> + <code>git push</code>）；</li>
+<li>同时可以先按上面 30 秒步骤在 Edge 里加载 <code>tools/wechat-exporter</code>，随便开 2–3 篇公众号测一下「合并导出 <code>.md</code>」的手感。</li>
+</ul>
 </div></article>
 
     </section>
