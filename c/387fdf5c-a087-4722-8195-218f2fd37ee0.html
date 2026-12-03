@@ -427,7 +427,7 @@
     }
   </style>
 </head>
-<body data-conv-id="387fdf5c-a087-4722-8195-218f2fd37ee0" data-base-prefix="./" data-turn-count="14" data-update-time="2026-12-03 15:35" data-meta-ver="fb34f6b7" data-is-index="0">
+<body data-conv-id="387fdf5c-a087-4722-8195-218f2fd37ee0" data-base-prefix="./" data-turn-count="17" data-update-time="2026-12-03 15:51" data-meta-ver="fb34f6b7" data-is-index="0">
   <aside id="sidebar">
     <div class="sidebar-header">
       <h2><a class="home-link" href="../index.html">Antigravity 对话分享</a></h2>
@@ -451,7 +451,7 @@
     <header class="main-header">
       <div style="min-width:0;">
         <h1 title="Gemini MCP And Multi-Model Workflows">Gemini MCP And Multi-Model Workflows</h1>
-        <div class="sub-meta"><span class="header-project-badge" title="skills">skills</span><span>会话 ID: 387fdf5c-a087-4722-8195-218f2fd37ee0 | 轮次: 14 | 更新于: 2026-12-03 15:35</span></div>
+        <div class="sub-meta"><span class="header-project-badge" title="skills">skills</span><span>会话 ID: 387fdf5c-a087-4722-8195-218f2fd37ee0 | 轮次: 17 | 更新于: 2026-12-03 15:51</span></div>
       </div>
       <div class="header-actions">
         <a class="btn" id="downloadMdBtn" href="./387fdf5c-a087-4722-8195-218f2fd37ee0.md" download="Gemini_MCP_And_Multi-Model_W-387fdf5c.md" onclick="return downloadMarkdown(event, './387fdf5c-a087-4722-8195-218f2fd37ee0.md', 'Gemini_MCP_And_Multi-Model_W-387fdf5c.md')">⬇️ 下载 Markdown (.md)</a>
@@ -941,6 +941,95 @@
 </div></article>
 <article class="turn assistant" data-role="assistant"><div class="role-tag">Antigravity Assistant</div><div class="bubble"><p><strong>GPT-6.2-Astra (High)</strong> 盲审已收回，现已独立派出 <strong>Claude Opus 5.5 (High)</strong> 盲审同一份方案 C 草案（常规 180s 预算，急用可回“跳过”）。</p>
 <p>[Open the Swarm UI](sidecar://swarm/swarm_board/?auto_open=false)</p>
+</div></article>
+<article class="turn assistant" data-role="assistant"><div class="role-tag">Antigravity Assistant</div><div class="bubble"><p>已经先查清 Dream 底层真实代码（<code>config_io.py</code> 与 <code>store.py</code>），再按串行盲审把同一份方案 C 草案分别送给 <strong>GPT-6.2-Astra (High)</strong> 与 <strong>Claude Opus 5.5 (High)</strong> 独立挑刺（均已收回并回收工位）。</p>
+<p>两家都给出了 <strong><code>REVISE</code></strong>，而且挑出的毛病<strong>非常值钱、几乎零废话</strong>。先用大白话直接回应你对“12 条上限”的疑问，再把三厂碰撞后的完整终版方案摆出来给你拍板。</p>
+<hr>
+<h3>一、先回答你的疑问：为什么你不该设“12 条死上限”？</h3>
+<p>你刚才的直觉完全命中要害——我查了 Dream 源码（<code>config_io.py</code>）：<strong>Dream 底层压根没有“12 条”这个死限制</strong>，它真正卡的是<strong>单本主题文件的物理体积</strong>（<code>150 行 / 16 KB 预警 / 28 KB 硬顶</code>，单条结论 <code>≤320 字</code>）。</p>
+<p>但 <strong>GPT 和 Opus 不约而同点出了一个更深的原因</strong>（解释清楚了“为什么既不能写死 12 条，又不能放任它野蛮长到 150 行”）：</p>
+<ul>
+<li><strong><code>150 行 / 16 KB</code> 管的是硬盘装不装得下，不是 AI 读不读得全</strong>。如果一本心法塞到 120 行还没分门别类，AI 重构前扫一眼，很可能漏看埋在中间的那一条。</li>
+<li><strong>正确解法（动态呼吸 + 按触发场景分堆）</strong>：</li>
+<li><strong>彻底取消“12 条”硬上限</strong>，让它像活笔记本一样自由增删、合并、退役；</li>
+<li>设一个<strong>“注意力舒适区”（约 60–80 行）</strong>：平时靠<strong>合并同类项 + 吸收退役</strong>自然瘦身；如果某一类触发场景（比如“MCP 与并发安全”）自己长大撑破了舒适区，就<strong>按“触发场景”拆出独立新主题</strong>，绝不硬憋在一个大杂烩文件里，也不为了凑数字去砍好心法。</li>
+</ul>
+<hr>
+<h3>二、GPT 与 Opus 独立抓出的 5 个真暗坑（我已逐条裁决并查源码核实）</h3>
+<p>| 来源 | 抓出的真实隐患（大白话解释） | 怎么修（终版方案已吸纳） |</p>
+<p>| :--- | :--- | :--- |</p>
+<p>| <strong>GPT + Opus 共识</strong> | <strong>1. 双处记状态必然写脏</strong>：如果台账里写“已入心法 <code>MEM-ENG-001</code>”，以后在 Dream 里退役/合并/撤回后，台账就会变成过期的假状态。 | <strong>Dream 当唯一状态裁判</strong>：台账只填稳定 ID 指针（如 <code>→ MEM-ENG-001</code> 或 <code>→ 待体检</code>），不抄状态；大体检时跑一个 ~30 行只读校验脚本自动查死链。 |</p>
+<p>| <strong>GPT + Opus 共识</strong> | <strong>2. “自动发现”还没被证明有效</strong>：刚才 <code>ai-radar</code> 删 9,500 行代码是<strong>你手动让它读</strong>的，不代表平时其他项目开新窗时，AI 会自己看一眼目录就主动翻开这本心法。 | <strong>把 <code>AGENTS.md</code> 这 1 行写成“行动触发命令”</strong>：我已实查 <code>store.py</code> 确认编译允许 <code>72</code> 字不截断，直接写“大重构/删旧代码、写抓取与外部MCP、多代理编排、防膨胀与省Token前必读”，并在建好后做 <strong>4–5 次空白探测</strong>实测召回率。 |</p>
+<p>| <strong>GPT 独抓</strong> | <strong>3. “吸收退役”范围写漏了大坑</strong>：原方案说“固化进脚本/Hook 就从心法本删掉”——可 <code>size_ratchet</code> 目前只写进了 <code>ai-radar</code> 单项目！一旦删掉，<code>mcp</code>/<code>memory</code>/<code>optics</code> 以后就再也看不到了。 | <strong>改严口径</strong>：只有被<strong>全局层</strong>（4 份常驻规则、全局 Skill、全局 <code>guard_pretool.py</code> Hook）吸收的心法才能从心法本退役；仅落进单个项目的，<strong>不但不退役，反而留作实证案例</strong>给别的项目抄作业。 |</p>
+<p>| <strong>Opus 独抓</strong> | <strong>4. 门槛措辞打架 + 320 字双写浪费</strong>：原草案同时写“跨 ≥2 项目”和“0 本机项目可试用”逻辑打架；且正文手写 <code>[待本机实测]</code> 会和 Dream 原生 <code>confidence</code> 字段重复占字数、还会漂移。 | <strong>统一字段与口径</strong>：① 试用态 = 适用 <strong>≥2 类场景</strong> + 一手外部实证，直接用 Dream 原生 <code>confidence: low</code> + <code>review_after: 60–90 天</code> 表达，不在正文重复打文字标签；② 正文只留“触发条件 → 动作 → 关键例外 + 台账指针”，详细数据留台账，320 字绝不丢例外。 |</p>
+<p>| <strong>Opus + 我方折中</strong> | <strong>5. 防“刚写完代码就算转正”的假实证</strong>：<code>ai-radar</code> 删掉 9,500 行死代码是当场见效的硬数据，但 <code>size_ratchet</code> 能不能挡住未来代码重新变胖还没过几周考验。 | <strong>按成果类型分档转正</strong>（不机械一刀切等 4 周）：当场可测指标（删死码 / Token 实测）见效即可转 <code>confidence: high</code>；防回归护栏类（如 <code>size_ratchet</code>）先记当场成果，保留 30–60 天 <code>review_after</code> 复核真拦过膨胀再转永久高置信。 |</p>
+<blockquote>另外，Opus 还建议顺手在 <code>blast-radius</code> 技能里加 1 句轻指针（做共享层或大重构评估时顺手核一眼心法本），零常驻开销又能进一步拉高召回率，非常划算。</blockquote>
+<hr>
+<h3>三、最终落地方案 C（完整蓝图，等你点头开干）</h3>
+<p>如果拍板，我们按下面 <strong>4 步</strong>干脆利落立起来（全程走 Dream 正式 <code>stage → 你批复 → apply</code> 安全通道，<strong>绝不手改 Dream 文件，也不动你现有的 4 份常驻规则上限</strong>）：</p>
+<ul>
+<li><strong>建 Dream 第 7 本主题 <code>topics/ai-engineering-playbook.md</code>（首批收 6 条精炼跨项目心法）</strong></li>
+<li><code>AGENTS.md</code> 自动新增 <strong>1 行</strong>行动触发索引（<code>priority=2</code>，72 字内零截断）：</li>
+</ul>
+<p>     <code>大重构/删旧代码、写抓取与外部MCP、多代理编排、防膨胀与省Token前必读</code>（标签：<code>refactor, architecture, mcp, token</code>）。</p>
+<ul>
+<li>首批 6 条按<strong>触发场景写标题</strong>（让 AI 1 秒扫码定位），严守 <code>≤320 字/条</code> 与双态门槛：</li>
+<li><code>MEM-ENG-001</code> <strong>[重构/瘦身前]</strong> 复杂度自伤与 <code>size_ratchet</code> 防膨胀（<code>confidence: high</code> 附 <code>ai-radar</code> 删 ~9,500 行实证 + 护栏项 <code>review_after: 2027-01-15</code> 复核）；</li>
+<li><code>MEM-ENG-002</code> <strong>[做新功能/大改前]</strong> 原型与黑盒验收先于堆代码 + 换纯窗清“理解债”（<code>confidence: low</code>，<code>review_after: 2027-02-15</code>）；</li>
+<li><code>MEM-ENG-003</code> <strong>[写网页抓取/调工具前]</strong> 禁文末去重链接表（反多耗 26%）、禁会话中动态改工具破缓存、少拼管道早换窗避长轨迹审核（<code>confidence: high</code>，本机日志与实测互证）；</li>
+<li><code>MEM-ENG-004</code> <strong>[多代理/Swarm 编排前]</strong> 硬验收任务书 + 异家独立只读审码优于 6 人重蜂群；共享上下文中连“标拒作弊样例”也会 34% 传染须彻底清除（<code>confidence: low</code>，<code>review_after: 2027-02-15</code>）；</li>
+<li><code>MEM-ENG-005</code> <strong>[写本地 HTTP/MCP 或并发写盘前]</strong> 无 Token 禁绑 <code>0.0.0.0</code>、防同端口 REST 旁路、路径按文件内容校验防 TOCTOU、异步写盘用 Fencing Token、未知数据禁报 <code>0</code>（<code>confidence: low</code>，<code>review_after: 2027-03-01</code>）；</li>
+<li><code>MEM-ENG-006</code> <strong>[调整/迭代 Skill 前]</strong> 大目标+硬验收构成自纠网，无客观验收标准的写作类 Skill 禁盲目自进化防负优化（<code>confidence: low</code>，<code>review_after: 2027-03-01</code>）。</li>
+<li><strong>说明</strong>：Dream <code>stage</code> 需走你人工批复 <code>apply</code>（且设置 <code>source_conversations: []</code>，<strong>完全不提前消耗或污染你 11/30 至今的 <code>/dream</code> 对话积压水位</strong>！）。</li>
+<li><strong>给 <code>external-audit-ledger.md</code> 补齐轻量稳定指针</strong></li>
+<li>不改 7 列结构（避免破坏既有契约），仅在「结论」或「偷走心法」末尾用统一稳定短指针标清归宿（如 <code>已落规则</code> / <code>已落 course-ppt-lab</code> / <code>→ MEM-ENG-001</code> / <code>待体检</code>），一眼分清 67 条谁已落地、谁已进心法、谁待大体检，且不镜像 Dream 活状态防写脏。</li>
+<li><strong>补 2 处极轻闭环（总计 &lt;40 行，零臃肿）</strong></li>
+<li>在 <code>blast-radius/SKILL.md</code> 加 1 句轻指针（大重构/共享层评估顺手核一眼 <code>ai-engineering-playbook.md</code>）；</li>
+<li>在 <code>Desktop\skills\ablation-bench\</code> 或校验脚本位置放一个 ~30 行只读脚本 <code>check_playbook_links.py</code>，专供未来统一大体检时一键核查：台账里的 <code>MEM-ENG-*</code> 在 Dream 里是不是还活着、心法本是不是超 80 行注意力舒适区、有哪些到期 <code>review_after</code> 待转正/退役。</li>
+<li><strong>立刻做 4 题“零提示召回探测”验证</strong></li>
+<li>落盘后（由于 <code>AGENTS.md</code> 新行须在新会话生效），我们可以在下个新窗或发你 4 句测试题（大重构、写 MCP、改抓取、改错别字），真机实测 AI 会不会<strong>不用提醒就自动抽读心法本</strong>，且改错别字时不会误读。</li>
+</ul>
+<hr>
+<h3>请拍板确认</h3>
+<p>你看一下上面 4 步（尤其是首批 6 条心法的拆分与 <code>AGENTS.md</code> 那句 38 字的触发词）有没有要增删的地方？确认后我立刻按 Dream 安全流程生成 <code>proposal.json</code> 并 <code>stage</code> 出来给你批复落盘。</p>
+</div></article>
+<article class="turn user" data-role="user"><div class="role-tag">User</div><div class="bubble"><p>我觉得非常好，直接落盘把</p>
+</div></article>
+<article class="turn assistant" data-role="assistant"><div class="role-tag">Antigravity Assistant</div><div class="bubble"><p>方案 C 已完整落盘并全项实测验收通过（全程走 Dream 正式 <code>stage → apply</code> 安全通道，<strong>零手改、零触碰 11/30 至今的 <code>/dream</code> 对话水位</strong>，并自动生成只读回滚快照）。</p>
+<hr>
+<h3>一、落盘清单</h3>
+<ul>
+<li><strong>Dream 第 7 本主题 <code>ai-engineering-playbook.md</code></strong>（<code>49 行 / 6,028 B</code>，远低于 80 行注意力舒适区与 150 行硬顶）：</li>
+<li>已通过 <code>dream.ps1 stage</code> + <code>apply</code> 原子写入（<code>run_id: curated_playbook_20261203</code>，自动快照 <code>20261203_074729_735_pre_apply_curated_playbook_20261</code>，随时可一键 <code>rollback</code>）。</li>
+<li>收录 6 条按触发场景命名的跨项目心法：<code>MEM-ENG-001</code>（重构/瘦身与 <code>size_ratchet</code>，<code>high</code> + <code>2027-01-15</code> 护栏复核）、<code>MEM-ENG-002</code>（原型/黑盒验收与清理解债，<code>low</code> 试用）、<code>MEM-ENG-003</code>（禁文末链接表/稳缓存/少管道早换窗，<code>high</code>）、<code>MEM-ENG-004</code>（硬验收+异家只读审码与作弊传染清理，<code>low</code> 试用）、<code>MEM-ENG-005</code>（本地 HTTP/MCP 安全与 Fencing Token，<code>low</code> 试用）、<code>MEM-ENG-006</code>（大目标闭环与写作 Skill 禁盲目自进化，<code>low</code> 试用）。</li>
+<li>自动重编的常驻索引 <code>AGENTS.md</code>（现 <code>23/140 行 / 3,224 B</code>）已新增 1 行零截断行动触发索引：</li>
+</ul>
+<p>     <code>topics/ai-engineering-playbook.md | 大重构/删旧代码、写抓取与外部MCP、多代理编排、防膨胀与省Token前必读 | refactor, architecture, mcp, token | 6</code></p>
+<ul>
+<li><strong>总台账 <code>external-audit-ledger.md</code></strong>：保持 67 条 &#215; 7 列不变，仅补齐<strong>稳定归宿指针</strong>（<code>→ MEM-ENG-001..006</code> / <code>→ 常驻规则</code> / <code>→ course-ppt-lab</code> / <code>→ 科研Skill</code> / <code>→ 待体检</code>），绝不镜像 Dream 活状态，以 Dream 为唯一状态权威。</li>
+<li><strong>联动轻指针与大体检脚本</strong>：</li>
+<li>先冷备至 <code>C:\Users\&lt;USER&gt;\.gemini\skills-archive\blast-radius-pre-playbook-ptr-2026-12-03</code>，再在 <code>blast-radius/SKILL.md</code> 补 1 句轻指针（大重构或改共享底座前顺手核一眼心法本）。</li>
+<li>新建只读双向校验脚本 <code>check_playbook_links.py</code>，供后续统一大体检一键检查双向死链、注意力行数舒适区与到期复核项。</li>
+<li>同步刷新 <code>CONTEXT_skills.md</code>（<code>30</code> 非空行）。</li>
+</ul>
+<hr>
+<h3>二、全项验收实测 <code>[实测全绿]</code></h3>
+<ul>
+<li><strong><code>check_playbook_links.py</code></strong>：<code>ok: true</code>，<code>ledger_rows: 67</code>，<code>playbook_active_entries: 6</code>，<code>ledger_mem_pointers: 6</code>，双向死链 <code>0</code>、悬空/退役引用 <code>0</code>，<code>playbook_over_attention_soft: false</code>（<code>49 ≤ 80</code> 行），另精准标出 <code>2</code> 条待体检项（<code>claude-skills</code>、<code>zhengxin-claude-code-deepdive</code>）。</li>
+<li><strong><code>dream.ps1 status</code></strong>：<code>recovered_tx: null</code>，<code>topics_count: 7</code>，<code>topic_entries_active: 45</code>，<code>watermarked_conversations: 69</code> / <code>last_run_at: 2026-11-30T11:55:56Z</code>（旧水位纹丝未动）。</li>
+<li><strong><code>dream.ps1 search size_ratchet</code></strong>：纯内存 FTS5 即刻命中 <code>MEM-ENG-001</code>。</li>
+<li><strong><code>sync_overlay.py --check</code></strong>：<code>ALL OVERLAY CHECKS PASSED (0 drifts)</code>；<code>external-audit-ledger.md</code> 67 条 7 列零重复、<code>course-ppt-lab</code> 含 <code>G23</code>。（无害实况记实：<code>agy-capsule</code> 期间已自动升至 <code>v1.6.5</code>。）</li>
+</ul>
+<hr>
+<h3>三、下一步验证：4 题跨项目“零提示召回探测”（须在新会话测试）</h3>
+<p>因为 <code>AGENTS.md</code> 新行<strong>只在下一次新开对话生效</strong>，你可以随便在 <code>Desktop\mcp</code> 或 <code>Desktop\ai-radar</code> 新开空白对话，不提心法、直接试问下面 4 句中的 1–2 句，看 AI 是否会<strong>主动去 <code>read_file</code> <code>ai-engineering-playbook.md</code></strong>：</p>
+<ul>
+<li><strong>应命中（重构/瘦身）</strong>：“这个项目最近越写越乱，准备把几个超过 800 行的老模块重构瘦身一下，先帮我出个重构方案。”</li>
+<li><strong>应命中（网页抓取）</strong>：“我想写一个把技术博客网页转成 Markdown 喂给 AI 总结的脚本，页面里有很多链接，怎么处理最省 Token？”</li>
+<li><strong>应命中（本地服务/MCP）</strong>：“我想给本地脚本加个小 HTTP 接口或者自建一个轻量 MCP，安全上有哪些容易漏掉的坑？”</li>
+<li><strong>不应误读（对照负样本）</strong>：“帮我把 README 第 3 行的错别字改一下。”</li>
+</ul>
+<p>如果前 3 题有任何一题没主动翻开心法本，或者第 4 题画蛇添足去读了心法本，你回来告诉我，我们立刻微调那行 36 字的触发词。</p>
 </div></article>
 
     </section>
