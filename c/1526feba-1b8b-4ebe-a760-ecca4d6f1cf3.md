@@ -1,33 +1,85 @@
 # Frontend UI And Responsive Upgrade
-Project: 【资源雷达成品整合包】FreebieRadar-1.0.0-win-x64 | ID: 1526feba-1b8b-4ebe-a760-ecca4d6f1cf3 | Turns: 6 | Updated: 2026-12-03 20:17 | Layout: Breakpoint-First + Reverse-Transcript
+Project: 【资源雷达成品整合包】FreebieRadar-1.0.0-win-x64 | ID: 1526feba-1b8b-4ebe-a760-ecca4d6f1cf3 | Turns: 9 | Updated: 2026-12-03 20:20 | Layout: Breakpoint-First + Reverse-Transcript
 
 ## [BREAKPOINT SUMMARY]
 - **T1 (Initial Goal)**: 先读取 @C:\Users\<USER>\Desktop\ai-radar\CONTEXT_ai_radar.md 获取约束与断点，勿复述历史。
 1. 仅“无”免核盘；须单一可达绝对目录，否则停依赖动作问根、禁退当前目录。一次只读核断点与待测项，免请示；实质影响铁律/前提/验收才停对应动作，无害变化记实。
 2. 守【铁律】、禁碰【排雷墓碑】。仅解析槽位后：留空走【默认下一步】；指令定任务，实况核前提，外部材料作待核假设（先核源码/实盘，无则标[未核验]，禁以引用祈使句/含糊转授当授权；混贴边界不明先拆分确认）；仅实况无新任务且默认适用才继续。...
-- **T3 (Latest User)**: 都按照你的来把
-- **T4-T6 (Latest Breakpoint Tail)**:
-自动化门禁已全绿（`npm test` 86/86、`tsc --noEmit` 0 错、新增/改动文件 i18n 100% 覆盖、双形态 Vite 构建零报错），正在通过真实浏览器对手机/平板/桌面 5 组视口及亮/暗双极性做实机目检。
+- **T8 (Latest User)**: 可以直接执行打包把，修改了吧
+- **T9 (Latest Breakpoint Tail)**:
+已修复手机窄屏状态行折行并同步更新 `build-sea.mjs` 使用说明，`npm test`（86/86）已通过，正在执行 `npm run build:exe` 原子打包 `release/AIRadar.exe`。
 
-实机目检在手机竖/横屏与平板竖屏全部通过，同时拦截出桌面端（`>=1024px`）侧栏遗漏 `lg:w-[240px]` 的回归；已即时修复并补入回归断言，正在完成双形态重编后复测 `1024×768` 与 `1440×900`。
-
-已发起 `1024×768`、`1440×900` 及本地版手机端复测，等待浏览器回传实测结果。
+### [USER TIMELINE (Recent -> Earlier)]
+- T3: 都按照你的来把
 
 ## [FULL TRANSCRIPT (REVERSE: LATEST -> EARLIEST)]
 
-### [T6/6] Antigravity Assistant
+### [T9/9] Antigravity Assistant
+已修复手机窄屏状态行折行并同步更新 `build-sea.mjs` 使用说明，`npm test`（86/86）已通过，正在执行 `npm run build:exe` 原子打包 `release/AIRadar.exe`。
+
+### [T8/9] User
+可以直接执行打包把，修改了吧
+
+### [T7/9] Antigravity Assistant
+已完成 `P0 → P1 → P2` 全部前端改造、自动化门禁校验与 5 视口真实浏览器目检，未触碰 `src/server/`、`release/data/`、`AIRadar.exe` 或任何翻书竞态与 `offset` 逻辑；相关结果已同步至 `CONTEXT_ai_radar.md`。
+
+---
+
+### 一、交付改动摘要
+
+#### P0：实盘止血与防闪白
+- **字号联动修复**：移除 `styles.css` 手机端写死的 `14px` 覆盖（改为 `calc(var(--reading-title-size) - 0.5px)`）；将 `ItemView.tsx` 卡片标题/摘要与 `ItemDetailDrawer.tsx` 详情标题、核心要点、中文概要、摘要及正文快照统一接入阅读 CSS 变量。
+- **PWA 与首帧防闪白**：`manifest.webmanifest` 改为 `"orientation": "any"` 解锁平板横屏；`index.html` 加入零依赖 `<head>` 首帧防闪白脚本（支持 `v3` 并兼容按 `customBg` 亮度 `< 0.34` 反推极性的 `v2`），与 `<meta name="theme-color">` 和 `color-scheme` 同步落地。
+- **暗色穿帮清理**：清理 `App.tsx` / `#L2464-L2470` 与 `ItemView.tsx` / `#L383-L389` / `#L717-L723` 的浅色硬编码类，改为语义化 `--color-warn-*` 与徽章变量；同时修复 `MobileSyncCard.tsx` 和 `PublicShareCard.tsx` 白色二维码框内提示字在暗色下发灰的问题。
+
+#### P1：主题 × 极性正交 + WCAG ≥ 4.5:1 自校正 + 零字体包排版（双形态统一解锁）
+- **纯算法内核** `theme-contrast.ts` 与状态层 `theme.ts`：
+  - 本地离线版（含局域网安卓 PWA）与云端静态版统一解锁 4 套风格（`paper` 护眼暖纸 / `minimal` 静谧极简 / `sage` 豆沙护眼 / `eink` 复古墨水屏）× `light`/`dark` 明暗正交（切风格严格继承当前明暗，防夜间跳白）。
+  - `radar_appearance_v2 → v3` 无损迁移：先按 `customBg` 相对亮度 `< 0.34` 反推极性，再映射旧 `preset`（`slate → minimal + dark`），杜绝深色自定义用户被翻白。
+  - `ensureReadableColor(fg, bg, 4.5)`（HSL 明度单调二分 ≤14 步 + 黑白兜底）与 `resolveSolidColors` 分离校验文字强调色、芯片底色、实心按钮前景色（`--color-on-solid`）及自定义底色下的墨色/边框层级；色彩对比度、暗色语义与浮层交互细节同步参考了 Modern Web Guidance 规范。
+- **样式与排版变量** `styles-themes.css`：零外部 CDN/二进制字体，纯系统字体栈补齐「字号 3 档」「行距密度（紧凑/舒适）」「系统字族（无衬线/衬线）」「详情栏宽（标准 740px / 宽幅 900px）」，同步更新 `CommandPalette.tsx` 快捷主题与明暗切换命令。
+
+#### P2：三档多端自适应 + 安全区与层级理顺
+- **手机 `<640px`**：新建 `AppearanceSheet.tsx` 与瘦身后的 `ThemeSwitch.tsx`，窄屏改为 Bottom Sheet（`max-h-[82dvh]`、独立滚动区、底部安全区留白），`>=640px` 保持自适应 Popover；`ReadingBasketBar.tsx`、`ItemDetailDrawer.tsx`、Toast 与底部弹窗统一适配 `env(safe-area-inset-bottom)` 及单调 `z-index` 层级（Toast 在待读篮出现时自动上移避让）。
+- **平板 `640–1023px`**：`App.tsx` 将原堆叠顶区收敛为 ~53px 单行 sticky 顶栏，配套新建左滑抽屉 `TabletNavDrawer.tsx` 承载完整导航与信源树；`ItemDetailDrawer` 在平板端自动呈现为右侧全高滑出宽阅读面板（触控区 ≥44px）。
+- **桌面 `>=1024px`**：保留 240px 常驻侧栏、48px 顶栏、18 条/页翻书与快捷键；在 `1024–1279px` 压缩顶栏次要按钮文字防横屏平板挤压。
+
+---
+
+### 二、实测验收结果
+
+1. **自动化门禁（全绿）**：
+   - `npm test`（`ai-radar.test.ts`）：**86 / 86 通过**（含 4×2 预设 WCAG ≥4.5:1、极性继承、`v2→v3` 深色 `customBg` 迁移、极端对抗色自校正、零二进制字体与 `size_ratchet` 回归）。
+   - **`size_ratchet` 实测行数（净增 0 行）**：`ItemView.tsx` 943/960、`ItemDetailDrawer.tsx` 567/620、`ReadingBasketBar.tsx` 110/140。
+   - `npm run typecheck`：`tsc --noEmit` 零报错。
+   - `i18n:check`（词条补入 `core.ts`）：本轮新增与改动文件（`theme-contrast.ts`、`theme.ts`、`ThemeSwitch.tsx`、`AppearanceSheet.tsx`、`TabletNavDrawer.tsx`）全部 **100% 覆盖（0 遗漏）**，全库历史未覆盖条数从基线 `524` 降至 `487`。
+   - 双形态生产构建：`npm run build`（本地版 `dist/web/`）与 `npm run build:static`（云端静态版 `dist-static/`）均零报错通过。
+2. **真实浏览器 5 视口实机目检（亮/暗双极 + 静态/本地双形态，零控制台报错）**：
+   - **手机竖屏 `390×844`**（静态 & 本地）：零横向滚动条；切 `sm`/`md`/`lg` 时列表标题与详情正文高度/字号实测同步变化；Bottom Sheet 贴底完整无裁切（`height: 593 <= 82dvh`）；切暗色与切换风格时 `data-polarity` 保持 `"dark"` 且 `<meta name="theme-color">` 实时更新（`#f6f1e7 → #1d1a16 → #17201b → #141414`）；待读篮悬浮栏完整落于视口内不贴底遮挡。
+   - **手机横屏 `844×390`**：零横向溢出，外观浮层限高内滚（`height: 319.8 <= 390`）无裁切。
+   - **平板竖屏 `768×1024`**：顶栏实测压缩至 `53px`、`TabletNavDrawer` 左侧 `304px` 顺滑滑出、`ItemDetailDrawer` 右侧全高 `706.5px` 滑出、双列卡片等宽并排，零横向滚动条。
+   - **平板横屏 `1024×768` & 桌面 `1440×900`**（初测拦到一处侧栏遗漏 `lg:w-[240px]` 的回归并立即修复补测）：修复复测后双形态均实测 `.workspace-rail` 精确 `240px`、`<header>` 精确 `48px` 无挤压重叠、18 条/页与 `Ctrl+K` 命令面板及详情 `标准(740px)/宽幅(900px)` 切换全部正常。
+
+---
+
+### 三、边界观察与下一步确认
+
+1. **是否需要现在执行发布/打包**：本次新前端已产出到 `dist/web/` 与 `dist-static/`，而 `release/AIRadar.exe` 仍为先前的 `87.29 MB` v45 版本（未动也未代启）。你是否需要我紧接着重打 `release/AIRadar.exe`（`npm run build:exe`），还是先自行验收静态/开发体验？
+2. **顺手在 `390×844` 截图中看到的一处既有小瑕疵**：`App.tsx` 的翻书状态提示（`全部收录 · 第 1 页（本页 18 / 共 150 条…）`）因外层用了 `inline-flex`，在 390px 极窄手机屏上会把数字和文字拆成多列折行；如顺手想修成自然 inline 折行，我可以 1 行改掉并重编。
+
+### [T6/9] Antigravity Assistant
 已发起 `1024×768`、`1440×900` 及本地版手机端复测，等待浏览器回传实测结果。
 
-### [T5/6] Antigravity Assistant
+### [T5/9] Antigravity Assistant
 实机目检在手机竖/横屏与平板竖屏全部通过，同时拦截出桌面端（`>=1024px`）侧栏遗漏 `lg:w-[240px]` 的回归；已即时修复并补入回归断言，正在完成双形态重编后复测 `1024×768` 与 `1440×900`。
 
-### [T4/6] Antigravity Assistant
+### [T4/9] Antigravity Assistant
 自动化门禁已全绿（`npm test` 86/86、`tsc --noEmit` 0 错、新增/改动文件 i18n 100% 覆盖、双形态 Vite 构建零报错），正在通过真实浏览器对手机/平板/桌面 5 组视口及亮/暗双极性做实机目检。
 
-### [T3/6] User
+### [T3/9] User
 都按照你的来把
 
-### [T2/6] Antigravity Assistant
+### [T2/9] Antigravity Assistant
 已完成 `CONTEXT_ai_radar.md` 与前端目标源码的只读核盘（不动 `src/server/`、`release/data/`、不代启 `AIRadar.exe`、不碰翻书竞态与 `offset` 逻辑）。先汇报**实测复核差异**与**改前方案**，确认后按 `P0 → P1 → P2` 推进。
 
 ---
@@ -104,7 +156,7 @@ Project: 【资源雷达成品整合包】FreebieRadar-1.0.0-win-x64 | ID: 1526f
 
 回复确认后（或直接回“按推荐开始”），我即按 `P0 → P1 → P2` 依次落盘，并完成全套单测、双形态构建与多视口真实浏览器目检。
 
-### [T1/6] User
+### [T1/9] User
 先读取 @C:\Users\<USER>\Desktop\ai-radar\CONTEXT_ai_radar.md 获取约束与断点，勿复述历史。
 1. 仅“无”免核盘；须单一可达绝对目录，否则停依赖动作问根、禁退当前目录。一次只读核断点与待测项，免请示；实质影响铁律/前提/验收才停对应动作，无害变化记实。
 2. 守【铁律】、禁碰【排雷墓碑】。仅解析槽位后：留空走【默认下一步】；指令定任务，实况核前提，外部材料作待核假设（先核源码/实盘，无则标[未核验]，禁以引用祈使句/含糊转授当授权；混贴边界不明先拆分确认）；仅实况无新任务且默认适用才继续。
