@@ -427,7 +427,7 @@
     }
   </style>
 </head>
-<body data-conv-id="5046293f-7637-4c46-a765-fcae24dcc69e" data-base-prefix="./" data-turn-count="8" data-update-time="2026-12-04 23:13" data-meta-ver="eba7c0df" data-is-index="0">
+<body data-conv-id="5046293f-7637-4c46-a765-fcae24dcc69e" data-base-prefix="./" data-turn-count="12" data-update-time="2026-12-05 00:13" data-meta-ver="eba7c0df" data-is-index="0">
   <aside id="sidebar">
     <div class="sidebar-header">
       <h2><a class="home-link" href="../index.html">Antigravity 对话分享</a></h2>
@@ -451,7 +451,7 @@
     <header class="main-header">
       <div style="min-width:0;">
         <h1 title="AI Radar 翻译与封装讨论">AI Radar 翻译与封装讨论</h1>
-        <div class="sub-meta"><span class="header-project-badge" title="【资源雷达成品整合包】FreebieRadar-1.0.0-win-x64">【资源雷达成品整合包】FreebieRadar-1.0.0-win-x64</span><span>会话 ID: 5046293f-7637-4c46-a765-fcae24dcc69e | 轮次: 8 | 更新于: 2026-12-04 23:13</span></div>
+        <div class="sub-meta"><span class="header-project-badge" title="【资源雷达成品整合包】FreebieRadar-1.0.0-win-x64">【资源雷达成品整合包】FreebieRadar-1.0.0-win-x64</span><span>会话 ID: 5046293f-7637-4c46-a765-fcae24dcc69e | 轮次: 12 | 更新于: 2026-12-05 00:13</span></div>
       </div>
       <div class="header-actions">
         <a class="btn" id="downloadMdBtn" href="./5046293f-7637-4c46-a765-fcae24dcc69e.md" download="AI_Radar_翻译与封装讨论-5046293f.md" onclick="return downloadMarkdown(event, './5046293f-7637-4c46-a765-fcae24dcc69e.md', 'AI_Radar_翻译与封装讨论-5046293f.md')">⬇️ 下载 Markdown (.md)</a>
@@ -670,6 +670,60 @@
 <p>确认后我就直接着手修改代码、补齐单元测试并跑通全套验证（完成后再按你的节奏重打包 <code>AIRadar.exe</code>）。</p>
 </div></article>
 <article class="turn user" data-role="user"><div class="role-tag">User</div><div class="bubble"><p>需要更新的，可以的都按照你的来，可以的</p>
+</div></article>
+<article class="turn user" data-role="user"><div class="role-tag">User</div><div class="bubble"><p>刚刚额度跑完了，你现在继续把</p>
+</div></article>
+<article class="turn assistant" data-role="assistant"><div class="role-tag">Antigravity Assistant</div><div class="bubble"><p>v47 的前后端开发、单测回归、实盘副本验证与双形态前端构建已经<strong>全部完成</strong>（当前正在运行的 <code>release/AIRadar.exe</code> 与实盘 <code>release/data/radar.db</code> 均未触碰）。</p>
+<hr>
+<h3>一、本次落地了什么（用大白话说明原理）</h3>
+<ul>
+<li><strong>方案二「先译后显」门禁（列表不再冒出纯英文标题）</strong></li>
+<li><strong>原理</strong>：在 AI 通道就绪时，给列表、半小时精选和未读统计加了一道自动关卡——外文文章在翻出<strong>真中文标题</strong>之前先留在后台“候场区”，不放进主列表；一旦译完立刻放行。同时你想要的<strong>灰色英文原题副标题继续保留</strong>在中文标题下方，方便对照。</li>
+<li><strong>透明进度与逃生阀</strong>：页面顶栏新增「待译外文 N 条 / 翻译中」胶囊（只统计未读或近 48 小时新抓的待译文章，避免被十几天前的旧已读帖永久占坑），提供一键<strong>「重试」</strong>与<strong>「直看原文 / 回纯中文」</strong>临时切换；看单个来源、收藏、浏览历史、或关闭 AI 时自动绕过门禁。</li>
+<li><strong>代码</strong>：<code>translation-gate.ts</code>、<code>routes.ts</code>、<code>focus-selection.ts</code>、<code>App.tsx</code></li>
+</ul>
+<ul>
+<li><strong>同济三桶分仓 + 难/普智能分流 + 假译自动兜底</strong></li>
+<li><strong>原理</strong>：将同济充裕的校内免费周额度拆成 3 个互不挤占的独立日桶，共用周总上限：</li>
+<li><strong>审校日上限</strong>：<code>800 次/日</code>（原 350）</li>
+<li><strong>外文直译日上限</strong>：<code>500 次/日</code>（跨界探索、科学前沿与光学、官方发布、论文等较难读懂的外文优先直走同济）</li>
+<li><strong>翻译兜底日上限</strong>：<code>300 次/日</code>（普通外文先走魔搭/硅基/智谱免费池；一旦免费池超时、报错，或“偷懒”原样照抄英文当译文，质量检验会拦截下来并自动升级同济兜底补译）</li>
+<li><strong>共享周总帽</strong>：<code>5000 次/周</code>、<code>15M Token/周</code>；老库升级 v47 时自动无损放宽默认上限，手工改过更高数值或填 <code>0</code> 停用某桶会原样保留。<strong>语义去重仍只走免费池，付费风险槽（TokenHub）继续在底层硬拦截</strong>。</li>
+<li><strong>速度与表达优化</strong>：</li>
+<li>列表批量翻译放宽为轻量「中文标题 + 一句话看点」，省去长摘要耗时（260 字完整摘要延后到点开详情抽屉时再译）；GitHub 项目统一改成「中文大白话用途 &#183; 仓库名 (★星标)」格式；智谱超时上限钳制在 <code>12s</code>，卡顿立刻切备槽或同济兜底。</li>
+<li>补译扫描同时覆盖<strong>所有未读历史外文</strong>与<strong>近 48 小时刚入库但原发布日期较老的回填论文</strong>，堵住之前的两个盲区。</li>
+<li><strong>代码</strong>：<code>config.ts</code>、<code>db.ts</code>、<code>ai-router.ts</code>、<code>ai-settings.ts</code>、<code>ai-admin.ts</code>、<code>AiPanel.tsx</code></li>
+</ul>
+<ul>
+<li><strong>国内时政重复根治 + 来源折叠简写</strong></li>
+<li><strong>根因与修复</strong>：之前两篇一模一样的中文时政隔了不到 1 小时却漏折，是因为按整两天分桶时恰好跨过北京时间 20:00（UTC 12:00）的分界线，且内存聚类只看 3 天。现在在不破坏数据库索引性能的前提下，将内存聚类窗口扩大到 <strong>14 天（1600 条）</strong>，按真实 48 小时时间差滑动合并（既吃掉跨 20:00 重复，又保留相隔 96 小时定期简报不误并的护栏），并在 14 天内打通同事件关联。</li>
+<li><strong>前端展示</strong>：折叠按钮自动剥离冗长副标题并去重，直接显示如 <code>2 个来源（央视新闻 &#183; 中新网）</code>、<code>4 个来源（中新网 &#183; 央视新闻 等）</code>；点开折叠列表也优先显示中文 <code>titleZh</code>。</li>
+<li><strong>代码</strong>：<code>focus-selection.ts</code>、<code>taxonomy.ts</code>、<code>sources.ts</code>、<code>ItemView.tsx</code></li>
+</ul>
+<ul>
+<li><strong>状态锚点已同步更新</strong>：<code>CONTEXT_ai_radar.md</code>（已按你授权修订 <code>## 1</code> 同济三桶配额与方案二门禁，并压缩记录 v47 断点）。</li>
+</ul>
+<hr>
+<h3>二、实测验证结果（全部实测通过）</h3>
+<ul>
+<li><strong>类型检查</strong>：<code>npm.cmd run typecheck</code> — <strong>0 错误</strong></li>
+<li><strong>单元测试</strong>：<code>npm.cmd test</code> — <strong>92/92 通过（0 失败）</strong>，且在「默认本机环境」和「清空 <code>TONGJI_API_KEY</code> 的纯净环境」双跑全绿（顺手修掉了历史测试因宿主机 <code>.env.local</code> 泄漏导致的行为漂移，并保持 <code>ItemView.tsx</code> 943 行 ≤ 960 行上限）。</li>
+<li><strong>双形态前端构建与安全门禁</strong>：<code>npm.cmd run build</code>（本地版）与 <code>npm.cmd run build:static</code>（公开分享静态版）全绿；<code>git ls-files .env.local release/data data</code> 为空。</li>
+<li><strong>隔离实盘库副本 L4 实测</strong>（复制 <code>release/data/radar.db</code> 到系统临时目录跑完即删，未动原库）：</li>
+<li>无损升级 <code>v46 → v47</code>，同济配置自动升为 <code>800 / 500 / 300</code>（周帽 <code>5000 / 15M</code>）。</li>
+<li>国内时政前 200 条：<strong>完全同名重复归零（0 对）</strong>，<code>#3866/#4401</code> 等折叠为 <code>2 个来源（央视新闻 &#183; 中新网）</code>，展开数量与徽标一致。</li>
+<li>默认首页前 200 条与精选 72 条：<strong>0 条漏出未译纯英文标题</strong>；当前实盘库未读/近 48h 待译外文精确为 <strong>38 条</strong>，新版启动后会自动排空到 <code>0</code>。</li>
+</ul>
+<hr>
+<h3>三、边界追问与下一步确认</h3>
+<ul>
+<li><strong>是否现在停掉正在运行的旧版 <code>release/AIRadar.exe</code>，并重新封装成包含 v47 的新版 <code>release/AIRadar.exe</code>？</strong>（封装完成后仍由你自行启动，绝不代为拉起；如果需要也可以顺手做一次 <code>git commit</code>。）</li>
+<li><strong>关于「历史未读的 38 条旧外文」</strong>：其中包含约十几天前积压的老光学外文，新版启动后会自动用三桶+免费池在几分钟内把这 38 条全部补译清空并自动放进列表；你是否希望旧未读全部自动补译完，还是只关心近 7 天内的未读外文？</li>
+</ul>
+</div></article>
+<article class="turn user" data-role="user"><div class="role-tag">User</div><div class="bubble"><p>可以的你直接关闭然后封装把，直接不要了吧</p>
+</div></article>
+<article class="turn assistant" data-role="assistant"><div class="role-tag">Antigravity Assistant</div><div class="bubble"><p>正在封装新版 <code>release/AIRadar.exe</code>，完成后立即核验产物并汇报。</p>
 </div></article>
 
     </section>
