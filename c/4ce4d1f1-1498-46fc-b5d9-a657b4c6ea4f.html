@@ -427,7 +427,7 @@
     }
   </style>
 </head>
-<body data-conv-id="4ce4d1f1-1498-46fc-b5d9-a657b4c6ea4f" data-base-prefix="./" data-turn-count="1" data-update-time="2026-12-04 22:06" data-meta-ver="8b5512e5" data-is-index="0">
+<body data-conv-id="4ce4d1f1-1498-46fc-b5d9-a657b4c6ea4f" data-base-prefix="./" data-turn-count="2" data-update-time="2026-12-04 22:08" data-meta-ver="8b5512e5" data-is-index="0">
   <aside id="sidebar">
     <div class="sidebar-header">
       <h2><a class="home-link" href="../index.html">Antigravity 对话分享</a></h2>
@@ -451,7 +451,7 @@
     <header class="main-header">
       <div style="min-width:0;">
         <h1 title="OpenBrowser UI Display And Network Issues">OpenBrowser UI Display And Network Issues</h1>
-        <div class="sub-meta"><span class="header-project-badge" title="独立对话">独立对话</span><span>会话 ID: 4ce4d1f1-1498-46fc-b5d9-a657b4c6ea4f | 轮次: 1 | 更新于: 2026-12-04 22:06</span></div>
+        <div class="sub-meta"><span class="header-project-badge" title="独立对话">独立对话</span><span>会话 ID: 4ce4d1f1-1498-46fc-b5d9-a657b4c6ea4f | 轮次: 2 | 更新于: 2026-12-04 22:08</span></div>
       </div>
       <div class="header-actions">
         <a class="btn" id="downloadMdBtn" href="./4ce4d1f1-1498-46fc-b5d9-a657b4c6ea4f.md" download="OpenBrowser_UI_Display_And_N-4ce4d1f1.md" onclick="return downloadMarkdown(event, './4ce4d1f1-1498-46fc-b5d9-a657b4c6ea4f.md', 'OpenBrowser_UI_Display_And_N-4ce4d1f1.md')">⬇️ 下载 Markdown (.md)</a>
@@ -467,6 +467,91 @@
 </ul>
 <hr>
 <p>【本轮新需求/实况/外部材料（留空走默认）】：我发现openbrowser的浏览器设置有点问题，他的界面总是歪的，不像正常的浏览器，因为会有一些界面点不到的出现，导致这个网站就不能够使用，比如说卡在公告栏界面，叉叉按钮在最下面但是显示不到，但是我又担心换其他的浏览器，我的谷歌账号到处跑到时候又不太好。然后网络有点卡这个是因为ip和v2rayN的链接问题嘛还是什么，要是我换成了美国的双wave家庭带宽ip还会这样吗</p>
+</div></article>
+<article class="turn assistant" data-role="assistant"><div class="role-tag">Antigravity Assistant</div><div class="bubble"><p>已按断点只读核验 <code>openbrowser-vpn-launcher</code> 目录、OpenBrowser 源码与运行参数以及当前网络链路（未修改任何环境或脚本，亦未调用读屏/截图接口）。</p>
+<p>先说<strong>核心结论</strong>：</p>
+<ul>
+<li><strong>界面歪、点不到底部“&#215;”按钮</strong>：<strong>已实测定位根因</strong>，不是网页坏了，也不是浏览器内核有毛病，而是 OpenBrowser 启动窗口时把<strong>非最大化窗口硬设成了整块屏幕一样大（<code>1920&#215;1080</code>）</strong>，导致窗口底边被任务栏挡住甚至整个掉出屏幕外 <code>40~149</code> 像素。<strong>千万不要换回其他普通浏览器</strong>，最大化窗口即可立解。</li>
+<li><strong>网络卡顿 &amp; 换美国“双 wave”家宽</strong>：<strong>已逐段实测破案</strong>，卡顿是<strong>“前置 <code>v2rayN</code> 香港节点本身严重限速/抖动（仅 <code>30~66 KB/s</code>）+ 链式二次中转到东京把延迟拉到 <code>1.3~3.6 秒</code>”</strong>双重叠加造成的。<strong>单纯把落地换成美国家宽不会自动变快</strong>，如果前置梯子还是现在这条慢节点，甚至可能因为美国物理距离更远而更卡。</li>
+</ul>
+<hr>
+<h3>一、为什么 OpenBrowser 界面总是歪的、点不到最下面的关闭“&#215;”？</h3>
+<h4>1. 底层原理与本机实测证据</h4>
+<ul>
+<li><strong>您的屏幕实际可用区域</strong>【实测】：本机显示器原生分辨率是 <code>1920&#215;1080</code>（100% 缩放），扣除底部 Windows 任务栏（<code>40</code> 像素）后，屏幕真正能完整放窗口的区域只有 <strong><code>1920&#215;1040</code></strong>。</li>
+<li><strong>OpenBrowser 干了什么</strong>【实测源码：<code>fingerprint.js</code> 与 <code>fingerprint.js</code>】：</li>
+<li>虽然每个单间基础配置写的是 <code>1280&#215;820</code>，但为了防关联，单间默认开启了设备画像模式（<code>deviceProfile: &quot;persona&quot;</code>）。</li>
+<li>启动浏览器时，OpenBrowser 会绕过 <code>1280&#215;820</code>，直接给内置 Chrome 传入 <strong><code>--window-size=1920,1080</code></strong>，但<strong>没有让它最大化</strong>。</li>
+<li>您可以把这想象成：<strong>拿一张和桌面一样大（甚至比可用高度还高 <code>40px</code>）的纸，歪歪斜斜地铺在桌上</strong>——只要 Windows 打开时稍微错开一点位置，或者您用手拖过一次标题栏，整个浏览器的底边就会直接悬空掉出屏幕下面！</li>
+<li><strong>读取本机 5 个已开过单间的实际窗口坐标</strong>【实测】：全部处于<strong>未最大化</strong>状态且严重掉出底边（工作区底边是 <code>1040</code>）：</li>
+<li><code>#8 日区-改区旧小号</code>：左偏 <code>-73</code>、顶边 <code>109</code>、底边掉到 <strong><code>1189</code></strong>（<strong>底部整整 <code>149</code> 像素掉出可视区</strong>，<code>109</code> 像素直接掉到屏幕外）</li>
+<li><code>#7 日区-Loren大号</code>：左偏 <code>-33</code>、顶边 <code>28</code>、底边掉到 <strong><code>1108</code></strong>（底部 <code>68</code> 像素掉出可视区）</li>
+<li><code>#2 通用跟随</code> / <code>#4 韩区小号</code>：底边掉到 <code>1094</code> / <code>1090</code>（底部 <code>50~54</code> 像素掉出可视区）</li>
+<li><code>#5 美区新号</code>：底边 <code>1080</code>（底部 <code>40</code> 像素被任务栏盖住）</li>
+<li><strong>为什么正好卡在公告栏的关闭按钮？</strong></li>
+</ul>
+<p>  很多网站的公告弹窗是按浏览器窗口居中或贴底排版的。因为浏览器底部那 <code>40~150</code> 像素藏在任务栏下面甚至屏幕之外，弹窗最底下的“关闭 / &#215; / 同意”按钮就正好落进看不见、点不到的盲区。（另外已实测排除指纹噪声致歪：OpenBrowser 的 <code>ClientRects</code> 防指纹偏移量仅 <code>&#177;0.00048</code> 像素，肉眼完全不可见。）</p>
+<h4>2. 为什么绝对不要换其他浏览器？</h4>
+<p>您的顾虑非常正确：</p>
+<ul>
+<li>OpenBrowser 底层用的就是标准 Chromium 149 内核，只是窗口尺寸参数没对齐；</li>
+<li>如果把 Google 账号搬到普通 Chrome/Edge 或多装几个杂牌浏览器，既容易串环境、混 Cookie，又会因为突然更换整套硬件/浏览器指纹触发 Google 风控，得不偿失。</li>
+</ul>
+<h4>3. 解决办法（现在立刻能用 + 长期根治方案）</h4>
+<ul>
+<li><strong>现在立刻能用（零改动、不影响任何指纹）</strong>：</li>
+<li>每次打开 OpenBrowser 窗口后，直接按快捷键 <strong><code>Win + ↑</code>（方向上键）</strong> 或点右上角<strong>最大化</strong>按钮。窗口最大化后会自动严丝合缝贴合 <code>1920&#215;1040</code> 工作区，不再歪斜、底边不会掉出去。</li>
+<li>如果遇到极少数超高公告栏在最大化后底部依然露出不全：按 <strong><code>Ctrl + -</code>（减号）</strong> 把网页缩放到 80%~90% 点完“&#215;”，再按 <strong><code>Ctrl + 0</code></strong> 恢复 100%（也可以试按键盘 <strong><code>Esc</code></strong> 键直接关弹窗）。</li>
+<li><strong>长期根治方案（需您确认后再动手）</strong>：</li>
+<li>我可以在您的 <code>launcher.py</code> 里加几行“启动后自动最大化窗口”的代码（只在系统窗口层把刚打开的隔离窗最大化，<strong>不改 OpenBrowser 原程序，也不改任何单间的 <code>1920&#215;1080</code> 屏幕指纹</strong>）。</li>
+</ul>
+<hr>
+<h3>二、网络卡顿是 IP 还是 v2rayN 的问题？换成美国“双 wave”家宽还会卡吗？</h3>
+<h4>1. 逐段实测结果：两段都有问题，但“前置 v2rayN 慢 + 二次中转放大”是主因</h4>
+<p>您目前走的 <code>17892</code> 链路在网络上是<strong>“两段接力”</strong>：</p>
+<p><code>本机浏览器</code> → <strong>第一段：前置 <code>v2rayN</code>（当前实测连的是香港 AWS 机房 <code>95.41.33.214</code>）</strong> → <strong>第二段：跨境明文 SOCKS5 再转一跳去东京 CLIProxy（<code>188.221.137.44</code>）</strong> → <code>Google / 目标网站</code></p>
+<p>我刚刚对“只走第一段 <code>v2rayN (10808)</code>”和“走完整两段 <code>17892</code>”分别做了实测：</p>
+<p>| 测试项（实测） | 只走第一段 <code>v2rayN (10808)</code>（香港 AWS） | 走完整两段 <code>17892</code>（香港 → 东京静态 IP） | 直观体感 |</p>
+<p>| :--- | :--- | :--- | :--- |</p>
+<p>| 访问 Google 空响应（<code>204</code>） | <code>0.46s ~ 2.29s</code>（已有明显抖动） | <strong><code>1.32s ~ 2.10s</code></strong> | 点一下等 2 秒才开始加载 |</p>
+<p>| 访问 Cloudflare 空响应（<code>204</code>） | <code>0.55s ~ 0.79s</code> | <strong><code>1.61s ~ 3.57s</code></strong> | 严重卡顿 |</p>
+<p>| 下载 <code>100 KB</code> 小文件（3 次） | 耗时 <code>1.52s ~ 3.30s</code>（速度仅 <strong><code>30~66 KB/s</code></strong>） | 耗时 <strong><code>2.40s ~ 3.69s</code></strong>（速度仅 <strong><code>27~42 KB/s</code></strong>） | 网页图片/脚本转圈 |</p>
+<p>| 下载 <code>500 KB</code> 文件 | <code>2.21s</code>（<code>226 KB/s</code>） | <strong>5 秒直接超时失败（<code>0 字节</code>）</strong> | 大一点的网页资源直接加载失败 |</p>
+<p>并且单独测了 <code>本机 → v2rayN 香港 → 东京 CLIProxy</code> 这半程的纯往返时间（发一个极小握手包来回一趟）：5 次实测高达 <strong><code>559 ~ 674 ms</code></strong>（正常国内到日本只要 <code>50~80 ms</code>，高了近 10 倍）。</p>
+<p><strong>用大白话讲清为什么会这么卡</strong>：</p>
+<ul>
+<li><strong>第一段水管本身就堵了</strong>：今晚 <code>v2rayN</code> 当前选的这条香港 AWS 节点本身带宽极低（<code>30~66 KB/s</code>）且抖动很大（偶尔飙到 2.3 秒）。</li>
+<li><strong>两跳接力 + 禁用 UDP 把卡顿成倍放大</strong>：OpenBrowser 代理模式下会关闭基于 UDP 的加速协议（<code>--disable-quic</code>），所有网页资源都走 TCP。TCP 每开一个新连接，都要来回“敲门、确认、加密握手” 3~4 趟；单趟就要 <code>0.6</code> 秒，一个网页并行开几十个连接，加上前面节点丢包限速，就会卡到超时。</li>
+<li><strong>顺手查出的本机额外隐患</strong>【实测】：目前 <code>v2rayN</code> <strong>同时开着 TUN 虚拟网卡模式（<code>singbox_tun</code>）和 Windows 系统代理（<code>127.0.0.1:10808</code>）</strong>。虽然 <code>17892</code> 走本机 <code>127.0.0.1:10808</code> 不会死循环，但双开会多占一层转发开销；而且后续如果您要切回 SakuraCat（当前未运行），忘关 <code>v2rayN</code> 的 TUN 会立刻引发双 TUN 抢路由断网。</li>
+</ul>
+<h4>2. 换成“美国双 wave 家庭带宽 IP”还会这样吗？</h4>
+<p>先对齐一下名称（避免理解错）：您说的“双 wave”，通常可能是以下两种之一：</p>
+<ul>
+<li><strong>最常见（语音/打字误差）</strong>：<strong>美国“双 ISP”静态住宅/家宽 IP</strong>（意思是 IP 数据库里的“运营商类型”和“所属机构类型”双项都识别为宽带 ISP，Google 风控分最低）；</li>
+<li><strong>或者</strong>：美国 <strong>Wave Broadband（现属 Astound Broadband）</strong> 运营商的家庭宽带静态 IP（如果同时满足双 ISP 属性，就叫双 ISP 的 Wave 家宽）。</li>
+</ul>
+<p><strong>直接回答您“换了还会不会卡”</strong>：<strong>决定快不快的不是“是不是美国双 ISP/Wave 家宽”，而是“前置梯子快不快 + 路线绕不绕 + 商家限不限速”【推断，基于链式代理物理与实测瓶颈】</strong>：</p>
+<ul>
+<li><strong>如果前置依然是现在这条 <code>30~66 KB/s</code> 的 <code>v2rayN</code> 节点 → 换了照样卡，甚至更卡！</strong></li>
+<li>静态家宽 IP 只是第二段“海外落地门牌”，国内无法直连，仍然需要第一段梯子做中转。链式代理遵循<strong>木桶短板原理</strong>：第一段只有几十 KB/s，后面换成再贵的美国家宽也快不起来。</li>
+<li>而且从上海到美国西海岸的物理光速往返（约 <code>130~160 ms</code>）天然比到日本（约 <code>45~60 ms</code>）多 <code>100 ms</code> 左右；如果还让香港节点中转去美国，只会更绕。</li>
+<li><strong>什么时候换完能流畅不卡？</strong></li>
+<li><strong>条件 A（最关键）</strong>：给它配一条<strong>高质量、低丢包的前置线路</strong>（比如把 <code>v2rayN</code> 换成测速快、不丢包的<strong>美西节点或东京节点</strong>，或者走 <strong>SakuraCat 优质专线</strong>做前置，并尽量保证“美西家宽配美西/日本前置”，不要绕香港或欧洲）。</li>
+<li><strong>条件 B（看商家质量）</strong>：买静态家宽时确认单 IP 带宽（一般 5~20 Mbps 刷 Gemini/网页文字对话就很流畅，但超售严重的廉价静态住宅晚高峰仍可能丢包）。</li>
+<li><strong>养号纪律提醒</strong>：您现在 7 天的 <code>188.221.137.44</code>（Google 实测判为美国）还在使用期，如果后续换购真美国原生静态家宽，只用来接 <strong><code>#5 美区新号</code></strong>（或新建美区单间），不要拿去登 <code>#6/#7/#8</code> 日区单间，避免跨国跳区。</li>
+</ul>
+<h4>3. 建议您现在先花 1 分钟做的低成本验证（免花冤枉钱）</h4>
+<p>在决定买新 IP 之前，先分清现在主要是 <code>v2rayN</code> 节点慢，还是 CLIProxy 慢：</p>
+<ul>
+<li>在 <code>v2rayN</code> 里换一个<strong>延迟低、带宽稳的日本节点</strong>（顺便如果不需要全局接管软件，可以把 <code>v2rayN</code> 里的 <strong>TUN 模式关掉</strong>，只留系统代理/本地端口 <code>10808</code>），再试打开网页看卡顿是否大幅缓解；</li>
+<li>或者临时关闭 <code>v2rayN</code>（含 TUN），打开 <strong>SakuraCat</strong>，在启动器里按 <code>V</code> 切到 <strong><code>JP静态-Sakura (17891)</code></strong>（走同一个静态 IP，只是把第一段前置换成 SakuraCat）对比一下速度——如果立刻变顺，就 100% 说明锅在 <code>v2rayN</code> 当前香港节点，而不是静态 IP 本身。</li>
+</ul>
+<hr>
+<h3>需要您确认的 2 件事</h3>
+<ul>
+<li><strong>OpenBrowser 窗口根治</strong>：是否需要我修改 <code>launcher.py</code>，加上“通过启动器打开隔离浏览器后自动最大化窗口”（零改动指纹，以后不用每次手动按 <code>Win + ↑</code>）？另外您遇到的公告栏卡顿，在按 <code>Win + ↑</code> 最大化后是不是就能直接看到底下的“&#215;”了？</li>
+<li><strong>换美国 IP 的具体方案</strong>：您打算买的是<strong>美国“双 ISP”静态住宅 IP</strong>（还是指定 <strong>Wave Broadband</strong> 运营商的家宽）？如果您已经挑好商家/节点，可以把套餐参数（地区、协议 SOCKS5/HTTP、是否限速、是否支持更换前置中转）发我，我先帮您评估值不值得买，并在您切好 <code>v2rayN</code> 节点或 SakuraCat 后帮您做一次对比测速。</li>
+</ul>
 </div></article>
 
     </section>
