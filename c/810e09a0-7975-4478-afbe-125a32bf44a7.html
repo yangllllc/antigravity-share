@@ -427,7 +427,7 @@
     }
   </style>
 </head>
-<body data-conv-id="810e09a0-7975-4478-afbe-125a32bf44a7" data-base-prefix="./" data-turn-count="1" data-update-time="2026-12-05 13:49" data-meta-ver="ebbbc314" data-is-index="0">
+<body data-conv-id="810e09a0-7975-4478-afbe-125a32bf44a7" data-base-prefix="./" data-turn-count="2" data-update-time="2026-12-05 13:51" data-meta-ver="ebbbc314" data-is-index="0">
   <aside id="sidebar">
     <div class="sidebar-header">
       <h2><a class="home-link" href="../index.html">Antigravity 对话分享</a></h2>
@@ -451,7 +451,7 @@
     <header class="main-header">
       <div style="min-width:0;">
         <h1 title="Tongji MCP Update And Review">Tongji MCP Update And Review</h1>
-        <div class="sub-meta"><span class="header-project-badge" title="mcp">mcp</span><span>会话 ID: 810e09a0-7975-4478-afbe-125a32bf44a7 | 轮次: 1 | 更新于: 2026-12-05 13:49</span></div>
+        <div class="sub-meta"><span class="header-project-badge" title="mcp">mcp</span><span>会话 ID: 810e09a0-7975-4478-afbe-125a32bf44a7 | 轮次: 2 | 更新于: 2026-12-05 13:51</span></div>
       </div>
       <div class="header-actions">
         <a class="btn" id="downloadMdBtn" href="./810e09a0-7975-4478-afbe-125a32bf44a7.md" download="Tongji_MCP_Update_And_Review-810e09a0.md" onclick="return downloadMarkdown(event, './810e09a0-7975-4478-afbe-125a32bf44a7.md', 'Tongji_MCP_Update_And_Review-810e09a0.md')">⬇️ 下载 Markdown (.md)</a>
@@ -467,6 +467,111 @@
 </ul>
 <hr>
 <p>【本轮新需求/实况/外部材料（留空走默认）】：经过了这么久，我希望能看到同济mcp的进步，进行更新把，检查这么多经历后有什么不足显现出来，有什么优点是很不错的。然后在使用过程中，有什么死角我们一直都没有关注到。</p>
+</div></article>
+<article class="turn assistant" data-role="assistant"><div class="role-tag">Antigravity Assistant</div><div class="bubble"><p>已完成对同济双核 MCP 的全量只读体检（核验了 <code>mcp.md</code>、<code>tongji_deepseek_mcp.ps1</code>、<code>tongji_mcp_metrics.jsonl</code> 全部 <strong>87 条</strong>历史遥测、53 场 Antigravity 会话日志、25 份 Codex 日志、本机网卡实况、DSH 补丁及同济实时 <code>/v1/models</code> 接口，并用同济双核对缺陷与升级草案做了现场交叉校验）。</p>
+<p>因修改 <code>tongji_deepseek_mcp.ps1</code> / <code>diagnose.py</code> / <code>deepseek-subagent.md</code> 属于改动共享脚本与规则，本轮<strong>未做任何写盘改动</strong>，先呈报诊断结论、死角清单与 <code>v5.5.0</code> 更新方案，等你确认范围后我立刻落盘、双端同步并过 E2E 实测。</p>
+<hr>
+<h3>一、现状核盘与 <code>v5.4.2</code> 判据验收【实测】</h3>
+<ul>
+<li><strong>文件与环境</strong>：主脚本与 <code>D:\tongji_plugin\tongji_deepseek_mcp.ps1</code> 双端 SHA-256 完全一致（<code>583EF55D952E5C93...</code>，UTF-8 BOM 正常）；两处 DSH 补丁（<code>11/21</code>）仍在位未被自动更新冲掉；<code>TONGJI_API_KEY</code> 仅存用户环境变量且有效；同济 <code>/v1/models</code> 实测仍为 14 个模型，双旗舰仍是 <code>Kimi-K3.1-Pro</code> &#215; <code>DeepSeek-V4.1-Flash</code>（无须换代）。</li>
+<li><strong><code>v5.4.2</code> 外部验收（12/01–12/05，基线 20 条 + 本轮 2 条实测）</strong>：</li>
+<li><code>diagnose.py mcp-report --days 7</code> 零畸形行（<code>malformed=0</code>）✅</li>
+<li><code>code_audit</code> 零截断（<code>0/4</code> 截断、<code>0/4</code> 降级，本轮现场再测 21s 仍零截断）✅</li>
+<li><code>draft_struct</code> Wave 2 中位字数从 <code>v5.4.1</code> 的 <code>792</code> 字升至 <strong><code>1313</code> 字</strong>（达到 <code>950–1300</code> 目标，但上沿略微冲过头导致 1 次截断）⚠️</li>
+<li>仍待自然样本项：<code>deep_panel</code> 新参数自 <code>11/27</code> 以来 <strong>0 次调用</strong>；实机 <code>HTTP 429</code> 重试自 <code>v5.4.1</code> 以来 <strong>0 次触发</strong>【未验证】。</li>
+<li><strong>无害实况漂移记录</strong>：<code>AGENTS.md</code> 与 <code>AGENTS.override.md</code> 已同步升级为 <code>v5.7.0</code>（2476 字、两端完全一致），原“推进学习/四、记忆维护”标题已归并入新章节；<code>mcp.md</code> <code>## 1</code> 中的旧标题描述待你确认后再同步更新。</li>
+</ul>
+<hr>
+<h3>二、跑了 13 天（87 次调用）验证出来的真优点【实测】</h3>
+<ul>
+<li><strong>工程底座极稳</strong>：自 <code>11/23</code> 上线遥测以来，记入日志的 <strong>87/87 次调用 0 次彻底报错退出</strong>；每次启动独立 PowerShell 子进程 + 网卡探测 + JSON 封装的总额外开销（<code>total_ms - w1_ms - w2_ms</code>）稳定压在 <strong>214 ms</strong> 左右，3 路并发实战已跑通且零 429。</li>
+<li><strong>迭代效果肉眼可见</strong>：<code>v5.4.0 → v5.4.1/5.4.2</code> 后，单路降级率从 <strong>33.3%（10/30）</strong> 骤降至 <strong>7.0%（4/57）</strong>；其中 <code>draft_struct</code> 在 <code>v5.4.1</code> 达成 <code>23/23</code> 零降级，<code>test_forge</code> 中位耗时仅 <strong>13.7 秒</strong>、字数利用率 <code>78%–91%</code>、零截断，已是接近满分的模板模式。</li>
+<li><strong>抓真 Bug 的投资回报率很高</strong>：抽查近一周真实回包，同济双核不是在“水字数”，而是实打实拦住了多起致命缺陷——例如 <code>a1b796fe</code> 中抓出 SQLite <code>read_at IS NULL ASC</code> 排序方向反了（把已读排到未读前面）、<code>9e86db77</code> 中 416 字精准指出 <code>takeown /R</code> 缺 <code>/L</code> 导致符号链接穿透到 <code>C:\</code> 与 WinSxS 硬链接误改权限、<code>80e4eb01</code> 中抓出内联脚本 XSS 窃取 CSRF Token。</li>
+<li><strong>“必填 <code>mode</code>”彻底根治了偷懒乱塞</strong>：<code>11/27</code> 之后 <code>fast_dual</code> 仅被调用 1 次（Antigravity 全历史 0 次漏传 <code>mode</code>），绝大部分请求正确分流到了 <code>draft_struct</code>（63.2%）、<code>test_forge</code>（17.5%）和 <code>code_audit</code>（14.0%）。</li>
+</ul>
+<hr>
+<h3>三、暴露出来的 4 个实打实不足【实测】</h3>
+<ul>
+<li><strong>红队终审 <code>delegate_to_deepseek</code> 又慢又脆，成了全库短板</strong></li>
+<li><strong>通俗原理</strong>：在 7 个工作模式里，其它 6 个模式早已把吞吐慢的 <code>Kimi-K3.1-Pro</code> 关了深度思考（中位只要 15–24 秒）；<strong>唯独 <code>delegate_to_deepseek</code> 还让 Kimi 开着思考（4800 token / 100 秒超时）</strong>。Kimi 吐字慢，一旦碰到稍长草稿就会在 100 秒超时墙前直接超时归零。</li>
+<li><strong>实测数据</strong>：全历史 4 次 <code>delegate</code> 调用，中位耗时高达 <strong>93.6 秒</strong>（最高 <strong>106.0 秒</strong>），<strong>2/4（50%）降级</strong>，两次都是 Kimi 死在 <code>100.6s / 100.8s</code> 超时墙上；<code>12/02</code> 唯一一次生产调用 <code>#75</code> 里，更是 <strong>Kimi 超时 + DeepSeek 思考触顶，两路探针双双阵亡</strong>。</li>
+<li><strong><code>v5.4.2</code> 的两个字数比例系数走偏了一点（一个略满、一个偏瘦）</strong></li>
+<li><strong>通俗原理</strong>：Wave 2 整理模型会按 <code>target = 上限 &#215; targetRatio</code> 的提示去控字数。<code>v5.4.2</code> 把宽模式比例调到 <code>0.82</code> 后，遇到长输入（&gt;2000 字）容易冲过 <code>1600</code> 硬线被一刀切；反过来把 <code>code_audit</code> 压到 <code>0.58</code>（目标 522 字）后，模型太听话，实际只写到 300–400 字，把 900 字配额浪费了一半多。</li>
+<li><strong>实测数据</strong>：<code>#82</code>（<code>draft_struct</code>，<code>in=2226</code>）在 <code>1573/1600</code> 字被硬截断，<strong>整个“5) 最小回滚策略”被整段切没了</strong>；<code>#87</code>（<code>draft_struct</code>，<code>in=1848</code>、<code>lim=1800</code>）中 Kimi（上限 1400 token）跑了 <strong>63.6 秒</strong> 撞上 <code>content limit</code>；而 <code>v5.4.2</code> 的 4 次 <code>code_audit</code> 中位只有 <strong>394/900 字（43.7%）</strong>（最低 299 字）。</li>
+<li><strong>DeepSeek 复杂题仍有偶发“思考耗尽不吐正文”（<code>thinking limit</code>）</strong></li>
+<li><strong>实测数据</strong>：<code>v5.4.1 + v5.4.2</code> 中 DeepSeek 在 <code>code_audit</code>（<code>#58</code>）和 <code>delegate</code>（<code>#75</code>）各撞 1 次 <code>thinking limit</code>（分别烧了 29.7s、35.4s 后正文为空）。按铁律不能盲目拉高 token 上限，只能从提示词约束和“残思兜底透明度”下手。</li>
+<li><strong><code>deep_panel</code> 长期“空窗”，改完没验过</strong></li>
+<li><code>v5.4.0</code> 时 <code>deep_panel</code> 降级率高达 <strong>60%（3/5）</strong>，<code>v5.4.1</code> 放宽了 Kimi 预算（60s / 1400 tok），但 <code>11/27</code> 之后 9 天内一次都没用过，真实表现仍属【未验证】。</li>
+</ul>
+<hr>
+<h3>四、我们一直没关注到的 5 个“隐蔽死角”【实测 L4/L5】</h3>
+<h4>死角 1：【最危险】“两路全挂却假装完整复核”的静默掩盖 Bug</h4>
+<ul>
+<li><strong>底层原理</strong>：脚本第 305 行判断降级横幅写的条件是 <code>if ($reports.Count -gt 0 -and $reports.Count -lt $probes.Count)</code>（<code>tongji_deepseek_mcp.ps1</code>）。作者本意是“成功 1 路、失败 1 路时提醒单路降级”，<strong>漏算了“成功 0 路、但有一路留下了半截思考草稿（<code>$partialThinking</code>）”的情况</strong>！</li>
+<li><strong>实测已命中 2 次</strong>：在 <code>11/30</code> 的 <code>#58</code>（<code>code_audit</code>）和 <code>12/02</code> 的 <code>#75</code>（<code>delegate</code>）中，Kimi 超时返回 0 字节、DeepSeek 思考触顶也没写出正文（<code>$reports.Count = 0</code>）。结果条件为假，脚本<strong>完全吞掉了 Kimi 超时的警告</strong>，只打印了一句轻飘飘的“探针触顶，已由整理阶段交叉复核”，然后拿 DeepSeek 思考链最后 800 字让关思考的 Wave 2 自己重写了 1099 字——主模型以为自己拿到了一份完整的双旗舰终审，其实 <strong>0/2 探针完成</strong>！</li>
+</ul>
+<h4>死角 2：Windows 网卡黑名单已被本机真实虚拟网卡绕过，且多网卡不会切换兜底</h4>
+<ul>
+<li><strong>底层原理</strong>：脚本第 438–447 行（<code>tongji_deepseek_mcp.ps1</code>）只靠<strong>网卡显示名称</strong>过滤（白名单含 <code>以太网|本地连接</code>，黑名单含 <code>TAP|VPN|\btun\d*\b</code>），然后 <code>Select-Object -First 1</code> 锁死单个 IP。</li>
+<li><strong>本机实测破绽</strong>：</li>
+<li>本机 <code>Get-NetAdapter</code> 实测存在两张虚拟网卡：<code>以太网 2</code>（驱动描述 <code>Array Networks VPN Adapter</code>，<code>Virtual=True</code>）和 <code>本地连接</code>（<code>Array Networks TAP-Windows Adapter</code>，<code>Virtual=True</code>）——它们名字叫“以太网/本地连接”，<strong>既命中白名单又完美躲过黑名单</strong>！</li>
+<li>你近期装的 v2rayN 虚拟网卡叫 <code>singbox_tun</code>，正则 <code>\btun\d*\b</code> 里的 <code>\b</code> 把下划线 <code>_</code> 当作单词字符，所以 <strong><code>\btun\d*\b</code> 根本匹配不到 <code>singbox_tun</code></strong>（目前全靠它没撞白名单才没翻车）。</li>
+<li>如果你同时插着实验室局域网线（<code>以太网</code>）和校园 <code>WLAN</code>，或者离校开了同济 Array SSL VPN，<code>Select-Object -First 1</code> 抓错第一张卡就会直接 <code>connection failed</code>，重试也不会换下一张候选网卡。</li>
+</ul>
+<h4>死角 3：遥测日志存在“幸存者偏差”和三大盲区</h4>
+<ul>
+<li><strong>通俗原理</strong>：写日志的 <code>Write-McpMetrics</code> 只放在了工作进程最末尾（<code>tongji_deepseek_mcp.ps1</code>）。凡是在<strong>进入工作进程之前</strong>或<strong>被父进程中途掐死</strong>的失败，一条记录都不会写进 <code>tongji_mcp_metrics.jsonl</code>：</li>
+<li>父进程 144 秒总超时强杀、超过 3 并发拒单、缺少/错误 <code>TONGJI_API_KEY</code>、参数校验报错、子进程异常或回包超 16000 字节、客户端主动取消——<strong>全部零记录</strong>，导致报表永远看着像“零报错”。</li>
+<li><strong>Wave 2 状态失明</strong>：日志只记了 <code>w2_used</code> 和 <code>w2_ms</code>，不记 Wave 2 是 <code>ok</code> 还是撞了 <code>content limit</code>/<code>timeout</code>/<code>429</code>。</li>
+<li><strong>Token / 积分消耗失明</strong>：同济 API 每次响应 JSON 里本来就带 <code>usage</code> 字段，脚本解析完直接扔掉了，导致我们看不出每个模式离 <code>MaxTokens</code> 天花板还差多少、也算不出每周 1000 积分到底花在哪。</li>
+<li><strong>看板工具盲区</strong>：<code>diagnose.py</code> 虽然在 JSON 里算了 <code>truncated_calls</code>，但<strong>终端人读报表忘打印了截断率、版本号分组和 Wave 2 输出字数</strong>，连 <code>mcp.md</code> 自己的验收判据都看不出来。</li>
+</ul>
+<h4>死角 4：L1/L2 三级分流上线后，同济免费终审几乎被“架空”（1 : 36）</h4>
+<ul>
+<li><strong>实测数据（12/01–12/05，27 场涉及审稿/MCP 的 Antigravity 会话）</strong>：</li>
+<li>前置卸载 <code>consult_tongji_brain</code>：<strong>20 次</strong>（很活跃）；</li>
+<li>付费/限额 L2 终审：无头 Codex <strong>25 次</strong> + Swarm Opus <strong>11 次</strong> = <strong>36 次</strong>；</li>
+<li>免费 L1 终审 <code>delegate_to_deepseek</code>：<strong>仅 1 次</strong>（占比 <strong>2.7%</strong>）！</li>
+<li><strong>根因推断（基于数据）</strong>：一方面这段时间大量任务命中共享规则/插件/协议架构等 L2 触发条件；另一方面 <code>delegate_to_deepseek</code> 自己 <strong>93.6s 慢 + 50% 降级</strong> 的糟糕体验，让它作为 L1 主力终审性价比反而不如 28 秒的 <code>code_audit</code> 或 60 秒的 Codex。<strong>先把它从 94 秒降到 25–35 秒、降级率压到 &lt;10%，L1 分流才能真正立起来。</strong></li>
+</ul>
+<h4>死角 5：细节契约漏洞与 Codex 侧现状</h4>
+<ul>
+<li><strong>缺 <code>mode</code> 静默放行</strong>：工具 Schema 声明 <code>required: [&quot;query&quot;, &quot;mode&quot;]</code>，但脚本第 870 行（<code>tongji_deepseek_mcp.ps1</code>）在缺 <code>mode</code> 时静默回退 <code>fast_dual</code> 而不是按协议返回参数错误（Antigravity 客户端替我们拦了，但若换其他 MCP 客户端就会漏网）。</li>
+<li><strong>Codex 侧零生产调用（11/23 后）</strong>：排查 25 份 Codex 日志，11/27 之后的 Codex 会话绝大多数是带有 <code>[EXTERNAL-REVIEW]</code> 的无头只读红队审查（按规矩本来就禁止二次外调同济 MCP），因此 Codex 侧并非配置故障，而是定位自然演变成了无头审稿员。</li>
+</ul>
+<hr>
+<h3>五、<code>blast-radius</code> 只读影响面评估摘要（均已 ≥L4 实证）</h3>
+<ul>
+<li><strong>改动范围（拟定 <code>v5.5.0</code>）</strong>：</li>
+<li><code>tongji_deepseek_mcp.ps1</code> + 同步副本 <code>D:\tongji_plugin\tongji_deepseek_mcp.ps1</code>（受 <code>PreToolUse</code> Rule B 保护，本会话已读 <code>blast-radius</code> 满足前置门禁）。</li>
+<li><code>diagnose.py</code> 的 <code>mcp-report</code> 展示增强（纯只读兼容旧 87 行日志）。</li>
+<li>若调整 <code>delegate_to_deepseek</code> 的 Kimi 思考策略，同步微调 <code>deepseek-subagent.md</code> 2 个字描述（不增规则数、不涨预算）；<strong>不动</strong>受 Rule A 硬锁死的 <code>mcp_config.json</code> 与 <code>.codex/config.toml</code>。</li>
+<li><strong>关键安全前提验证（L4）</strong>：双端 SHA-256 校验、本机 <code>Get-NetAdapter</code>/<code>Get-NetIPConfiguration</code> 字段、现有 JSONL 字段向后兼容均已实测通过；Job Object 清理与无 BOM <code>BaseStream</code> 管道保持原样不动。</li>
+</ul>
+<hr>
+<h3>六、拟定 <code>v5.5.0</code> 最小充分更新清单（请你确认后开工）</h3>
+<ul>
+<li><strong>修复 0/2 探针静默掩盖 Bug</strong>：修正 <code>$singleRoadPrefix</code> 条件为 <code>$reports.Count -lt $probes.Count</code>，当 <code>0/2</code> 探针完成仅靠残思整理时，强制打头标明 <code>【仅残思降级：0/2 探针完成（各路原因），非完整双核审稿】</code>，同时将残思摘录上限从 <code>800</code> 放宽至 <code>1200</code> 字。</li>
+<li><strong>拯救 <code>delegate_to_deepseek</code>（关键决策点，见下方二选一）</strong>：</li>
+<li><strong>方案 A（推荐）</strong>：<code>delegate</code> 中 <code>Kimi-K3.1-Pro</code> 改为<strong>关思考</strong>（<code>1600 tok / 60s</code>），<code>DeepSeek-V4.1-Flash</code> 保持<strong>开思考</strong>（<code>4800 tok / 65s</code> + 强化防打转收束指令），<code>$wave1Ms</code> 由 <code>105s</code> 降为 <code>70s</code>。预计中位耗时从 <strong>93.6s 降至 ~25–35s</strong>，彻底消除 Kimi 100s 超时墙（同步微调工具说明与 <code>deepseek-subagent.md</code> 2 字描述）。</li>
+<li><strong>方案 B（保守）</strong>：维持 Kimi 开思考，仅把 Kimi <code>MaxTokens</code> 从 <code>4800 → 3200</code> 并加短思考提示（风险：Kimi 思考吞吐慢，长稿仍有超时可能）。</li>
+<li><strong>精准微调 <code>draft_struct</code> 与 <code>code_audit</code> 字数边界</strong>：</li>
+<li>宽模式 <code>targetRatio</code>：<code>0.82 → 0.76</code>（保住 <code>1100–1350</code> 丰满度，同时消除 <code>#82</code> 切掉回滚段的截断风险）；<code>draft_struct</code> Kimi <code>MaxTokens</code>：<code>1400 → 1600</code>（缓解 <code>#87</code> 撞 <code>content limit</code>）。</li>
+<li><code>code_audit</code> <code>targetRatio</code>：<code>0.58 → 0.70</code>（守死 <code>≤900</code> 铁律，把过瘦的 ~394 字拉回到 ~520–650 字，留足复现条件与精确补丁细节）。</li>
+<li><strong>升级物理网卡过滤与多候选回退</strong>：结合 <code>Get-NetAdapter</code>（<code>Status=Up</code>、<code>HardwareInterface=True</code>、<code>Virtual=False</code> + <code>InterfaceDescription</code> 黑名单拦 <code>Array|TAP|VPN|Wintun|Hyper-V|VMware|VirtualBox|sing-tun|singbox|mihomo|tun</code>），并将正则 <code>\btun\d*\b</code> 修为 <code>(?:^|[^a-zA-Z0-9])tun\d*(?:$|[^a-zA-Z0-9])|_tun\b</code>；按“有默认网关的校园网段物理口 → 其他物理口”生成有序候选 IP 列表，遇 <code>connection failed</code> 重试时顺位切换备选 IP。</li>
+<li><strong>补齐遥测闭环与 <code>diagnose.py</code> 报表</strong>：</li>
+<li>父进程超时强杀、3 并发拒单、Auth/参数错、Worker 异常、取消请求全部写入 <code>err_kind</code> 指标；</li>
+<li>正常记录新增向后兼容字段 <code>w2_st</code>（Wave 2 终态）和各路 <code>tok</code>（API 返回的 prompt/completion tokens）；</li>
+<li><code>ConvertTo-WorkerArguments</code> 严格校验 <code>mode</code> 必填（缺失返回 <code>-32602</code>）；</li>
+<li>升级 <code>diagnose.py</code> <code>mcp-report</code> 人读输出：补齐 <code>trunc</code> 截断率、按 <code>ver</code> 分组统计、<code>w2_st</code> 异常、以及 <code>draft_struct</code> 等模式的 W2 中位输出字数。</li>
+</ul>
+<hr>
+<h3>需要你拍板的 2 个边界问题</h3>
+<ul>
+<li><strong><code>delegate_to_deepseek</code> 是否采用方案 A（让 Kimi 关思考、只留 DeepSeek 开思考，把 94s 压回 ~30s）？</strong> 如果你坚持希望终审里 Kimi 也必须深度思考，我们就走方案 B。</li>
+<li><strong>离校场景的同济 Array SSL VPN（你机上已装的 <code>以太网 2</code> / <code>本地连接</code>）</strong>：升级网卡过滤时，你是希望<strong>严格屏蔽所有虚拟网卡</strong>（只在校园网物理口直连），还是允许把<strong>已连接状态的 Array Networks 校内 VPN</strong> 作为物理口全部失败后的<strong>末位兜底候选</strong>？</li>
+</ul>
+<p>（另外，若确认执行 <code>v5.5.0</code>，完成后我也会补跑一条真机 <code>deep_panel</code> 与 <code>delegate</code> 实测，顺手把 <code>deep_panel</code> 的 9 天实测空窗一并补齐。）</p>
 </div></article>
 
     </section>
