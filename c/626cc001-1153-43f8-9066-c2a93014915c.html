@@ -427,7 +427,7 @@
     }
   </style>
 </head>
-<body data-conv-id="626cc001-1153-43f8-9066-c2a93014915c" data-base-prefix="./" data-turn-count="4" data-update-time="2026-12-05 18:29" data-meta-ver="867c5a6d" data-is-index="0">
+<body data-conv-id="626cc001-1153-43f8-9066-c2a93014915c" data-base-prefix="./" data-turn-count="5" data-update-time="2026-12-05 18:33" data-meta-ver="867c5a6d" data-is-index="0">
   <aside id="sidebar">
     <div class="sidebar-header">
       <h2><a class="home-link" href="../index.html">Antigravity 对话分享</a></h2>
@@ -451,7 +451,7 @@
     <header class="main-header">
       <div style="min-width:0;">
         <h1 title="Agentic Software Engineering With Carbon">Agentic Software Engineering With Carbon</h1>
-        <div class="sub-meta"><span class="header-project-badge" title="skills">skills</span><span>会话 ID: 626cc001-1153-43f8-9066-c2a93014915c | 轮次: 4 | 更新于: 2026-12-05 18:29</span></div>
+        <div class="sub-meta"><span class="header-project-badge" title="skills">skills</span><span>会话 ID: 626cc001-1153-43f8-9066-c2a93014915c | 轮次: 5 | 更新于: 2026-12-05 18:33</span></div>
       </div>
       <div class="header-actions">
         <a class="btn" id="downloadMdBtn" href="./626cc001-1153-43f8-9066-c2a93014915c.md" download="Agentic_Software_Engineering-626cc001.md" onclick="return downloadMarkdown(event, './626cc001-1153-43f8-9066-c2a93014915c.md', 'Agentic_Software_Engineering-626cc001.md')">⬇️ 下载 Markdown (.md)</a>
@@ -868,6 +868,74 @@
 <li><strong>约束覆盖情况</strong>：已按铁律将 5 条全部标注 <code>[未能读取/未核验]</code>、零瞎猜，附带速查表与粘贴建议；因均无可读正文，未强行凑 150–250 字摘要。</li>
 <li><strong>未验证假设</strong>：第 2、4 条线索仅来自第三方网页搜索摘要，未确认其完整上下文、引用语境及是否与 <code>2128595523787431957</code> 存在关联或重复。</li>
 <li><strong>待本机核验点</strong>：需本机登录态打开 5 条原链接及 <code>2128595523787431957</code> 复制正文与外链。</li>
+</ul>
+</div></article>
+<article class="turn assistant" data-role="assistant"><div class="role-tag">Antigravity Assistant</div><div class="bubble"><p>先第一时间提醒一个小遗漏：<strong>你开头说“这个是那个的原文”，但正文里没粘进来</strong>（大概率是插件没导出成功或复制 Gemini 回复时盖掉了剪贴板）。你把那篇 <code>bestblogs.dev/article/a557111836</code> 的原文或真实外链补贴给我，我立刻帮你提炼细节并填进刚建好的书单首篇。</p>
+<p>另外，关于误贴的 <code>claude.com/app-unavailable-in-region#_</code>：既然它原本是你看到想借鉴的 PPT，后面如果你换可用节点打开了（或拿到截图/链接），直接丢进 <code>course-ppt-lab</code> 会话按视觉规范拆解就行。</p>
+<hr>
+<h2>一、「AI Radar &#183; 公众号导出 Markdown」插件缺陷根因 + 专属修改提示词</h2>
+<p>我直接一手读了插件源码，它导不出 <code>bestblogs.dev</code>（以及知乎、X、技术博客等其他网页）不是偶发 Bug，而是当初按纯公众号写死了 3 处硬限制：</p>
+<ul>
+<li><strong><code>manifest.json</code></strong>：<code>host_permissions</code> 只声明了 <code>&quot;https://mp.weixin.qq.com/*&quot;</code>，对其他网站连注入脚本的权限都没有；</li>
+<li><strong><code>popup.js</code></strong>：第 1 行写死 <code>WX_PREFIX = &quot;https://mp.weixin.qq.com/&quot;</code>，刷新标签页时把非微信页面全过滤掉了，导致按钮直接置灰；</li>
+<li><strong><code>extract.js</code></strong>：第 8 行写死只认微信专属容器 <code>#js_content</code>（及 <code>#activity-name</code>/<code>#js_name</code>/<code>#publish_time</code>）。</li>
+</ul>
+<p><strong>怎么改最安全又好用（通俗原理）</strong>：不要粗暴把权限改成危险的 <code>&lt;all_urls&gt;</code>（那样等于放权让插件随时读写你所有银行/账号标签页）；用 Chrome/Edge MV3 自带的 <strong><code>activeTab</code> 最小权限</strong>——只有当你主动点击扩展图标时，浏览器才临时放行<strong>当前这一个页面</strong>。公众号继续走原精准通道并保留“批量合并全部已开公众号标签页”，其余普通网页（含 <code>bestblogs.dev</code>、技术博客、DEV.to、X 长文等）点击即可“导出当前网页为 Markdown”。</p>
+<p>下面这段提示词直接发给 <strong><code>ai-radar</code> 对话窗口</strong>即可：</p>
+<pre><code>先读取 @C:\Users\&lt;USER&gt;\Desktop\ai-radar\CONTEXT_ai_radar.md 获取约束与断点，勿复述历史；不触碰运行中的 AIRadar.exe 与 release/data/。
+
+本轮需要修复并升级浏览器扩展 `tools/wechat-exporter/`（「AI Radar &#183; 公众号导出 Markdown」），原因是在 `bestblogs.dev` 等非公众号文章页无法导出：
+
+【已核实根因】
+1. `manifest.json` 仅声明 `host_permissions: [&quot;https://mp.weixin.qq.com/*&quot;]`；
+2. `popup.js` 用 `WX_PREFIX` 硬过滤掉了所有非公众号标签页，导致按钮置灰；
+3. `extract.js` 写死只提取 `#js_content` / `#activity-name` / `#js_name` / `#publish_time`。
+
+【升级目标与硬边界】
+1. **权限最小化安全红线**：**严禁申请 `&lt;all_urls&gt;` 全局主机权限**。在 `manifest.json` 保留 `https://mp.weixin.qq.com/*`（支持已开公众号多标签批量合并），同时新增 **`&quot;activeTab&quot;`** 权限用于按需导出当前任意普通网页（仍保持零网络请求、不绕过任何验证/登录壁垒）。
+2. **双模式提取器（`extract.js`）**：
+   - 当 `location.hostname === &quot;mp.weixin.qq.com&quot;` 时，完全沿用现有 `#js_content` 提取逻辑，保证既有公众号单测与导出质量零退化；
+   - 其他普通网页走通用文章正文提取：优先匹配语义容器（`article` / `main` / `[role=&quot;main&quot;]` / `.prose` / `.markdown-body` / 最高纯文本密度区块），剔除 `nav`/`header`/`footer`/`aside`/评论输入框/分享条等噪音，提取标题（`h1` / `og:title` / `document.title`）、作者/时间（若有）、当前 URL，**若页内存在聚合站的“查看原文/阅读原文”外链（如 BestBlogs）一并写入头部元信息**；正文外链保留内联 `[文字](链接)`，严禁在文末生成重复链接汇总表。
+3. **交互与命名（`popup.html` / `popup.js`）**：
+   - 「导出当前页」在任意 `http(s)://` 网页均可用（排除 `edge://`、`chrome://` 等内置页并给友好提示），顺手提供「一键复制到剪贴板」按钮（方便直接贴给 AI 对话，比先下载 `.md` 再打开更顺手）；
+   - 「合并导出公众号标签页」保留原逻辑，并视需要支持把当前窗口多个已开网页也合并导出（仅在未引入 `&lt;all_urls&gt;` 风险的前提下评估，若需跨页批量须先给我方案确认）；
+   - 保持 `data:` URL（≤1.5 MB）防 popup 关闭撤销 blob 的既有排雷设计，并更新 `安装与使用说明.md` 与 `tests/ai-radar.test.ts` 单测覆盖通用网页提取场景。
+
+请先核对 `tools/wechat-exporter/` 现行代码与单测，给出最小改动方案，经我确认后再改代码。</code></pre>
+<blockquote><strong>顺附 <code>aihot.news</code>（<code>KKKKhazix/AIHOT</code>，MIT，11.8k 星）本地一手核实的精准源码路径</strong>（补齐刚才 Gemini 网页端未读到的洞，你可以顺手贴进上一轮给 <code>ai-radar</code> 的调研提示词里，省去翻目录时间）：</blockquote>
+<blockquote>- 信源与抓取：<code>industry/sources.json</code>、<code>packages/backend/src/sources/collect.ts</code></blockquote>
+<blockquote>- 全套提示词（共 32 个）：<code>industry/prompts/</code>（核心为 <code>prefilter.md</code>、<code>selection-score.md</code>、<code>group-batch.md</code>、<code>group-pair.md</code>、<code>group-signal.md</code>、<code>rules-anti-hallucination.md</code>、<code>rules-answer-first-summary.md</code>、<code>story-digest.md</code>、<code>report-period.md</code>）</blockquote>
+<blockquote>- 事件聚类与热度：<code>packages/backend/src/events/</code>（含 <code>hot.ts</code>、<code>group.ts</code>、<code>consolidate.ts</code>、<code>merge.ts</code>、<code>identity.ts</code>、<code>digest.ts</code>）</blockquote>
+<hr>
+<h2>二、本轮外部材料终裁汇总（Gemini 3 包初筛 + 本地官方 API 一手补洞）</h2>
+<p>我通过 GitHub REST API、DEV.to 官方 API 与 arXiv 官方 API 对高价值/A 档条目做了<strong>本地一手核验</strong>（含核实 <code>EvovexAI/EvoFlow</code> 的 <code>LICENSE</code> 原文、<code>Dawncoral</code> 末尾六问框架与赌注卡原文、<code>KKKKhazix/AIHOT</code> 完整目录与 <code>arXiv:2611.40816</code> 摘要；注：<code>Dawncoral/wallaby-agent-rules</code> 仓库 API 返回 HTTP 403 未拉代码，已按博文实证定性）。</p>
+<p>| 项目 / 文章 | 归口/档 | 终裁结论 | 一手核心定性与可落地干货 |</p>
+<p>| :--- | :---: | :--- | :--- |</p>
+<p>| <strong><code>EvovexAI/EvoFlow</code></strong>（731★） | <code>skills/A</code> | <strong>0装包&#183;划走</strong> | 一手核实 <code>LICENSE</code> 为 <strong>PolyForm Noncommercial 1.0.0（非 OSI 开源）</strong>，重型常驻前后端 + Docker 沙箱，与 Antigravity 宿主完全重叠；同名 <code>ZeguangZhang94/evoflow</code> 仅 2★；只口头记住同名论文的“异构模型成本-性能路由”思路 |</p>
+<p>| <strong><code>KKKKhazix/AIHOT</code></strong>（11.8k★） | <code>ai-radar/B</code> | <strong>0装包&#183;移交借鉴</strong> | MIT 真开源，强绑 Node 24 + PostgreSQL/<code>pg-boss</code> + Docker，严禁整套部署；已精准定位 <code>industry/prompts/</code> 与 <code>events/hot.ts</code> 交 <code>ai-radar</code> 浅读借鉴 |</p>
+<p>| <strong>Dawncoral《Memory Is Not Learning》</strong> | <code>memory/C</code> | <strong>0装包&#183;已提纯 → 待体检</strong> | <strong>本轮含金量最高</strong>：实证 57/57 全绿实为 45 题偷翻 42 次台账“开卷作弊”；模糊提示 <code>May already exist</code> 仅 <code>0/1</code> 而明确文件名 <code>3/3</code>。已提纯 <strong>6 问审计 / 赌注卡 / 评论区金丝雀防泄题 / 快慢分权</strong>，入下轮 <code>/dream</code> 与 <code>ablation-bench</code> 体检清单 |</p>
+<p>| <strong>Logforth 重构 + <code>Deslopify</code></strong> | <code>skills/C</code> | <strong>0装包&#183;已提纯</strong> | 18 亿 tok 大重写不可盲抄；一手读 <code>fast/logforth</code> <code>deslopify/SKILL.md</code> 提纯“代码定型后瘦身设计文档”与“项目级只读去胶水巡检” |</p>
+<p>| <strong><code>arXiv:2611.40816</code> (<code>ZoomLynx</code>)</strong> | <code>通用/C</code> | <strong>0装包&#183;已参考</strong> | 高分视觉 VLM 主动缩放（CC-BY-4.0，需 GPU 训练部署）；记“保留失败轨迹做纠偏 + 显式检索预算与拒答阈值 + 防激进探索抬高幻觉” |</p>
+<p>| <strong>Dev Station 阶梯定价</strong> | <code>通用/C</code> | <strong>0装包&#183;已提纯</strong> | 轻度引流，提纯按单步统计日志 + 盯紧 <code>100k</code> 上下文 5&#215; 涨价悬崖，结合评论纠偏：<strong>真实单价 = 标价 &#215; 实测返工率</strong> |</p>
+<p>| <strong>Emree Demir 德语 Cache TTL</strong> | <code>skills/C</code> | <strong>0装包&#183;已提纯</strong> | 夹带 Sharkly 软广但数据硬核：5 分钟 TTL 从<strong>请求发起</strong>算起，停顿过长冷重写贵 <strong>25 倍</strong>，仅步间停顿稳在 5–60m 时 1h TTL 合算。实操习惯：<strong>开干前把待确认问题一次攒齐再连跑，严禁空 Ping 保活</strong> |</p>
+<p>| <strong>Gridmind 可解释性</strong> | <code>通用/C</code> | <strong>划走</strong> | 零代码零实证的品牌合规软广，企业级审计证据链与个人单机无关 |</p>
+<p>| <strong>Google AI 4 记忆 &amp; 3 上下文</strong> | <code>memory/C</code> | <strong>划走</strong> | 官方 ADK / Memory Bank 软广，仅 200 词单 Demo 无严谨评测，未超越本机分层记忆 + 早换窗 |</p>
+<p>| <strong>包 3 的 5 条 X / BestBlogs 动态</strong> | — | <strong>未入台账</strong> | 全部因站点访问限制 <code>[未能读取]</code>，按规范不入总台账；若其中某条你确实想深挖，等扩展改完或手拷正文贴来再审 |</p>
+<hr>
+<h2>三、已完成落盘与自动化自检</h2>
+<ul>
+<li><strong>新建精选好文章书单</strong>：<code>curated-reads.md</code>（放在 <code>Desktop\skills\</code> 与总台账一起维护，<strong>零常驻上下文</strong>，首期已整理置顶 <code>a557111836</code> 待补槽 + 本轮 Dawncoral、Logforth 及历史公认最硬核的美团、理解债、Lilian Weng、Actor≠Judge 共 6 篇）。</li>
+<li><strong>更新全局外部评估总台账</strong>：<code>external-audit-ledger.md</code>（写入上述 9 条一手核验记录，累计 <code>159</code> 项 0 装包、总表 <code>102</code> 条，同步指向 <code>curated-reads.md</code>）。</li>
+<li><strong>同步课题状态卡</strong>：<code>CONTEXT_skills.md</code>（非空 <code>33</code> 行，已刷新断点与 <code>102</code> 条 / <code>topics_count=8</code> 判据）。</li>
+<li><strong>外部验证判据实测</strong>：</li>
+<li>总台账结构检查：<code>102</code> 行、<code>0</code> 坏列、<code>0</code> 重复主键；</li>
+<li><code>uv run --no-project ablation-bench/check_playbook_links.py</code>：<code>ok: true</code>，双向指针 0 悬空，已自动将 <code>article:devto-dawncoral-memory-is-not-learning-5dbh</code> 纳入 <code>pending_audit_keys</code>。</li>
+</ul>
+<hr>
+<h3>两个小确认</h3>
+<ul>
+<li><strong>补齐 <code>a557111836</code></strong>：方便的话把那篇你觉得特别透彻的 <code>bestblogs.dev/article/a557111836</code> 的原文链接或正文贴给我，我马上把它补成 <code>curated-reads.md</code> 的正式第一篇，并帮你把容易忘的细节条理化整理好。</li>
+<li><strong>导出插件的批量边界</strong>：你平时在非公众号网站（如 BestBlogs、DEV.to、大厂博客）是“看一篇顺手导一篇/一键复制”居多，还是也经常一次开七八个外站标签页需要“一键全部合并成一个 <code>.md</code>”？确认这点能帮 <code>ai-radar</code> 窗决定是否只用最干净的 <code>activeTab</code>（零广域权限弹窗），避免为了低频场景把浏览器插件权限开得过宽。</li>
 </ul>
 </div></article>
 
