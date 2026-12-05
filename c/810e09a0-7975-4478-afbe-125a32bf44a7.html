@@ -427,7 +427,7 @@
     }
   </style>
 </head>
-<body data-conv-id="810e09a0-7975-4478-afbe-125a32bf44a7" data-base-prefix="./" data-turn-count="3" data-update-time="2026-12-05 14:04" data-meta-ver="ebbbc314" data-is-index="0">
+<body data-conv-id="810e09a0-7975-4478-afbe-125a32bf44a7" data-base-prefix="./" data-turn-count="8" data-update-time="2026-12-05 14:17" data-meta-ver="ebbbc314" data-is-index="0">
   <aside id="sidebar">
     <div class="sidebar-header">
       <h2><a class="home-link" href="../index.html">Antigravity 对话分享</a></h2>
@@ -451,7 +451,7 @@
     <header class="main-header">
       <div style="min-width:0;">
         <h1 title="Tongji MCP Update And Review">Tongji MCP Update And Review</h1>
-        <div class="sub-meta"><span class="header-project-badge" title="mcp">mcp</span><span>会话 ID: 810e09a0-7975-4478-afbe-125a32bf44a7 | 轮次: 3 | 更新于: 2026-12-05 14:04</span></div>
+        <div class="sub-meta"><span class="header-project-badge" title="mcp">mcp</span><span>会话 ID: 810e09a0-7975-4478-afbe-125a32bf44a7 | 轮次: 8 | 更新于: 2026-12-05 14:17</span></div>
       </div>
       <div class="header-actions">
         <a class="btn" id="downloadMdBtn" href="./810e09a0-7975-4478-afbe-125a32bf44a7.md" download="Tongji_MCP_Update_And_Review-810e09a0.md" onclick="return downloadMarkdown(event, './810e09a0-7975-4478-afbe-125a32bf44a7.md', 'Tongji_MCP_Update_And_Review-810e09a0.md')">⬇️ 下载 Markdown (.md)</a>
@@ -574,6 +574,62 @@
 <p>（另外，若确认执行 <code>v5.5.0</code>，完成后我也会补跑一条真机 <code>deep_panel</code> 与 <code>delegate</code> 实测，顺手把 <code>deep_panel</code> 的 9 天实测空窗一并补齐。）</p>
 </div></article>
 <article class="turn user" data-role="user"><div class="role-tag">User</div><div class="bubble"><p>我选择方案A。确实你说的离校场景下，要是能够同样使用这两个模型就好了，我不懂这两个方案哪一个能实现</p>
+</div></article>
+<article class="turn assistant" data-role="assistant"><div class="role-tag">Antigravity Assistant</div><div class="bubble"><p><code>v5.5.0</code> 代码已落盘、双端同步并过 AST/Python 语法校验，正在执行单元测试、故障注入与 4 路实机 E2E 测试（含 <code>delegate_to_deepseek</code> 方案 A 与 <code>deep_panel</code> 实测），完成后自动继续。</p>
+</div></article>
+<article class="turn assistant" data-role="assistant"><div class="role-tag">Antigravity Assistant</div><div class="bubble"><p>正在复测修正 Wave 2 字数提示后的 <code>delegate_to_deepseek</code>（预计 ~25 秒），通过后即派异构 L2 终审。</p>
+</div></article>
+<article class="turn assistant" data-role="assistant"><div class="role-tag">Antigravity Assistant</div><div class="bubble"><p>已派发 <code>Claude Opus 5.5 (High)</code> 对本次 <code>v5.5.0</code> 改动做只读盲审（常规 180 秒预算，急用可直接回“跳过”）。</p>
+<p>[Open the Swarm UI](sidecar://swarm/swarm_board/?auto_open=false)</p>
+</div></article>
+<article class="turn assistant" data-role="assistant"><div class="role-tag">Antigravity Assistant</div><div class="bubble"><p>正在同步 <code>Claude Opus 5.5 (High)</code> 终审修正后的最终版本并复跑回归与实机冒烟校验。</p>
+</div></article>
+<article class="turn assistant" data-role="assistant"><div class="role-tag">Antigravity Assistant</div><div class="bubble"><p>同济双核 MCP <strong><code>v5.5.0</code></strong> 已完成升级、双端同步、单元测试/故障注入、6 路实机 E2E 实测，以及 <code>Claude Opus 5.5 (High)</code> L2 异构只读盲审（吸收并复测了其指出的全部 6 项边界修正），状态卡已同步至 <code>mcp.md</code>。</p>
+<hr>
+<h3>一、先回答离校问题：哪种网卡方案能实现离校可用？</h3>
+<p><strong>答案：选择“只严封代理软件的虚拟网卡，把同济 Array 校内 VPN 留作候选”这一方案才能实现离校可用</strong>（本次已按此方案落地）。</p>
+<p>用大白话讲清原理：</p>
+<ul>
+<li><strong>在校内时</strong>：你的笔记本 <code>WLAN</code> 连的是校园网（实测 IP <code>100.73.117.72</code>），能直通校内大模型服务器 <code>10.67.0.251/252</code>；但同时开着梯子（SakuraCat / v2rayN / Clash 等）会建一张叫 <code>tun0</code> 的代理虚拟网卡把流量拐去代理，导致校内服务器报 <code>403</code>。所以 MCP 脚本必须把请求“钉”在校园网网卡上绕过梯子。</li>
+<li><strong>离校后</strong>：你连的是家里/热点 Wi-Fi（如 <code>192.168.x.x</code>），它本身到不了校内内网；只有打开学校官方的 <strong>Array Networks 校内 VPN</strong>，电脑上那张 <code>Array Networks</code> 虚拟网卡才会变成“已连接”并拿到一条通往校内 <code>10.67.0.251</code> 的专属隧道。如果把所有虚拟网卡一刀切屏蔽，离校时哪怕开了学校 VPN 也会连不上。</li>
+<li><strong>本次 <code>v5.5.0</code> 的三级自动选路</strong>（已写进 <code>tongji_deepseek_mcp.ps1</code>）：</li>
+<li><strong>永远屏蔽</strong>：梯子/代理虚拟网卡（<code>sing-tun</code>、<code>singbox_tun</code>、<code>tun0</code>、<code>mihomo</code>、<code>wintun</code>、<code>Meta</code>、<code>172.19.*</code>、<code>198.18.*</code>/<code>198.19.*</code>）及第三方商用 VPN、Wi-Fi Direct、蓝牙网卡；</li>
+<li><strong>第一顺位（校内物理网卡 <code>campus_phys</code>）</strong>：状态为 <code>Up</code> 且属于校园网段（<code>10.*</code>、<code>100.64–127.*</code>、<code>202.120.*</code>）的物理 <code>WLAN</code>/有线网卡；</li>
+<li><strong>第二顺位（校内 VPN <code>campus_vpn</code>）</strong>：状态为 <code>Up</code> 的 <code>Array Networks</code> 同济校内 VPN 网卡（在校未连时为 <code>Down</code>，自动跳过、零延迟）；</li>
+<li><strong>第三顺位（其他物理网卡 <code>other_phys</code>）</strong>：如宿舍小路由或家用 Wi-Fi 的 <code>192.168.*</code>；</li>
+<li><strong>防“酒店 10.x 假校园网”兜底</strong>（本次 Opus 终审抓出的关键边界）：如果离校时碰到热点/酒店 Wi-Fi 也分配了 <code>10.x.x.x</code> 排在 Array VPN 前面、导致发包被路由器丢弃撞 8 秒建连超时（<code>curl exit 28</code> 且 <code>time_connect == 0</code>），脚本现在会将其识别为 <code>connection failed</code>，自动顺位切到下一张候选网卡（Array VPN）并换备用 VIP 重试一次。</li>
+</ul>
+<blockquote><strong>诚实边界【未验证】</strong>：由于本机当前处于校内且 Array VPN 为未连接状态，离校场景的<strong>排序与故障切换逻辑已通过单元测试【实测】</strong>，但离校后<strong>真实经过同济 Array VPN 能否直达 <code>10.67.0.251/252</code>（以及与梯子 <code>tun0</code> 同时开启时是否冲突）仍属【已落盘待离校实测】</strong>。</blockquote>
+<hr>
+<h3>二、<code>v5.5.0</code> 落地改动清单与实测结果</h3>
+<p>改动涉及 4 处文件（<code>mcp_config.json</code> 与 <code>.codex/config.toml</code> 按铁律零改动）：</p>
+<ul>
+<li><code>tongji_deepseek_mcp.ps1</code> 与同步副本 <code>D:\tongji_plugin\tongji_deepseek_mcp.ps1</code></li>
+<li><code>deepseek-subagent.md</code>（对齐 <code>v5.5.0</code> 版本号与 <code>delegate</code> 描述，0 新增规则/行数）</li>
+<li><code>diagnose.py</code>（增强 <code>mcp-report</code> 人读与 JSON 报表）</li>
+<li><code>mcp.md</code>（更新 <code>## 2</code> 演进与 <code>## 3</code> 断点；未动 <code>## 1</code> 铁律）</li>
+</ul>
+<h4>核心升级与实测数据【实测】</h4>
+<ul>
+<li><strong><code>delegate_to_deepseek</code> 方案 A 见效显著</strong>：Kimi 切关思考（<code>1600 tok / 60s</code>），DeepSeek 保持开思考（<code>4800 tok / 65s</code> + 强化 3–5 步收束指令），Wave 1 总限 <code>70s</code>，Wave 2 比例 <code>0.66</code> 且按总字符数控长。</li>
+<li>实测耗时从历史 P50 <strong><code>93.6s</code>（最高 <code>106s</code>，50% 降级）</strong> 降至 <strong><code>13.3s</code>–<code>26.3s</code></strong>，2/2 探针全部 <code>ok</code>，终版实测 <strong><code>964/1100</code> 字、零截断</strong>。</li>
+<li><strong>修复 0/2 探针残思静默掩盖 Bug</strong>：两路均无正文但有残思时，强制前置 <code>【仅残思降级：0/2 探针完成（各路原因），非完整双核审稿】</code> 横幅并将残思摘录上限由 <code>800</code> 扩至 <code>1200</code> 字；若 Wave 2 也失败则直接报错，绝不直出思考原文。</li>
+<li><strong>字数边界回正</strong>：<code>code_audit</code> Wave 2 比例 <code>0.58 → 0.70</code>（实测 <code>589/900</code> 字，彻底摆脱 <code>394</code> 字过瘦且零截断）；<code>draft_struct</code> Kimi <code>1400 → 1600 tok</code>、宽模式比例 <code>0.82 → 0.76</code>（实测 <code>837/1600</code> 字完整保留回滚段）；同时补齐了 <code>deep_panel</code> 9 天空窗实测（<strong><code>11.9s</code>、2/2 OK、<code>1291/1500</code> 字、零截断</strong>）。</li>
+<li><strong>遥测与契约全闭环</strong>：父进程总超时、3 并发拒单、缺 <code>TONGJI_API_KEY</code>、缺必填 <code>mode</code>（现严格返回 <code>-32602</code>）、Worker 异常、客户端取消全部记入 <code>err_kind</code>；每次正常调用新增 <code>w2_st</code>、<code>src_kind</code> 与各路 API <code>tok</code>（prompt/completion tokens）；<code>diagnose.py mcp-report</code> 现直接展示 <code>trunc</code> 截断率、按版本号分组、Wave 2 输出中位数与 Token 消耗。</li>
+<li><strong>静态与回归验收全绿</strong>：</li>
+<li>双端 SHA-256 完全一致：<code>9C3EF78B577F73E3E8B437130ED701B2B5B0339ABCEF632A32450C5F4D0A35B9</code>（<code>UTF-8 BOM = True</code>，<code>76,383</code> 字节）</li>
+<li>PowerShell 5.1 AST 语法错 <code>0</code>、<code>diagnose.py</code> Python 编译通过</li>
+<li>单元测试（7 组网卡场景 + 0/2 残思横幅 + <code>exit 28</code> 建连超时 vs 读超时区分）与隔离故障注入全通过</li>
+<li>6 路实机 E2E（<code>delegate</code> &#215;2、<code>deep_panel</code>、<code>code_audit</code>、<code>draft_struct</code>、<code>fast_dual</code>）：<code>err = 0/6</code>、<code>degraded = 0/6</code>、<code>P50 = 12.8s</code>、<code>diagnose.py mcp-report --days 7</code> 零畸形行</li>
+<li><strong>L2 盲审交代</strong>：<code>Claude Opus 5.5 (High)</code> 只读审校后检出 6 处边界细节（<code>exit 28</code> 建连超时转 <code>connection failed</code>、父进程 <code>HasExited</code> 优先于 144s 截断避免双记、<code>Write-ErrorMetric</code> 用 <code>w2_st=&#39;n/a&#39;</code>、<code>diagnose.py</code> 防取消/报错双减及过滤 <code>w1_ms=0</code>、<code>deepseek-subagent.md</code> frontmatter 版本同步），均已核实吸收并复测通过。</li>
+</ul>
+<hr>
+<h3>三、后续小提示与待你留意的 2 个边界</h3>
+<ul>
+<li><strong>刷新工具描述缓存</strong>：当前运行中的 Antigravity / Codex 窗口仍缓存着旧版 <code>v5.4.2</code> 的 <code>instructions.md</code>（实际调用已立刻走磁盘上的 <code>v5.5.0</code>），下次重启窗口或重载 MCP 后缓存会自动刷新为 <code>v5.5.0</code>。</li>
+<li><strong>下次离校顺手验一刀</strong>：离校连上同济 Array VPN 后，在对话里随手跑一次同济 MCP（或让我在终端跑一条 <code>fast_dual</code>），再用 <code>diagnose.py mcp-report --days 7</code> 看一眼 <code>src={&#39;campus_vpn&#39;: 1}</code> 是否返回 <code>ok</code>——如果连不上，我们就第一时间知道是 Array VPN 路由还是 <code>tun0</code> 抢路由导致的，精准补齐最后一公里。</li>
+<li><strong>文档小项留给你定</strong>：<code>mcp.md</code> <code>## 1</code> 第 6 行里还写着 Codex 旧版条款名“推进学习/四、记忆维护”（实际 <code>.codex/AGENTS*.md</code> 已是你升级后的 <code>v5.7.0</code>），按铁律我未静默改动 <code>## 1</code>，如需一并把这一行更新为 <code>v5.7.0</code> 描述告诉我一声即可。</li>
+</ul>
 </div></article>
 
     </section>
