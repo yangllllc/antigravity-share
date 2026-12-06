@@ -467,14 +467,14 @@
 <li><strong>重点核查并对比 3 个候选优化项的真实性价比</strong>（均对照 <code>C:\Users\&lt;USER&gt;\.gemini\config\tongji_deepseek_mcp.ps1</code> 源码实测，严守零状态自包含、145s 总预算、UTF-8 BOM、双端同步等铁律）：</li>
 <li><strong>候选 A（高优先怀疑点）</strong>：检查 <code>Invoke-Probes</code> / <code>Wait-CampusJobBatch</code>——之前 L6 (<code>code_audit</code>) 实测 Kimi 在 110ms 就返回 <code>HTTP 429</code>，却因死等 DeepSeek 跑完 34s 才判重试导致剩余预算 <code>&lt; MinRetryMs(15s)</code> 错失切备 VIP 重试。评估改成“单路早失败（429/5xx/传输错）在主循环中不傻等慢队友、直接带短退避切备 VIP 发起单路重试”的实现复杂度与风险。</li>
 <li><strong>候选 B（既定满周待办）</strong>：按实测耗时分布，评估是否微调 <code>draft_struct</code>（当前 48s 撞墙 3 次）与 <code>deep_panel</code>（当前 42s 撞墙 2 次）的 Kimi <code>MaxTimeSec</code> / 输出控长，以及顺手补齐 <code>delegate_to_deepseek.json</code> 缺失的“编排子工位免调”微措辞。</li>
-<li><strong>候选 C（外部借鉴二次证伪，借鉴自 Pojun <code>llmpool</code>）</strong>：冷静评估是否真的需要跨调用熔断冷却（硬失败 401/402/403 首次熔断 / 软失败 429&#183;5xx 连败 N 次短冷却）。若真实遥测中连续失败次数极低，或因 <code>-Worker</code> 短进程必须落盘状态文件与“零状态自包含”铁律冲突、得不偿失，请直接建议放弃或仅做极简版，不要为了做而做。</li>
+<li><strong>候选 C（外部借鉴二次证伪，借鉴自 Pojun <code>llmpool</code>）</strong>：冷静评估是否真的需要跨调用熔断冷却（硬失败 401/402/403 首次熔断 / 软失败 429·5xx 连败 N 次短冷却）。若真实遥测中连续失败次数极低，或因 <code>-Worker</code> 短进程必须落盘状态文件与“零状态自包含”铁律冲突、得不偿失，请直接建议放弃或仅做极简版，不要为了做而做。</li>
 <li><strong>输出与闸门</strong>：</li>
 <li>给出 A/B/C 三项的「实测依据 / 预期收益 / 破坏面与代价 / 建议取舍（做还是不做）」对比表。</li>
 <li>明确待我拍板后再正式进入修改流程（修改前必先只读执行 <code>blast-radius</code>，改后按 <code>mcp.md</code> 跑 AST 0 错、UTF-8 BOM、<code>.gemini\config</code> 与 <code>D:\tongji_plugin</code> 双端 SHA-256 一致、以及独立 stdio E2E 验收）。。。在这些之后，我发现最近的额度消耗还是不够多，是不是出了什么问题，或者说额度的消耗只能到这里了，真的有确切的提升效果吗</li>
 </ul>
 </div></article>
 <article class="turn assistant" data-role="assistant"><div class="role-tag">Antigravity Assistant</div><div class="bubble"><p>已完成只读核查（本轮未修改任何文件，也未触发会向遥测日志追加记录的同济 MCP 调用；双端脚本当前 SHA-256 一致且均带 UTF-8 BOM：<code>9fba9a737c5ab2ef</code>，<code>58587</code> 字节）。</p>
-<p><strong>一句话核心矛盾</strong>：当前生产体验受损的根因<strong>不是</strong>节点连续故障，而是 <code>Kimi-K3.1-Pro</code> 在 <code>draft_struct</code>/<code>deep_panel</code> 中“输出 token 配额过宽 &#215; 超时墙过紧”导致 <strong>44% 的近期生产调用白等 43–49s 后空手降级</strong>；同时，低消耗是“真实日均调用量低 + Opus 接管终审 + 无状态短回包上限”叠加的结构性结果，并非脚本故障。</p>
+<p><strong>一句话核心矛盾</strong>：当前生产体验受损的根因<strong>不是</strong>节点连续故障，而是 <code>Kimi-K3.1-Pro</code> 在 <code>draft_struct</code>/<code>deep_panel</code> 中“输出 token 配额过宽 × 超时墙过紧”导致 <strong>44% 的近期生产调用白等 43–49s 后空手降级</strong>；同时，低消耗是“真实日均调用量低 + Opus 接管终审 + 无状态短回包上限”叠加的结构性结果，并非脚本故障。</p>
 <hr>
 <h2>一、最新遥测实测与 Kimi 失败形态逐条拆解</h2>
 <p>运行 <code>diagnose.py</code> <code>mcp-report --days 7</code>（与 <code>--days 0</code> 全量完全一致，覆盖 <code>2026-11-23 16:37</code> – <code>2026-11-27 11:41</code>，共 <strong>28 条</strong>，<code>malformed=0</code>），并逐行核对 <code>tongji_mcp_metrics.jsonl</code>：</p>
@@ -695,7 +695,7 @@
 <ul>
 <li><code>36e6d21c</code>（<code>math_check</code>）：直接算出浮点坐标在 $c \to 0$ 须切平面分支、$|z_0| \to 10^{12}$ 下的取消比特位数要求与近切区间判号，直接修正了 Gemini 的初始浮点假设；</li>
 <li><code>3253ff6e</code>（<code>code_audit</code>）：直接抓出“错误体回显其他槽位 API Key + 先脱敏再 <code>JSON.parse</code> 破坏 JSON 结构”的真实安全 Bug；</li>
-<li><code>80e4eb01</code>、<code>a73b0d9a</code>：一次并发 3 路（<code>code_audit &#215;2 + test_forge</code> / <code>draft_struct &#215;2 + test_forge</code>），30 秒内同时拿齐架构骨架与边界测试清单。</li>
+<li><code>80e4eb01</code>、<code>a73b0d9a</code>：一次并发 3 路（<code>code_audit ×2 + test_forge</code> / <code>draft_struct ×2 + test_forge</code>），30 秒内同时拿齐架构骨架与边界测试清单。</li>
 <li>同时你已顺利完成 Antigravity MCP 重载，<code>delegate_to_deepseek.json</code> 已刷新为 <code>v5.4.1</code>。</li>
 </ul>
 <hr>
@@ -721,7 +721,7 @@
 <li><strong>没走 Wave 2</strong>（两路加起来 ≤1600 字直接拼回，9 次）：中位返回 <strong><code>1228 字</code></strong>（上限利用率 <strong>76.8%</strong>，具体参数和边界全在）；</li>
 <li><strong>走了 Wave 2</strong>（两路加起来 &gt;1600 字，交由 DeepSeek 二次总结，14 次）：中位返回骤降到 <strong><code>792 字</code></strong>（上限利用率跌到 <strong>50.4%</strong>！有好几次只吐 <code>648–733 字</code>；<code>L41</code> <code>math_check</code> 1500 上限更是被压成 <strong><code>336 字</code></strong>），而且还额外多等了 <strong>2–8 秒</strong>。</li>
 <li><strong>为什么会这样</strong>：</li>
-<li>源码 <code>tongji_deepseek_mcp.ps1</code> 为了防止截断，把 Wave 2 的目标字数乘了一个很保守的 <code>0.68</code>（1600 &#215; 0.68 = 1088 字），又在提示词里写了“严格控制在 X 字以内”。关思考的 DeepSeek 非常“听话怕超标”，通常只写到要求字数的 65%–75%，等于打了两次折（$0.68 \times 0.72 \approx 0.49$），把原本两路模型写得很好的具体字段、边界条件和反例给概括丢了。</li>
+<li>源码 <code>tongji_deepseek_mcp.ps1</code> 为了防止截断，把 Wave 2 的目标字数乘了一个很保守的 <code>0.68</code>（1600 × 0.68 = 1088 字），又在提示词里写了“严格控制在 X 字以内”。关思考的 DeepSeek 非常“听话怕超标”，通常只写到要求字数的 65%–75%，等于打了两次折（$0.68 \times 0.72 \approx 0.49$），把原本两路模型写得很好的具体字段、边界条件和反例给概括丢了。</li>
 <li><strong>建议改法</strong>：</li>
 <li>把宽模式（<code>draft_struct</code>/<code>deep_panel</code>/<code>test_forge</code>/<code>math_check</code>）的压缩系数从 <code>0.68</code> 提到 <strong><code>0.82</code></strong>，并把整理提示词从“严格压缩”微调为“去重合并，<strong>完整保留具体参数、边界条件、反例与可执行细节</strong>，篇幅控制在目标上限内”。这样多花 3 秒整理换回的是高密度 <code>1100–1350</code> 字，而不是缩水版 <code>700</code> 字。</li>
 </ul>
@@ -777,7 +777,7 @@
 <article class="turn assistant" data-role="assistant"><div class="role-tag">Antigravity Assistant</div><div class="bubble"><p><code>v5.4.2</code> 微调已完成双端同步、UTF-8 BOM 与 AST 0 错校验（SHA-256 <code>583EF55D952E5C93</code>），正在等待独立 stdio E2E 实机验收完成，随后连同省 Opus 额度的分级终审方案一并汇报。</p>
 </div></article>
 <article class="turn assistant" data-role="assistant"><div class="role-tag">Antigravity Assistant</div><div class="bubble"><h2>一、<code>v5.4.2</code> 精准微调已落盘并验收通过</h2>
-<p>改前先做了 <code>blast-radius</code> 检查，拦下一处潜在冲突：<strong>不放宽 <code>code_audit</code> 的 <code>900</code> 字硬上限</strong>（因 <code>mcp.md</code> &#167;1 铁律与 <code>deepseek-subagent.md</code> / Codex <code>AGENTS*.md</code> 均锁定轻量 ≤900 字，改上限会引起多端漂移），改为收紧 <code>code_audit</code> 整理阶段的目标占比来根治截断。</p>
+<p>改前先做了 <code>blast-radius</code> 检查，拦下一处潜在冲突：<strong>不放宽 <code>code_audit</code> 的 <code>900</code> 字硬上限</strong>（因 <code>mcp.md</code> §1 铁律与 <code>deepseek-subagent.md</code> / Codex <code>AGENTS*.md</code> 均锁定轻量 ≤900 字，改上限会引起多端漂移），改为收紧 <code>code_audit</code> 整理阶段的目标占比来根治截断。</p>
 <h3>改动清单（<code>tongji_deepseek_mcp.ps1</code>，已字节同步至 <code>D:\tongji_plugin\tongji_deepseek_mcp.ps1</code>）</h3>
 <ul>
 <li><strong><code>code_audit</code></strong>（<code>L253-L259</code>、<code>L336</code>）：Kimi 时限 <code>25s → 40s</code>（藏在 DeepSeek <code>45s</code> 内，不增总耗时）；DeepSeek <code>MaxTokens 3600 → 4000</code> 并加“思考简短直奔主题、锁 2~3 条最高危缺陷即输出”；Wave 2 <code>targetRatio 0.65 → 0.58</code>（在 900 上限内留足防截断缓冲）。</li>
@@ -857,7 +857,7 @@
 <li><strong>常驻规则预算（实测）</strong>：仍为 <strong>4 份封顶</strong>，总计 <code>115 行 / 18,647 字节（~18.2 KB）</code>，<code>cross-model-reviewer.md</code> 仅 <code>38 行 / 7.5 KB</code>（远低于 24 KB 单文件截断线），与 <code>deepseek-subagent.md</code>、<code>core-reasoning-protocol.md</code> 零冲突。</li>
 <li><strong>语法与动态寻址（实测）</strong>：<code>invoke_codex_review.ps1</code> PowerShell AST <code>0</code> 错；自动定位 <code>codex-cli 0.171.0-alpha.13.2</code>。</li>
 <li><strong>L5 实机闭环（实测，经本次新加的 <code>GPT-6.2-Astra (High) -RawPrompt</code>）</strong>：44 秒完成只读盲审，中文 UTF-8 管道零乱码、0 文件写入、0 Opus 消耗，临时文件已清理；GPT 盲审抓出了 <strong>2 处真实边界漏洞</strong>，我已当场修补进 <code>cross-model-reviewer.md</code>：</li>
-<li>显式声明 <strong>L0 免审不覆盖 &#167;2 的 L2 高危项</strong>（防止“单文件修改共享底座脚本或全局规则”被误当成普通单模块小改跳过审稿）；</li>
+<li>显式声明 <strong>L0 免审不覆盖 §2 的 L2 高危项</strong>（防止“单文件修改共享底座脚本或全局规则”被误当成普通单模块小改跳过审稿）；</li>
 <li>将 L2 派前降级补齐为<strong>双向对称互备</strong>（不只 Opus <code>&lt;30%</code> 切 GPT，若长文首选 GPT 时本机 Codex 不可用，也会先切健康的 Opus 再考虑回退同济）。</li>
 </ul>
 <p>*(接下来自然跑 1 周后，用 <code>session-diagnose</code> 即可直接对比 Opus 派审次数降幅、免费同济 <code>delegate</code> 接单量与 <code>v5.4.2</code> 降级率。)*</p>

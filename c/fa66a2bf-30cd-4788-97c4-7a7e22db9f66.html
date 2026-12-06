@@ -509,7 +509,7 @@
 <ul>
 <li><strong>采集与 AI 彻底解耦</strong>：采集管道只做「抓取 → 规则粗滤 → 立即落库可见」，AI 审核/翻译/去重全部改走后台异步队列，单源耗时回到 0.3–2 秒级。</li>
 <li><strong>双轨受控并发 + 去掉双倍超时</strong>：国内源与海外源分池并发（如总并发 5–6，同域名串行 + 短间隔，GitHub 单独限速防 403），取消 3 秒全局源间死等；修复 <code>http.ts</code> 超时失败后不再二次重复超时。</li>
-<li><strong>打开即静默增量刷新 + 实时进度条</strong>：启动时若距上次抓取超过阈值（如 15 分钟）自动触发一轮并发快刷；顶栏实时显示 <code>正在抓取 14/30 &#183; 新增 +9 条</code>，每完成几批就自动热更新列表，不再干等。</li>
+<li><strong>打开即静默增量刷新 + 实时进度条</strong>：启动时若距上次抓取超过阈值（如 15 分钟）自动触发一轮并发快刷；顶栏实时显示 <code>正在抓取 14/30 · 新增 +9 条</code>，每完成几批就自动热更新列表，不再干等。</li>
 </ul>
 <hr>
 <h3>痛点 2：新旧内容分不开 + 点开看中文翻译就误标已读</h3>
@@ -567,14 +567,14 @@
 <li><strong>解除采集期 AI 阻塞</strong>：<code>collectors/index.ts</code> 单机无推送模式下不再同步死等 AI 审核与语义去重，抓完即刻入库可见，AI 全部转入后台异步队列。</li>
 <li><strong>受控并发池 &amp; 修复双倍超时</strong>：30 个信源改为 6 并发分泳道调度（国内直连源优先出新，同域名/GitHub 独立限速并在遇 GitHub 403 时本轮快速降级跳过）；<code>http.ts</code> 修复 <code>curl</code> 超时后二次回退 <code>fetch</code> 导致的双倍超时。</li>
 <li><strong>自动读取 Windows 系统代理</strong>：<code>network-settings.ts</code> 默认开启自动检测 Windows 注册表系统代理（并在 <code>NetworkProxyCard.tsx</code> 实时显示识别结果），国内源仍坚持永远直连。</li>
-<li><strong>打开自动快刷 + 实时进度条</strong>：<code>index.ts</code> 启动检测距上次抓取超过 15 分钟即后台并发快刷；<code>App.tsx</code> 桌面与手机顶栏均显示实时抓取进度（如 <code>抓取 14/30 &#183; +8</code>），每有新增或后台预译完成自动静默刷新列表。</li>
+<li><strong>打开自动快刷 + 实时进度条</strong>：<code>index.ts</code> 启动检测距上次抓取超过 15 分钟即后台并发快刷；<code>App.tsx</code> 桌面与手机顶栏均显示实时抓取进度（如 <code>抓取 14/30 · +8</code>），每有新增或后台预译完成自动静默刷新列表。</li>
 </ul>
 <ul>
 <li><strong>后台自动预译中文 + 方案 2A 翻译与已读解耦 + <code>NEW</code> 新旧水位线</strong></li>
 <li><strong>后台轻量预翻译外文列表</strong>：<code>ai-settings.ts</code> 与 <code>ai-admin.ts</code> 新增后台自动预译（遵循 <code>temperature=0.01</code> 与局部索引护栏），启动后及采集完成后自动为首页与未读外文批量补齐中文标题 <code>titleZh</code> 与核心要点 <code>takeaway</code>。</li>
 <li><strong>方案 2A 已读解耦（<code>ItemView.tsx</code>、<code>App.tsx</code>）</strong>：</li>
 <li>列表行支持点击 <strong><code>原地译</code></strong> 按钮直接原地出中文（不打开抽屉、不标已读），点左侧小圆点可直接切换已读/未读；</li>
-<li>点开详情抽屉<strong>不再第 0 秒标已读</strong>，改为「点击查看原文链接 / 点击底部 <strong><code>已读并下一条</code></strong> / 或真实停留满 4 秒（等待自动翻译期间暂停计时）」才标已读，自动标读后顶栏带 <strong><code>已读 &#183; 撤销</code></strong> 一键撤回；</li>
+<li>点开详情抽屉<strong>不再第 0 秒标已读</strong>，改为「点击查看原文链接 / 点击底部 <strong><code>已读并下一条</code></strong> / 或真实停留满 4 秒（等待自动翻译期间暂停计时）」才标已读，自动标读后顶栏带 <strong><code>已读 · 撤销</code></strong> 一键撤回；</li>
 <li><strong>新旧一目了然（<code>routes.ts</code>）</strong>：新增持久化访问水位线 <code>visit_watermark</code>，比水位线更新的未读条目挂醒目 <strong><code>NEW</code></strong> 徽标；「半小时精选」默认<strong>未读与新收录优先浮顶、已读自动沉底</strong>；频道栏直接提供 <strong><code>本次新增 (+N)</code></strong>、<strong><code>仅看未读</code></strong>、<strong><code>全部已看</code></strong> 三个快捷按钮。</li>
 </ul>
 <ul>
@@ -611,7 +611,7 @@
 <li><strong>新增资产与墓碑</strong>：<code>## 2</code> 合并压缩至 7 条（符合 ≤8 条上限），更新并发采集 12.1s、Windows 系统代理自动识别、2A 翻译/已读解耦与安卓 PWA 同步实测成果；无损合并全部旧墓碑并新增 <code>wait_ai</code>/双倍超时与 CSP 禁内联 JS 墓碑。</li>
 <li><strong>断点推进</strong>：<code>## 3</code> 刷新至 2026-11-27 实盘状态（<code>release/AIRadar.exe</code> 86.21 MB、<code>release/data/radar.db</code> 3.23 MB + WAL 4.19 MB 活跃无损、8788 端口空闲、工作区 134 项二开未提交）。</li>
 </ul>
-<h3>&#167;3 断点速览</h3>
+<h3>§3 断点速览</h3>
 <ul>
 <li><strong>当前断点</strong>：[已验证] 极速并发采集、自动系统代理、2A 翻译/已读解耦与安卓 PWA 同步已全部落盘并重打 <code>release/AIRadar.exe</code>（86.21 MB）；<code>release/data/radar.db</code> 活跃无损（11-27 实盘 3.23 MB + WAL 4.19 MB），工作区 134 项二开未提交。</li>
 <li><strong>默认下一步</strong>：按用户后续使用反馈微调功能/信源/UI，改动后执行 <code>npm.cmd run build:exe</code> 原地更新 <code>release/AIRadar.exe</code>（严守不动 <code>release/data/</code>）。</li>

@@ -474,14 +474,14 @@
 <li><strong>运行态实况</strong>：<code>AIRadar.exe</code>（PID <code>15292</code>）正监听 <code>0.0.0.0:8788</code>（<code>mobile_access.enabled = true</code>），库内共 <code>2461</code> 条（近 24h 新增 <code>463</code> 条、收藏 <code>5</code> 条）。</li>
 <li><strong>核盘顺手抓出 2 个实测异常</strong>：</li>
 <li><strong>1/36 启用源当前失败</strong>：<code>github-deepseek-releases</code> 报 <code>HTTP 403</code>（未配 <code>GITHUB_TOKEN</code> 触发 GitHub 匿名 API 限流），其余 35 源正常。</li>
-<li><strong>手机同步地址误标 Bug</strong>：<code>mobile-access.ts</code> 仅凭 <code>100.64.0.0/10</code> 网段就判定为 Tailscale，导致把本机校园网 CGNAT <code>WLAN</code>（<code>100.73.189.227</code>）<strong>误标成了“外出远程 &#183; Tailscale”</strong>，把代理虚拟网卡 <code>tun0</code>（<code>172.19.0.1</code>）误标成了“局域网 Wi-Fi”（本机实测未装 <code>tailscale</code> / <code>cloudflared</code> / <code>gh</code>）。</li>
+<li><strong>手机同步地址误标 Bug</strong>：<code>mobile-access.ts</code> 仅凭 <code>100.64.0.0/10</code> 网段就判定为 Tailscale，导致把本机校园网 CGNAT <code>WLAN</code>（<code>100.73.189.227</code>）<strong>误标成了“外出远程 · Tailscale”</strong>，把代理虚拟网卡 <code>tun0</code>（<code>172.19.0.1</code>）误标成了“局域网 Wi-Fi”（本机实测未装 <code>tailscale</code> / <code>cloudflared</code> / <code>gh</code>）。</li>
 </ul>
 <hr>
 <h3>二、核心矛盾拆解：为什么现在“离了校园网就看不了”？</h3>
 <p>先把两个容易混为一谈的层面拆开：</p>
 <ul>
-<li><strong>访问层（你遇到的真正瓶颈 &#183; 实测）</strong>：网站目前是跑在你这台 Windows 笔记本上的本地进程，手机连的是校园网内网 CGNAT 地址 <code>http://100.73.189.227:8788</code>。一旦你出门切 4G/5G，或者朋友在别的网络，<strong>公网根本路由不到你这台笔记本</strong>；而且笔记本合盖休眠/关机后服务也会停。</li>
-<li><strong>AI 后端层（消除误区 &#183; 源码实测）</strong>：电脑本身离校后<strong>并不会挂</strong>。<code>tongji-transport.ts</code> 与 <code>ai-router.ts</code> 仅把同济内网 VIP 作为校内优先免费加速层（只跑 <code>review</code> 与时政 L2），离校建连失败 ≤5s 即进 8 分钟冷却并<strong>自动回退</strong>公网 Tier 1 免费模型池；外文预译与去重本来就 0 同济消耗。</li>
+<li><strong>访问层（你遇到的真正瓶颈 · 实测）</strong>：网站目前是跑在你这台 Windows 笔记本上的本地进程，手机连的是校园网内网 CGNAT 地址 <code>http://100.73.189.227:8788</code>。一旦你出门切 4G/5G，或者朋友在别的网络，<strong>公网根本路由不到你这台笔记本</strong>；而且笔记本合盖休眠/关机后服务也会停。</li>
+<li><strong>AI 后端层（消除误区 · 源码实测）</strong>：电脑本身离校后<strong>并不会挂</strong>。<code>tongji-transport.ts</code> 与 <code>ai-router.ts</code> 仅把同济内网 VIP 作为校内优先免费加速层（只跑 <code>review</code> 与时政 L2），离校建连失败 ≤5s 即进 8 分钟冷却并<strong>自动回退</strong>公网 Tier 1 免费模型池；外文预译与去重本来就 0 同济消耗。</li>
 </ul>
 <p>同时有个<strong>必须先点破的前提冲突</strong>：当前架构按【铁律】是<strong>单机共享库免登录工作台</strong>——如果直接把本机服务穿透到公网分享给朋友，会出现两个硬伤：</p>
 <ul>
@@ -492,11 +492,11 @@
 <h3>三、出门观看 + 分享朋友：三条路线对比（先收敛再动手）</h3>
 <p>| 路线 | 做法 | 成本 | 电脑关机能看？ | 适合朋友看？ | 致命代价与边界 |</p>
 <p>| :--- | :--- | :--- | :---: | :---: | :--- |</p>
-<p>| <strong>A. 静态只读情报站（推荐主力）</strong> | 保留本机 <code>AIRadar.exe</code> 做私有完整工作台；新增<strong>静态只读导出</strong> + <strong>GitHub Actions 定时抓取/免费池翻译</strong> → 自动发布到 <strong>GitHub Pages</strong>（前端复用现有 React UI + 浏览器 <code>localStorage</code> 本地收藏/已读） | <strong>\$0</strong>（公开仓库 Actions + Pages 免费） | <strong>能（7&#215;24）</strong> | <strong>最适合</strong>（发链接即看，绝对不污染你的库、零越权风险） | ① 与你电脑本地已读/收藏<strong>不双向同步</strong>；② 公开网页<strong>强烈建议默认排除「国内外时政」</strong>（规避新闻聚合合规风险，时政留本地看）；③ Actions 海外 IP 抓国内部分社区源（如 NodeLoc/LINUX DO）连通性【未验证，需先跑探针】，但 GitHub/AI 官方博客/光学源反而免代理且自带 <code>GITHUB_TOKEN</code> 不再 403。 |</p>
+<p>| <strong>A. 静态只读情报站（推荐主力）</strong> | 保留本机 <code>AIRadar.exe</code> 做私有完整工作台；新增<strong>静态只读导出</strong> + <strong>GitHub Actions 定时抓取/免费池翻译</strong> → 自动发布到 <strong>GitHub Pages</strong>（前端复用现有 React UI + 浏览器 <code>localStorage</code> 本地收藏/已读） | <strong>\$0</strong>（公开仓库 Actions + Pages 免费） | <strong>能（7×24）</strong> | <strong>最适合</strong>（发链接即看，绝对不污染你的库、零越权风险） | ① 与你电脑本地已读/收藏<strong>不双向同步</strong>；② 公开网页<strong>强烈建议默认排除「国内外时政」</strong>（规避新闻聚合合规风险，时政留本地看）；③ Actions 海外 IP 抓国内部分社区源（如 NodeLoc/LINUX DO）连通性【未验证，需先跑探针】，但 GitHub/AI 官方博客/光学源反而免代理且自带 <code>GITHUB_TOKEN</code> 不再 403。 |</p>
 <p>| <strong>B. 本机 + Tailscale（仅补自用同步）</strong> | 电脑和<strong>自己手机</strong>装免费 Tailscale 同账号组网 + 修复 <code>mobile-access.ts</code> 网卡判定 | <strong>\$0</strong> | <strong>不能</strong>（笔记本休眠/断网即失联） | <strong>不适合</strong>（朋友需装客户端且共享写权限） | 只解决“自己出门同步个人已读/收藏”，解决不了分享与笔记本合盖问题。 |</p>
-<p>| <strong>C. 云主机/免费 PaaS 跑完整动态版</strong> | 租轻量云服务器或 Render/Fly.io 跑完整后端 + 重做访客只读/管理员鉴权 | 免费层易休眠丢 SQLite；国内学生云约 &#165;50–100/年 | 能 | 改造完鉴权后可看 | <strong>突破零成本红线</strong>，要补写完整权限隔离与运维，且国内公网服务器展示时政/新闻有备案与合规红线；免费海外 PaaS 国内直连慢且冷启动体验差。 |</p>
+<p>| <strong>C. 云主机/免费 PaaS 跑完整动态版</strong> | 租轻量云服务器或 Render/Fly.io 跑完整后端 + 重做访客只读/管理员鉴权 | 免费层易休眠丢 SQLite；国内学生云约 ¥50–100/年 | 能 | 改造完鉴权后可看 | <strong>突破零成本红线</strong>，要补写完整权限隔离与运维，且国内公网服务器展示时政/新闻有备案与合规红线；免费海外 PaaS 国内直连慢且冷启动体验差。 |</p>
 <p><strong>为什么优先推荐「路线 A（主力）」，必要时再叠加「路线 B（仅自己用）」？</strong></p>
-<p>路线 A 可以<strong>一鱼三吃</strong>：出门手机随时看 + 发链接给朋友无负担看 + 直接充当 <strong>GitHub 仓库的 7&#215;24 Live Demo</strong>（简历最加分的一环）。而路线 C 投入产出比最低，建议放弃。</p>
+<p>路线 A 可以<strong>一鱼三吃</strong>：出门手机随时看 + 发链接给朋友无负担看 + 直接充当 <strong>GitHub 仓库的 7×24 Live Demo</strong>（简历最加分的一环）。而路线 C 投入产出比最低，建议放弃。</p>
 <hr>
 <h3>四、上传 GitHub 做数字资产 &amp; 简历出彩：实测排雷清单</h3>
 <p>朋友的建议<strong>方向很对，但绝不能直接推送当前仓库</strong>。实测扫描出 6 处必须先处理的开源卫生与“去套壳化”问题：</p>
@@ -568,7 +568,7 @@
 【项目真实定位与现状】
 1. 架构：基于 MIT 开源项目深度重构（Node 22 + Hono + SQLite + React/Vite）。采用“一份源码、两种形态”：
    - 本地私有工作台（Windows 单文件 exe）：我自己每天用，含本地已读/收藏/曝光降权、36 个信源、本地免费模型池审校翻译、国内外时政板块。
-   - 公开静态只读版（计划用 GitHub Actions 每 2–4 小时自动采集+免费大模型生成中文标题/核心要点/摘要，导出 snapshot.json 发布到静态托管，\$0 成本 7&#215;24 运行）：解决我出门看、发链接给朋友看，以及作为 GitHub 仓库的简历 Live Demo。
+   - 公开静态只读版（计划用 GitHub Actions 每 2–4 小时自动采集+免费大模型生成中文标题/核心要点/摘要，导出 snapshot.json 发布到静态托管，\$0 成本 7×24 运行）：解决我出门看、发链接给朋友看，以及作为 GitHub 仓库的简历 Live Demo。
 2. 公开版核心主体功能（只包含这些）：
    - 4 大公开主题频道（排除时政）：「模型动态」「AI 工具与开源」「AI 学习与光学（聚焦 AI 笔记/文献工作流 + 光学仿真工具）」「硬核科技」，另加「全部情报」「社区热议」视图；
    - 默认「半小时精选」视图：从近 5 天挑出 ~54 条高分条目（配额：工具 18、模型 10、学习与光学 10、硬核科技 8，公开版剔除时政），未读优先、跨源相似标题折叠、外文自动展示中文标题+一句话要点+中文概要；
@@ -608,7 +608,7 @@
 <h3>1.3 详情抽屉的“外链死胡同”与手机返回键灾难</h3>
 <ul>
 <li><strong>具体失效场景</strong>：陌生人在手机浏览器或微信内点开某条详情抽屉，习惯性右滑返回或按安卓物理返回键想关闭抽屉——如果抽屉状态没绑定浏览器历史栈，这一划会<strong>直接退出整个网页</strong>；好不容易留在抽屉里，点击“查看原文”跳转到 GitHub / X / Reddit 全英文页面，国内无梯子直接白屏卡死，或者看完切回来发现列表滚动位置丢了。</li>
-<li><strong>最小改法</strong>：打开详情抽屉时用 <code>history.pushState</code> 或 URL Hash 同步状态，拦截 <code>popstate</code> 关闭抽屉而非退出页面；外链按钮显式标出目标站点与语言属性（如 <code>外链原文 &#183; GitHub (EN)</code>），避免访客盲点撞墙。</li>
+<li><strong>最小改法</strong>：打开详情抽屉时用 <code>history.pushState</code> 或 URL Hash 同步状态，拦截 <code>popstate</code> 关闭抽屉而非退出页面；外链按钮显式标出目标站点与语言属性（如 <code>外链原文 · GitHub (EN)</code>），避免访客盲点撞墙。</li>
 </ul>
 <hr>
 <h2>2. 动态后端降级为静态只读版的隐蔽交互断层</h2>
@@ -620,7 +620,7 @@
 <h3>2.2 单体 <code>snapshot.json</code> 冷启动卡顿 + “死站”既视感</h3>
 <ul>
 <li><strong>具体失效场景</strong>：把近 5 天全量数据、摘要和折叠子条目全塞进一个 <code>snapshot.json</code>，体积很容易飙到几百 KB 甚至数 MB，手机弱网或 GitHub Pages 跨境访问时白屏转圈 3 秒以上。一旦某次 GitHub Actions 触发限流或信源变更导致跑批失败，页面静默停留在两天前，且没有任何更新状态说明，用户拉不到新数据、又找不到刷新反馈，会以为这是个早就停更的死页面。</li>
-<li><strong>最小改法</strong>：构建期把静态数据拆成 <code>digest-lite.json</code>（仅含默认视图展示字段，压缩到 100KB 以内优先首屏渲染）和按需拉取的详情分片；顶栏显式挂一个静态状态胶囊（如 <code>快照更新于 14:00 &#183; 每 3h 自动同步</code>），超过 12 小时未更新自动变黄预警“自动同步延迟”。</li>
+<li><strong>最小改法</strong>：构建期把静态数据拆成 <code>digest-lite.json</code>（仅含默认视图展示字段，压缩到 100KB 以内优先首屏渲染）和按需拉取的详情分片；顶栏显式挂一个静态状态胶囊（如 <code>快照更新于 14:00 · 每 3h 自动同步</code>），超过 12 小时未更新自动变黄预警“自动同步延迟”。</li>
 </ul>
 <h3>2.3 静态搜索范围不明 + 免费 LLM 限流残缺暴露</h3>
 <ul>
@@ -641,7 +641,7 @@
 <li><strong>对科技面试官</strong>：哪怕你投递的是偏科研/光学交叉岗位，面试官看到的也是<strong>产品抽象能力不足</strong>——你没有区分“通用产品默认流”和“个人垂直领域配置”，而是把个人偏好硬编码进了公共主页配额。</li>
 </ul>
 <ul>
-<li><strong>最小改法</strong>：把「光学」从公共版默认「半小时精选」的配额里彻底清零，拆掉缝合命名，改成独立放在导航最右侧的「作者专题 &#183; 光学与科研」（或默认关闭、一键可开启的扩展频道）。这既保全了大众阅读体验，又正好能向面试官证明你的系统支持<strong>可插拔的垂直领域信源扩展</strong>。</li>
+<li><strong>最小改法</strong>：把「光学」从公共版默认「半小时精选」的配额里彻底清零，拆掉缝合命名，改成独立放在导航最右侧的「作者专题 · 光学与科研」（或默认关闭、一键可开启的扩展频道）。这既保全了大众阅读体验，又正好能向面试官证明你的系统支持<strong>可插拔的垂直领域信源扩展</strong>。</li>
 </ul>
 <h3>3.3 5 天窗口按纯高分排序，导致“旧闻霸榜”</h3>
 <ul>
@@ -694,7 +694,7 @@
 <li><strong>静态快照瘦身 + 24h 防旧闻霸榜 + 管线观测</strong>：新增 <code>static-export.ts</code> 与 <code>export-static.ts</code>，只读原子导出 <code>digest-lite.json</code>（零长正文、4 板块均衡保底、严格剔除 <code>politics</code>）、按需懒加载 <code>details.json</code>（含折叠子项）与 <code>pipeline-metrics.json</code>（对应页脚「管线健康度」弹窗 <code>PipelineMetricsModal.tsx</code>）。</li>
 <li><strong>移动端与朋友首访体验（<code>App.tsx</code> / <code>ItemView.tsx</code>）</strong>：</li>
 <li>去掉顶栏重复的「社区热议」频道 Tab，静态公开版仅留单层 5 个清爽频道；</li>
-<li>首页顶部新增 3 条封顶「今日必看 &#183; 15 秒速览」锚点 + 列表「过去 24 小时最新 / 近 5 日高分补遗」分段；</li>
+<li>首页顶部新增 3 条封顶「今日必看 · 15 秒速览」锚点 + 列表「过去 24 小时最新 / 近 5 日高分补遗」分段；</li>
 <li>详情抽屉绑定 <code>history.pushState</code>/<code>popstate</code> 拦截安卓/微信物理返回键，外链按钮显式标注域名与 <code>(EN)</code>；</li>
 <li>静态版会话内标已读仅置灰不跳底、首次收藏弹本机存储轻提示、「我的收藏」新增<strong>一键复制 Markdown 清单</strong>、顶栏挂快照更新时间胶囊（&gt;12h 自动变黄预警）、搜索框诚实标明快照范围、翻译缺失条目安静回退原文并隐藏失效按钮。</li>
 <li><strong>开源脱敏与基础修复</strong>：</li>
@@ -741,7 +741,7 @@
 <li><strong>资产与墓碑</strong>：新增单代码库双形态与开源脱敏里程碑（<code>99fd538</code> 已推私有库 <code>yangllllc/ai-radar</code>，旧 9 提交留本地 <code>backup/local-history-2026-11-29</code>，禁入库文件实测 0 追踪）；墓碑补入「GitHub Free 私有库调 Pages API 报 422」活坑，单测扩至 51 项。</li>
 <li><strong>断点推进</strong>：完成 Gemini 体验挑刺筛选、Opus 终审 4 项修复、双构建与零泄露验证及私有库建仓推送；下一棒收敛朋友内测预览链接方式与本机 <code>release/AIRadar.exe</code> 是否重打。</li>
 </ul>
-<p><strong>&#167;3 断点速览</strong>：</p>
+<p><strong>§3 断点速览</strong>：</p>
 <ul>
 <li><strong>当前断点</strong>：[已验证] 干净脱敏 <code>main</code>（<code>99fd538</code>，noreply 邮箱）已推送至私有仓库 <code>https://github.com/yangllllc/ai-radar</code>；Node 22 <code>build</code> + <code>build:static</code> + 51/51 绿；<code>dist-static/assets/*.js</code> 0 管理/密钥串、源码 0 校内 IP/QQ 邮箱；本机运行态 <code>release/AIRadar.exe</code> 尚未按新版重打（<code>release/data/radar.db</code> 原封未动，<code>release/.env.local</code> 已就位）。</li>
 <li><strong>默认下一步</strong>：确认朋友内测预览链接方式（A: Cloudflare Pages 绑私有库 / B: 仅推 <code>dist-static/</code> 到临时预览库开 GitHub Pages / C: 领 GitHub 学生包开私有库 Pages）；按需给仓库 Actions 配置免费模型 Secrets；按需重打本地 <code>release/AIRadar.exe</code> 合入网卡修复与抽屉返回键优化；在 TokenHub 关后付费。</li>

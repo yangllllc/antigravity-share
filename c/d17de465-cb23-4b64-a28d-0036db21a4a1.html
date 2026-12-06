@@ -604,7 +604,7 @@
 <p>| <strong>A. DBR 斜入射微腔</strong> | <code>A_Kimi_4800</code>（加定量任务） | <strong>110.1 s</strong> | — | 0 | <strong>超时（<code>curl_28</code>）</strong>：一旦让 Kimi 兼算复杂代入即撞时间墙 |</p>
 <p>| | <code>A_DS_4800</code>（原开放提示词） | 25.8 s | 186 tok/s | 4800 (4800) | <strong><code>thinking_limit</code> 空包</strong>：陷在传输矩阵特征值展开中打转 |</p>
 <p>| | <code>A_DS_6500</code>（<strong>拉高阈值到 6500</strong>） | 37.7 s | 172 tok/s | 6500 (6500) | <strong>依然 <code>thinking_limit</code> 空包</strong>：证明单纯提阈值<strong>完全无效</strong> |</p>
-<p>| | <code>A_DS_4800_scoped</code>（<strong>加 1 句防打转收束</strong>） | <strong>9.08 s</strong> | <strong>220 tok/s</strong> | 2001 (1600) | <strong><code>ok</code>（724 字）</strong>：立刻给出 Snell 角度数值反例（<code>21.5&#176;/36.1&#176;</code>），但穿透公式近似漏了 $n_C$ 细节（需 Kimi 机制侧补位） |</p>
+<p>| | <code>A_DS_4800_scoped</code>（<strong>加 1 句防打转收束</strong>） | <strong>9.08 s</strong> | <strong>220 tok/s</strong> | 2001 (1600) | <strong><code>ok</code>（724 字）</strong>：立刻给出 Snell 角度数值反例（<code>21.5°/36.1°</code>），但穿透公式近似漏了 $n_C$ 细节（需 Kimi 机制侧补位） |</p>
 <p>| <strong>B. 高斯光束 ABCD 硬算</strong> | <code>B_Kimi_4800</code> | 69.5 s | 45.7 tok/s | 3177 (2792) | <code>ok</code>：4 问全对（<code>628.3 mm / 31.73 μm / 50.31 mm / 98.75%</code>） |</p>
 <p>| | <code>B_DS_4800</code> | <strong>15.4 s</strong> | <strong>199 tok/s</strong> | 3078 (2605) | <code>ok</code>：4 问 <strong>100% 精度持平</strong>（还多给 $q_2$ 与 $z_R&#39;$），<strong>快 4.5 倍</strong> |</p>
 <p>| <strong>C. 异步并发代码排错</strong> | <code>C_Kimi_think</code>（3072） | 85.0 s | 35.4 tok/s | 3009 (2717) | <code>ok</code>（527 字）：4 个高危竞态/取消/协程泄漏/吞异常 Bug <strong>全抓出</strong> |</p>
@@ -616,21 +616,21 @@
 <li><strong>为什么不能盲目提高 DeepSeek 思考上限</strong>：实测 <code>A_DS_4800</code> 与 <code>A_DS_6500</code> <strong>双双烧空</strong>，根因不是 token 不够，而是 <code>Flash</code> 推理模型在开放式推导下会死磕高阶矩阵微扰（overthinking）；同一道题给它加一句<strong>“只做最小必要计算、思考简洁收束、发现致命错即定论”</strong>后，耗时直接从 37.7s 空包骤降至 <strong>9.08s 完赛</strong>。</li>
 <li><strong>为什么也不能把预算全堆给 Kimi</strong>：两者存在 <strong>4.5–5.7 倍的物理速度鸿沟</strong>（DeepSeek <code>172–230 tok/s</code> vs Kimi <code>35–46 tok/s</code>）。在确定性数值硬算（题 B）与解析公式验算（题 D）上，两者精度 100% 持平，但 DeepSeek 快 5 倍；而一旦把繁琐数值代入塞给 Kimi，Kimi 会像 <code>A_Kimi_4800</code> 一样在 110s 直接超时。</li>
 <li><strong>真正的互补甜点</strong>：</li>
-<li><strong>Kimi-K3.1-Pro（慢但深、全局视野强）</strong> 专攻<strong>隐含前提、概念界定、物理/架构边界</strong>（如上轮 DBR 题中只有 Kimi 第一时间指出“35&#176; 未界定外/内角、DBR 终止层与总往返相位导数定义”），禁让它做繁琐数值代入；</li>
+<li><strong>Kimi-K3.1-Pro（慢但深、全局视野强）</strong> 专攻<strong>隐含前提、概念界定、物理/架构边界</strong>（如上轮 DBR 题中只有 Kimi 第一时间指出“35° 未界定外/内角、DBR 终止层与总往返相位导数定义”），禁让它做繁琐数值代入；</li>
 <li><strong>DeepSeek-V4.1-Flash（极速 200 tok/s，但须加防打转笼头）</strong> 专攻<strong>精确数值硬算、代数代入反例、带收束约束的深层并发代码排错，以及 2 秒级 Wave 2 仲裁整理</strong>。</li>
 </ul>
 <hr>
 <h3>3. 拟落地最优分工方案（<code>v5.3.1</code> 精准微调，待确认后落盘）</h3>
 <p>仅微调双端脚本 <code>tongji_deepseek_mcp.ps1</code> 与 <code>D:/tongji_plugin/tongji_deepseek_mcp.ps1</code>（不碰排雷墓碑，规则文件无需再改）：</p>
 <ul>
-<li><strong><code>delegate_to_deepseek</code>（深度机制 &#215; 闪电定量，防超时 + 治空包）</strong>：</li>
+<li><strong><code>delegate_to_deepseek</code>（深度机制 × 闪电定量，防超时 + 治空包）</strong>：</li>
 <li><strong>Kimi（思考开，<code>max_tokens=4800, 100s</code>）</strong>：在 <code>$PROMPT_KIMI</code> 中显式限定<strong>只攻物理/工程机制漏洞、概念界定与隐含前提，禁做繁琐数值或矩阵展开</strong>（杜绝 <code>A_Kimi_4800</code> 的 110s 超时）。</li>
 <li><strong>DeepSeek（思考开，<code>max_tokens=5200, 75s</code>）</strong>：在 <code>$PROMPT_MATH</code> 中加入<strong>防打转收束指令</strong>（只做最小必要计算：检验等式因子、量纲与 1–2 个代入反例，严禁反复自我验证或展开高阶矩阵，定位致命错即定论输出），从根源消除 <code>thinking_limit</code> 空包，实测 10–25s 完赛。</li>
 <li><strong><code>code_audit</code>（预算充足下最高 ROI 升级：延迟几乎不变，抓 Bug 深度翻倍）</strong>：</li>
-<li>改为 <strong><code>DeepSeek 代码</code>（开思考 + 防打转收束，<code>max_tokens=3600, 35s</code>） &#215; <code>Kimi 契约</code>（保持关思考，<code>900 tok, 25s</code>）</strong>，Wave 1 预算由 <code>28s</code> 轻调至 <code>38s</code>。</li>
+<li>改为 <strong><code>DeepSeek 代码</code>（开思考 + 防打转收束，<code>max_tokens=3600, 35s</code>） × <code>Kimi 契约</code>（保持关思考，<code>900 tok, 25s</code>）</strong>，Wave 1 预算由 <code>28s</code> 轻调至 <code>38s</code>。</li>
 <li><strong>收益推算</strong>：按 DeepSeek ~190 tok/s 速度，带收束的 3600 tok 思考仅需 <strong>12–19 秒</strong>，与 Kimi 关思考（~13s）几乎同步撞线，不拖慢日常体验，但可把题 C 这类隐蔽并发/协程泄漏/取消竞态 Bug 的检出深度拉满。</li>
 <li><strong><code>math_check</code>（加固防打转）</strong>：</li>
-<li>保持现有最优分工（<code>DeepSeek</code> 开思考 15s 极速硬算 &#215; <code>Kimi</code> 关思考 13s 查量纲边界），给 DeepSeek 加上同样的防打转收束句并将上限从 <code>4096</code> 轻提至 <code>4500</code>。</li>
+<li>保持现有最优分工（<code>DeepSeek</code> 开思考 15s 极速硬算 × <code>Kimi</code> 关思考 13s 查量纲边界），给 DeepSeek 加上同样的防打转收束句并将上限从 <code>4096</code> 轻提至 <code>4500</code>。</li>
 <li><strong>其余模式保持不动</strong>：<code>test_forge</code> / <code>draft_struct</code> / <code>fast_dual</code> / <code>deep_panel</code> 维持双路关思考（已实测 7.5–16.7s 零截断）。</li>
 </ul>
 <hr>

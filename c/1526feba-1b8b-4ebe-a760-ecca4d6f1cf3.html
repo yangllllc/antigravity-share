@@ -469,7 +469,7 @@
 <p>【本轮新需求/实况/外部材料（留空走默认）】：先读取 @C:\Users\&lt;USER&gt;\Desktop\ai-radar\CONTEXT_ai_radar.md 获取约束与断点，勿复述历史。</p>
 <p>本次任务仅改造前端外观与多端响应式体验（不动 <code>src/server/</code>、不动 <code>release/data/</code>、不代启 <code>AIRadar.exe</code>、不碰翻书竞态与 <code>offset</code> 逻辑）。</p>
 <h2>一、任务目标（借鉴 <code>MoYueReader</code> 精华，精准适配高密度情报雷达）</h2>
-<p>借鉴纯离线阅读器 <code>MoYueReader</code>（MIT）的两项高价值设计——①「风格流派 &#215; 明暗极性继承 + WCAG 自动护眼校正 + 阅读排版控制」②「手机 / 折叠屏 / 平板 / 桌面真多端自适应」——升级 <code>ai-radar</code> 的<strong>云端静态版（<code>VITE_STATIC_MODE=1</code>）</strong>，并请在动手前先向我确认：<strong>本地离线版（<code>IS_STATIC_MODE=false</code>，含局域网安卓 PWA）是否同步解锁完整主题与风格切换</strong>（默认建议同步解锁，仅保持单代码库同一套客户端逻辑）。</p>
+<p>借鉴纯离线阅读器 <code>MoYueReader</code>（MIT）的两项高价值设计——①「风格流派 × 明暗极性继承 + WCAG 自动护眼校正 + 阅读排版控制」②「手机 / 折叠屏 / 平板 / 桌面真多端自适应」——升级 <code>ai-radar</code> 的<strong>云端静态版（<code>VITE_STATIC_MODE=1</code>）</strong>，并请在动手前先向我确认：<strong>本地离线版（<code>IS_STATIC_MODE=false</code>，含局域网安卓 PWA）是否同步解锁完整主题与风格切换</strong>（默认建议同步解锁，仅保持单代码库同一套客户端逻辑）。</p>
 <p><strong>坚决不抄项（防过度设计与体积膨胀）</strong>：</p>
 <ul>
 <li>严禁引入外部 CDN 字体或打包 MB 级 <code>.ttf</code>/<code>.woff2</code> 字体文件（一律走零体积系统字体栈 Sans / Serif / Mono）；</li>
@@ -485,7 +485,7 @@
 <li>清理暗色穿帮硬编码浅色类：<code>App.tsx:2152,2442</code>（<code>amber-50/800</code>）与 <code>ItemView.tsx:76-77</code>（<code>purple-50/700</code>、<code>sky-50/700</code>）改为语义化主题 CSS Token。</li>
 </ul>
 <ul>
-<li><strong>P1 主题 &#215; 极性 &#215; 排版系统升级（零外部字体包）</strong>：</li>
+<li><strong>P1 主题 × 极性 × 排版系统升级（零外部字体包）</strong>：</li>
 <li><strong>外观体系</strong>：收束为 <strong>3–4 套高辨识度零字体膨胀风格</strong>（默认保留「护眼暖纸 <code>paper</code>」，配套「静谧极简 <code>minimal</code>」「豆沙护眼 <code>sage</code>」「复古墨水屏 <code>eink</code>」），并与<strong>明/暗极性（<code>light</code> / <code>dark</code>）正交解耦</strong>——切换风格时严格继承当前明暗极性（防切风格突然跳白刺眼）。</li>
 <li><strong>旧版无损迁移防翻车（关键边界）</strong>：旧版 <code>radar_appearance_v2</code> 允许 <code>preset: &quot;paper&quot;</code> 搭配深色 <code>customBg</code> 并按 <code>relativeLuminance(customBg) &lt; 0.34</code> 判暗；迁移到 v3 Schema 时<strong>严禁只看 <code>preset</code></strong>，必须先按 <code>customBg</code> 亮度反推原始明暗极性，避免深色自定义用户被翻回亮色。</li>
 <li><strong>WCAG ≥ 4.5:1 护眼对比度自校正</strong>：借鉴 <code>MoYueReader</code> 的 <code>ensureReadableColor(fg, bgHex, 4.5)</code> 迭代收敛机制，给 <code>customAccent</code>、<code>--color-on-solid</code> 及 <code>customBg</code> 下的文本/边框加可读性自动校正，并同步联动 Tailwind v4 <code>@theme</code> 变量。</li>
@@ -514,9 +514,9 @@
 <ul>
 <li>自动化门禁全绿：<code>npm test</code>（含新增主题极性继承、<code>v2→v3</code> 含深色 <code>customBg</code> 迁移、WCAG ≥4.5:1 对比度自校正单测，以及 <code>size_ratchet</code> 全部通过）、<code>npm run typecheck</code>、<code>npm run i18n:check</code>、<code>npm run build</code>（本地版）与 <code>npm run build:static</code>（云端静态版）全部零报错。</li>
 <li>真实浏览器多视口目检（需覆盖亮/暗两极与云端/本地形态）：</li>
-<li>手机竖屏 <code>390&#215;844</code> &amp; 横屏 <code>844&#215;390</code>：调字号真生效（含列表标题与详情正文）、外观 Bottom Sheet 无裁切、待读篮不贴底遮挡、<code>theme-color</code> 随暗色切换；</li>
-<li>平板竖屏 <code>768&#215;1024</code> &amp; 横屏 <code>1024&#215;768</code>：首屏顶栏紧凑、双列/抽屉阅读舒展、无横向滚动条；</li>
-<li>桌面 <code>1440&#215;900</code>：保留原有 240px 侧栏、48px 顶栏、18 条/页翻书与快捷键完全无回归。</li>
+<li>手机竖屏 <code>390×844</code> &amp; 横屏 <code>844×390</code>：调字号真生效（含列表标题与详情正文）、外观 Bottom Sheet 无裁切、待读篮不贴底遮挡、<code>theme-color</code> 随暗色切换；</li>
+<li>平板竖屏 <code>768×1024</code> &amp; 横屏 <code>1024×768</code>：首屏顶栏紧凑、双列/抽屉阅读舒展、无横向滚动条；</li>
+<li>桌面 <code>1440×900</code>：保留原有 240px 侧栏、48px 顶栏、18 条/页翻书与快捷键完全无回归。</li>
 </ul>
 </div></article>
 <article class="turn assistant" data-role="assistant"><div class="role-tag">Antigravity Assistant</div><div class="bubble"><p>已完成 <code>CONTEXT_ai_radar.md</code> 与前端目标源码的只读核盘（不动 <code>src/server/</code>、<code>release/data/</code>、不代启 <code>AIRadar.exe</code>、不碰翻书竞态与 <code>offset</code> 逻辑）。先汇报<strong>实测复核差异</strong>与<strong>改前方案</strong>，确认后按 <code>P0 → P1 → P2</code> 推进。</p>
@@ -537,7 +537,7 @@
 <h4>模块拆分（严守 <code>size_ratchet</code>，绝不撑爆受监控文件）</h4>
 <ul>
 <li><strong>新增纯算法模块</strong> <code>src/web/src/lib/theme-contrast.ts</code>：WCAG 2.1 亮度/对比度计算、<code>ensureReadableColor(fg, bg, minRatio)</code>（HSL 明度单调二分 ≤14 步，无解时黑白兜底，杜绝死循环与低对比），以及 <code>v2 → v3</code> 无损迁移纯函数（可在 Node 单测中直接跑断言，不依赖浏览器 DOM）。</li>
-<li><strong>新增样式层</strong> <code>src/web/src/styles-themes.css</code>（由 <code>styles.css</code> <code>@import</code>）：集中放 4 套风格 &#215; 亮/暗 8 组色板、阅读字号/行距/系统字族/栏宽变量、<code>.reader-*</code> 样式与三端响应式规则。</li>
+<li><strong>新增样式层</strong> <code>src/web/src/styles-themes.css</code>（由 <code>styles.css</code> <code>@import</code>）：集中放 4 套风格 × 亮/暗 8 组色板、阅读字号/行距/系统字族/栏宽变量、<code>.reader-*</code> 样式与三端响应式规则。</li>
 <li><strong>新增组件</strong>：</li>
 <li><code>src/web/src/components/AppearanceSheet.tsx</code>：手机 <code>&lt;640px</code> 为带遮罩与安全区的 Bottom Sheet（<code>max-h-[82dvh]</code>、内部独立滚动）；<code>&gt;=640px</code> 仍为轻量浮动 Popover。<code>ThemeSwitch.tsx</code> 瘦身为触发按钮与壳层。</li>
 <li><code>src/web/src/components/TabletNavDrawer.tsx</code>：平板 <code>640–1023px</code> 从左侧滑出的导航抽屉（承载完整纵列导航、快捷视图与 <code>SourcePanel</code>），支持遮罩点击与 <code>Esc</code> 关闭，<strong>无需大拆 <code>App.tsx</code> 状态</strong>。</li>
@@ -548,7 +548,7 @@
 <li>清理全部暗色穿帮硬编码色（<code>App.tsx</code>、<code>ItemView.tsx</code>、<code>MobileSyncCard.tsx</code>/<code>PublicShareCard.tsx</code> 二维码提示字）。</li>
 <li><code>index.html</code> <code>&lt;head&gt;</code> 加入约 25 行极简零依赖防闪白脚本（读取 <code>v3</code>，兼容回退 <code>v2</code> 并按 <code>customBg</code> 亮度 <code>&lt; 0.34</code> 判暗），首帧前同步 <code>data-style</code>/<code>data-polarity</code>、底色与 <code>&lt;meta name=&quot;theme-color&quot;&gt;</code>，React 挂载后再由 <code>initTheme()</code> 接管完整 WCAG 校正。</li>
 </ul>
-<h4>P1：主题 &#215; 极性 &#215; WCAG 自动校正 &#215; 零字体包排版</h4>
+<h4>P1：主题 × 极性 × WCAG 自动校正 × 零字体包排版</h4>
 <ul>
 <li><strong>风格与明暗极性正交（<code>radar_appearance_v3</code>）</strong>：</li>
 <li><code>style</code>: <code>&quot;paper&quot; | &quot;minimal&quot; | &quot;sage&quot; | &quot;eink&quot;</code>；<code>polarity</code>: <code>&quot;light&quot; | &quot;dark&quot;</code>。</li>
@@ -582,7 +582,7 @@
 <h3>三、动工前需你拍板的 2 个核心决策（外加 1 个布局偏好确认）</h3>
 <ul>
 <li><strong>本地离线版（<code>IS_STATIC_MODE=false</code>，含局域网安卓 PWA）是否同步解锁完整主题、明暗极性与排版切换？</strong></li>
-<li><strong>推荐</strong>：同步解锁（保持单代码库零分叉；默认仍是「护眼暖纸 &#183; 亮色」不打扰原习惯，手机局域网 PWA 夜间也能切暗色和调排版）。</li>
+<li><strong>推荐</strong>：同步解锁（保持单代码库零分叉；默认仍是「护眼暖纸 · 亮色」不打扰原习惯，手机局域网 PWA 夜间也能切暗色和调排版）。</li>
 <li>备选：仅云端静态版解锁，本地版锁定暖纸亮色只开放排版。</li>
 <li><strong>4 套零字体膨胀风格是否按以下方案拍板，还是删减为 3 套？</strong></li>
 <li><code>paper</code> 护眼暖纸（默认，暖米黄 / 暗色暖炭褐）</li>
@@ -597,9 +597,9 @@
 </div></article>
 <article class="turn assistant" data-role="assistant"><div class="role-tag">Antigravity Assistant</div><div class="bubble"><p>自动化门禁已全绿（<code>npm test</code> 86/86、<code>tsc --noEmit</code> 0 错、新增/改动文件 i18n 100% 覆盖、双形态 Vite 构建零报错），正在通过真实浏览器对手机/平板/桌面 5 组视口及亮/暗双极性做实机目检。</p>
 </div></article>
-<article class="turn assistant" data-role="assistant"><div class="role-tag">Antigravity Assistant</div><div class="bubble"><p>实机目检在手机竖/横屏与平板竖屏全部通过，同时拦截出桌面端（<code>&gt;=1024px</code>）侧栏遗漏 <code>lg:w-[240px]</code> 的回归；已即时修复并补入回归断言，正在完成双形态重编后复测 <code>1024&#215;768</code> 与 <code>1440&#215;900</code>。</p>
+<article class="turn assistant" data-role="assistant"><div class="role-tag">Antigravity Assistant</div><div class="bubble"><p>实机目检在手机竖/横屏与平板竖屏全部通过，同时拦截出桌面端（<code>&gt;=1024px</code>）侧栏遗漏 <code>lg:w-[240px]</code> 的回归；已即时修复并补入回归断言，正在完成双形态重编后复测 <code>1024×768</code> 与 <code>1440×900</code>。</p>
 </div></article>
-<article class="turn assistant" data-role="assistant"><div class="role-tag">Antigravity Assistant</div><div class="bubble"><p>已发起 <code>1024&#215;768</code>、<code>1440&#215;900</code> 及本地版手机端复测，等待浏览器回传实测结果。</p>
+<article class="turn assistant" data-role="assistant"><div class="role-tag">Antigravity Assistant</div><div class="bubble"><p>已发起 <code>1024×768</code>、<code>1440×900</code> 及本地版手机端复测，等待浏览器回传实测结果。</p>
 </div></article>
 <article class="turn assistant" data-role="assistant"><div class="role-tag">Antigravity Assistant</div><div class="bubble"><p>已完成 <code>P0 → P1 → P2</code> 全部前端改造、自动化门禁校验与 5 视口真实浏览器目检，未触碰 <code>src/server/</code>、<code>release/data/</code>、<code>AIRadar.exe</code> 或任何翻书竞态与 <code>offset</code> 逻辑；相关结果已同步至 <code>CONTEXT_ai_radar.md</code>。</p>
 <hr>
@@ -610,10 +610,10 @@
 <li><strong>PWA 与首帧防闪白</strong>：<code>manifest.webmanifest</code> 改为 <code>&quot;orientation&quot;: &quot;any&quot;</code> 解锁平板横屏；<code>index.html</code> 加入零依赖 <code>&lt;head&gt;</code> 首帧防闪白脚本（支持 <code>v3</code> 并兼容按 <code>customBg</code> 亮度 <code>&lt; 0.34</code> 反推极性的 <code>v2</code>），与 <code>&lt;meta name=&quot;theme-color&quot;&gt;</code> 和 <code>color-scheme</code> 同步落地。</li>
 <li><strong>暗色穿帮清理</strong>：清理 <code>App.tsx</code> / <code>#L2464-L2470</code> 与 <code>ItemView.tsx</code> / <code>#L383-L389</code> / <code>#L717-L723</code> 的浅色硬编码类，改为语义化 <code>--color-warn-*</code> 与徽章变量；同时修复 <code>MobileSyncCard.tsx</code> 和 <code>PublicShareCard.tsx</code> 白色二维码框内提示字在暗色下发灰的问题。</li>
 </ul>
-<h4>P1：主题 &#215; 极性正交 + WCAG ≥ 4.5:1 自校正 + 零字体包排版（双形态统一解锁）</h4>
+<h4>P1：主题 × 极性正交 + WCAG ≥ 4.5:1 自校正 + 零字体包排版（双形态统一解锁）</h4>
 <ul>
 <li><strong>纯算法内核</strong> <code>theme-contrast.ts</code> 与状态层 <code>theme.ts</code>：</li>
-<li>本地离线版（含局域网安卓 PWA）与云端静态版统一解锁 4 套风格（<code>paper</code> 护眼暖纸 / <code>minimal</code> 静谧极简 / <code>sage</code> 豆沙护眼 / <code>eink</code> 复古墨水屏）&#215; <code>light</code>/<code>dark</code> 明暗正交（切风格严格继承当前明暗，防夜间跳白）。</li>
+<li>本地离线版（含局域网安卓 PWA）与云端静态版统一解锁 4 套风格（<code>paper</code> 护眼暖纸 / <code>minimal</code> 静谧极简 / <code>sage</code> 豆沙护眼 / <code>eink</code> 复古墨水屏）× <code>light</code>/<code>dark</code> 明暗正交（切风格严格继承当前明暗，防夜间跳白）。</li>
 <li><code>radar_appearance_v2 → v3</code> 无损迁移：先按 <code>customBg</code> 相对亮度 <code>&lt; 0.34</code> 反推极性，再映射旧 <code>preset</code>（<code>slate → minimal + dark</code>），杜绝深色自定义用户被翻白。</li>
 <li><code>ensureReadableColor(fg, bg, 4.5)</code>（HSL 明度单调二分 ≤14 步 + 黑白兜底）与 <code>resolveSolidColors</code> 分离校验文字强调色、芯片底色、实心按钮前景色（<code>--color-on-solid</code>）及自定义底色下的墨色/边框层级；色彩对比度、暗色语义与浮层交互细节同步参考了 Modern Web Guidance 规范。</li>
 <li><strong>样式与排版变量</strong> <code>styles-themes.css</code>：零外部 CDN/二进制字体，纯系统字体栈补齐「字号 3 档」「行距密度（紧凑/舒适）」「系统字族（无衬线/衬线）」「详情栏宽（标准 740px / 宽幅 900px）」，同步更新 <code>CommandPalette.tsx</code> 快捷主题与明暗切换命令。</li>
@@ -628,22 +628,22 @@
 <h3>二、实测验收结果</h3>
 <ul>
 <li><strong>自动化门禁（全绿）</strong>：</li>
-<li><code>npm test</code>（<code>ai-radar.test.ts</code>）：<strong>86 / 86 通过</strong>（含 4&#215;2 预设 WCAG ≥4.5:1、极性继承、<code>v2→v3</code> 深色 <code>customBg</code> 迁移、极端对抗色自校正、零二进制字体与 <code>size_ratchet</code> 回归）。</li>
+<li><code>npm test</code>（<code>ai-radar.test.ts</code>）：<strong>86 / 86 通过</strong>（含 4×2 预设 WCAG ≥4.5:1、极性继承、<code>v2→v3</code> 深色 <code>customBg</code> 迁移、极端对抗色自校正、零二进制字体与 <code>size_ratchet</code> 回归）。</li>
 <li><strong><code>size_ratchet</code> 实测行数（净增 0 行）</strong>：<code>ItemView.tsx</code> 943/960、<code>ItemDetailDrawer.tsx</code> 567/620、<code>ReadingBasketBar.tsx</code> 110/140。</li>
 <li><code>npm run typecheck</code>：<code>tsc --noEmit</code> 零报错。</li>
 <li><code>i18n:check</code>（词条补入 <code>core.ts</code>）：本轮新增与改动文件（<code>theme-contrast.ts</code>、<code>theme.ts</code>、<code>ThemeSwitch.tsx</code>、<code>AppearanceSheet.tsx</code>、<code>TabletNavDrawer.tsx</code>）全部 <strong>100% 覆盖（0 遗漏）</strong>，全库历史未覆盖条数从基线 <code>524</code> 降至 <code>487</code>。</li>
 <li>双形态生产构建：<code>npm run build</code>（本地版 <code>dist/web/</code>）与 <code>npm run build:static</code>（云端静态版 <code>dist-static/</code>）均零报错通过。</li>
 <li><strong>真实浏览器 5 视口实机目检（亮/暗双极 + 静态/本地双形态，零控制台报错）</strong>：</li>
-<li><strong>手机竖屏 <code>390&#215;844</code></strong>（静态 &amp; 本地）：零横向滚动条；切 <code>sm</code>/<code>md</code>/<code>lg</code> 时列表标题与详情正文高度/字号实测同步变化；Bottom Sheet 贴底完整无裁切（<code>height: 593 &lt;= 82dvh</code>）；切暗色与切换风格时 <code>data-polarity</code> 保持 <code>&quot;dark&quot;</code> 且 <code>&lt;meta name=&quot;theme-color&quot;&gt;</code> 实时更新（<code>#f6f1e7 → #1d1a16 → #17201b → #141414</code>）；待读篮悬浮栏完整落于视口内不贴底遮挡。</li>
-<li><strong>手机横屏 <code>844&#215;390</code></strong>：零横向溢出，外观浮层限高内滚（<code>height: 319.8 &lt;= 390</code>）无裁切。</li>
-<li><strong>平板竖屏 <code>768&#215;1024</code></strong>：顶栏实测压缩至 <code>53px</code>、<code>TabletNavDrawer</code> 左侧 <code>304px</code> 顺滑滑出、<code>ItemDetailDrawer</code> 右侧全高 <code>706.5px</code> 滑出、双列卡片等宽并排，零横向滚动条。</li>
-<li><strong>平板横屏 <code>1024&#215;768</code> &amp; 桌面 <code>1440&#215;900</code></strong>（初测拦到一处侧栏遗漏 <code>lg:w-[240px]</code> 的回归并立即修复补测）：修复复测后双形态均实测 <code>.workspace-rail</code> 精确 <code>240px</code>、<code>&lt;header&gt;</code> 精确 <code>48px</code> 无挤压重叠、18 条/页与 <code>Ctrl+K</code> 命令面板及详情 <code>标准(740px)/宽幅(900px)</code> 切换全部正常。</li>
+<li><strong>手机竖屏 <code>390×844</code></strong>（静态 &amp; 本地）：零横向滚动条；切 <code>sm</code>/<code>md</code>/<code>lg</code> 时列表标题与详情正文高度/字号实测同步变化；Bottom Sheet 贴底完整无裁切（<code>height: 593 &lt;= 82dvh</code>）；切暗色与切换风格时 <code>data-polarity</code> 保持 <code>&quot;dark&quot;</code> 且 <code>&lt;meta name=&quot;theme-color&quot;&gt;</code> 实时更新（<code>#f6f1e7 → #1d1a16 → #17201b → #141414</code>）；待读篮悬浮栏完整落于视口内不贴底遮挡。</li>
+<li><strong>手机横屏 <code>844×390</code></strong>：零横向溢出，外观浮层限高内滚（<code>height: 319.8 &lt;= 390</code>）无裁切。</li>
+<li><strong>平板竖屏 <code>768×1024</code></strong>：顶栏实测压缩至 <code>53px</code>、<code>TabletNavDrawer</code> 左侧 <code>304px</code> 顺滑滑出、<code>ItemDetailDrawer</code> 右侧全高 <code>706.5px</code> 滑出、双列卡片等宽并排，零横向滚动条。</li>
+<li><strong>平板横屏 <code>1024×768</code> &amp; 桌面 <code>1440×900</code></strong>（初测拦到一处侧栏遗漏 <code>lg:w-[240px]</code> 的回归并立即修复补测）：修复复测后双形态均实测 <code>.workspace-rail</code> 精确 <code>240px</code>、<code>&lt;header&gt;</code> 精确 <code>48px</code> 无挤压重叠、18 条/页与 <code>Ctrl+K</code> 命令面板及详情 <code>标准(740px)/宽幅(900px)</code> 切换全部正常。</li>
 </ul>
 <hr>
 <h3>三、边界观察与下一步确认</h3>
 <ul>
 <li><strong>是否需要现在执行发布/打包</strong>：本次新前端已产出到 <code>dist/web/</code> 与 <code>dist-static/</code>，而 <code>release/AIRadar.exe</code> 仍为先前的 <code>87.29 MB</code> v45 版本（未动也未代启）。你是否需要我紧接着重打 <code>release/AIRadar.exe</code>（<code>npm run build:exe</code>），还是先自行验收静态/开发体验？</li>
-<li><strong>顺手在 <code>390&#215;844</code> 截图中看到的一处既有小瑕疵</strong>：<code>App.tsx</code> 的翻书状态提示（<code>全部收录 &#183; 第 1 页（本页 18 / 共 150 条…）</code>）因外层用了 <code>inline-flex</code>，在 390px 极窄手机屏上会把数字和文字拆成多列折行；如顺手想修成自然 inline 折行，我可以 1 行改掉并重编。</li>
+<li><strong>顺手在 <code>390×844</code> 截图中看到的一处既有小瑕疵</strong>：<code>App.tsx</code> 的翻书状态提示（<code>全部收录 · 第 1 页（本页 18 / 共 150 条…）</code>）因外层用了 <code>inline-flex</code>，在 390px 极窄手机屏上会把数字和文字拆成多列折行；如顺手想修成自然 inline 折行，我可以 1 行改掉并重编。</li>
 </ul>
 </div></article>
 <article class="turn user" data-role="user"><div class="role-tag">User</div><div class="bubble"><p>可以直接执行打包把，修改了吧</p>

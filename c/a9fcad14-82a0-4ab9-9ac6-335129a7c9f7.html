@@ -693,7 +693,7 @@
 <li>原 <code>best-of-n</code> 用单一 <code>schedule(DurationSeconds=180, TimerCondition=&quot;any&quot;)</code>，<strong>第 1 个工位先回帖就会把定时器取消掉</strong>，剩下 2 个工位若卡死就彻底失去超时兜底。</li>
 <li>原 <code>debug-unstick</code> 用 <code>git checkout</code> / <code>git stash</code> 清场，万一用户原本就有未提交脏改动，会直接毁掉用户心血，且清理不掉排错中途新建的垃圾文件。</li>
 <li><strong>本次修改</strong>：</li>
-<li><code>best-of-n/SKILL.md</code> 升 <code>v1.2</code>：改用 <code>git rev-parse --is-inside-work-tree</code> 判 Git；非 Git 原地改文件时由协调者先拷副本到各 <code>scratch/bon-&lt;id&gt;-k/</code>，原文件严格只读；改为<strong>绝对截止时间 <code>deadline = now + 180s</code> + 首条唤醒按剩余时间重挂</strong>（对齐 <code>cross-model-reviewer.md &#167;4.3</code>），并显式对齐免叠审豁免。</li>
+<li><code>best-of-n/SKILL.md</code> 升 <code>v1.2</code>：改用 <code>git rev-parse --is-inside-work-tree</code> 判 Git；非 Git 原地改文件时由协调者先拷副本到各 <code>scratch/bon-&lt;id&gt;-k/</code>，原文件严格只读；改为<strong>绝对截止时间 <code>deadline = now + 180s</code> + 首条唤醒按剩余时间重挂</strong>（对齐 <code>cross-model-reviewer.md §4.3</code>），并显式对齐免叠审豁免。</li>
 <li><code>debug-unstick/SKILL.md</code> 升 <code>v1.2</code>：把适用范围拓宽至 <strong>Windows 环境/驱动/代理网络/工具排错</strong>；无论是否 Git，改前统一将拟触碰既有文件快照至 <code>scratch/pre-fix-&lt;ts&gt;/</code> 并维护 <code>created_files.txt</code>（清场只精准还原快照 + 删新建文件，绝不盲动脏树）；并理顺与 <code>cross-model-reviewer</code> 的终审边界。</li>
 </ul>
 <h4>缺点 3：5 个保留的科研/文档 Skill 存在本机“缺包暗雷”</h4>
@@ -729,14 +729,14 @@
 </ul>
 <p>四份文件实测合计 15,266 字节，最大单份 5,855 字节。Antigravity 的两个限额分别是单文件展开后 24,000 字节、全部活跃全局及 always_on 规则共享 20,000 token。超过总预算时，平台优先把最大的文件降级为按需读取。现在合成一份，反而会让多个职责一起被降级。两天的 10 个对话也不足以把漏触发归因于中段注意力衰减。<a href="https://antigravity.google/docs/rules#size-limits-and-token-budgets" target="_blank" rel="noopener noreferrer">Google 规则预算</a></p>
 <p>实际有两个更具体的延迟来源。</p>
-<p>前置调用会在工位间倍增。 原文已经规定同一稿件最多一个终审方，派审后超时也有直接收口条款。留下的缝隙是，<code>best-of-n</code> 的 3 个实现工位都在做非平凡代码时，跨模型规则豁免了终审，同济前置规则却只明确豁免“审稿 worker”。三个实现工位仍可能各自请求一次架构骨架。最小改动是在 best-of-n 的派工说明中指定由协调者决定并承担前置调用，候选工位使用同一份输入。这也消除了盲评时各候选获得不同外援的变量。[跨模型规则 (line 11)](C:/Users/&lt;USER&gt;/.gemini/config/rules/cross-model-reviewer.md:11) &#183; [同济前置规则 (line 8)](C:/Users/&lt;USER&gt;/.gemini/config/rules/deepseek-subagent.md:8)</p>
+<p>前置调用会在工位间倍增。 原文已经规定同一稿件最多一个终审方，派审后超时也有直接收口条款。留下的缝隙是，<code>best-of-n</code> 的 3 个实现工位都在做非平凡代码时，跨模型规则豁免了终审，同济前置规则却只明确豁免“审稿 worker”。三个实现工位仍可能各自请求一次架构骨架。最小改动是在 best-of-n 的派工说明中指定由协调者决定并承担前置调用，候选工位使用同一份输入。这也消除了盲评时各候选获得不同外援的变量。[跨模型规则 (line 11)](C:/Users/&lt;USER&gt;/.gemini/config/rules/cross-model-reviewer.md:11) · [同济前置规则 (line 8)](C:/Users/&lt;USER&gt;/.gemini/config/rules/deepseek-subagent.md:8)</p>
 <p>180 秒首次挂表就可能超时。 best-of-n 在派工前确定截止点，却在派工后首次固定挂 180 秒。若派工花了 40 秒且无人提前回帖，首次闹钟就会在第 220 秒响。首次挂表和每次唤醒统一使用 deadline - now，余时耗尽立即收口。这个改动现在就能定，不必等两周。[首次挂表原文 (line 25)](C:/Users/&lt;USER&gt;/.gemini/config/skills/best-of-n/SKILL.md:25)</p>
 <p>其余瘦身可以再观察 1–2 周，但应按触发机会计数。把原来 4 次高危修改用修补后的规则回放，再配私有脚本小改、纯排版两个反例。记录“首次写入前是否完成影响检查、同一稿外调几次、实际等待多久”。两周里若仍没有统计任务，统计技能的正例覆盖率就仍然未知。</p>
 <ul>
 <li>点名锚定：保留 blast-radius，Hook 只补它能看见的写入</li>
 </ul>
 <p>blast-radius 有旧版 4 次应触发、0 次触发的记录，而且漏一次可能影响多个调用方，值得占用一条全局规则。以后增加锚点也用同一门槛：有具体漏判记录、漏判有实际代价、能在动作前判定。普通工作流继续由技能描述或上游技能引导。</p>
-<p>“PreToolUse 按路径正则提醒”有一个实现误区。 官方的 matcher 匹配工具名。原生编辑工具可在处理器里读取 toolCall.args.TargetFile、规范化 Windows 路径后匹配。若通过项目脚本更新配置，命令事件提供的是命令行和工作目录，缺少最终写入路径。插件命令 Hook 自身异常退出时，平台还会记错后放行。<a href="https://antigravity.google/docs/hooks#matcher" target="_blank" rel="noopener noreferrer">Google Hook 参数</a> &#183; <a href="https://antigravity.google/docs/build-plugins#lifecycle-hooks" target="_blank" rel="noopener noreferrer">插件 Hook 错误行为</a></p>
+<p>“PreToolUse 按路径正则提醒”有一个实现误区。 官方的 matcher 匹配工具名。原生编辑工具可在处理器里读取 toolCall.args.TargetFile、规范化 Windows 路径后匹配。若通过项目脚本更新配置，命令事件提供的是命令行和工作目录，缺少最终写入路径。插件命令 Hook 自身异常退出时，平台还会记错后放行。<a href="https://antigravity.google/docs/hooks#matcher" target="_blank" rel="noopener noreferrer">Google Hook 参数</a> · <a href="https://antigravity.google/docs/build-plugins#lifecycle-hooks" target="_blank" rel="noopener noreferrer">插件 Hook 错误行为</a></p>
 <p>最小改法是保留现有一句语义锚点，先让 Hook 仅记录已知高危目录的直接编辑，拿回放结果决定是否启用拦截。尤其要测一个边界例：把全局规则里的“必须”改成“可以”，只动两个汉字，却改变了执行契约，应当触发。纯文案豁免要看行为是否变化。</p>
 <ul>
 <li>uv：高频实验用锁定环境，偶发转换继续按需运行</li>
@@ -754,11 +754,11 @@
 <p>当前包已够用的普通绘图</p>
 <p>直接用现有 WorkBuddy Python</p>
 <p>生成目标图，省去依赖解析</p>
-<p>五份技能里最值得改的一句是“列齐全部第三方 import”。安装器需要的是发行包名和可选功能，例如导入 PIL 对应安装 Pillow。建议五处共用一份按任务列出的依赖清单，每条配一个真实小样本；以后换 Python 或调整包版本，只需在一处更新并验证。<a href="https://docs.astral.sh/uv/concepts/projects/sync/" target="_blank" rel="noopener noreferrer">uv 锁定与同步</a> &#183; <a href="https://docs.astral.sh/uv/guides/scripts/#locking-dependencies" target="_blank" rel="noopener noreferrer">脚本专属锁文件</a></p>
+<p>五份技能里最值得改的一句是“列齐全部第三方 import”。安装器需要的是发行包名和可选功能，例如导入 PIL 对应安装 Pillow。建议五处共用一份按任务列出的依赖清单，每条配一个真实小样本；以后换 Python 或调整包版本，只需在一处更新并验证。<a href="https://docs.astral.sh/uv/concepts/projects/sync/" target="_blank" rel="noopener noreferrer">uv 锁定与同步</a> · <a href="https://docs.astral.sh/uv/guides/scripts/#locking-dependencies" target="_blank" rel="noopener noreferrer">脚本专属锁文件</a></p>
 <ul>
 <li>能力缺口：工程上先保住用户修改，科研上补齐光谱来源</li>
 </ul>
-<p>优先级最高的是回滚。 debug-unstick 第 35 行仍把 git rev-parse --is-inside-work-tree 写作确认工作区干净的条件。我在临时仓库实测，干净时返回 true，修改已跟踪文件后仍返回 true，此时 git status --porcelain 明确显示 M sample.txt。直接删掉可选 git checkout 分支，现有快照已经承担回滚职责。快照本身再补一条：恢复旧文件、删除新文件或写回胜出方案前，比较当前内容与本任务最后确认的版本；若期间已被用户或同步程序修改，保留现场并给出差异。只记录文件名无法保护这类并发改动。[回滚原文 (line 35)](C:/Users/&lt;USER&gt;/.gemini/config/skills/debug-unstick/SKILL.md:35) &#183; [胜出方案写回位置 (line 35)](C:/Users/&lt;USER&gt;/.gemini/config/skills/best-of-n/SKILL.md:35)</p>
+<p>优先级最高的是回滚。 debug-unstick 第 35 行仍把 git rev-parse --is-inside-work-tree 写作确认工作区干净的条件。我在临时仓库实测，干净时返回 true，修改已跟踪文件后仍返回 true，此时 git status --porcelain 明确显示 M sample.txt。直接删掉可选 git checkout 分支，现有快照已经承担回滚职责。快照本身再补一条：恢复旧文件、删除新文件或写回胜出方案前，比较当前内容与本任务最后确认的版本；若期间已被用户或同步程序修改，保留现场并给出差异。只记录文件名无法保护这类并发改动。[回滚原文 (line 35)](C:/Users/&lt;USER&gt;/.gemini/config/skills/debug-unstick/SKILL.md:35) · [胜出方案写回位置 (line 35)](C:/Users/&lt;USER&gt;/.gemini/config/skills/best-of-n/SKILL.md:35)</p>
 <p>科研上最值得补的是从图追到采集条件。 同一稳定光源用两档积分时间采谱，在线性未饱和区直接叠画原始 counts，曝光差异就可能被解读成光源增强。CSV、单位、图例和导出检查都可能通过。现有绘图技能已经要求记录源数据和变换，只需在项目里补一张光谱记录表，关联原始谱、对应暗谱、积分时间、增益、标定和处理版本。验收只问一件事：从论文图上任选一个点，能否找到对应采集条件并复算出该值？ 仿真曲线同理，记录模型版本、参数组和观察面。[现有出图契约 (line 40)](C:/Users/&lt;USER&gt;/.gemini/config/skills/scientific-visualization/SKILL.md:40)</p>
 <p>暂不砍科研技能。 最值得收窄的是 PPT 入口，因为 course-ppt-lab 已实际调用 PPTMaster。课程汇报、论文汇报、科普视频由前者接单；已有模板填充、单页原生重建可直达后者。这样保留两套已有能力，也能用一次真实任务看出是否发生重复编排。[已有 PPTMaster 调用 (line 25)](C:/Users/&lt;USER&gt;/.gemini/config/skills/course-ppt-lab/SKILL.md:25)</p>
 </div></article>

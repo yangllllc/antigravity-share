@@ -502,7 +502,7 @@
 <li>单元测试 <code>tests/ai-radar.test.ts</code>：<strong>69/69 全绿</strong>（Node <code>v22.22.2</code>）。</li>
 <li>启动脚本与打包编码：<code>release/launch-hidden.vbs</code> 为严格 <code>UTF-16LE</code>（BOM <code>FF FE</code>），3 个 <code>.bat</code> 均为严格 <code>CRLF</code>（0 处裸 LF）。</li>
 <li>隐私与敏感文件防泄露：<code>git ls-files .env.local release/data data</code> 为空；<code>dist-static/index.html</code> 与全部静态 JS 块零密钥/零管理端/零「国内外时政」残留，<code>404.html</code> 存在。</li>
-<li>路由层 TokenHub 识别：<code>resolveFreeSlotBudgetLimits</code> 对你库里启用的 <code>https://tokenhub-intl.tencentmaas.com/v1</code> 正确识别为 <code>paidOverageRisk: true</code>（<code>40/日 &#183; 300/总</code>）——问题出在<strong>下面几条调用链漏传了拦截开关</strong>。</li>
+<li>路由层 TokenHub 识别：<code>resolveFreeSlotBudgetLimits</code> 对你库里启用的 <code>https://tokenhub-intl.tencentmaas.com/v1</code> 正确识别为 <code>paidOverageRisk: true</code>（<code>40/日 · 300/总</code>）——问题出在<strong>下面几条调用链漏传了拦截开关</strong>。</li>
 </ul>
 <hr>
 <h3>二、🔴 P0 级死角（首次自启或下次 CI 就会直接触发）</h3>
@@ -515,14 +515,14 @@
 <li><strong>精选优先被倒置 + 静默源复活</strong>：采集还没全部结束，先抓完的普通源就进旧队列抢同济 350/日配额，而且旧队列不检查 <code>mutedSources</code>。</li>
 <li><strong>修法</strong>：单机无推送模式下，<code>dispatchFresh</code> 不再投喂旧 <code>ai-queue</code>，统一交给「精选优先 → 全量续审」的 <code>runFocusAiCurate</code>；同时给 <code>ai-queue.ts</code>、<code>ai-dedup.ts</code>、<code>ai-focus-curator.ts:toTranslate</code> 补齐 <code>excludePaidOverageRisk: true</code>、时政 L1+L2 门禁与静默源过滤。</li>
 </ul>
-<h4>2. 翻书式阅读在「全部收录 / 搜索 / 高分&#183;最早排序 / 读完未读后」会卡死在第 1 页 <code>[实测源码]</code></h4>
+<h4>2. 翻书式阅读在「全部收录 / 搜索 / 高分·最早排序 / 读完未读后」会卡死在第 1 页 <code>[实测源码]</code></h4>
 <ul>
 <li><strong>为什么会出事</strong>：现在点「本页已读并翻下一页」并没有按页码偏移（<code>offset</code>）向后端要第 2 页，而是把当前 18 条标已读后重新拉第 1 页，指望后端“未读在前、已读沉底”把新 18 条顶上来。</li>
 <li><strong>会卡死的场景</strong>：</li>
 <li>后端只有在「半小时精选」时才按未读置顶排序（<code>routes.ts</code>）。一旦你切到<strong>「全部收录」</strong>、输入<strong>搜索词</strong>、或选<strong>「一周内/一月内/不限时间」</strong>，后端就退回 <code>routes.ts</code> 的普通排序（<strong>不把已读沉底</strong>）；但前端 <code>App.tsx</code> 和 <code>App.tsx</code> 仍强行截断成 18 条且没有常规翻页器——点翻页只会让页码变成第 2、3 页，画面却永远重复同一批 18 条，<strong>第 19 条以后完全看不见</strong>。</li>
 <li>静态站 <code>repo-static.ts</code> 在 <code>高分</code>/<code>最早</code> 排序下同样不沉底已读，点翻页原地死循环。</li>
 <li><strong>水位线误清副作用（Opus 补充 sharpened）</strong>：每次翻页 <code>routes.ts</code> 就把全局 <code>visit_watermark</code> 推到当前时刻 <code>now</code>，导致后方第 2、3 页还没看的新帖（以及你看第 1 页期间后台新抓入库的帖子）的 <code>NEW</code> 徽标与「本次新增」计数全被瞬间抹掉，且 <code>App.tsx</code> 会强行关掉「本次新增」筛选。</li>
-<li><strong>修法</strong>：精选/未读模式保留翻书归档，但仅在翻完或按本页最大 <code>first_seen_at</code> 推进水位线；在「全部收录 / 搜索 / 高分&#183;最早排序 / 已无未读」时支持按真实页码切片或 <code>offset</code> 翻页。</li>
+<li><strong>修法</strong>：精选/未读模式保留翻书归档，但仅在翻完或按本页最大 <code>first_seen_at</code> 推进水位线；在「全部收录 / 搜索 / 高分·最早排序 / 已无未读」时支持按真实页码切片或 <code>offset</code> 翻页。</li>
 </ul>
 <h4>3. GitHub Actions 云端发布（CI）下次必炸 + <code>--ci-collect</code> 存在后台关库竞态 <code>[临时副本库实测复现]</code></h4>
 <ul>

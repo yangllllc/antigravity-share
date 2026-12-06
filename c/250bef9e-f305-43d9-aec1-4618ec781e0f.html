@@ -495,7 +495,7 @@
 <h4>2. 实盘预演顺手抓到的真实隐蔽 Bug（<code>U+0085</code> 隐形换行截断）</h4>
 <ul>
 <li><strong>发生了什么（实测）</strong>：当我用沙盒引擎对本机全部 <code>140</code> 份对话轨迹做只读预演（模拟开启已归档）时，发现 <strong><code>3</code> 个已归档对话（<code>899cc06d</code>、<code>079dc6ee</code>、<code>516fe6ac</code>）报了 <code>compact_corrupt_json</code> 坏行错误</strong>。</li>
-<li><strong>为什么会这样（大白话）</strong>：Antigravity 的对话日志是“一行一条记录”的 JSONL 文件，正常只认回车换行（<code>\n</code>）作为一条记录的结尾。但这 3 个对话的工具输出里恰好带有 Windows 中文编码错乱产生的乱码（比如“硅”字错编成了 <code>&#231;&#161;\x85</code>），而 <code>\x85</code> 恰好是一个叫 <code>NEL</code>（<code>U+0085</code>）的生僻隐形换行控制符。旧代码用了 Python 自带的 <code>.splitlines()</code>，它看见 <code>\x85</code> 也会一刀切下去——<strong>就像把一整行好好的日记从中间剪成两半，两半都拼不成完整句子</strong>，于是引擎误以为文件损坏，按安全机制拒绝记录这 3 个对话的阅读进度，结果它们<strong>以后每次都会被当成“未读”卡死提醒与抽取</strong>。</li>
+<li><strong>为什么会这样（大白话）</strong>：Antigravity 的对话日志是“一行一条记录”的 JSONL 文件，正常只认回车换行（<code>\n</code>）作为一条记录的结尾。但这 3 个对话的工具输出里恰好带有 Windows 中文编码错乱产生的乱码（比如“硅”字错编成了 <code>ç¡\x85</code>），而 <code>\x85</code> 恰好是一个叫 <code>NEL</code>（<code>U+0085</code>）的生僻隐形换行控制符。旧代码用了 Python 自带的 <code>.splitlines()</code>，它看见 <code>\x85</code> 也会一刀切下去——<strong>就像把一整行好好的日记从中间剪成两半，两半都拼不成完整句子</strong>，于是引擎误以为文件损坏，按安全机制拒绝记录这 3 个对话的阅读进度，结果它们<strong>以后每次都会被当成“未读”卡死提醒与抽取</strong>。</li>
 <li><strong>怎么修的</strong>：把 <code>extractor.py</code> 读对话日志（<code>transcript.jsonl</code> / <code>transcript_full.jsonl</code>）和 <code>governance.py</code> 读负反馈账本（<code>feedback_ledger.jsonl</code>）统一改成<strong>严格只按真正的换行符 <code>\n</code> 切分</strong>（去掉行尾 <code>\r</code>），不再被正文里的隐形控制符骗着剪断。</li>
 </ul>
 <h4>3. 沙盒验证结果（全部实测通过，生产暂未改动此 4 项）</h4>

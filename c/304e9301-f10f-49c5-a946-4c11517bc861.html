@@ -485,10 +485,10 @@
 <h3>一、关于「是否调用 GPT 审查」的判断与实际战果</h3>
 <ul>
 <li><strong>时机选择</strong>：改前没重复审 <code>6fd63a2</code> 旧码（已由 Opus 5.5 审过），而是在本次 20 个源码文件全部修完、72/72 跑绿后，调了 1 次无头 <strong>GPT-6.2 (High)</strong> 对本次完整修复 diff 做独立只读盲审，<strong>确实抓出 3 个隐藏硬伤 + 2 处加固点并当场闭环</strong>：</li>
-<li><strong>[已采纳 &#183; 硬伤] 「仅看未读」翻页跳空</strong>：在「搜索 / 全部收录 + 仅看未读」时，把第 1 页 18 条标已读会让未读列表从前面自然缩短（如 36 条缩成 18 条），此时如果再把 <code>offset</code> 加 18 就会跳到空页。已修复为 <code>unreadOnly</code> 开启时固定保持 <code>offset=0</code> 重拉，绝不跳漏未读。</li>
-<li><strong>[已采纳 &#183; 硬伤] 翻页请求在途切频道串台</strong>：在 <code>App.tsx</code> <code>advanceWatermark</code> 发起 <code>POST /api/watermark/advance</code> 期间如果立刻切频道，返回后可能把旧频道算出来的页码/偏移写到新频道。已补齐 <code>frozenGenRef</code> + <code>itemsQueryKey</code> 代际校验。</li>
-<li><strong>[已采纳 &#183; 硬伤] CI 缓存库 <code>cctv-tech</code> 永久停摆</strong>：GitHub Actions 复用旧缓存 <code>data/ci-radar.db</code> 时，此前通配 <code>%cctv%</code> 已把 <code>cctv-tech</code> 写成了 <code>enabled=0</code>；光加豁免不会自动救活。已在 <code>export-static.ts</code> 加了 CI 显式恢复 <code>cctv-tech.enabled=1</code>。</li>
-<li><strong>[已采纳 &#183; 加固] 后台队列强制隔离 TokenHub + 全局水位线二次守卫</strong>：<code>ai-queue.ts</code> <code>drain()</code> 无论开关一律传 <code>excludePaidOverageRisk: true</code>；推进全局水位线前额外校验 <code>stats.newSinceWatermark</code> 无精选外剩余未读新增。</li>
+<li><strong>[已采纳 · 硬伤] 「仅看未读」翻页跳空</strong>：在「搜索 / 全部收录 + 仅看未读」时，把第 1 页 18 条标已读会让未读列表从前面自然缩短（如 36 条缩成 18 条），此时如果再把 <code>offset</code> 加 18 就会跳到空页。已修复为 <code>unreadOnly</code> 开启时固定保持 <code>offset=0</code> 重拉，绝不跳漏未读。</li>
+<li><strong>[已采纳 · 硬伤] 翻页请求在途切频道串台</strong>：在 <code>App.tsx</code> <code>advanceWatermark</code> 发起 <code>POST /api/watermark/advance</code> 期间如果立刻切频道，返回后可能把旧频道算出来的页码/偏移写到新频道。已补齐 <code>frozenGenRef</code> + <code>itemsQueryKey</code> 代际校验。</li>
+<li><strong>[已采纳 · 硬伤] CI 缓存库 <code>cctv-tech</code> 永久停摆</strong>：GitHub Actions 复用旧缓存 <code>data/ci-radar.db</code> 时，此前通配 <code>%cctv%</code> 已把 <code>cctv-tech</code> 写成了 <code>enabled=0</code>；光加豁免不会自动救活。已在 <code>export-static.ts</code> 加了 CI 显式恢复 <code>cctv-tech.enabled=1</code>。</li>
+<li><strong>[已采纳 · 加固] 后台队列强制隔离 TokenHub + 全局水位线二次守卫</strong>：<code>ai-queue.ts</code> <code>drain()</code> 无论开关一律传 <code>excludePaidOverageRisk: true</code>；推进全局水位线前额外校验 <code>stats.newSinceWatermark</code> 无精选外剩余未读新增。</li>
 <li><strong>[已驳回 3 条]</strong>：GPT 建议在无 Key 降级时也彻底拒掉未审 <code>explore</code> 与 <code>score&gt;=84</code> 时政（违背「无 Key 可纯规则运行」红线）、国内仅 1 条时把唯一 1 条严肃国际新闻也压成 0（打破小样本冷启动测试）、v39 强行覆盖用户自定义预算（不尊重人工配置）——均已核实驳回。</li>
 </ul>
 <hr>
@@ -499,7 +499,7 @@
 <li><strong>怎么修的</strong>：单机无推送模式下 <code>collectors/index.ts</code> 不再投喂旧 <code>ai-queue</code>，全部收归「精选优先 → 其余再续审」的精选管家统一调度；同时给 <code>ai-queue.ts</code>、<code>ai-dedup.ts</code>、<code>ai-focus-curator.ts</code> 与 <code>ai-admin.ts</code> 全链路补齐 <code>excludePaidOverageRisk: true</code>、时政 L1+L2 严审与静默源过滤。</li>
 <li><strong>🔴 P0-2 翻书式双模式分页、水位线与前端竞态</strong></li>
 <li><code>App.tsx</code>、<code>routes.ts</code> 与 <code>repo-static.ts</code> 协同：</li>
-<li>默认「半小时精选」保持未读流翻书，未读全看完后自动无缝接管 <code>offset</code> 翻阅后续已读页；「全部收录 / 搜索 / 7天&#183;30天&#183;不限时间 / 高分&#183;最早排序」走真实 <code>offset</code> 分页并配「上一页 / 回到第 1 页」，彻底根治卡死第 1 页。</li>
+<li>默认「半小时精选」保持未读流翻书，未读全看完后自动无缝接管 <code>offset</code> 翻阅后续已读页；「全部收录 / 搜索 / 7天·30天·不限时间 / 高分·最早排序」走真实 <code>offset</code> 分页并配「上一页 / 回到第 1 页」，彻底根治卡死第 1 页。</li>
 <li>中间翻页传 <code>advanceWatermark: false</code> 只标已读不误清后方和其他频道 <code>NEW</code> 徽标；仅在全部情报无筛选翻完末页时，将水位线单调推进到本页最大 <code>first_seen_at</code>（不吞阅读期间新抓入库的条目）。</li>
 <li>收藏/已读改为原地乐观更新（不触发 <code>items.reload()</code> 导致同页已读条目蒸发）；预译原地合并补齐代际校验；<code>GET /api/items?ids=...</code> 套用同源屏蔽词/时政/可见性门禁。</li>
 <li><strong>🔴 P0-3 CI 4 板块白名单、<code>--ci-collect</code> 关库防竞态与 <code>cctv-tech</code> 保留</strong></li>

@@ -467,7 +467,7 @@
 </ul>
 <hr>
 <p>【本轮新需求/实况/外部材料（留空走默认）】：一次性把这批高含金量扩展源（全部配严词阀 + 每源 limit: 8 防首日脉冲）一起接入把。把字节这条作为 enabled: false 的可选内置源预埋进去，不过这些可以设置一个检查时间，一周后查看他们的情况如果可以的话就接收了吧，这样的检验方法应该还行，你觉得呢。先读取 @C:\Users\&lt;USER&gt;\Desktop\ai-radar\CONTEXT_ai_radar.md 获取约束与断点，勿复述历史；不触碰运行中的 AIRadar.exe 与 release/data/。</p>
-<p>本轮需要升级浏览器扩展 <code>tools/wechat-exporter/</code>（「AI Radar &#183; 公众号导出 Markdown」），支持在普通网页（如 <code>bestblogs.dev</code>、<code>xz.chsi.com.cn</code>、大厂技术博客、DEV.to 等）实现「看一篇、需要时按需导出一篇」。</p>
+<p>本轮需要升级浏览器扩展 <code>tools/wechat-exporter/</code>（「AI Radar · 公众号导出 Markdown」），支持在普通网页（如 <code>bestblogs.dev</code>、<code>xz.chsi.com.cn</code>、大厂技术博客、DEV.to 等）实现「看一篇、需要时按需导出一篇」。</p>
 <p>【已核实根因】</p>
 <ul>
 <li><code>manifest.json</code> 仅声明 <code>host_permissions: [&quot;https://mp.weixin.qq.com/*&quot;]</code>；</li>
@@ -501,7 +501,7 @@
 <ul>
 <li><strong><code>extract.js</code></strong>（双模式正文提取器，继续零 <code>fetch</code>/<code>XMLHttpRequest</code>）</li>
 <li><strong>入口分发</strong>：按 <code>location.hostname === &quot;mp.weixin.qq.com&quot;</code> 分流——微信页走原 <code>extractWechatArticleFromDom()</code> 零退化（保留 <code>globalThis.__extractWechatArticleFromDom</code> 兼容），其余 <code>http(s)://</code> 网页走新增 <code>extractGenericArticleFromDom()</code>，统一挂 <code>globalThis.__extractArticleFromDom</code>。</li>
-<li><strong>通用正文容器定位</strong>：优先对语义及常见正文容器（<code>article</code>、<code>[itemprop=&quot;articleBody&quot;]</code>、<code>.article-content</code>/<code>.post-content</code>/<code>.entry-content</code>/<code>.markdown-body</code>/<code>.prose</code>/<code>.detail-content</code>/<code>.news-content</code>、<code>main</code>、<code>[role=&quot;main&quot;]</code>）按“去噪后纯文本量 &#215; 非链接密度”打分择优；无命中时回退至 <code>body</code> 下最高文本密度 <code>div</code>/<code>section</code>。</li>
+<li><strong>通用正文容器定位</strong>：优先对语义及常见正文容器（<code>article</code>、<code>[itemprop=&quot;articleBody&quot;]</code>、<code>.article-content</code>/<code>.post-content</code>/<code>.entry-content</code>/<code>.markdown-body</code>/<code>.prose</code>/<code>.detail-content</code>/<code>.news-content</code>、<code>main</code>、<code>[role=&quot;main&quot;]</code>）按“去噪后纯文本量 × 非链接密度”打分择优；无命中时回退至 <code>body</code> 下最高文本密度 <code>div</code>/<code>section</code>。</li>
 <li><strong>精准去噪</strong>：</li>
 <li>忽略 <code>nav</code>/<code>aside</code>/<code>footer</code>/<code>form</code>/<code>button</code>/<code>template</code>/<code>dialog</code> 及带 <code>hidden</code>/<code>aria-hidden=&quot;true&quot;</code>/隐藏样式的节点，跳过保守词边界匹配的分享/二维码/推荐/侧栏/版权/评论子块（且加护栏：不误删主体容器或占全文 &gt;50% 的区块）；</li>
 <li>过滤含未渲染模板占位符（如 <code>{{item.title}}</code>）及独立短行的微信扫码/分享/ICP 版权噪音（如 <code>用微信扫描二维码</code>、<code>分享至好友和朋友圈</code>、<code>京ICP备...</code>）；</li>
@@ -590,8 +590,8 @@
 <li><code>rss.ts</code> 新增 <code>parseUrlDateFallback()</code>：当 RSS 缺 <code>&lt;pubDate&gt;</code>/<code>&lt;published&gt;</code>/<code>&lt;updated&gt;</code> 时，仅从合法的 <code>/20xx/MM/DD/</code> 路径提取 UTC 日期（防美团老文冷启动绕过 21 天封顶与挤进 72h 批次）。</li>
 <li><code>builtin-sources.ts</code> 与 <code>db.ts</code>（无损幂等迁库 <code>v48</code>）补全 <code>meituan-tech</code>（含 <code>LongCat/开源/Coding/MCP/Skill/Harness</code> 等）与 <code>infoq-cn</code> 关键词，并将 <code>rss-cloudflare-blog</code> 重启用切换至 <code>/tag/ai/rss/</code> + AI 词阀 + <code>learning</code>。</li>
 <li><strong>P0-2 独立源计数 + 修复 <code>HotPanel</code> 中译标题 + 48h 跨源热议事件榜</strong></li>
-<li><code>focus-selection.ts</code> 与 <code>routes.ts</code> 冻结 <code>dupCount</code>（严格等于 <code>/related</code> 展开数 + 1），新增按 <code>source_id</code> 去重的 <code>distinctSourceCount</code>；<code>taxonomy.ts</code>、<code>sources.ts</code> 与 <code>ItemView.tsx</code>（保持 <strong>943 行 ≤ 960</strong> 棘轮上限）在 <code>≥3</code> 家独立源时显示 <code>🔥 N 家独立源（源1 &#183; 源2）</code>。</li>
-<li><code>hot.ts</code> 与 <code>HotPanel.tsx</code> 修复 <code>top</code>/<code>topNews</code> 漏用 <code>titleZh</code> 的现网缺陷，并新增 <strong>「48h 跨源热议事件 Top 10」</strong>（<code>distinctSourceCount ≥ 2</code>、同源仅计最新 1 票、24h 半衰期 &#215; 10、对比 6h 前标 <code>新热/飙升/升温/持续</code>）。</li>
+<li><code>focus-selection.ts</code> 与 <code>routes.ts</code> 冻结 <code>dupCount</code>（严格等于 <code>/related</code> 展开数 + 1），新增按 <code>source_id</code> 去重的 <code>distinctSourceCount</code>；<code>taxonomy.ts</code>、<code>sources.ts</code> 与 <code>ItemView.tsx</code>（保持 <strong>943 行 ≤ 960</strong> 棘轮上限）在 <code>≥3</code> 家独立源时显示 <code>🔥 N 家独立源（源1 · 源2）</code>。</li>
+<li><code>hot.ts</code> 与 <code>HotPanel.tsx</code> 修复 <code>top</code>/<code>topNews</code> 漏用 <code>titleZh</code> 的现网缺陷，并新增 <strong>「48h 跨源热议事件 Top 10」</strong>（<code>distinctSourceCount ≥ 2</code>、同源仅计最新 1 票、24h 半衰期 × 10、对比 6h 前标 <code>新热/飙升/升温/持续</code>）。</li>
 <li><strong>P1-1 一次性接入高含金量扩展源 + 字节 <code>enabled: false</code> 预埋</strong></li>
 <li><code>builtin-sources.ts</code> 与 <code>source-classification.ts</code> 新增 <strong>20 组</strong>实测连通的官方研究/大厂主力与高质 B 组源（Google Research、Mistral AI、Microsoft Research、BAIR、GitHub 单源、Meta Eng、Netflix Tech、Shopify Eng、Vercel、Stripe、Cursor 双轨、OpenAI Eng/Dev &amp; Claude Blog、Pinterest、Ramp、Dropbox、Spotify、Airbnb、Sourcegraph、PingCAP、Windsurf/Devin），<strong>全部限 <code>limit: 8</code> 且混合工程博全配严格 AI 词阀</strong>；字节第三方镜像 <code>rss-bytedance-tech-wechat</code> 以 <code>enabled: false</code> 预埋备选。</li>
 <li><strong>P1-2 &amp; P1-3 反注水 Prompt、生态源 <code>≥4★</code> 门禁、代表稿一手优先与早报防桥接</strong></li>
@@ -599,7 +599,7 @@
 <li><code>focus-selection.ts</code> 新增生态/工程源精选准入门禁（混合 <code>focus=1</code> 中已审须 <code>≥4★</code>，<code>3★</code> 留在「全部畅读」与单源视图，未审放行防死锁）、同 <code>(read, latestBatch)</code> 档内 <code>official</code> 一手代表稿优先（同步对齐 SQL <code>ROW_NUMBER()</code> 与 JS 层，避免 SQL 提前丢弃官方稿或破坏 72h 最新批次优先）及 AI 域温和共识加分（上限 +4）；<code>dedup.ts</code> 拦截早报/周报/Roundup 参与模糊聚类桥接。</li>
 <li><strong>P1-4 零模型 7 天防连播头版日报</strong></li>
 <li><code>digest.ts</code>、<code>routes.ts</code>、<code>App.tsx</code> 与 <code>DigestPanel.tsx</code> 上线近 7 天 <code>dailyMemory</code> 防连播（淡季不足 6 条才软回退且始终把今日新条排在往期回退之前）、单源硬上限 <code>≤2</code> 条、跨源+官宣重要度排序，以及向后兼容旧记录/静态站的头版结构化 <code>edition</code> UI（指标条 + 今日头条 + 3 条今日看点 + 一行快讯 + 「复制纯文本」）。</li>
-<li><strong>台账与状态锚点</strong>：已原地更新 <code>external-audit-ledger.md</code>（<code>github:kkkkhazix/aihot</code> → <code>0装包&#183;已提纯</code>）与 <code>CONTEXT_ai_radar.md</code>（32 行 ≤35）。</li>
+<li><strong>台账与状态锚点</strong>：已原地更新 <code>external-audit-ledger.md</code>（<code>github:kkkkhazix/aihot</code> → <code>0装包·已提纯</code>）与 <code>CONTEXT_ai_radar.md</code>（32 行 ≤35）。</li>
 </ul>
 <hr>
 <h3>三、实测验证与 7 天验收清单</h3>

@@ -479,7 +479,7 @@
 <hr>
 <h2>一、《从 0 到 1，打造 Agent 记忆系统》（<code>hur-memory</code>）对照 <code>Dream</code> 审计与入账</h2>
 <p>先把大白话结论说透：这篇文章的作者做了一个“宁可慢一步、绝不让 AI 偷偷写错或删错记忆”的本地插件，整体理念跟我们自己建的 <code>antigravity-dream-memory</code>（<code>Dream</code>）<strong>高度同路</strong>，而且我们的 <code>Dream</code> 在不少地方其实<strong>已经更稳</strong>——比如作者受限于宿主，只能让 AI 自己把待审列表打印在聊天框里（作者坦言 AI 经常“偷懒吞掉列表”），而我们已经做出了独立的网页审阅台 <code>review.html</code> / <code>review-serve</code>，加上写前只读快照、崩溃恢复事务和单条撤回负反馈账本 [实测]。</p>
-<p>结合 <strong>GPT-6.2-Astra High</strong> 的交叉盲审，这篇长文（仅含架构文章、无公开源码，定档 <code>memory/C</code> &#183; <code>0装包&#183;已提纯 → 待体检</code>）真正值得吸收进下轮 <code>/dream</code> 体检的只有 <strong>3 项低成本高收益小改</strong>，同时明确否决 <strong>2 项过度设计</strong>：</p>
+<p>结合 <strong>GPT-6.2-Astra High</strong> 的交叉盲审，这篇长文（仅含架构文章、无公开源码，定档 <code>memory/C</code> · <code>0装包·已提纯 → 待体检</code>）真正值得吸收进下轮 <code>/dream</code> 体检的只有 <strong>3 项低成本高收益小改</strong>，同时明确否决 <strong>2 项过度设计</strong>：</p>
 <p>| 分类 | 核验后的具体事项（基于 <code>store.py</code> / <code>governance.py</code> 实测） | 为什么要改 / 为什么不抄 |</p>
 <p>| :--- | :--- | :--- |</p>
 <p>| <strong>吸收 ①</strong> | 给编译进 <code>AGENTS.md</code> 的常驻字段（规则标题/结论、主题概要/标签与换行）增加宿主包装标签边界防注入校验（拦截/转义 <code>&lt;/RULE</code>、<code>&lt;/user_rules&gt;</code>、<code>&lt;/system&gt;</code>），并补“打乱主题顺序 + 跨秒编译 <code>AGENTS.md</code> 字节级恒等”回归单测 | Antigravity 会用 <code>&lt;RULE[...]&gt;</code> 包裹 <code>AGENTS.md</code> 注入系统提示词；目前 <code>store.py</code> 仅防了 <code>&lt;!-- ENTRY_START/END --&gt;</code>，补几行校验就能从“靠人眼盯”升成“结构防穿壳”（宿主是否真按内嵌标签截断标注为 <code>[未验证]</code>）；<code>AGENTS.md</code> 现已不含墙钟且有序 [实测]，补单测锁死缓存稳定性 |</p>
@@ -514,7 +514,7 @@
 本次任务仅改造前端外观与多端响应式体验（不动 `src/server/`、不动 `release/data/`、不代启 `AIRadar.exe`、不碰翻书竞态与 `offset` 逻辑）。
 
 ## 一、任务目标（借鉴 `MoYueReader` 精华，精准适配高密度情报雷达）
-借鉴纯离线阅读器 `MoYueReader`（MIT）的两项高价值设计——①「风格流派 &#215; 明暗极性继承 + WCAG 自动护眼校正 + 阅读排版控制」②「手机 / 折叠屏 / 平板 / 桌面真多端自适应」——升级 `ai-radar` 的**云端静态版（`VITE_STATIC_MODE=1`）**，并请在动手前先向我确认：**本地离线版（`IS_STATIC_MODE=false`，含局域网安卓 PWA）是否同步解锁完整主题与风格切换**（默认建议同步解锁，仅保持单代码库同一套客户端逻辑）。
+借鉴纯离线阅读器 `MoYueReader`（MIT）的两项高价值设计——①「风格流派 × 明暗极性继承 + WCAG 自动护眼校正 + 阅读排版控制」②「手机 / 折叠屏 / 平板 / 桌面真多端自适应」——升级 `ai-radar` 的**云端静态版（`VITE_STATIC_MODE=1`）**，并请在动手前先向我确认：**本地离线版（`IS_STATIC_MODE=false`，含局域网安卓 PWA）是否同步解锁完整主题与风格切换**（默认建议同步解锁，仅保持单代码库同一套客户端逻辑）。
 
 **坚决不抄项（防过度设计与体积膨胀）**：
 - 严禁引入外部 CDN 字体或打包 MB 级 `.ttf`/`.woff2` 字体文件（一律走零体积系统字体栈 Sans / Serif / Mono）；
@@ -528,7 +528,7 @@
    - `src/web/index.html:8` 与 `src/web/src/lib/theme.ts`：`&lt;meta name=&quot;theme-color&quot;&gt;` 写死 `#f6f1e7`，切暗色主题时须随当前背景色动态同步更新，并核查 `main.tsx:13` 的 `initTheme()` 在慢网模块下载期是否需极简 `&lt;head&gt;` 防闪白脚本。
    - 清理暗色穿帮硬编码浅色类：`App.tsx:2152,2442`（`amber-50/800`）与 `ItemView.tsx:76-77`（`purple-50/700`、`sky-50/700`）改为语义化主题 CSS Token。
 
-2. **P1 主题 &#215; 极性 &#215; 排版系统升级（零外部字体包）**：
+2. **P1 主题 × 极性 × 排版系统升级（零外部字体包）**：
    - **外观体系**：收束为 **3–4 套高辨识度零字体膨胀风格**（默认保留「护眼暖纸 `paper`」，配套「静谧极简 `minimal`」「豆沙护眼 `sage`」「复古墨水屏 `eink`」），并与**明/暗极性（`light` / `dark`）正交解耦**——切换风格时严格继承当前明暗极性（防切风格突然跳白刺眼）。
    - **旧版无损迁移防翻车（关键边界）**：旧版 `radar_appearance_v2` 允许 `preset: &quot;paper&quot;` 搭配深色 `customBg` 并按 `relativeLuminance(customBg) &lt; 0.34` 判暗；迁移到 v3 Schema 时**严禁只看 `preset`**，必须先按 `customBg` 亮度反推原始明暗极性，避免深色自定义用户被翻回亮色。
    - **WCAG ≥ 4.5:1 护眼对比度自校正**：借鉴 `MoYueReader` 的 `ensureReadableColor(fg, bgHex, 4.5)` 迭代收敛机制，给 `customAccent`、`--color-on-solid` 及 `customBg` 下的文本/边框加可读性自动校正，并同步联动 Tailwind v4 `@theme` 变量。
@@ -554,9 +554,9 @@
 ## 四、完工硬验收判据
 1. 自动化门禁全绿：`npm test`（含新增主题极性继承、`v2→v3` 含深色 `customBg` 迁移、WCAG ≥4.5:1 对比度自校正单测，以及 `size_ratchet` 全部通过）、`npm run typecheck`、`npm run i18n:check`、`npm run build`（本地版）与 `npm run build:static`（云端静态版）全部零报错。
 2. 真实浏览器多视口目检（需覆盖亮/暗两极与云端/本地形态）：
-   - 手机竖屏 `390&#215;844` &amp; 横屏 `844&#215;390`：调字号真生效（含列表标题与详情正文）、外观 Bottom Sheet 无裁切、待读篮不贴底遮挡、`theme-color` 随暗色切换；
-   - 平板竖屏 `768&#215;1024` &amp; 横屏 `1024&#215;768`：首屏顶栏紧凑、双列/抽屉阅读舒展、无横向滚动条；
-   - 桌面 `1440&#215;900`：保留原有 240px 侧栏、48px 顶栏、18 条/页翻书与快捷键完全无回归。</code></pre>
+   - 手机竖屏 `390×844` &amp; 横屏 `844×390`：调字号真生效（含列表标题与详情正文）、外观 Bottom Sheet 无裁切、待读篮不贴底遮挡、`theme-color` 随暗色切换；
+   - 平板竖屏 `768×1024` &amp; 横屏 `1024×768`：首屏顶栏紧凑、双列/抽屉阅读舒展、无横向滚动条；
+   - 桌面 `1440×900`：保留原有 240px 侧栏、48px 顶栏、18 条/页翻书与快捷键完全无回归。</code></pre>
 <hr>
 <h2>四、动工前帮你收口的 2 个关键决策点（带去 <code>ai-radar</code> 时一句话拍板即可）</h2>
 <ul>
@@ -566,7 +566,7 @@
 <ul>
 <li><strong>外观风格想要多丰富？</strong></li>
 </ul>
-<p>   提示词里默认采用 <strong>“4 套克制风格（暖纸 / 静谧极简 / 豆沙护眼 / 复古墨水屏）&#215; 日夜双极性自动继承”</strong>（零外部字体包膨胀）。如果你更看重清爽省心，也可以先收成 <strong>2 套（暖纸 + 极简）&#215; 日夜双极性 + 排版/手机平板布局做透</strong>，避免在 CSS 皮肤维护上分散精力——你更倾向哪一档？</p>
+<p>   提示词里默认采用 <strong>“4 套克制风格（暖纸 / 静谧极简 / 豆沙护眼 / 复古墨水屏）× 日夜双极性自动继承”</strong>（零外部字体包膨胀）。如果你更看重清爽省心，也可以先收成 <strong>2 套（暖纸 + 极简）× 日夜双极性 + 排版/手机平板布局做透</strong>，避免在 CSS 皮肤维护上分散精力——你更倾向哪一档？</p>
 </div></article>
 <article class="turn user" data-role="user"><div class="role-tag">User</div><div class="bubble"><p>东西有点多，我发现我必须要第一次就直接看完，不然后面就不想再点击网址看了，所以你帮我直接看完吧，然后告诉我哪一些优质网站是值得我进行查看的。https://www.bestblogs.dev/status/2128520204380676195?entry=rss_article_item</p>
 <p>https://dev.to/jarvisosorio/your-agent-said-done-that-is-not-a-postcondition-56jj</p>
@@ -588,12 +588,12 @@
 <hr>
 <h3>🏆 真正值得你亲自点开看的（TOP 3）</h3>
 <ul>
-<li><strong><a href="https://dev.to/phantom-byte/fix-ai-agent-skill-selection-prune-your-catalog-dont-upgrade-models-3p09" target="_blank" rel="noopener noreferrer">Fix AI Agent Skill Selection: Prune Your Catalog, Don&#39;t Upgrade Models</a></strong>（DEV.to &#183; 7 分钟 &#183; 强推，直击你现在的 <code>skills</code> 体系）[全文实读 + 论文核真]</li>
+<li><strong><a href="https://dev.to/phantom-byte/fix-ai-agent-skill-selection-prune-your-catalog-dont-upgrade-models-3p09" target="_blank" rel="noopener noreferrer">Fix AI Agent Skill Selection: Prune Your Catalog, Don&#39;t Upgrade Models</a></strong>（DEV.to · 7 分钟 · 强推，直击你现在的 <code>skills</code> 体系）[全文实读 + 论文核真]</li>
 <li><strong>核心硬数据</strong>（基于 NeurIPS 2026 / <code>arXiv:2612.00018</code>）：模型选 Skill 时<strong>只看名字和短简介，根本不看正文</strong>；探测模型内部隐状态其实 64%–86% 都知道该选谁，但最终只选对 43%。靠复杂内部干预只涨 <strong>+1.6%</strong>，直接<strong>删掉从不命中的死 Skill</strong> 就能白涨 <strong>+13% ~ +24%</strong>！</li>
 <li><strong>最实用的一招（直接能用）</strong>：实验把两个相似 Skill 的名字对调，模型会<strong>跟着名字走而不是跟着简介走</strong>。文章给出 3 条命名铁律：<strong>全库唯一名、用动作动词命名而非宽泛分类、绝不让两个 Skill 共用同一个头名词</strong>（自检测试：对调名字会不会把调用翻过来）。</li>
 </ul>
 <ul>
-<li><strong><a href="https://dev.to/willmacpherson/why-the-agent-that-acts-should-never-be-the-one-that-judges-5adi" target="_blank" rel="noopener noreferrer">Why the agent that acts should never be the one that judges</a></strong>（DEV.to / Antidote &#183; 7 分钟 &#183; 很扎实的工程复盘）[全文实读]</li>
+<li><strong><a href="https://dev.to/willmacpherson/why-the-agent-that-acts-should-never-be-the-one-that-judges-5adi" target="_blank" rel="noopener noreferrer">Why the agent that acts should never be the one that judges</a></strong>（DEV.to / Antidote · 7 分钟 · 很扎实的工程复盘）[全文实读]</li>
 <li><strong>看点</strong>：不是水软文，作者坦白了 4 起真实线上翻车（Agent 点隐藏控件造出人类点不到的假 Bug、把笔记打进搜索框还判客户产品挂了、在测试站填客服弹窗一天开了 20 个真工单），提炼出 4 条跟我们本机规则高度共振的硬经验：</li>
 <li><strong>执行者绝不当裁判</strong>（同上下文自查只会合理化自己的错觉）；</li>
 <li>裁判必须保留宽阔的 <strong>“无法定论（Inconclusive）”</strong> 第三态（宁可坦诚说没测干净，绝不乱报误报毁掉信任）；</li>
@@ -601,7 +601,7 @@
 <li><strong>安全边界必须写在代码里，不能写在 Prompt 里</strong>（Prompt 里的“不要点”在醒目按钮诱导下会被模型压过）。</li>
 </ul>
 <ul>
-<li><strong><a href="https://nautil.us/can-beginners-mind-help-ai-with-creativity-1287316" target="_blank" rel="noopener noreferrer">Can “Beginner’s Mind” Help AI with Creativity?</a></strong>（Nautilus 科学人文杂志 &#183; 3–4 分钟 &#183; 科研跨界启发）[全文实读]</li>
+<li><strong><a href="https://nautil.us/can-beginners-mind-help-ai-with-creativity-1287316" target="_blank" rel="noopener noreferrer">Can “Beginner’s Mind” Help AI with Creativity?</a></strong>（Nautilus 科学人文杂志 · 3–4 分钟 · 科研跨界启发）[全文实读]</li>
 <li><strong>看点</strong>：文笔极好、很短。讲 AI 科研公司 Lila Sciences 新预印本 *The Value of Not Knowing*：故意让小模型“忘掉/从未学过”某个领域的既有套路（禅宗的“初学者心态”），让它提出不被教条束缚的脑洞，再由“导师大模型”帮它补全科学细节。</li>
 <li><strong>最清醒的结论</strong>：只在简单问题上出彩，在复杂前沿题上会失败——因为<strong>“无成见”必须建立在“本身足够聪明”之上</strong>（像有潜力的跨界新人，而不是弱智模型），且光靠提示词让大模型“假装不知道”实测无效。</li>
 </ul>
@@ -615,16 +615,16 @@
 <li><strong>定心丸</strong>：官方明确条款违规<strong>只停 Antigravity 访问且可申诉，不再连坐封掉你的主 Google 账号（Gmail/Drive/照片）</strong>。</li>
 </ul>
 <ul>
-<li><strong><a href="https://bigthink.com/books/5-books-to-help-you-find-direction-in-bewildering-times/" target="_blank" rel="noopener noreferrer">Big Think：动荡时期帮你找到方向的 5 本书</a></strong>（专访《四千周》作者 Oliver Burkeman &#183; 优质人文，书单已提纯齐）[全文实读]</li>
+<li><strong><a href="https://bigthink.com/books/5-books-to-help-you-find-direction-in-bewildering-times/" target="_blank" rel="noopener noreferrer">Big Think：动荡时期帮你找到方向的 5 本书</a></strong>（专访《四千周》作者 Oliver Burkeman · 优质人文，书单已提纯齐）[全文实读]</li>
 <li>核心金句：“真正制造焦虑和迷茫的，是试图过度掌控不可控现实的执念。”</li>
-<li>推荐的 5 本书：① Hartmut Rosa《世界的不可控性 / 共鸣》② Bruce Ecker《解锁情绪大脑》（拖延和焦虑常是潜意识躲避更深痛苦的保护机制）③ Elizabeth Gilbert《大魔法》（乱世里的日常创造力）④ 马可&#183;奥勒留《沉思录》⑤ Charlotte Joko Beck《日常禅》（“让现实难以忍受的，是你误以为存在治愈它的作弊码”）。看懂这 5 本就够选书了，想细品味访谈再点。</li>
+<li>推荐的 5 本书：① Hartmut Rosa《世界的不可控性 / 共鸣》② Bruce Ecker《解锁情绪大脑》（拖延和焦虑常是潜意识躲避更深痛苦的保护机制）③ Elizabeth Gilbert《大魔法》（乱世里的日常创造力）④ 马可·奥勒留《沉思录》⑤ Charlotte Joko Beck《日常禅》（“让现实难以忍受的，是你误以为存在治愈它的作弊码”）。看懂这 5 本就够选书了，想细品味访谈再点。</li>
 </ul>
 <ul>
 <li><strong><a href="https://sspai.com/post/119956" target="_blank" rel="noopener noreferrer">少数派：为了不让阅读输给短视频，我做了「每次只读 100 字」的阅读器</a></strong>（独立开发者自荐 iOS App <code>Readling</code>，12 元买断）[全文实读]</li>
 <li>核心创意：把书放到 iPhone 桌面小组件里一次只看 100 字降低启动门槛 + 导入微信读书划线每天随机在小组件回顾；末尾复盘自己此前做重型专注软件没人买单、反而是最轻的基础功能赚钱。如果你不用 iPhone 看书，直接略过即可。</li>
 </ul>
 <ul>
-<li><strong><a href="https://www.bestblogs.dev/article/5127bbf6df" target="_blank" rel="noopener noreferrer">BestBlogs #05：Li2SAO 长程 Agent 强化学习框架</a></strong>（京东技术 8557 字深度文 &#183; 91 分）[读完 BestBlogs 完整精编 + 论文核真]</li>
+<li><strong><a href="https://www.bestblogs.dev/article/5127bbf6df" target="_blank" rel="noopener noreferrer">BestBlogs #05：Li2SAO 长程 Agent 强化学习框架</a></strong>（京东技术 8557 字深度文 · 91 分）[读完 BestBlogs 完整精编 + 论文核真]</li>
 <li>内容很硬核（两阶段解决 Agent RL 中 Critic 冷启动、训练提速 32%–44%），但属于<strong>纯大模型后训练/RL Infra 方向</strong>，跟你当前光学科研和个人 Agent 工具流交集小，不必花 35 分钟精读。</li>
 </ul>
 <ul>
@@ -635,7 +635,7 @@
 <h3>🗑️ 直接划走、完全不用点开（4 篇）</h3>
 <p>| 链接 | 一句话划走理由 |</p>
 <p>| :--- | :--- |</p>
-<p>| <strong><a href="https://github.com/open-gsd/gsd-pi" target="_blank" rel="noopener noreferrer">open-gsd/gsd-pi</a></strong>（GitHub &#183; MIT）[已读 README + <code>package.json</code>] | 又一个重型独立本地 Coding Agent 宿主（TUI/Web/Worktree/pnpm monorepo + 含 <code>pi-telemetry</code> 子包），与 Antigravity 完全重叠，0 装包。 |</p>
+<p>| <strong><a href="https://github.com/open-gsd/gsd-pi" target="_blank" rel="noopener noreferrer">open-gsd/gsd-pi</a></strong>（GitHub · MIT）[已读 README + <code>package.json</code>] | 又一个重型独立本地 Coding Agent 宿主（TUI/Web/Worktree/pnpm monorepo + 含 <code>pi-telemetry</code> 子包），与 Antigravity 完全重叠，0 装包。 |</p>
 <p>| <strong><a href="https://dev.to/jarvisosorio/your-agent-said-done-that-is-not-a-postcondition-56jj" target="_blank" rel="noopener noreferrer">Your agent said &quot;done.&quot; That is not a postcondition.</a></strong>[全文实读] | 推销作者自己的 v0.1 小工具 <code>agent-outcome</code> 与两本亚马逊书；唯一观点“用外部世界状态断言而非 AI 口头说完成了作证据”我们全局规则已覆盖。 |</p>
 <p>| <strong><a href="https://dev.to/kami_butt_69b922ade8de012/how-ai-agents-maintain-state-and-context-across-multi-turn-interactions-497i" target="_blank" rel="noopener noreferrer">How AI Agents Maintain State and Context...</a></strong>[全文实读] | 泛泛入门科普导流文（讲截断/摘要/检索/状态分层），远浅于你昨天刚看过的《从 0 到 1，打造 Agent 记忆系统》，零增量。 |</p>
 <p>| <strong><a href="https://www.bestblogs.dev/status/2128520204380676195" target="_blank" rel="noopener noreferrer">BestBlogs #01：大肥鱼开源小球坠落视频技能</a></strong>[仅读元信息摘要] | 官方摘要已明言“复刻价值不高、面向弱模型调优”，与你坚持用主力强模型且无此类短视频刚需不匹配。 |</p>
@@ -687,8 +687,8 @@
 <hr>
 <h3>三、请拍板 1 句话，我立刻落盘并过校验（做完你就能直接去 <code>ai-radar</code>）</h3>
 <ul>
-<li><strong>方案 A（推荐 &#183; 一步到位，20 → 12 个自动）</strong>：把上述 <strong>8 个</strong>全部设为 <code>disable_auto: true</code> + 同步微调 <code>course-ppt-lab</code> 与 <code>external-audit</code> 描述 → 跑 <code>blast-radius</code> 核查影响面 + <code>sync_overlay.py --apply</code> &amp; <code>--check</code> 零漂移验收。</li>
-<li><strong>方案 B（偏保守科研常驻 &#183; 20 → 14 个自动）</strong>：保留 <strong><code>scientific-visualization</code></strong> 和 <strong><code>scientific-writing</code></strong> 继续自动暴露（但这样仍保留 <code>scientific</code> 词干撞车），只下沉其余 <strong>6 个</strong>（<code>ppt-master</code>、<code>markitdown</code>、<code>wps-office-suite</code>、<code>exploratory-data-analysis</code>、<code>statistical-analysis</code>、<code>uncertainty-and-units</code>）。</li>
+<li><strong>方案 A（推荐 · 一步到位，20 → 12 个自动）</strong>：把上述 <strong>8 个</strong>全部设为 <code>disable_auto: true</code> + 同步微调 <code>course-ppt-lab</code> 与 <code>external-audit</code> 描述 → 跑 <code>blast-radius</code> 核查影响面 + <code>sync_overlay.py --apply</code> &amp; <code>--check</code> 零漂移验收。</li>
+<li><strong>方案 B（偏保守科研常驻 · 20 → 14 个自动）</strong>：保留 <strong><code>scientific-visualization</code></strong> 和 <strong><code>scientific-writing</code></strong> 继续自动暴露（但这样仍保留 <code>scientific</code> 词干撞车），只下沉其余 <strong>6 个</strong>（<code>ppt-master</code>、<code>markitdown</code>、<code>wps-office-suite</code>、<code>exploratory-data-analysis</code>、<code>statistical-analysis</code>、<code>uncertainty-and-units</code>）。</li>
 </ul>
 <p>你选 <strong>方案 A</strong> 还是 <strong>方案 B</strong>（或者想单独留下哪 1 个保持自动）？确认后我按流程 1 分钟内改完验证收口！</p>
 </div></article>
@@ -738,7 +738,7 @@
 <p>| 自定义高碰撞对（TF-IDF ≥ 0.08） | 7 对（峰值 <code>0.229</code>） | <strong>1 对</strong>（仅 <code>paper-lookup ↔ citation-management</code> <code>0.090</code>） | <code>sci-toolkit</code> 与全库 0 撞词 |</p>
 <p>| Overlay 零漂移校验 | 0 漂移 | <strong>0 漂移</strong> | <code>sync_overlay.py --check</code> (<code>rc=0</code>) |</p>
 <p>| <code>course-ppt-lab</code> 上游锁 + 单测 | 23/23 绿 | <strong>648/648 校验通过 + 23/23 绿</strong> | <code>check_upstream.py</code> &amp; <code>unittest</code> (<code>rc=0</code>) |</p>
-<p>| 台账与心法双向校验 + Hook | <code>ok: true</code> | <strong><code>ok: true</code>（84 条零重）&#183; <code>hooks/errors.jsonl</code> 无</strong> | <code>check_playbook_links.py</code> (<code>rc=0</code>) |</p>
+<p>| 台账与心法双向校验 + Hook | <code>ok: true</code> | <strong><code>ok: true</code>（84 条零重）· <code>hooks/errors.jsonl</code> 无</strong> | <code>check_playbook_links.py</code> (<code>rc=0</code>) |</p>
 <blockquote><strong>小提示</strong>：新开一个会话时，这份清爽的 <strong>14 自动 + 12 联动</strong> 技能列表就会自动生效；你现在直接带着上面整理好的交接提示词，到 <code>C:\Users\&lt;USER&gt;\Desktop\ai-radar</code> 新开会话推进主题与手机/平板多端适配即可！</blockquote>
 </div></article>
 <article class="turn user" data-role="user"><div class="role-tag">User</div><div class="bubble"><p>那个提示词我已经发过了</p>
