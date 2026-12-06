@@ -427,7 +427,7 @@
     }
   </style>
 </head>
-<body data-conv-id="424b7826-1bd5-4122-88d2-c078eca62d13" data-base-prefix="./" data-turn-count="1" data-update-time="2026-12-06 15:35" data-meta-ver="a7808492" data-is-index="0">
+<body data-conv-id="424b7826-1bd5-4122-88d2-c078eca62d13" data-base-prefix="./" data-turn-count="2" data-update-time="2026-12-06 15:38" data-meta-ver="a7808492" data-is-index="0">
   <aside id="sidebar">
     <div class="sidebar-header">
       <h2><a class="home-link" href="../index.html">Antigravity 对话分享</a></h2>
@@ -451,7 +451,7 @@
     <header class="main-header">
       <div style="min-width:0;">
         <h1 title="归档插件">归档插件</h1>
-        <div class="sub-meta"><span class="header-project-badge" title="独立对话">独立对话</span><span>会话 ID: 424b7826-1bd5-4122-88d2-c078eca62d13 | 轮次: 1 | 更新于: 2026-12-06 15:35</span></div>
+        <div class="sub-meta"><span class="header-project-badge" title="独立对话">独立对话</span><span>会话 ID: 424b7826-1bd5-4122-88d2-c078eca62d13 | 轮次: 2 | 更新于: 2026-12-06 15:38</span></div>
       </div>
       <div class="header-actions">
         <a class="btn" id="downloadMdBtn" href="./424b7826-1bd5-4122-88d2-c078eca62d13.md" download="归档插件-424b7826.md" onclick="return downloadMarkdown(event, './424b7826-1bd5-4122-88d2-c078eca62d13.md', '归档插件-424b7826.md')">⬇️ 下载 Markdown (.md)</a>
@@ -467,6 +467,68 @@
 </ul>
 <hr>
 <p>【本轮新需求/实况/外部材料（留空走默认）】：我们现在更新了很多，你这个插件也可以跟着更新一下</p>
+</div></article>
+<article class="turn assistant" data-role="assistant"><div class="role-tag">Antigravity Assistant</div><div class="bubble"><p>已完成对 <code>antigravity-archive-manager</code> 的只读核盘与影响面摸底（未修改任何文件）。当前 <code>v1.1.0</code> 单测基线通过（<code>test_store.mjs</code> 输出 <code>ALL STORE TESTS PASSED</code>，<code>Node v24.22.0</code>），但 Antigravity 已升级到 <strong>v2.38.0</strong>（含 v2.34–v2.38 的大量平台更新），实测暴露出 <strong>3 个真实痛点</strong> 和 <strong>3 项可接入的新平台能力</strong>：</p>
+<hr>
+<h3>一、实测查出的真实问题（L4/L5 实证）</h3>
+<ul>
+<li><strong>面板打开/刷新严重卡死：单次扫描耗时 11.7 秒（实测）</strong></li>
+<li>实测 <code>store.mjs</code> 的 <code>getDashboardState()</code> 耗时 <strong>11,667.8 ms</strong>，运行中的 Sidecar (<code>127.0.0.1:57962/api/state</code>) 直接超过 8 秒超时。</li>
+<li>底层原因（<strong>推断，待分步计时确认</strong>）：Antigravity v2.35 起取消了 500 条历史上限，当前本地累计 <strong>2.52 GB</strong>（283 个对话目录）；每次切回焦点或点按钮，插件都在单线程里同步递归扫描全部 <code>brain/&lt;id&gt;/</code> 子文件算体积，把后端彻底卡住。</li>
+</ul>
+<ul>
+<li><strong>子代理 / Swarm 子对话大面积污染主列表（实测）</strong></li>
+<li>本地 <code>conversation_summaries.db</code> 共 <strong>283</strong> 条，其中 <strong>152 条</strong> 是子代理/Swarm 子对话（<code>research</code> 50、<code>self</code> 26、<code>browser</code> 14、<code>ablation_*</code> 17、<code>op-*</code> 等），真正的主对话只有 <strong>131 条</strong>（32 活跃 + 99 已归档，与官方 <code>ConversationService/ListConversations</code> 返回的 131 条 <strong>0 误差一致</strong>）。</li>
+<li>当前插件未区分主/子会话，把 152 条子会话全混进「活跃对话」（显示成 <strong>184 条</strong>，83% 是噪音），且各项目对话数虚高；在「全部对话」里误点全选还会波及子会话。</li>
+</ul>
+<ul>
+<li><strong>侧边栏诊断假阳性误报（实测）</strong></li>
+<li>当前只有 <code>Zemax</code> 和 <code>光路</code> 写在 <code>projectsOrder</code> 里，其余 6 个已有对话的正常项目（<code>FreebieRadar</code>、<code>消耗额度</code>、<code>mcp</code>、<code>memory</code>、<code>ppt</code>、<code>skills</code>）在侧栏本就可见，但插件把它们全标成了 <code>isHealthy: false</code> 异常告警。</li>
+</ul>
+<hr>
+<h3>二、Antigravity v2.34–v2.38 可顺势接入的新能力</h3>
+<ul>
+<li><strong>官方 <code>product.v1.ConversationService</code> 接轨（v2.35+，读接口实测 HTTP 200，写接口待实测）</strong></li>
+<li><strong>实时状态与防误删</strong>：能读到 <code>runState</code>（实测本机当前有 3 条 <code>RUN_STATE_RUNNING</code> 运行中对话），可显示「运行中」徽章并在归档/删除前强提醒。</li>
+<li><strong>补齐原生整理能力</strong>：支持<strong>重命名标题</strong>、<strong>置顶 (<code>pinned</code>)</strong>、<strong>星标 (<code>starred</code>)</strong>、<strong>标签 (<code>tags</code>)</strong>（本机已有带 <code>zemax</code>/<code>optics</code> 标签的对话）且免重启实时同步。</li>
+<li><strong>0 额度新建空白对话</strong>：原「发起新对话」会发一句开场白消耗额度；官方 <code>CreateConversation</code> 省略 <code>prompt</code> 可直接创建空白待命对话（<strong>[未验证]</strong> Sidecar 内调用写权限，落地前先单测验证）。</li>
+</ul>
+<ul>
+<li><strong>新版 Sidecar SDK &amp; 现代 UI 增强（实测 <code>preload.js</code> 已支持）</strong></li>
+<li><code>window.sidecar.ui.setTabTitle()</code>：把侧栏标签页动态显示为 <code>归档管理 (99)</code>。</li>
+<li><code>window.sidecar.getWorkspaceUris()</code> / <code>onWorkspaceChange()</code>：自动感知当前窗口工作区，一键筛选「当前项目对话」。</li>
+<li><strong>同步 <code>modern-web-guidance</code> 规范</strong>：精简冗余 <code>?token=</code> URL 拼接（改用 <code>window.sidecar.fetch</code> 内置鉴权头）、优化窄屏与深/浅色对比度、更新 <code>SKILL.md</code> 与 <code>README.md</code>（v2.35.1 起聊天里的 <code>sidecar://</code> 链接已支持自动在侧栏弹出）。</li>
+</ul>
+<ul>
+<li><strong>（可选架构分支）是否追加 MCP App 以获得「左侧栏全页独立入口」？</strong></li>
+<li><strong>背景</strong>：v2.34 新增的 <strong>MCP Apps</strong> 支持 <code>entrypoints: [&quot;aux_pane&quot;, &quot;global&quot;]</code>，确实能突破此前「左侧栏放不了插件入口」的限制，提供整页大屏视图。</li>
+<li><strong>代价与取舍（核心矛盾）</strong>：</li>
+<li>现有 <strong>Sidecar</strong> 拥有 <code>window.sidecar.ui.toggleConversation(id)</code>，点「打开」能一键切屏跳转对应对话；而 MCP App 的 <code>global</code> 全页视图<strong>没有切屏跳转对话 API</strong>，且需新增本地 MCP Server 进程与 <code>mcp_config.json</code>。</li>
+<li>因此不建议用 MCP App <strong>取代</strong>现有 Sidecar；更务实的做法是<strong>升级 Sidecar 主力面板</strong>，若确实想要左侧栏全页大屏再考虑额外挂一个轻量 MCP App 壳。</li>
+</ul>
+<hr>
+<h3>三、影响面与约束提示（只读 <code>blast-radius</code> 结果）</h3>
+<ul>
+<li><strong>外部依赖</strong>：只读全盘检索 <code>.gemini/config</code>，仅 <code>config.json</code> 与载体项目文件引用本插件，无其他插件/Skill 硬耦合内部函数，改动隔离度高。</li>
+<li><strong>Hook 红线</strong>：<code>guard_pretool.py</code> 的 Rule A 硬锁 <code>plugin.json</code> 与 <code>mcp_config.json</code>——其余代码/文档可由我在你确认后直接改完并跑测试，若涉及升版本号或改 <code>plugin.json</code> 描述，最后我给出精确 JSON 片段由你手动粘贴即可（不绕过 Hook）。</li>
+</ul>
+<hr>
+<h3>四、请你拍板升级范围（建议先收敛再动代码）</h3>
+<ul>
+<li><strong>方案 A（推荐 &#183; 务实主力升级 <code>v1.2.0</code>）</strong>：</li>
+<li>修复 <strong>11.7 秒卡顿</strong>（体积改为后台异步/按需统计 + 轻量缓存，目标秒开 &lt; 300 ms）；</li>
+<li>默认过滤 <strong>152 条子代理/Swarm 子对话</strong>（并保留「显示子会话 / 查看某主对话下属子会话占用」开关）；</li>
+<li>修复 <code>projectsOrder</code> 假阳性诊断（仅对空项目报缺项告警）；</li>
+<li>接入 <strong><code>ConversationService</code></strong>：补齐运行中标记、重命名、置顶、星标、标签管理与 0 额度建空白对话（保留旧 RPC + 本地落盘兜底）；</li>
+<li>接入新版 <code>sidecar_sdk</code>（动态标签标题、当前工作区联动、刷新 <code>SKILL.md</code> / <code>README.md</code>）并补全自动化单测。</li>
+<li><strong>方案 B（轻量止血）</strong>：只修上面的 3 个实测 Bug（11.7s 卡顿 + 152 条子会话隔离 + 侧栏误报），不动交互功能。</li>
+<li><strong>方案 C（方案 A + 左侧栏全页 MCP App）</strong>：在方案 A 基础上额外增加 MCP App 全页入口（需你手动落盘 <code>mcp_config.json</code>，且该全页视图不支持点击跳转打开对话）。</li>
+</ul>
+<p><strong>两个边界追问（避免做偏）</strong>：</p>
+<ul>
+<li>你提到「我们现在更新了很多」，除了 Antigravity v2.38 平台新特性外，你是否还有<strong>特定想对齐的新功能或样式</strong>（例如跟刚更新的 <code>antigravity-share-hub</code> 联动一键分享、批量清理旧子会话释放 2.5 GB 空间，或界面视觉大改版）？</li>
+<li>之前断点里提过的「将对话改归属到另一项目」：经核查官方 <code>ConversationService</code> 把 <code>projectId</code> 定义为不可变创建属性，强改本地 SQLite 有被底层 <code>.db</code> 覆盖回弹的风险，这轮建议<strong>暂不做</strong>，是否同意？</li>
+</ul>
 </div></article>
 
     </section>
