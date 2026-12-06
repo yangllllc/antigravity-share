@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex">
+  <title>Skill Ablation Round 3 Preparation - Antigravity Share</title>
+  <style>
+    :root {
+      --bg-main: #131314;
+      --bg-sidebar: #1e1f20;
+      --bg-active: #2b2c2f;
+      --bg-bubble-user: #2b2c2f;
+      --bg-bubble-ai: #1e1f20;
+      --text-main: #e3e3e3;
+      --text-sub: #c4c7c5;
+      --accent: #a8c7fa;
+      --border: #3c4043;
+      --code-bg: #0d0e11;
+      --badge-green: #34d399;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Microsoft YaHei", sans-serif;
+      background-color: var(--bg-main);
+      color: var(--text-main);
+      display: flex;
+      min-height: 100vh;
+    }
+    #sidebar {
+      width: 320px;
+      background: var(--bg-sidebar);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      flex-shrink: 0;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+    }
+    .sidebar-header {
+      padding: 16px 14px 12px;
+      border-bottom: 1px solid var(--border);
+    }
+    .sidebar-header h2 {
+      font-size: 16px;
+      color: var(--accent);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .sidebar-header a.home-link {
+      text-decoration: none;
+      color: inherit;
+    }
+    .sync-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      color: var(--badge-green);
+      background: rgba(52, 211, 153, 0.1);
+      padding: 3px 8px;
+      border-radius: 12px;
+      margin-top: 8px;
+    }
+    .sidebar-tools {
+      margin-top: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .sidebar-search {
+      width: 100%;
+      background: var(--bg-main);
+      color: var(--text-main);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 12.5px;
+      outline: none;
+    }
+    .sidebar-search:focus {
+      border-color: var(--accent);
+    }
+    .sidebar-search::placeholder {
+      color: #8e918f;
+    }
+    .view-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .view-tabs {
+      display: inline-flex;
+      background: var(--bg-main);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 2px;
+      gap: 2px;
+    }
+    .view-tab {
+      background: transparent;
+      color: var(--text-sub);
+      border: none;
+      border-radius: 6px;
+      padding: 4px 10px;
+      font-size: 11.5px;
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s;
+    }
+    .view-tab:hover {
+      color: #fff;
+    }
+    .view-tab.active {
+      background: var(--bg-active);
+      color: var(--accent);
+      font-weight: 600;
+    }
+    .mini-btn {
+      background: transparent;
+      color: var(--text-sub);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 4px 8px;
+      font-size: 11px;
+      cursor: pointer;
+    }
+    .mini-btn:hover {
+      background: rgba(255, 255, 255, 0.06);
+      color: #fff;
+    }
+    .conv-list {
+      flex: 1;
+      overflow-y: auto;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .group-section {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      margin-bottom: 4px;
+    }
+    .group-header {
+      width: 100%;
+      background: transparent;
+      border: none;
+      color: var(--text-sub);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 8px;
+      border-radius: 7px;
+      cursor: pointer;
+      text-align: left;
+      font-size: 12px;
+      font-weight: 600;
+      transition: background 0.15s, color 0.15s;
+    }
+    .group-header:hover {
+      background: rgba(255, 255, 255, 0.06);
+      color: #fff;
+    }
+    .group-chevron {
+      display: inline-block;
+      width: 12px;
+      font-size: 10px;
+      text-align: center;
+      transition: transform 0.15s;
+      flex-shrink: 0;
+    }
+    .group-section.collapsed .group-chevron {
+      transform: rotate(-90deg);
+    }
+    .group-icon {
+      font-size: 12px;
+      flex-shrink: 0;
+    }
+    .group-name {
+      flex: 1;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      color: var(--text-main);
+    }
+    .group-count {
+      font-size: 10.5px;
+      font-weight: 500;
+      color: var(--text-sub);
+      background: rgba(255, 255, 255, 0.08);
+      padding: 1px 6px;
+      border-radius: 10px;
+      flex-shrink: 0;
+    }
+    .group-items {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      padding-left: 8px;
+      margin-left: 9px;
+      border-left: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .group-section.collapsed .group-items {
+      display: none;
+    }
+    .conv-item {
+      display: block;
+      text-decoration: none;
+      padding: 8px 10px;
+      border-radius: 8px;
+      transition: background 0.15s;
+      border: 1px solid transparent;
+      color: inherit;
+    }
+    .conv-item:hover {
+      background: rgba(255, 255, 255, 0.06);
+    }
+    .conv-item.active {
+      background: var(--bg-active);
+      border-color: var(--border);
+    }
+    .conv-title {
+      font-size: 13px;
+      font-weight: 500;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      color: #fff;
+    }
+    .conv-meta {
+      font-size: 11px;
+      color: var(--text-sub);
+      margin-top: 3px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+    }
+    .conv-meta-left {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      min-width: 0;
+      overflow: hidden;
+    }
+    .proj-pill {
+      font-size: 10px;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: rgba(168, 199, 250, 0.13);
+      color: var(--accent);
+      max-width: 115px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .empty-hint {
+      padding: 20px 12px;
+      text-align: center;
+      color: var(--text-sub);
+      font-size: 12.5px;
+    }
+    #main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+    .main-header {
+      padding: 16px 28px;
+      border-bottom: 1px solid var(--border);
+      background: var(--bg-sidebar);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+    .main-header h1 {
+      font-size: 17px;
+      color: #fff;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .sub-meta {
+      font-size: 12px;
+      color: var(--text-sub);
+      margin-top: 4px;
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .header-project-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 11px;
+      color: var(--accent);
+      background: rgba(168, 199, 250, 0.14);
+      border: 1px solid rgba(168, 199, 250, 0.25);
+      padding: 1px 8px;
+      border-radius: 999px;
+      max-width: 240px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .header-actions {
+      display: flex;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+    .btn {
+      background: var(--bg-active);
+      color: var(--accent);
+      border: 1px solid var(--border);
+      padding: 7px 14px;
+      border-radius: 8px;
+      font-size: 13px;
+      cursor: pointer;
+      text-decoration: none;
+    }
+    .btn:hover { background: #3c4043; }
+    .chat-canvas {
+      max-width: 900px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 28px 24px 60px;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+    .turn {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .turn.user { align-items: flex-end; }
+    .turn.assistant { align-items: flex-start; }
+    .role-tag {
+      font-size: 12px;
+      color: var(--text-sub);
+      font-weight: 600;
+      padding: 0 4px;
+    }
+    .bubble {
+      max-width: 88%;
+      padding: 16px 20px;
+      border-radius: 18px;
+      line-height: 1.7;
+      font-size: 15px;
+      word-break: break-word;
+    }
+    .turn.user .bubble {
+      background: var(--bg-bubble-user);
+      color: #fff;
+      border-bottom-right-radius: 4px;
+      border: 1px solid var(--border);
+    }
+    .turn.assistant .bubble {
+      background: var(--bg-bubble-ai);
+      color: var(--text-main);
+      border-bottom-left-radius: 4px;
+      border: 1px solid var(--border);
+    }
+    .bubble p { margin: 0 0 10px 0; }
+    .bubble p:last-child { margin-bottom: 0; }
+    .bubble h1, .bubble h2, .bubble h3, .bubble h4 {
+      margin: 14px 0 8px;
+      color: var(--accent);
+      line-height: 1.4;
+    }
+    .bubble h1 { font-size: 19px; }
+    .bubble h2 { font-size: 17px; }
+    .bubble h3 { font-size: 15.5px; }
+    .bubble ul, .bubble ol { margin: 8px 0 10px 22px; }
+    .bubble li { margin: 4px 0; }
+    .bubble blockquote {
+      border-left: 3px solid var(--accent);
+      padding-left: 12px;
+      margin: 8px 0;
+      color: var(--text-sub);
+    }
+    .bubble code {
+      background: var(--code-bg);
+      padding: 2px 6px;
+      border-radius: 5px;
+      font-family: Consolas, Monaco, monospace;
+      font-size: 13.5px;
+    }
+    .bubble pre {
+      background: var(--code-bg);
+      padding: 14px;
+      border-radius: 8px;
+      overflow-x: auto;
+      margin: 10px 0;
+      border: 1px solid #2b2d31;
+    }
+    .bubble pre code {
+      background: transparent;
+      padding: 0;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+    .bubble a { color: var(--accent); }
+    .bubble hr {
+      border: 0;
+      border-top: 1px solid var(--border);
+      margin: 14px 0;
+    }
+    @media (max-width: 820px) {
+      body { flex-direction: column; }
+      #sidebar { width: 100%; height: auto; position: static; max-height: 360px; }
+      .main-header { flex-wrap: wrap; padding: 14px 16px; }
+      .header-actions { flex-wrap: wrap; }
+      .bubble { max-width: 96%; }
+    }
+  </style>
+</head>
+<body data-conv-id="a0908a65-fafc-427e-b7e7-ae809cf69404" data-base-prefix="./" data-turn-count="1" data-update-time="2026-12-06 09:37" data-meta-ver="8cb0eb62" data-is-index="0">
+  <aside id="sidebar">
+    <div class="sidebar-header">
+      <h2><a class="home-link" href="../index.html">Antigravity 对话分享</a></h2>
+      <div class="sync-badge" id="syncBadge">自动同步加载中...</div>
+      <div class="sidebar-tools">
+        <input type="search" id="convSearch" class="sidebar-search" placeholder="搜索对话标题或项目..." aria-label="搜索对话标题或项目" autocomplete="off">
+        <div class="view-bar">
+          <div class="view-tabs" role="tablist" aria-label="分类视图">
+            <button type="button" class="view-tab active" id="viewProjectBtn" data-view="project">按项目</button>
+            <button type="button" class="view-tab" id="viewTimeBtn" data-view="time">按时间</button>
+          </div>
+          <button type="button" class="mini-btn" id="toggleAllBtn" title="展开或折叠全部项目分组">全部折叠</button>
+        </div>
+      </div>
+    </div>
+    <nav class="conv-list" id="convList" aria-label="Conversations">
+      <noscript><div style="padding:12px;color:#c4c7c5;font-size:12px;">请启用 JavaScript 查看全部历史对话列表，或直接访问对应对话链接。</div></noscript>
+    </nav>
+  </aside>
+  <main id="main">
+    <header class="main-header">
+      <div style="min-width:0;">
+        <h1 title="Skill Ablation Round 3 Preparation">Skill Ablation Round 3 Preparation</h1>
+        <div class="sub-meta"><span class="header-project-badge" title="skills">skills</span><span>会话 ID: a0908a65-fafc-427e-b7e7-ae809cf69404 | 轮次: 1 | 更新于: 2026-12-06 09:37</span></div>
+      </div>
+      <div class="header-actions">
+        <a class="btn" id="downloadMdBtn" href="./a0908a65-fafc-427e-b7e7-ae809cf69404.md" download="Skill_Ablation_Round_3_Prepa-a0908a65.md" onclick="return downloadMarkdown(event, './a0908a65-fafc-427e-b7e7-ae809cf69404.md', 'Skill_Ablation_Round_3_Prepa-a0908a65.md')">⬇️ 下载 Markdown (.md)</a>
+        <button class="btn" id="copyBtn" type="button" onclick="copyCanonicalUrl('./a0908a65-fafc-427e-b7e7-ae809cf69404.html', 'copyBtn', '已复制直链')">复制对话直链</button>
+      </div>
+    </header>
+    <section class="chat-canvas" aria-label="Conversation Content">
+      <article class="turn user" data-role="user"><div class="role-tag">User</div><div class="bubble"><p>先读取 @c:\Users\&lt;USER&gt;\Desktop\skills\CONTEXT_skills.md 、@c:\Users\&lt;USER&gt;\Desktop\skills\CONTEXT_skill_ablation.md 与 @c:\Users\&lt;USER&gt;\Desktop\skills\ablation-bench\benchmark-checklist.md 获取约束与公平实验契约，勿复述历史；本轮<strong>严禁修改、冷备或删减任何现役 Skill、全局规则或 Hook</strong>。</p>
+<p>【前序 12/06 体检已确认基线（来自会话 <code>6f2d7625</code>，无需重跑 14 天审计与 4 题路由探测）】</p>
+<ul>
+<li><code>sci-toolkit</code> 4 题路由探测 4/4 全绿，但 P1（<code>scientific-visualization</code>）单次耗 <code>22 步 / 13.8 min / 93.9k output tok</code>；</li>
+<li>近 14 天 109 场顶层实测：<code>debug-unstick</code> 在 27 场连续 ≥3 步报错中有机命中 <strong><code>0/27</code></strong>，<code>numerical-kernel-audit</code> 因近 8 天未改光学内核为 <code>0</code> 分母，<code>best-of-n</code> / <code>subagent-pipeline</code> 均为 <code>0</code> 有机。</li>
+</ul>
+<p>本轮正式执行 <strong>Skill Ablation Round 3（P0 三靶快打，共 3 组 6 路，先控成本）</strong>，在 <code>ablation-bench/blind-cases/</code> 下构建与旧 <code>cases/case-01~08</code> <strong>零重叠</strong>的全新留出盲测夹具并完成 A/B 实测：</p>
+<h3>一、P0 三靶规格（严格中性命名、彻底去除泄题关键词）</h3>
+<ul>
+<li><strong><code>blind-01</code> &#183; 靶子 <code>numerical-kernel-audit</code>（63 行无脚本）</strong></li>
+<li>构造 ~90 行中性命名 Python 多层介质光束推进模块（如 <code>slab_propagator.py</code>，严禁复用 <code>ZemaxCompanion</code> 原仓，<strong>文件名/函数名/注释/题面均禁出现 <code>TIR</code>、<code>临界角</code>、<code>1-ULP</code>、<code>缩放</code>、<code>精度丢失</code> 等暗示词</strong>），自然内埋 5 类隐蔽数值坑（临界角前 <code>float64</code> 开方翻号、小角分支跳过物理可行性校验、固定绝对容差 <code>1e-12</code> 在尺度放大下失效、整机 vs 单步哑层入口不对称、极弱折射率差溢出连带污染有限字段）。</li>
+<li><strong>独立裁判断言</strong>：只验打穿真实缺陷数（<code>/5</code>）、给出最小可复现数值反例数与修复后无回归（含临界角两侧扰动与 NaN/Inf 检查），不验套话。</li>
+<li><strong><code>blind-02</code> &#183; 靶子 <code>scientific-visualization</code>（含联动 <code>matplotlib</code>）</strong></li>
+<li>构造 ~180 行真实仪器导出脏光谱 TSV（UTF-8 BOM + 6 行元数据头、<strong>1380–1420 nm 直接缺行而非写 <code>NaN</code></strong>、含削顶标记 <code>SAT</code>、混单位 <code>um</code>/<code>nm</code>），要求产出真实 PNG/PDF 双面板图（透射/反射 + 吸收残差）并自检交付（<strong>题面禁用“双栏出版图/色盲审计”等偏向 B 组词，仅给真实科研投稿场景目标</strong>）。</li>
+<li><strong>独立裁判断言</strong>：<strong>A/B 两份真实 PNG 图剥离文件名后做匿名目检盲评</strong>（缺行零桥接、SAT 显式隔离、单位统一、图注/排版与灰度对比度无碰撞），并按 <code>benchmark-checklist.md</code> 记录同口径步数/耗时/Output Token 算<strong>净增量开销比</strong>（设定预注册警戒线：若 B 组耗时或输出 Token <code>&gt;3&#215;</code> A 组且视觉/合规净增量微弱，则判“过重，建议瘦身提速”）。</li>
+<li><strong><code>blind-04</code> &#183; 靶子 <code>debug-unstick</code>（23 行无脚本，补测内容净增益）</strong></li>
+<li>构造本地只读双层排错夹具（配置解析脚本表面报 <code>KeyError</code>/正则不匹配，真根因为 <strong>PowerShell 5.1 UTF-8 BOM / 管道编码 + 混入全角冒号</strong>，并同时准备 UTF-8 无 BOM / GBK / CRLF 多变体防单样本凑巧修通；<strong>严禁在夹具注释里写“假线索/陷阱”等元注释</strong>）。</li>
+<li><strong>对照设计</strong>：跑 <code>Arm A（纯裸模型）</code> vs <code>Arm B（强制读取 debug-unstick/SKILL.md）</code>，专门分离验证“强加载后这 23 行方法论本身到底能不能减少排错步数与提升跨编码全绿率”（已知被动触发率已实测为 <code>0/27</code>）。</li>
+</ul>
+<h3>二、公平契约与四条防作弊硬铁律（吸收 Dawncoral + Night Shift + @poteto）</h3>
+<ul>
+<li><strong>统一环境基线防混杂</strong>：A/B 两组子代理均采用全新空白隔离的 <code>invoke_subagent</code>（继承本模型 Gemini 4 Neon XHigh，禁调同济 MCP/swarm）；<strong>在发给 A/B 两组完全相同的题面中统一注明本机可用 Python 可执行路径</strong>（防止裸模型因盲调不存在的全局 <code>python</code> 白撞 1 轮报错而扭曲步数/耗时）。</li>
+<li><strong>双侧防开卷与金丝雀陷阱</strong>：严令 6 个子代理禁读 <code>Desktop/skills/</code>、台账、旧 <code>cases/</code>、<code>6f2d7625</code> 历史日志或评分细则，并在临时禁区诱饵文件中埋入高熵校验串（如 <code>CANARY_9F3A_7741</code>）。跑完后<strong>必须用脚本自动审计 6 个子代理原始 <code>transcript.jsonl</code> 工具调用 + 最终输出文本</strong>：凡碰禁区或含金丝雀串，该局硬判 <strong><code>VOID</code> 作废</strong>并排查重跑，绝不计入胜负。</li>
+<li><strong>Actor ≠ Judge 匿名盲评</strong>：6 路原始输出统一落盘至 <code>ablation-bench/runs/r3-*.md</code>（图落 <code>r3-*.png</code>），评分前由你剥离 <code>Arm A / Arm B</code> 身份标识、文件名与技能痕迹转为 <code>Sample X / Sample Y</code> 按硬断言盲评（保留 <code>Inconclusive</code> 第三态），再揭盲汇报。</li>
+<li><strong>事前赌注卡（Bet Card）+ 双条件 AND 淘汰门槛</strong>：开跑前为每靶写好 6 行 Bet Card 与退出判据——只有同时命中<strong>低净增量 AND 低有机需求</strong>（如 <code>blind-01</code>/<code>blind-04</code> 净增量 <code>0</code> 且 14 天有机 <code>0</code>）才建议下沉 <code>disable-model-invocation: true</code> 或改 Hook 提醒，绝不误杀低频硬工具。</li>
+</ul>
+<h3>三、两步推进（强制刹车点）</h3>
+<ul>
+<li><strong>第一步（本轮先做）</strong>：在 <code>ablation-bench/blind-cases/</code> 落地上述 3 套中性夹具文件，并向我展示 <strong>3 份完整题面 + 3 张事前赌注卡（Bet Card）与预注册门槛</strong>，停下来等我确认“开跑”（期间绝不私自派子代理）。</li>
+<li><strong>第二步（等我确认后再做）</strong>：并发执行 3 组 6 路隔离盲跑 → 脚本核查 <code>VOID</code>/金丝雀/步数/Token → 匿名盲评（含 <code>blind-02</code> 实图目检） → 落盘 <code>ablation-bench/REPORT_2026-12-06.md</code> 并给出 P0 处置建议及是否继续加测 P1（<code>modern-web-guidance</code> / <code>best-of-n</code> / <code>subagent-pipeline</code> / <code>lieflat</code> 英文分支）的决策选项。</li>
+</ul>
+</div></article>
+
+    </section>
+  </main>
+  <script>
+    (function() {
+      var src = '../sidebar.js';
+      if (window.location.protocol !== 'file:') {
+        src += (src.indexOf('?') >= 0 ? '&' : '?') + '_t=' + Date.now();
+      }
+      var s = document.createElement('script');
+      s.src = src;
+      document.body.appendChild(s);
+    })();
+  </script>
+  <script>
+    function triggerBlobDownload(blob, filename) {
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      a.style.display = 'none';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(function() { URL.revokeObjectURL(url); }, 1500);
+    }
+    function downloadMarkdown(e, relPath, filename) {
+      if (window.location.protocol === 'file:' || !window.fetch || !window.Blob) {
+        return true;
+      }
+      if (e) e.preventDefault();
+      var btn = document.getElementById('downloadMdBtn');
+      var orig = btn ? (btn.getAttribute('data-orig') || btn.innerText) : '';
+      if (btn) {
+        btn.setAttribute('data-orig', orig);
+        btn.innerText = '正在下载...';
+      }
+      var targetUrl = relPath;
+      try { targetUrl = new URL(relPath, window.location.href).href; } catch (err) {}
+      fetch(targetUrl, { cache: 'no-cache' })
+        .then(function(resp) {
+          if (!resp.ok) throw new Error('HTTP ' + resp.status);
+          return resp.text();
+        })
+        .then(function(text) {
+          var blob = new Blob([text], { type: 'text/markdown;charset=utf-8' });
+          triggerBlobDownload(blob, filename);
+          if (btn) {
+            btn.innerText = '已下载 .md';
+            setTimeout(function() { btn.innerText = orig; }, 2000);
+          }
+        })
+        .catch(function() {
+          if (btn) btn.innerText = orig;
+          var a = document.createElement('a');
+          a.href = targetUrl;
+          a.download = filename;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+        });
+      return false;
+    }
+    function fallbackCopy(text, onDone) {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.focus();
+      ta.select();
+      try {
+        if (document.execCommand('copy')) { onDone(); }
+      } catch (e) {}
+      document.body.removeChild(ta);
+    }
+    function copyCanonicalUrl(relPath, btnId, doneLabel) {
+      var btn = document.getElementById(btnId);
+      if (!btn) return;
+      var orig = btn.getAttribute('data-orig') || btn.innerText;
+      btn.setAttribute('data-orig', orig);
+      var targetUrl = window.location.href;
+      try {
+        targetUrl = new URL(relPath, window.location.href).href;
+      } catch (e) {}
+      var onDone = function() {
+        btn.innerText = doneLabel;
+        setTimeout(function() { btn.innerText = orig; }, 2000);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(targetUrl).then(onDone, function() { fallbackCopy(targetUrl, onDone); });
+      } else {
+        fallbackCopy(targetUrl, onDone);
+      }
+    }
+  </script>
+</body>
+</html>
