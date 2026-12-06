@@ -427,7 +427,7 @@
     }
   </style>
 </head>
-<body data-conv-id="af9b02a5-566c-4a2d-bda4-71a4e14824bc" data-base-prefix="./" data-turn-count="10" data-update-time="2026-12-06 10:19" data-meta-ver="2cd31766" data-is-index="0">
+<body data-conv-id="af9b02a5-566c-4a2d-bda4-71a4e14824bc" data-base-prefix="./" data-turn-count="12" data-update-time="2026-12-06 10:23" data-meta-ver="2cd31766" data-is-index="0">
   <aside id="sidebar">
     <div class="sidebar-header">
       <h2><a class="home-link" href="../index.html">Antigravity 对话分享</a></h2>
@@ -451,7 +451,7 @@
     <header class="main-header">
       <div style="min-width:0;">
         <h1 title="User Purchase And IP Confirmation">User Purchase And IP Confirmation</h1>
-        <div class="sub-meta"><span class="header-project-badge" title="独立对话">独立对话</span><span>会话 ID: af9b02a5-566c-4a2d-bda4-71a4e14824bc | 轮次: 10 | 更新于: 2026-12-06 10:19</span></div>
+        <div class="sub-meta"><span class="header-project-badge" title="独立对话">独立对话</span><span>会话 ID: af9b02a5-566c-4a2d-bda4-71a4e14824bc | 轮次: 12 | 更新于: 2026-12-06 10:23</span></div>
       </div>
       <div class="header-actions">
         <a class="btn" id="downloadMdBtn" href="./af9b02a5-566c-4a2d-bda4-71a4e14824bc.md" download="User_Purchase_And_IP_Confirm-af9b02a5.md" onclick="return downloadMarkdown(event, './af9b02a5-566c-4a2d-bda4-71a4e14824bc.md', 'User_Purchase_And_IP_Confirm-af9b02a5.md')">⬇️ 下载 Markdown (.md)</a>
@@ -595,6 +595,16 @@
 <p>接下来切接本机 <code>japan-exit.yaml</code>，把 7 天到期的旧 IP <code>188.221.137.44</code> 彻底替换为新 VPS <code>23.159.40.201:443</code>（旧段仅留注释作回滚），校检语法并重启本地 <code>Mihomo</code> 服务。</p>
 </div></article>
 <article class="turn assistant" data-role="assistant"><div class="role-tag">Antigravity Assistant</div><div class="bubble"><p><code>japan-exit.yaml</code> 已通过 <code>Mihomo -t</code> 语法校验并完成热重启（PID <code>23440</code>，<code>17891/17892</code> 均已就绪）。下一步立即通过本机 <code>127.0.0.1:17892</code> 跑端到端实测（出口 IP、IPPure、Google/YouTube/ChatGPT 判定、IPv6 阻断、下载速率及启动器自检）。</p>
+</div></article>
+<article class="turn assistant" data-role="assistant"><div class="role-tag">Antigravity Assistant</div><div class="bubble"><p>排查定位到明确根因：<code>v2rayN</code> 默认开启了 TLS 域名嗅探（Sniffing），导致经 <code>10808</code> 中转的 <code>VLESS+Reality</code> 伪装域名 <code>www.apple.com</code> 被本地 <code>v2rayN</code> 嗅探劫持到了真苹果服务器（VPS 侧一条连接都没收到）。</p>
+<p>最佳解法无需改动你的 <code>v2rayN</code> 设置：在 VPS 的 <code>sing-box</code> 里并开两个入口——<code>443</code> 端口保留 <code>VLESS+Reality</code> 供 <code>v2rayN</code>/手机直连，新增 <code>8443</code> 端口走 <code>Shadowsocks-2022</code>（纯加密流无明文 SNI，彻底免疫嗅探且省掉双层 TLS 延迟）专供本机 <code>Mihomo 17892/17891</code> 中转链。立即更新配置并重启复测。</p>
+</div></article>
+<article class="turn assistant" data-role="assistant"><div class="role-tag">Antigravity Assistant</div><div class="bubble"><p>探针实测大获全胜，且印证了你的直觉完全正确：</p>
+<ul>
+<li><strong>根本原因</strong>：良心云当前 AWS 节点拦截了非标准端口（<code>8443</code>/<code>46246</code>），同时本机 <code>v2rayN</code> 会嗅探劫持 <code>443</code> 的 Reality 伪装域名；</li>
+<li><strong>最佳直连解法（实测已跑通）</strong>：在 <code>japan-exit.yaml</code> 中给新 VPS 节点指定 <code>interface-name: WLAN</code>（直走本机物理 Wi-Fi 网卡），<strong>即使本机同时开着 <code>v2rayN</code> 虚拟网卡，也能自动绕开它直连 <code>23.159.40.201:443</code>（<code>VLESS + Reality</code>）</strong>——刚才实测握手秒通、出口 <code>23.159.40.201</code>、<code>IPPure</code> <code>7</code> 分住宅属性、单线程直连下载已达 <strong><code>1.43 MB/s</code>（~11.5 Mbps）</strong>，彻底摆脱 7 天旧 IP 与良心云中转限制！</li>
+</ul>
+<p>下一步清理 VPS 上不再需要的 <code>8443</code> 端口，把 <code>japan-exit.yaml</code> 正式切为 <code>WLAN</code> 直连 <code>23.159.40.201:443</code>，重启服务并完成全套端到端验收。</p>
 </div></article>
 
     </section>
