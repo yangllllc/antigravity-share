@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="robots" content="noindex">
-  <title>Update Chat Sharing Plugin - Antigravity Share</title>
+  <title>分享插件 - Antigravity Share</title>
   <style>
     :root {
       --bg-main: #131314;
@@ -427,11 +427,11 @@
     }
   </style>
 </head>
-<body data-conv-id="3bb4656a-3130-44b1-a86a-f2574dc5f9b1" data-base-prefix="./c/" data-turn-count="1" data-update-time="2026-12-06 15:38" data-meta-ver="2384d2b0" data-is-index="1">
+<body data-conv-id="3bb4656a-3130-44b1-a86a-f2574dc5f9b1" data-base-prefix="./c/" data-turn-count="6" data-update-time="2026-12-06 15:58" data-meta-ver="97a97acf" data-is-index="1">
   <aside id="sidebar">
     <div class="sidebar-header">
       <h2><a class="home-link" href="./index.html">Antigravity 对话分享</a></h2>
-      <div class="sync-badge" id="syncBadge">自动同步加载中...</div>
+      <div class="sync-badge" id="syncBadge">同步状态加载中...</div>
       <div class="sidebar-tools">
         <input type="search" id="convSearch" class="sidebar-search" placeholder="搜索对话标题或项目..." aria-label="搜索对话标题或项目" autocomplete="off">
         <div class="view-bar">
@@ -450,11 +450,11 @@
   <main id="main">
     <header class="main-header">
       <div style="min-width:0;">
-        <h1 title="Update Chat Sharing Plugin">Update Chat Sharing Plugin</h1>
-        <div class="sub-meta"><span class="header-project-badge" title="独立对话">独立对话</span><span>会话 ID: 3bb4656a-3130-44b1-a86a-f2574dc5f9b1 | 轮次: 1 | 更新于: 2026-12-06 15:38</span></div>
+        <h1 title="分享插件">分享插件</h1>
+        <div class="sub-meta"><span class="header-project-badge" title="独立对话">独立对话</span><span>会话 ID: 3bb4656a-3130-44b1-a86a-f2574dc5f9b1 | 轮次: 6 | 更新于: 2026-12-06 15:58</span></div>
       </div>
       <div class="header-actions">
-        <a class="btn" id="downloadMdBtn" href="./c/3bb4656a-3130-44b1-a86a-f2574dc5f9b1.md" download="Update_Chat_Sharing_Plugin-3bb4656a.md" onclick="return downloadMarkdown(event, './c/3bb4656a-3130-44b1-a86a-f2574dc5f9b1.md', 'Update_Chat_Sharing_Plugin-3bb4656a.md')">⬇️ 下载 Markdown (.md)</a>
+        <a class="btn" id="downloadMdBtn" href="./c/3bb4656a-3130-44b1-a86a-f2574dc5f9b1.md" download="分享插件-3bb4656a.md" onclick="return downloadMarkdown(event, './c/3bb4656a-3130-44b1-a86a-f2574dc5f9b1.md', '分享插件-3bb4656a.md')">⬇️ 下载 Markdown (.md)</a>
         <button class="btn" id="copyBtn" type="button" onclick="copyCanonicalUrl('./c/3bb4656a-3130-44b1-a86a-f2574dc5f9b1.html', 'copyBtn', '已复制直链')">复制对话直链</button>
       </div>
     </header>
@@ -467,6 +467,49 @@
 </ul>
 <hr>
 <p>【本轮新需求/实况/外部材料（留空走默认）】：现在分享对话用的比较少了，你可以自己进行更新一下</p>
+</div></article>
+<article class="turn assistant" data-role="assistant"><div class="role-tag">Antigravity Assistant</div><div class="bubble"><p>已完成只读核盘与共享层影响面评估（<code>blast-radius</code>），本轮<strong>未改任何文件</strong>。</p>
+<h3>1. 现状核验与核心矛盾（实测）</h3>
+<p>核心矛盾：<strong>使用频率已降到低频，但后台仍按“每轮对话结束就同步推送”的高频模式空转</strong>，带来持续开销、仓库膨胀和不必要的公网暴露。</p>
+<ul>
+<li><strong>无害漂移记实</strong>：<code>分享对话插件.md</code> 登记的目录可达且远端仍独立指向 <code>yangllllc/antigravity-share.git</code>（未触碰个人主页仓库）。因每轮自动触发，15:38 后又自动推送了多次：近 11 天已累计 <strong>452+ 次提交（日均 ~42 次）</strong>，当前已发布 <strong>129 条会话</strong>（约 100 条已归档、29 条未归档，未归档中仅 3 条带 <code>已过期</code> 标题）；工作区仅 <strong>12.84 MB</strong>，但 <code>.git</code> 已膨胀至 <strong>46.87 MB</strong>（内含 <strong>3,876 个未打包松散文件</strong>，占约 45.4 MB）。</li>
+<li><strong>发现一处实测缺陷</strong>：<code>sync_share.ps1</code> 中的 <code>-RunGc</code> 调用的是 <code>git gc --auto</code>，而 <code>site</code> 仓库未自定义 <code>gc.auto</code>（沿用 Git 默认 <strong>6,700</strong> 个松散文件才触发的门槛）。当前 <code>3,876 &lt; 6,700</code>，直接按旧断点跑 <code>-RunGc</code> <strong>会直接跳过、压不动这 46.87 MB</strong>，必须改为显式 <code>git gc</code> 才能生效。</li>
+</ul>
+<h3>2. 底层原理与影响面只读报告（<code>blast-radius</code>）</h3>
+<p>用通俗的话说：现在你每结束一轮对话，插件的 <code>hooks.json</code> 就会像“自动门感应器”一样，每次都拉起一次 <code>sync_share.ps1</code> 去扫描 <code>brain/</code> 下的 285 个会话目录、重新生成网页并往 GitHub 推一次。用得少了之后，这个自动感应器每天白跑几十次，既拖慢每轮收尾、让 <code>.git</code> 每 10 天白涨近 50 MB，也会把你平时没打算外发的归档/交接记录继续推上公网。</p>
+<ul>
+<li><strong>前提 1 — 外部引用隔离（证明级别 L4）</strong>：全盘扫描 <code>.gemini/config/</code>，外部仅 3 处提及本插件（<code>guard_pretool.py</code> 的保护路径列表、Dream 记忆索引、<code>setup_github_pages.ps1</code> 的 <code>-SkipGitPush</code> 调用），改写脚本不会波及其他插件或个人主页仓库。</li>
+<li><strong>前提 2 — 守卫边界（证明级别 L4）</strong>：实查 <code>guard_pretool.py</code>，本机安全守卫（Rule A）<strong>硬性禁止 AI 修改任何 <code>hooks.json</code> 和 <code>plugin.json</code></strong>。因此：</li>
+<li>修改 <code>sync_share.ps1</code>、<code>template.html</code>、<code>SKILL.md</code> 及新增配置文件/桌面一键脚本，<strong>你确认后我可直接完成</strong>；</li>
+<li>若要彻底关掉每轮触发的自动钩子（连 PowerShell 冷启动也省掉），需要<strong>你本人手动给 <code>hooks.json</code> 加一行 <code>&quot;enabled&quot;: false</code>（或清空 <code>Stop</code> 数组）</strong>，我可以给出即抄即改的精确内容；另外插件级 <code>hooks.json</code> 是否识别 <code>&quot;enabled&quot;: false</code> 目前为<strong>推断/未验证</strong>（仅在全局 <code>hooks.json</code> 实测过），改后需实机核验一轮。</li>
+</ul>
+<h3>3. 三种更新方向与各自代价（待你拍板）</h3>
+<p>改动将触及状态卡 <code>## 1. 底层约束与铁律</code> 中的自动推送策略，按协议先由你定方向再动手：</p>
+<ul>
+<li><strong>方案 A（推荐）：彻底改为“按需手动同步”</strong></li>
+<li><strong>做法</strong>：你手动关闭 <code>hooks.json</code> 的每轮自动钩子；我升级 <code>sync_share.ps1</code>（修复 <code>-RunGc</code>、支持按需全量或指定单条同步）、提供一个<strong>桌面一键同步脚本</strong>（双击静默更新并推送，保持 100% 零对话污染），并更新 <code>SKILL.md</code> 支持日后口头喊一声就同步。</li>
+<li><strong>代价</strong>：平时 0 后台开销、0 无效推送、<code>.git</code> 停止膨胀；缺点是偶尔要发链接前需手动双击一下或让 AI 同步一次，且需你手改一次 <code>hooks.json</code>。</li>
+<li><strong>方案 B：不动 <code>hooks.json</code>，改为“纯本地或超低频自动同步”</strong></li>
+<li><strong>做法</strong>：在 <code>sync_share.ps1</code> 引入开关配置（如默认只刷本地 <code>site\</code> 不推 GitHub，或把远程推送冷却从 90 秒拉长到 12~24 小时，需要立刻上公网再手动 <code>-ForcePush</code>）。</li>
+<li><strong>代价</strong>：你完全不用手改 <code>hooks.json</code>；但每轮对话结束仍会冷启动一次 PowerShell（约几百毫秒开销，未实测），无法做到绝对零触发。</li>
+<li><strong>方案 C：直接停用插件休眠</strong></li>
+<li><strong>做法</strong>：你在 Antigravity 插件列表关掉本插件，我先把 <code>.git</code> 压小并封存状态卡；平时彻底零占用，且省下系统提示词里的一条 Skill。</li>
+<li><strong>代价</strong>：以后想分享时需要先重新启用或手敲命令。</li>
+</ul>
+<h3>两个顺手确认的边界问题</h3>
+<ul>
+<li><strong>公网暴露范围</strong>：目前公开库挂着 129 条记录（其中约 100 条已归档、92 条为过期/交接过渡窗）。既然分享变低频，你是希望保留全量历史方便随时翻查，还是改为<strong>默认不同步已归档及 <code>已过期</code> 会话</strong>以收窄公网暴露面？</li>
+<li><strong>侧边栏折叠与对象库压缩</strong>：是否趁本次更新一并修复 <code>-RunGc</code> 把 <code>46.87 MB</code> 立刻压回几 MB，并把未归档中残留的 3 条 <code>已过期</code> 会话折入折叠区？</li>
+</ul>
+<p>请直接通过下方选项确认，我再按你的选择落地并实跑验收：</p>
+</div></article>
+<article class="turn assistant" data-role="assistant"><div class="role-tag">Antigravity Assistant</div><div class="bubble"><p>已完成活跃会话清单核查（当前 29 条未归档会话中仅 3 条带 <code>已过期</code> 标题，其余 26 条均为活跃会话；全部 8 个原生项目均为未归档）并完成同济双核边界测试矩阵校验。下一步开始写入 <code>share_config.json</code> 并升级 <code>sync_share.ps1</code> 的低频推送、过期折叠与 <code>-RunGc</code> 逻辑。</p>
+</div></article>
+<article class="turn assistant" data-role="assistant"><div class="role-tag">Antigravity Assistant</div><div class="bubble"><p>已完成 <code>share_config.json</code> 创建与 <code>sync_share.ps1</code> 核心改造（12h/日限 2 次低频推送、持久化 <code>last_push_utc</code>、<code>已过期</code> 自动折叠、活跃项目优先展开及显式 <code>git gc</code>）。下一步同步更新 <code>template.html</code>、<code>SKILL.md</code>、一键手动同步入口 <code>sync_now.cmd</code>，并检查脚本编码 BOM 与语法解析。</p>
+</div></article>
+<article class="turn assistant" data-role="assistant"><div class="role-tag">Antigravity Assistant</div><div class="bubble"><p>已完成 <code>template.html</code>、<code>SKILL.md</code>、<code>sync_now.cmd</code> 更新，并确认 <code>sync_share.ps1</code> 保持 UTF-8 BOM（<code>EF BB BF</code>）且 PS 5.1 语法 0 报错。下一步进入实跑验收：先测边界函数与本地增量生成，再执行 <code>-ForcePush -RunGc</code> 推送并压缩对象库。</p>
+</div></article>
+<article class="turn assistant" data-role="assistant"><div class="role-tag">Antigravity Assistant</div><div class="bubble"><p>本地冷重建正在运行中（因脚本版本签名更新，首次需全量刷新缓存，随后会立即实测热缓存耗时），等待任务自动完成后继续验收与压缩。</p>
 </div></article>
 
     </section>
