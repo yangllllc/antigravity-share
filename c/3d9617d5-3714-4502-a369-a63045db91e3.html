@@ -432,7 +432,7 @@
     }
   </style>
 </head>
-<body data-conv-id="3d9617d5-3714-4502-a369-a63045db91e3" data-base-prefix="./" data-turn-count="5" data-update-time="2026-12-07 22:10" data-meta-ver="78b35d8b" data-is-index="0">
+<body data-conv-id="3d9617d5-3714-4502-a369-a63045db91e3" data-base-prefix="./" data-turn-count="8" data-update-time="2026-12-07 22:12" data-meta-ver="78b35d8b" data-is-index="0">
   <aside id="sidebar">
     <div class="sidebar-header">
       <h2><a class="home-link" href="../index.html">Antigravity 对话分享</a></h2>
@@ -456,7 +456,7 @@
     <header class="main-header">
       <div style="min-width:0;">
         <h1 title="归档插件">归档插件</h1>
-        <div class="sub-meta"><span class="header-project-badge" title="mcp">mcp</span><span>会话 ID: 3d9617d5-3714-4502-a369-a63045db91e3 | 轮次: 5 | 更新于: 2026-12-07 22:10</span></div>
+        <div class="sub-meta"><span class="header-project-badge" title="mcp">mcp</span><span>会话 ID: 3d9617d5-3714-4502-a369-a63045db91e3 | 轮次: 8 | 更新于: 2026-12-07 22:12</span></div>
       </div>
       <div class="header-actions">
         <a class="btn" id="downloadMdBtn" href="./3d9617d5-3714-4502-a369-a63045db91e3.md" download="归档插件-3d9617d5.md" onclick="return downloadMarkdown(event, './3d9617d5-3714-4502-a369-a63045db91e3.md', '归档插件-3d9617d5.md')">⬇️ 下载 Markdown (.md)</a>
@@ -555,6 +555,33 @@ $env:ELECTRON_RUN_AS_NODE = &#39;1&#39;
 <article class="turn assistant" data-role="assistant"><div class="role-tag">Antigravity Assistant</div><div class="bubble"><p>已定位并修复 <code>9e86db77</code> 拦截根因（<code>D:\Users\&lt;USER&gt;</code> 转 HTML 后变为 <code>&amp;#39;D:\Users\&amp;lt;USER&amp;gt;&amp;#39;</code>，<code>redact.mjs</code> 尾边界漏了 HTML 实体 <code>&amp;#39;</code>/<code>&amp;quot;</code> 导致误报），并补入了正反边界回归单测。接下来先跑全量 49 组单测并复扫全部会话，确认 0 命中后再执行公网推送。</p>
 </div></article>
 <article class="turn assistant" data-role="assistant"><div class="role-tag">Antigravity Assistant</div><div class="bubble"><p>二次转义边界（<code>&amp;amp;lt;USER&amp;amp;gt;</code>）也已一并补齐并加入单测，目前正在后台执行 49/49 全量单测与公网推送，完成后立即为你收口更新文档与状态卡。</p>
+</div></article>
+<article class="turn assistant" data-role="assistant"><div class="role-tag">Antigravity Assistant</div><div class="bubble"><p>49/49 全量单测已全绿，公网推送成功上线（commit <code>5ec6ee9</code>，共 150 篇对话，180 个待推对象隐私扫描 0 命中）。接下来同步更新 <code>README.md</code> 与项目状态卡 <code>CONTEXT_conversation_plugin.md</code>，并做最后一遍回归验收。</p>
+</div></article>
+<article class="turn assistant" data-role="assistant"><div class="role-tag">Antigravity Assistant</div><div class="bubble"><p>文档与状态卡已更新，正在完成最后一遍 49/49 单测复跑与线上响应核验。</p>
+</div></article>
+<article class="turn assistant" data-role="assistant"><div class="role-tag">Antigravity Assistant</div><div class="bubble"><p>已全部处理完毕并推送上线，关键结果如下：</p>
+<h3>一、<code>9e86db77</code> 隐私拦截根因与修复（非真泄密，已根治）</h3>
+<ul>
+<li><strong>通俗根因</strong>：该会话里的路径原本已经正确脱敏成了 <code>&#39;D:\Users\&lt;USER&gt;&#39;</code>，但转成网页 HTML 时，单引号会变成 <code>&amp;#39;</code>、尖括号会变成 <code>&amp;lt;USER&amp;gt;</code>，整段连成了 <code>&amp;#39;D:\Users\&amp;lt;USER&amp;gt;&amp;#39;</code>。<code>redact.mjs</code> 原本检查“占位符后面是否结束”时，漏掉了网页引号实体 <code>&amp;#39;</code> / <code>&amp;quot;</code>（以及本轮讨论转义规则时出现的二次转义 <code>&amp;amp;lt;USER&amp;amp;gt;</code>），导致扫描器把开头的 <code>&amp;lt</code> / <code>&amp;amp</code> 误认成了未脱敏用户名。</li>
+<li><strong>修复与防漏兜底</strong>：</li>
+<li>在 <code>redact.mjs</code> 放行完整 <code>&lt;USER&gt;</code> 及其一次/二次 HTML 转义占位符的标点与实体尾边界，并为 <code>Public|Default|...</code> 补齐 HTML 引号/尖括号实体边界（刻意<strong>不</strong>豁免 <code>&amp;amp;</code>，防止真实用户名 <code>Public&amp;Evil</code> 绕过）；同时在 <code>redact.mjs</code> 扩展了本机用户名第一防线 <code>os_username_path</code> 的 HTML 实体尾边界。</li>
+<li>在 <code>v21_regression.test.mjs</code> 补入整套正反对抗回归测试（验证单/双引号与中文标点包裹的脱敏路径不再误报，且 <code>&amp;#39;D:\Users\&lt;USER&gt;;</code>、<code>Public&amp;amp;Evil</code>、<code>&amp;lt;USER&amp;gt;Admin</code> 仍被严格拦截）。</li>
+</ul>
+<hr>
+<h3>二、实测验收清单</h3>
+<ul>
+<li><strong><code>[已验证]</code> 带外升版与旧目录移除</strong>：<code>plugin.json</code> 已升至 <code>&quot;version&quot;: &quot;2.1.0&quot;</code> 且无 BOM（前 3 字节 <code>123,10,32</code>）；旧空 <code>.trash/</code>、旧 <code>antigravity-share-hub</code> 插件目录及空 <code>plugin_data\antigravity-share-hub</code> 均已清除。</li>
+<li><strong><code>[已验证]</code> 全量回归单测</strong>：改完代码与文档后复跑 <code>test_store.mjs</code> <strong>49/49 全绿</strong>（退出码 <code>0</code>，全插件 0 BOM、29 文件行数棘轮全过）。</li>
+<li><strong><code>[已验证]</code> 公网推送与线上生效</strong>：<code>cli.mjs publish</code> 推送成功（commit <code>5ec6ee9</code>，仅推送至 <code>yangllllc/antigravity-share</code>，工作区 clean；共上线 <strong>150 篇</strong>对话，生成后 + 提交前 + 推前全量 180 个对象隐私扫描 <strong>0 命中</strong>）。实测线上 <code>https://yangllllc.github.io/antigravity-share/sidebar.js</code> 已返回 <code>HTTP/1.1 200 OK</code>（<code>Last-Modified: Mon, 07 Dec 2026 14:11:06 GMT</code>，即 <code>22:11:06</code> 部署生效；浏览器若命中 600 秒缓存按 <code>Ctrl+F5</code> 强刷即可）。</li>
+<li><strong><code>[已验证]</code> 文档与状态卡更新</strong>：已同步 <code>README.md</code> 至 <code>v2.1</code>，并按授权更新 <code>CONTEXT_conversation_plugin.md</code>（共 22 非空行，含 <code>## 1</code> 第 4/6 条新口径、本次发版记录与新排雷墓碑）。<code>share_bridge.mjs</code> 遵指令暂留未动。</li>
+</ul>
+<hr>
+<h3>三、收尾边界提醒</h3>
+<ul>
+<li><strong>重载一次侧栏进程</strong>：刚才修复了后端 <code>redact.mjs</code>，但当前运行中的 Sidecar 进程内存里仍载着旧模块——请到 <strong>Customizations → Installed → 对话归档与导出分享管理器</strong> 关开一次开关（或下次重启 Antigravity），让侧栏生效 <code>v2.1.0</code> 和本次脱敏修复。</li>
+<li>等你在侧栏里实机复点确认顺手后，需要把残余的 <code>share_bridge.mjs</code> 旧 PowerShell 同步桥接代码清零时，直接叫我即可。</li>
+</ul>
 </div></article>
 
     </section>

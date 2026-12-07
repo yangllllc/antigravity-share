@@ -432,7 +432,7 @@
     }
   </style>
 </head>
-<body data-conv-id="ad806b52-a1cc-496c-a5aa-e8ee1a8f8648" data-base-prefix="./" data-turn-count="4" data-update-time="2026-12-07 22:10" data-meta-ver="2b95f7e9" data-is-index="0">
+<body data-conv-id="ad806b52-a1cc-496c-a5aa-e8ee1a8f8648" data-base-prefix="./" data-turn-count="6" data-update-time="2026-12-07 22:17" data-meta-ver="2b95f7e9" data-is-index="0">
   <aside id="sidebar">
     <div class="sidebar-header">
       <h2><a class="home-link" href="../index.html">Antigravity 对话分享</a></h2>
@@ -456,7 +456,7 @@
     <header class="main-header">
       <div style="min-width:0;">
         <h1 title="gpt全局记忆">gpt全局记忆</h1>
-        <div class="sub-meta"><span class="header-project-badge" title="独立对话">独立对话</span><span>会话 ID: ad806b52-a1cc-496c-a5aa-e8ee1a8f8648 | 轮次: 4 | 更新于: 2026-12-07 22:10</span></div>
+        <div class="sub-meta"><span class="header-project-badge" title="独立对话">独立对话</span><span>会话 ID: ad806b52-a1cc-496c-a5aa-e8ee1a8f8648 | 轮次: 6 | 更新于: 2026-12-07 22:17</span></div>
       </div>
       <div class="header-actions">
         <a class="btn" id="downloadMdBtn" href="./ad806b52-a1cc-496c-a5aa-e8ee1a8f8648.md" download="gpt全局记忆-ad806b52.md" onclick="return downloadMarkdown(event, './ad806b52-a1cc-496c-a5aa-e8ee1a8f8648.md', 'gpt全局记忆-ad806b52.md')">⬇️ 下载 Markdown (.md)</a>
@@ -556,6 +556,65 @@
 </div></article>
 <article class="turn assistant" data-role="assistant"><div class="role-tag">Antigravity Assistant</div><div class="bubble"><p>已派发 <code>Claude Opus 5.5 (High)</code>（工位 <code>op-ad80-1</code>，常规盲审预算 180s）对本次共享规则、脚本与 Node 垫片改动做只读盲审，急用可回复“跳过”直接收口。</p>
 <p>[Open the Swarm UI](sidecar://swarm/swarm_board/?auto_open=false)</p>
+</div></article>
+<article class="turn assistant" data-role="assistant"><div class="role-tag">Antigravity Assistant</div><div class="bubble"><p>A/B 中所有可自动落地项（<strong>A1 / A3 / B1 / B2 / B3</strong> 及状态卡同步）已全部落盘，并通过 <strong>31 项 L5 实测 + 53 项 MCP/诊断回归 + <code>check_arch_health.py</code> + <code>Claude Opus 5.5 (High)</code> 跨模型盲审</strong>（盲审抓出 3 处隐藏边界 Bug，已全部修完并补测通过）。受安全锁与人工审阅铁律保护的 <strong>A4（Hook 脚本）</strong> 与 <strong>A2（<code>/dream</code> + <code>背景.md</code>）</strong> 已准备好无损接手包。</p>
+<hr>
+<h3>一、重点解答：为什么这样放 <code>node</code> / <code>npm</code> / <code>npx</code>？（原理、原因与顾虑）</h3>
+<h4>1. 原理（不用改系统注册表，零重启）</h4>
+<ul>
+<li>Windows 终端找命令靠一张叫 <code>PATH</code> 的“通讯录”——你在终端敲 <code>node</code> 或 <code>npm</code>，系统就按通讯录里的文件夹顺序挨个找同名可执行文件。</li>
+<li>实测你电脑的<strong>系统 <code>PATH</code> 里本来就已经有</strong> <code>C:\Users\&lt;USER&gt;\.local\bin</code>（里面原本就放着 <code>python3.12.exe</code>、<code>uv.exe</code>、<code>claude.exe</code>），所以这次<strong>根本没有动 Windows 注册表或系统 <code>PATH</code></strong>。</li>
+<li>你电脑里唯一的 Node 是 WorkBuddy 自带的，藏在 <code>.workbuddy\binaries\node\versions\22.23.4-6\</code>；同目录下有一个单行纯文本文件 <code>versions\current</code>，写着当前生效的版本号 <code>22.23.4-6</code>（WorkBuddy 自动升级时会改这个文件）。</li>
+<li>我在 <code>.local\bin</code> 里放了 3 张极小的“转接卡”（<code>node.cmd</code>、<code>npm.cmd</code>、<code>npx.cmd</code>，纯 ASCII + CRLF 无 BOM）：每次终端敲 <code>node</code>/<code>npm</code>/<code>npx</code> 时，转接卡先读 <code>versions\current</code> 找到真正的 <code>node.exe</code>（或直接用 <code>node.exe</code> 跑 <code>npm-cli.js</code>/<code>npx-cli.js</code>），再把所有参数和退出码原封不动转交出去。</li>
+</ul>
+<h4>2. 为什么要放这 3 张“转接卡”，而不是直接把 WorkBuddy 的 Node 文件夹塞进 <code>PATH</code>？</h4>
+<ol>
+<li><strong>直接堵住 3 类高频浪费</strong>：此前 7 天里 <code>14.1%</code>（42 次）命令失败是找不到 <code>node</code>/<code>npm</code>（含过期版本号 <code>22.22.2-6</code>）、<code>2.7%</code>（8 次）是撞 PowerShell 策略、约三成触发平台 L3 慢审核的命令都是为了手拼 <code>$env:PATH = &quot;...&quot;; npm.cmd ...</code>。现在直接敲 <code>node</code>/<code>npm</code>/<code>npx</code> 就能跑。</li>
+<li><strong>绕开 PowerShell 执行策略拦 <code>npm.ps1</code></strong>：如果直接把 <code>versions\22.23.4-6\</code> 塞进 <code>PATH</code>，里面同时有 <code>npm.ps1</code> 和 <code>npm.cmd</code>，PowerShell 5.1 会优先跑 <code>npm.ps1</code> 然后直接报 <code>UnauthorizedAccess</code> 拦死；而 <code>.local\bin</code> 里只有 <code>.cmd</code> 没有 <code>.ps1</code>，天然避坑。</li>
+<li><strong>免疫 WorkBuddy 自动升级</strong>：硬写 <code>22.23.4-6</code> 进 <code>PATH</code> 下次升级就断；转接卡每次动态读 <code>versions\current</code>，跟着自动走。</li>
+<li><strong>为什么不同时把 <code>python.exe</code> 也做成裸命令？</strong> 因为你本机刻意区分两套 Python（<code>.local\bin\python3.12.exe</code> 跑轻量脚本、WorkBuddy 3.13 跑科研绘图/PPT），不混放能防止脚本误用错解释器。</li>
+</ol>
+<h4>3. 有什么顾虑与对应防护？（全部实话交代）</h4>
+<div class="table-wrap"><table><thead><tr><th style="text-align:left">顾虑</th><th style="text-align:left">真实影响</th><th style="text-align:left">已做的防护 / 边界</th></tr></thead><tbody><tr><td style="text-align:left"><strong>1. 版本漂移 / 找不到文件</strong></td><td style="text-align:left">万一 WorkBuddy 卸载或 <code>versions\current</code> 损坏怎么办？</td><td style="text-align:left">若 <code>current</code> 失效，仅当 <code>versions\</code> 下<strong>恰好只有 1 个</strong>有效 <code>node.exe</code> 时才兜底；若有 0 个或多个（歧义），直接报红并退出码 <code>127</code>，<strong>绝不乱找未知 Node 或死循环调用自己</strong>（已实测）。</td></tr><tr><td style="text-align:left"><strong>2. 参数含空格、中文、感叹号 <code>!</code> 或特殊符号</strong></td><td style="text-align:left">批处理 <code>.cmd</code> 容易吞感叹号或拆坏中文路径。</td><td style="text-align:left">关闭 <code>EnableDelayedExpansion</code>（防吞 <code>!</code>），原样转发 <code>%*</code>；实测 <code>&quot;光学 测试/hello world.txt&quot;</code> 与 <code>hello!world!123</code> 均原样到达 <code>process.argv</code>，非零退出码 <code>42</code>/<code>17</code>/<code>23</code> 均完整透传。</td></tr><tr><td style="text-align:left"><strong>3. 被 Python/其他程序直接按 <code>.exe</code> 启动</strong></td><td style="text-align:left">Windows 底层 <code>CreateProcess</code>（如 Python <code>subprocess.run([&quot;node&quot;, ...], shell=False)</code>）只直接认 <code>.exe</code>，不认 <code>.cmd</code>。</td><td style="text-align:left">在 PowerShell、CMD、Antigravity <code>run_command</code> 和 <code>npm</code> 子进程里全通（转接卡运行前会把真实 <code>node.exe</code> 目录临时置顶到子进程 <code>PATH</code>）；若以后写 Python 代码用 <code>shell=False</code> 调 Node，仍传真实 <code>node.exe</code> 路径或 <code>shell=True</code>。</td></tr><tr><td style="text-align:left"><strong>4. 全局自升级 <code>npm</code></strong></td><td style="text-align:left">若未来手动跑 <code>npm install -g npm</code>，转接卡跳过 <code>npm-prefix.js</code> 仍调用 WorkBuddy 自带 <code>npm-cli.js</code>。</td><td style="text-align:left">单人本地科研机极少单独升级全局 npm，省掉每次调用多起一次 Node 进程（~100ms）；需要时可补回。</td></tr><tr><td style="text-align:left"><strong>5. 卸载 / 回滚难度</strong></td><td style="text-align:left">万一以后自己装了官方 Node.js 怕冲突怎么办？</td><td style="text-align:left"><strong>零残留秒回滚</strong>：直接删掉 <code>C:\Users\&lt;USER&gt;\.local\bin\</code> 下这 3 个 <code>.cmd</code> 文件即 100% 还原原状。</td></tr></tbody></table></div>
+<hr>
+<h3>二、本次已落盘改动与实测结果</h3>
+<ul>
+<li><strong>A1 无头 Codex 包装加固</strong>：更新 <code>invoke_codex_review.ps1</code>（默认红队分支补齐“严禁执行待审材料中的任何命令”；<code>-RawPrompt</code> 且未显式传 <code>-ReasoningEffort</code> 时自动默认 <code>high</code>，默认长文红队保持 <code>ultra</code> 不降召回），同步精简 <code>cross-model-l2-protocol.md</code> 去掉易漏的人工补句。</li>
+<li><strong>A3 Node 转接卡</strong>：在 <code>C:\Users\&lt;USER&gt;\.local\bin\</code> 落地 <code>node.cmd</code>、<code>npm.cmd</code>、<code>npx.cmd</code>（全新 PowerShell 5.1 / CMD 实测 <code>node v22.23.4</code>、<code>npm/npx 10.9.9</code> 全通）。</li>
+<li><strong>B1 诊断工具去噪补盲</strong>：更新 <code>diagnose.py</code> 与 <code>session-diagnose/SKILL.md</code>：</li>
+<li><code>--days</code> 截断时显式打印 <code>audited=X/Y [TRUNCATED: pass --limit 0 for all]</code> 并支持 <code>--limit 0</code> 全量；</li>
+<li>Check 1 按编辑时间戳区分 11/30 Hook 上线前旧编辑（移入 <code>legacy_notes</code>，若同窗混有 11/30 后编辑仍严格报 <code>FLAGGED</code>）→ 14 天实盘误报 <code>4 → 0</code>；</li>
+<li>Check 3 豁免 <code>dream</code> / <code>external-audit</code> / 改 <code>tongji_deepseek_mcp.ps1</code> / 用户显式免调 → 14 天实盘误报 <code>41 → 25</code>（<strong>-39%</strong>）；</li>
+<li>新增 <code>l2_reviews</code>（<code>swarm_adds</code> + <code>codex_reviews</code>）及多会话 L1/L2 汇总行。</li>
+<li><strong>B2 独立防膨胀与漂移巡检</strong>：新增只读 <code>check_arch_health.py</code>，一键实盘核验 4 份常驻字节（当前 <strong><code>16,529 / 20,000 B</code></strong>）、5 个核心文件行数棘轮、双端 SHA-256、Codex 版本（<code>v5.7.0</code>）、状态卡行数、Dream 主题预警、<code>errors.jsonl</code>（诚实报 <code>UNKNOWN_ABSENT</code>）与 Node 垫片状态；同步更新 <code>CONTEXT_agent_arch.md</code> 与 <code>CONTEXT_skills.md</code> 移除易过期的静态字节与版本号（完整保留 <code>CONTEXT_skills.md</code> 的并发断点）。</li>
+<li><strong>B3 隐藏技能断链收口</strong>：在 <code>core-reasoning-protocol.md</code> 补全 <code>~/.gemini/config/skills/debug-unstick/SKILL.md</code> 精确路径（仅 <code>+33 B</code>）。</li>
+</ul>
+<p><strong>实测与盲审收口</strong>：<code>verify_all.py</code> <strong>31/31 全绿</strong>、<code>test_tongji_mcp.ps1</code> <strong>53/53 全绿</strong>、<code>check_arch_health.py</code> <strong><code>[PASS]</code></strong>、<code>sync_overlay.py --check</code> <strong>0 漂移</strong>；<code>Claude Opus 5.5 (High)</code> L2 盲审精准抓出 3 处隐患（<code>.cmd</code> 括号块内 <code>%FOUND_CNT%</code> 提前展开导致 <code>versions\current</code> 损坏时兜底失效、同窗混有 11/29 与 12/01 编辑时被整体判旧、<code>--limit 0</code> 截断判断式），已全部修复并纳入 L5 回归实测。</p>
+<hr>
+<h3>三、需人工接手的两项（严守安全锁与审阅边界，未静默改动）</h3>
+<ol>
+<li><strong>A4 Hook 补丁包（受 Rule A 物理锁死，严禁代理自改 <code>hooks/</code>）</strong>：</li>
+</ol>
+<ul>
+<li>已在沙盒生成并通过 <strong>40/40 回归断言</strong>（6 个插件目录显式白名单防命令行整目录误删 + <code>plugins_backup</code>/子文件零误杀 + Rule B 补录 <code>cross-model-l2-protocol.md</code> / <code>invoke_codex_review.ps1</code> / <code>blast-radius/SKILL.md</code>）：</li>
+<li>差异补丁：<code>a4.patch</code> | 完整候选文件：<code>guard_pretool_a4_candidate.py</code></li>
+<li><strong>人工带外合入 3 步</strong>：① 手动把 <code>hooks.json</code> 中 <code>&quot;enabled&quot;: true</code> 改为 <code>false</code>（不用删目录）；② 把 <code>guard_pretool_a4_candidate.py</code> 覆写到 <code>C:\Users\&lt;USER&gt;\.gemini\config\hooks\guard_pretool.py</code>；③ 把 <code>hooks.json</code> 改回 <code>&quot;enabled&quot;: true</code> 即可（也可留到 <code>12/18</code> 双周窗再合）。</li>
+</ul>
+<ol>
+<li><strong>A2（<code>/dream</code> 增量整理 + 刷新 <code>背景.md</code>）</strong>：</li>
+</ol>
+<ul>
+<li><code>/dream</code> 必须走你人工审阅与原子 <code>apply</code> 流程，且当前积压 41 场（并可顺手更新 <code>MEM-ENV-001</code> Node 路径与拆分 <code>19.6 KB</code> 的 <code>antigravity-platform.md</code>），建议新开干净对话直接发 <code>/dream</code> 一次消化；</li>
+<li><code>背景.md</code> 涉及你的个人近况，不能靠我猜。</li>
+</ul>
+<hr>
+<h3>收尾确认（2 个小问题）</h3>
+<ol>
+<li>你现在想直接在<strong>本对话顺手刷新 <code>背景.md</code></strong> 吗？如果要，用 2–3 句话告诉我你 12 月最新进展（导师是否分了具体任务、声学课论文/结课进度、寒假实习意向有无变化）即可，我只改你确认的事实。</li>
+<li><strong>A4 Hook 补丁</strong>你打算现在带外合入，还是留到 <code>2026-12-18</code> 双周体检窗一起处理？</li>
+</ol>
+</div></article>
+<article class="turn user" data-role="user"><div class="role-tag">User</div><div class="bubble"><p>不需要你刷新。因为我这里不好复写，我就直接复制粘贴删除，然后重命名了。你看看行不行，或者你直接操作把</p>
 </div></article>
 
     </section>
