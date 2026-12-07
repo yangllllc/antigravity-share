@@ -375,7 +375,7 @@
     }
     .bubble p { margin: 0 0 10px 0; }
     .bubble p:last-child { margin-bottom: 0; }
-    .bubble h1, .bubble h2, .bubble h3, .bubble h4 {
+    .bubble h1, .bubble h2, .bubble h3, .bubble h4, .bubble h5, .bubble h6 {
       margin: 14px 0 8px;
       color: var(--accent);
       line-height: 1.4;
@@ -383,6 +383,11 @@
     .bubble h1 { font-size: 19px; }
     .bubble h2 { font-size: 17px; }
     .bubble h3 { font-size: 15.5px; }
+    .bubble h4, .bubble h5, .bubble h6 { font-size: 14.5px; }
+    .bubble .table-wrap { overflow-x: auto; margin: 10px 0; }
+    .bubble table { border-collapse: collapse; width: 100%; font-size: 13.5px; }
+    .bubble th, .bubble td { border: 1px solid var(--border); padding: 6px 10px; text-align: left; }
+    .bubble th { background: var(--code-bg); font-weight: 600; color: #fff; }
     .bubble ul, .bubble ol { margin: 8px 0 10px 22px; }
     .bubble li { margin: 4px 0; }
     .bubble blockquote {
@@ -460,11 +465,11 @@
     </header>
     <section class="chat-canvas" aria-label="Conversation Content">
       <article class="turn user" data-role="user"><div class="role-tag">User</div><div class="bubble"><p>先读取 @C:\Users\&lt;USER&gt;\Desktop\ai-radar\CONTEXT_ai_radar.md 获取全部约束与断点，勿复述历史。</p>
-<ul>
+<ol>
 <li>先一口气完成只读核盘（核对“当前断点”与待测项，勿中途请示）；发现未说明的磁盘差异先汇报停手。</li>
 <li>严守【铁律】、禁碰【排雷墓碑】；若本消息附有新需求或最新实况则优先执行，否则按【默认下一步】推进。</li>
 <li>涉及不可逆删改或修改共享规则/脚本前先确认（只读评估与方案讨论直接推进）；完工按【外部验证判据】或新需求标准自检。这次我先不加要求，你自己进行一遍总体的查看，看看是否有问题出现，有的话就进行弥补修改，可以借用gpt进行帮助。</li>
-</ul>
+</ol>
 </div></article>
 <article class="turn assistant" data-role="assistant"><div class="role-tag">Antigravity Assistant</div><div class="bubble"><p>我已完成本轮只读核盘、运行库副本巡检及核心前后端源码审阅，已定位多处功能与可靠性缺陷；目前正在等待后台 GPT-6.2-Astra 全仓库联审任务完成，结果返回后我会第一时间交叉核验并汇总修复方案。</p>
 </div></article>
@@ -493,14 +498,14 @@
 <article class="turn assistant" data-role="assistant"><div class="role-tag">Antigravity Assistant</div><div class="bubble"><p>已完成 <code>ai-radar</code> 全仓健康检查（含实机库只读副本取证 + <code>GPT-6.2-Astra</code> 红队审计交叉复核），所有确认的真实缺陷已修复并固化进回归测试，状态已同步至 <code>CONTEXT_ai_radar.md</code>。</p>
 <h3>一、核心发现与已落地修复（均经代码复核与测试验证）</h3>
 <h4>P0：成本熔断、安全暴露与审核一致性</h4>
-<ul>
+<ol>
 <li><strong>赠额免费槽防超额按量扣费（TokenHub / 百炼）</strong>：实机库中已启用腾讯云 TokenHub 国际站 <code>hy4-flash</code>（免费包耗尽后按量计费）。在 <code>ai-router.ts</code>、<code>ai-settings.ts</code> 与 <code>AiPanel.tsx</code> 中对 <code>tokenhub*</code> / <code>dashscope*</code> 槽位默认开启 <strong>40 次/日、300 次累计</strong> 持久化硬上限（<code>ai_channel_usage</code> 原子预占，触顶自动熔断换槽，且 <code>testAiConnection</code> 共用同一账本，前端可查看实时用量与调整上限）。</li>
 <li><strong>同济周 Token 原子硬上限与结算容错</strong>：原逻辑只原子扣减请求次数，Token 仅在事后追加且结算报错被吞。已在 <code>ai-router.ts</code> 改为单事务同时原子预占 <code>req_count + 1</code> 与保守估算 <code>token_est</code>，并按剩余预算钳位 <code>maxTokens</code>；结算落库失败时保留保守预占并触发 300s 同济退避冷却。</li>
 <li><strong>手动补译/补审与统计口径断裂（含实机库 226 条预译项）</strong>：实机库中有 226 条 <code>translatedOnly</code>（<code>ai IS NOT NULL AND ai_keep IS NULL</code>）此前被 <code>aiStats().pending</code> 和 <code>backfillAi(&quot;pending&quot;)</code> 漏掉，同时在最近样本中被误判为红叉拦截；旧版 <code>backfillAi(&quot;english&quot;)</code> 还会跳过时政严审并覆盖 <code>ai_keep</code>/<code>summaryZh</code>。已在 <code>ai-admin.ts</code> 拆清语义：<code>mode=&quot;english&quot;</code> 仅走免费池补译 <code>titleZh</code>/<code>takeaway</code> 且保留 <code>ai_keep=NULL</code>；<code>pending</code>/<code>recent</code>/<code>rejected</code> 纳管 <code>ai_keep IS NULL</code>，时政条目分流走 <code>POLITICS_STRICT_PROMPT</code> 并经共享 <code>applyVerdictToItem</code> 强制 <code>&lt;4★ =&gt; keep=0</code>、保留 <code>summaryZh</code> 并合并 AI 标签。</li>
 <li><strong>单机退役路由彻底下线与 API 404 收口</strong>：在 <code>routes.ts</code>、<code>index.ts</code> 与 <code>OpsPanel.tsx</code> 移除旧版多用户/OAuth/邀请码/Push/CookieRunner/外部领取器路由（<code>/api/cookies*</code>、<code>/api/external-tools</code>、<code>/api/push*</code>、<code>/api/ingest*</code>、<code>/api/me/*</code>、<code>/api/admin/invites|users|...</code>），并在 SPA 兜底前增加 <code>app.all(&quot;/api/*&quot;, 404 JSON)</code>。</li>
 <li><strong>Reddit <code>r/LocalLLaMA</code> 与社区 RSS 纵深防噪</strong>：在 <code>collectors/index.ts</code> 为 <code>rss-reddit-localllama</code> 种子补开 <code>communityFilter: true</code>，并在 <code>collectors/rss.ts</code> 对 <code>kindHint=&quot;community&quot;</code> 源默认启用社区防噪（覆盖存量库旧配置）。</li>
 <li><strong>启动日志脱敏</strong>：在 <code>index.ts</code> 移除控制台直接打印明文 6 位 <code>mobile.pin</code>（改为仅在网页「手机同步」卡片内查看）。</li>
-</ul>
+</ol>
 <h4>P1 / P2：并发一致性、安全加固、采集与前端体验</h4>
 <ul>
 <li><strong>并发与事务</strong>：<code>ai-budget-policy.ts</code> <code>commitAutoAiItem</code> 严格要求预占所有权 <code>del.changes === 1</code> 防过期迟到覆盖与双扣；<code>ai-router.ts</code> 引入 <code>cooldownGen</code> 防止并发慢速 200 清空最新 429/401 冷却；<code>db.ts</code> <code>migrate()</code> 在 <code>BEGIN IMMEDIATE</code> 锁内重检 <code>user_version</code>。</li>
@@ -523,16 +528,18 @@
 <li>启动标准输出零 <code>mobile.pin</code> 泄露；</li>
 <li>错误停服令牌返回 <code>401</code>，携带 <code>.shutdown-token</code> 调用 <code>POST /api/system/shutdown</code> 返回 <code>200</code>、进程退出码 <code>0</code> 且自动清理令牌文件。</li>
 <li><strong>[未验证 / 需实机操作提醒]</strong>：</li>
+</ul>
+<ol>
 <li>本轮按核盘原状态保持后台服务停服（<code>ProcessRunning=False</code>，<code>AutoStartInstalled=True</code>），未对线上 4 家外部免费模型 API 发起真实联网请求；</li>
 <li>软件层虽已给 TokenHub 国际站默认加上 <code>40次/日 · 300次累计</code> 硬上限，仍建议去腾讯云 TokenHub 控制台核实关闭按量后付费；</li>
 <li>手机同步 Cookie 升级为带 30 天 TTL 的 <code>v2</code> 后，<strong>已配对的安卓手机下次打开需重输一次 6 位 PIN 或重扫一次二维码</strong>。</li>
-</ul>
+</ol>
 <hr>
 <h3>三、两个边界决策想和你确认</h3>
-<ul>
+<ol>
 <li><strong><code>industry</code> 板块高分 AI 条目的归属</strong>：在实机库副本的 103 条被隐藏 <code>industry</code> 活跃条目中，混有高分 AI 技术/算力动态（例如谷歌新一代 TPU、Kimi 面向科学家提供最高 2 万美元 API 额度、Claude ML 研究安全评测），它们因规则落入 <code>industry</code> 而在默认列表彻底不可见。你是希望<strong>继续整块隐藏</strong>，还是把“芯片算力发布 / 模型 API 政策 / AI 安全评测”这类非财报内容重新路由进 <code>models</code> 或 <code>tech</code>？</li>
 <li><strong>本地提交与后台拉起</strong>：目前这批 33 个文件的改动留在本地工作区（未 <code>git commit</code>，绝未 <code>push</code>），后台服务处于停服状态。需要我现在帮你做一次本地提交，并执行 <code>scripts/background-task.ps1 -Action start</code> 拉起新版后台服务吗？</li>
-</ul>
+</ol>
 </div></article>
 <article class="turn user" data-role="user"><div class="role-tag">User</div><div class="bubble"><p>@[c:\Users\&lt;USER&gt;\Desktop\gemini\AI跨会话无损接力与脱水元协议.md]</p>
 </div></article>

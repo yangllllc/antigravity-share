@@ -375,7 +375,7 @@
     }
     .bubble p { margin: 0 0 10px 0; }
     .bubble p:last-child { margin-bottom: 0; }
-    .bubble h1, .bubble h2, .bubble h3, .bubble h4 {
+    .bubble h1, .bubble h2, .bubble h3, .bubble h4, .bubble h5, .bubble h6 {
       margin: 14px 0 8px;
       color: var(--accent);
       line-height: 1.4;
@@ -383,6 +383,11 @@
     .bubble h1 { font-size: 19px; }
     .bubble h2 { font-size: 17px; }
     .bubble h3 { font-size: 15.5px; }
+    .bubble h4, .bubble h5, .bubble h6 { font-size: 14.5px; }
+    .bubble .table-wrap { overflow-x: auto; margin: 10px 0; }
+    .bubble table { border-collapse: collapse; width: 100%; font-size: 13.5px; }
+    .bubble th, .bubble td { border: 1px solid var(--border); padding: 6px 10px; text-align: left; }
+    .bubble th { background: var(--code-bg); font-weight: 600; color: #fff; }
     .bubble ul, .bubble ol { margin: 8px 0 10px 22px; }
     .bubble li { margin: 4px 0; }
     .bubble blockquote {
@@ -466,13 +471,13 @@
 <hr>
 <h3>一、 为什么把“如何提问”交给主模型是一个反模式？</h3>
 <p>在现有的 <code>tongji_deepseek_mcp.ps1</code> 与 <code>deepseek-subagent.md</code> 中，虽然服务端写了基础的 <code>$sysPrompt</code>，但仍然暴露了 <code>task_instruction</code> 参数让主模型在运行时动态编写指令。如果严格收敛到你定义的 <strong>“【阶段 2：问题重构】→ 红队逆向攻击 → 【阶段 3：最终交付】”</strong> 单一路由协议，让主模型自己写提问词会带来两个致命缺陷：</p>
-<ul>
+<ol>
 <li><strong>主模型的“自我赦免偏见”（Confirmation Bias）</strong>：</li>
-</ul>
+</ol>
 <p>   让主模型自己写 <code>task_instruction</code> 去审查自己刚生成的“初步核心假设”，相当于<strong>让考生自己拟定评分标准去批改自己的试卷</strong>。大模型具有天然的自洽倾向，主模型在组装提问词时，极易下意识地加入防御性限定词（如*“在……合理假设下，请检查以下代码/推导是否有明显漏洞”*），在无形中给 DeepSeek 植入顺从暗示（Sycophancy），导致红队攻击失效。</p>
-<ul>
+<ol>
 <li><strong>指令与数据耦合（Meta-Prompt 污染）</strong>：</li>
-</ul>
+</ol>
 <p>   主模型既要负责提炼“重构后的真问题”，又要分心去构思“怎么扮演一个严厉的考官去套 DeepSeek 的话”，模糊了<strong>呈堂证供（Data）</strong>与<strong>审讯手段（Control）</strong>的边界。</p>
 <hr>
 <h3>二、 两种架构在【稳定性】与【Token 消耗】上的本质差异</h3>
@@ -481,36 +486,30 @@
 <li><strong>架构 A（主模型组装指令）</strong>：在主模型规则中写长篇指南，教主模型如何向 DeepSeek 提问，调用时动态生成指令。</li>
 <li><strong>架构 B（MCP 服务端硬编码封装）</strong>：主模型只传 <code>{question, draft_answer}</code> 纯数据结构体；红队人设、攻击维度、输出格式全部硬编码在 <code>tongji_deepseek_mcp.ps1</code> 中。</li>
 </ul>
-<p>| 评估维度 | 架构 A：写在主模型记忆（自然语言提示词）里 | 架构 B：硬编码在 MCP Server 代码内部（推荐） | 本质差异剖析 |</p>
-<p>| :--- | :--- | :--- | :--- |</p>
-<p>| <strong>1. 红队攻击烈度与正交性</strong> | <strong>随上下文波动（易软化）</strong>。主模型越自信，生成的提问词越温和，极易沦为同质化复读。 | <strong>100% 恒定冷酷（强制正交）</strong>。主模型只能交出“靶子”，无权干预审讯规则，彻底物理隔离主模型的确认偏误。 | <strong>裁判权与举证权分离</strong>：主模型举证 + 终审，MCP 服务端独立控场红队规则。 |</p>
-<p>| <strong>2. 长对话抗衰减稳定性</strong> | <strong>随对话轮数指数衰减</strong>。对话到第 20 轮时，主模型注意力被稀释，常退化为随手传一句“帮我看看对不对”。 | <strong>字节级确定性（Deterministic）</strong>。无论第 1 轮还是第 100 轮，PowerShell 注入给 DeepSeek 的红队 System Prompt 永远一字不差。 | 用<strong>确定性的代码逻辑</strong>替代了<strong>概率性的注意力遵循</strong>。 |</p>
-<p>| <strong>3. JSON 序列化稳定性</strong> | <strong>较低</strong>。主模型在 JSON 参数里混写复杂指令与多行公式/代码，容易触发转义错误或指令边界混淆。 | <strong>极高</strong>。只传两个纯内容字段，服务端用 <code>&lt;question&gt;</code> 与 <code>&lt;draft_answer&gt;</code> XML 标签做硬隔离，结构绝对干净。 | 降低 Tool Call 解析失败率与 Prompt Injection 风险。 |</p>
-<p>| <strong>4. 主模型常驻 Input Token</strong> | <strong>高（每轮都扣费/占窗）</strong>。即使本轮不调工具，主模型也必须背着几百字“怎么向子模型提问”的规则说明。 | <strong>极低（接近 0 冗余）</strong>。所有关于“红队怎么审、按什么格式输出”的提示词全部下沉到脚本，对主模型完全隐形。 | 释放主模型宝贵的 Context 注意力预算。 |</p>
-<p>| <strong>5. 主模型生成 Output Token 与延迟</strong> | <strong>慢且贵</strong>。每次调用工具，主模型都要现场吐出 100~300 Tokens 的元指令（Meta-Instruction），白白增加数秒等待。 | <strong>快且省</strong>。主模型最昂贵的 Output Token 只用于输出重构后的真问题与初稿核心假设，零废话。 | 砍掉主模型每次调用时的“元指令生成开销”，同时提升同济 API 侧的 Prefix Cache（前缀缓存）命中率。 |</p>
+<div class="table-wrap"><table><thead><tr><th style="text-align:left">评估维度</th><th style="text-align:left">架构 A：写在主模型记忆（自然语言提示词）里</th><th style="text-align:left">架构 B：硬编码在 MCP Server 代码内部（推荐）</th><th style="text-align:left">本质差异剖析</th></tr></thead><tbody><tr><td style="text-align:left"><strong>1. 红队攻击烈度与正交性</strong></td><td style="text-align:left"><strong>随上下文波动（易软化）</strong>。主模型越自信，生成的提问词越温和，极易沦为同质化复读。</td><td style="text-align:left"><strong>100% 恒定冷酷（强制正交）</strong>。主模型只能交出“靶子”，无权干预审讯规则，彻底物理隔离主模型的确认偏误。</td><td style="text-align:left"><strong>裁判权与举证权分离</strong>：主模型举证 + 终审，MCP 服务端独立控场红队规则。</td></tr><tr><td style="text-align:left"><strong>2. 长对话抗衰减稳定性</strong></td><td style="text-align:left"><strong>随对话轮数指数衰减</strong>。对话到第 20 轮时，主模型注意力被稀释，常退化为随手传一句“帮我看看对不对”。</td><td style="text-align:left"><strong>字节级确定性（Deterministic）</strong>。无论第 1 轮还是第 100 轮，PowerShell 注入给 DeepSeek 的红队 System Prompt 永远一字不差。</td><td style="text-align:left">用<strong>确定性的代码逻辑</strong>替代了<strong>概率性的注意力遵循</strong>。</td></tr><tr><td style="text-align:left"><strong>3. JSON 序列化稳定性</strong></td><td style="text-align:left"><strong>较低</strong>。主模型在 JSON 参数里混写复杂指令与多行公式/代码，容易触发转义错误或指令边界混淆。</td><td style="text-align:left"><strong>极高</strong>。只传两个纯内容字段，服务端用 <code>&lt;question&gt;</code> 与 <code>&lt;draft_answer&gt;</code> XML 标签做硬隔离，结构绝对干净。</td><td style="text-align:left">降低 Tool Call 解析失败率与 Prompt Injection 风险。</td></tr><tr><td style="text-align:left"><strong>4. 主模型常驻 Input Token</strong></td><td style="text-align:left"><strong>高（每轮都扣费/占窗）</strong>。即使本轮不调工具，主模型也必须背着几百字“怎么向子模型提问”的规则说明。</td><td style="text-align:left"><strong>极低（接近 0 冗余）</strong>。所有关于“红队怎么审、按什么格式输出”的提示词全部下沉到脚本，对主模型完全隐形。</td><td style="text-align:left">释放主模型宝贵的 Context 注意力预算。</td></tr><tr><td style="text-align:left"><strong>5. 主模型生成 Output Token 与延迟</strong></td><td style="text-align:left"><strong>慢且贵</strong>。每次调用工具，主模型都要现场吐出 100~300 Tokens 的元指令（Meta-Instruction），白白增加数秒等待。</td><td style="text-align:left"><strong>快且省</strong>。主模型最昂贵的 Output Token 只用于输出重构后的真问题与初稿核心假设，零废话。</td><td style="text-align:left">砍掉主模型每次调用时的“元指令生成开销”，同时提升同济 API 侧的 Prefix Cache（前缀缓存）命中率。</td></tr></tbody></table></div>
 <hr>
 <h3>三、 进阶架构设计：MCP 服务端的“双向硬编码封装”</h3>
 <p>顺着你的思路往下推演一步，我们甚至可以在 <code>tongji_deepseek_mcp.ps1</code> 中实现 <strong>“双向硬编码封装（Two-Way Encapsulation）”</strong>，把主模型侧的负担压榨到极致：</p>
-<ul>
+<ol>
 <li><strong>下行硬编码（MCP Server $\rightarrow$ DeepSeek Flash）</strong>：</li>
-</ul>
+</ol>
 <p>   主模型只传 <code>{question, draft_answer}</code>。MCP 脚本内部自动将其包裹进严苛的 <strong>红队逆向审计 System Prompt</strong>（强制要求 DeepSeek 禁止附和、必须从【隐含前提刺破】【边界/奇点失效】【反向证伪构造】三个维度发起攻击，并锁定低温度 <code>temperature = 0.15</code>）。</p>
-<ul>
+<ol>
 <li><strong>上行硬编码（MCP Server $\rightarrow$ 主模型）</strong>：</li>
-</ul>
+</ol>
 <p>   <strong>连“主模型拿到红队结果后如何裁决”都不需要常驻在主模型记忆里！</strong></p>
 <p>   我们直接把【阶段 3：主模型终审裁决锁】硬编码在 <code>tongji_deepseek_mcp.ps1</code> 的 <strong>返回值拼接模板</strong> 中。只有当工具真正被调用并返回结果的那一刻，这段裁决指令才会随红队报告一起动态注入主模型上下文：</p>
 <p>   &gt; *“【协议锁：阶段 3 终审裁决】以上为 DeepSeek-V4.1-Flash 红队探针的逆向攻击报告。注意：Flash 子模型算力受限，可能存在‘强行挑刺’或‘伪反例’。你作为主模型拥有唯一逻辑裁决权——请逐条甄别：对击中要害的漏洞予以修正重构；对不成立的伪反例直接驳回，切勿盲从降级，随后输出最终交付结果。”*</p>
 <hr>
 <h3>四、 唯一不能塞进 MCP 的边界是什么？（双端最小职责切分）</h3>
 <p>虽然 90% 的提示词组装都能硬编码进 MCP，但有 <strong>2 件事是 MCP 服务端代码感知不到的</strong>，必须以极简形式（不到 10 行）留在主模型的单系统提示词（或 <code>deepseek-subagent.md</code>）中：</p>
-<ul>
+<ol>
 <li><strong>调用的时序锚点（When to Call）</strong>：</li>
-</ul>
+</ol>
 <p>   MCP Server 是被动受调方，它不知道主模型当前处于哪个思考阶段。因此主模型提示词中必须声明：<strong>仅在【阶段 2：问题重构】并形成初步核心假设之后、【阶段 3：最终交付】落笔之前，调用一次红队工具</strong>。</p>
-<ul>
+<ol>
 <li><strong>参数的自包含约束（Self-Contained <code>question</code>）</strong>：</li>
-</ul>
+</ol>
 <p>   因为 MCP 服务端无法自动读取主模型的聊天历史，主模型在填入 <code>question</code> 参数时，必须把重构后的真问题连同<strong>必要的物理参数、原文约束或代码上下文</strong>完整打包进去，不能传一句 <code>question: &quot;如上文所述，求该系统的稳定性&quot;</code>。</p>
 <hr>
 <h3>五、 改造落地方案预览</h3>
@@ -546,15 +545,25 @@
 </div></article>
 <article class="turn assistant" data-role="assistant"><div class="role-tag">Antigravity Assistant</div><div class="bubble"><p>已完成全套 <strong>“MCP 服务端双向硬编码封装 + <code>{question, draft_answer}</code> 极简数据契约”</strong> 的架构重构与本地部署。</p>
 <h3>一、 已更新的配置文件清单</h3>
-<ul>
+<ol>
 <li><strong>MCP 服务端脚本（核心改造）</strong>：<code>tongji_deepseek_mcp.ps1</code></li>
+</ol>
+<ul>
 <li><strong>入参收敛为纯数据契约</strong>：仅要求传入 <code>{ question, draft_answer }</code> 两个必填字段（同时在代码层保留了对旧会话残留参数名的向下兼容）。</li>
 <li><strong>下行硬编码（<code>`$RED_TEAM_SYS_PROMPT`</code>）</strong>：在服务端内部锁死高强度红队逆向证伪 System Prompt 与 <code>&lt;question&gt;</code> / <code>&lt;draft_answer&gt;</code> XML 隔离模板，强制 <code>DeepSeek-V4.1-Flash</code>（温度锁定 <code>0.15</code>）按 <strong>【1. 隐含前提刺破】【2. 致命反例与失效边界】【3. 幸存逻辑压力测试】</strong> 三个正交模块输出，对主模型完全隐形（0 Token 占用）。</li>
 <li><strong>上行硬编码（<code>`$wrappedOutput`</code>）</strong>：在工具返回文本尾部自动挂载 <strong>【系统协议锁：阶段 3 主模型终审裁决指令】</strong>，提醒主模型甄别 Flash 模型的“伪反例”并锁死最终裁决权。</li>
 <li><strong>编码与代理加固</strong>：已保存为带 BOM 的 UTF-8 格式（杜绝 Windows PowerShell 5.1 多行中文字符串解析报错），并加入 <code>[System.Net.WebRequest]::DefaultWebProxy = $null</code> 自动绕过系统代理。</li>
+</ul>
+<ol>
 <li><strong>主模型侧路由规则</strong>：<code>deepseek-subagent.md</code></li>
+</ol>
+<ul>
 <li>剥离了原本冗长的“如何向 DeepSeek 提问”说明，浓缩为 <strong>【角色正交定位】+【阶段 2 $\rightarrow$ 阶段 3 唯一调用节点】+【零隐式上下文传参锁】</strong>。</li>
+</ul>
+<ol>
 <li><strong>MCP 工具 Schema 与指令缓存同步</strong>：</li>
+</ol>
+<ul>
 <li><code>delegate_to_deepseek.json</code></li>
 <li><code>instructions.md</code></li>
 </ul>
@@ -590,21 +599,27 @@
 <h3>一、 SakuraCat 直连规则已自动写入并热重载</h3>
 <p>我检查了你正在运行的 SakuraCat 底层配置，发现此前报 <code>403 当前网络环境不支持</code> 的原因是：SakuraCat 处于 <strong>全局模式（<code>global</code>）</strong> 且开启了 <strong>Fake-IP DNS 劫持</strong>，导致 <code>agi.tongji.edu.cn</code> 被解析为虚拟 IP <code>198.18.0.82</code> 并强行送往 <code>🇭🇰|香港-IEPL 03</code> 节点（甚至你的微信、QQ、夸克网盘流量此前也在走香港节点消耗套餐流量）。</p>
 <p>我已在以下两个配置文件中为你完成了直连加固并完成了内核热重载：</p>
-<ul>
+<ol>
 <li><strong>SakuraCat 核心配置</strong> <code>config.yaml</code>：</li>
+</ol>
+<ul>
 <li><strong><code>dns.fake-ip-filter</code>（防 Fake-IP 劫持）</strong>：加入 <code>agi.tongji.edu.cn</code>、<code>*.tongji.edu.cn</code>、<code>*.edu.cn</code>，并把同济校园网 DNS（<code>202.120.190.208</code> / <code>202.120.190.108</code>）置顶。现在 <code>agi.tongji.edu.cn</code> 已正确解析为同济校内真实内网 IP（<code>10.67.0.251</code> / <code>10.67.0.252</code>）。</li>
 <li><strong><code>rules</code>（分流规则置顶）</strong>：在规则表第一行加入 <code>DOMAIN,agi.tongji.edu.cn,DIRECT</code>、<code>DOMAIN-SUFFIX,tongji.edu.cn,DIRECT</code> 与 <code>DOMAIN-SUFFIX,edu.cn,DIRECT</code>。</li>
 <li><strong><code>tun.route-exclude-address</code>（网卡路由级豁免）</strong>：将 <code>10.0.0.0/8</code>（校内网段）与 <code>202.120.160.0/19</code>（同济公网网段）直接排除在 <code>Meta</code> 虚拟网卡之外——<strong>即使你以后在界面上切回“全局模式”，同济接口依然会在操作系统路由层直接走校园网 Wi-Fi，永不触发 403</strong>。</li>
+</ul>
+<ol>
 <li><strong>SakuraCat 界面状态</strong> <code>vortex.json</code>：</li>
+</ol>
+<ul>
 <li>已将模式从 <code>global</code>（全局）切换为 <code>rule</code>（规则分流），并将默认代理组 <code>节点选择</code> 锁定为你原本使用的 <code>🇭🇰|香港-IEPL 03</code>（保证 Antigravity / Google / ChatGPT 依然走原节点，而同济与国内流量全部直连不耗流量）。</li>
 </ul>
 <hr>
 <h3>二、 实测排雷：顺手修复了同济接口的 2 个底层隐患</h3>
 <p>在刚才的真实调用测试中，我们还抓到了同济 <code>DeepSeek-V4.1-Flash</code> 接口（基于 vLLM 部署）的两个关键特性，并已在 <code>tongji_deepseek_mcp.ps1</code> 中修复：</p>
-<ul>
+<ol>
 <li><strong>内置推理 Token 挤占问题</strong>：同济部署的 <code>DeepSeek-V4.1-Flash</code> 默认开启了思维链（返回体含 <code>reasoning</code> 字段与 <code>reasoning_tokens</code>）。若 <code>max_tokens</code> 设得太小（如 500~1500），会被内部思考过程耗尽，导致正文 <code>content</code> 为空。现已将默认 <code>max_tokens</code> 提升至 <code>4096</code>（并设下限保护 <code>2048</code>）。</li>
 <li><strong>PowerShell 5.1 UTF-8 乱码问题</strong>：Windows 自带 PowerShell 的 <code>Invoke-RestMethod</code> 解析 vLLM 返回头时默认按 <code>ISO-8859-1</code> 解码中文。现已改为 <code>Invoke-WebRequest</code> 字节流强制 <code>UTF-8</code> 解码，彻底杜绝中文乱码。</li>
-</ul>
+</ol>
 <hr>
 <h3>三、 刚刚跑通的红队逆向攻击实测回显</h3>
 <p>我们用一道经典的光学陷阱题（*“把平行平板傍轴近似公式 $\delta = d\theta(1-1/n)$ 谎称为在 $(0, \pi/2)$ 全域精确成立”*）只传 <code>{question, draft_answer}</code> 两个参数进行了实测，同济 <code>DeepSeek-V4.1-Flash</code> 红队探针秒级返回了如下正交审计报告：</p>
@@ -628,13 +643,17 @@
 <article class="turn assistant" data-role="assistant"><div class="role-tag">Antigravity Assistant</div><div class="bubble"><p>已经全部为你修改完毕，并且顺手修掉了 ChatGPT 客户端之前无法正常拉起该 MCP 工具的一个配置 Bug。同时，我也刚刚在当前 Antigravity 会话里直接用原生 <code>call_mcp_tool</code> 跑通了一次物理题红队实测（布儒斯特角陷阱题），完全正常！</p>
 <hr>
 <h3>一、 ChatGPT (Codex 桌面端) 已完成的修改</h3>
-<ul>
+<ol>
 <li><strong>修复 MCP Server 启动配置</strong> <code>config.toml</code></li>
+</ol>
+<ul>
 <li><strong>修复前隐患</strong>：原本写的是 <code>command = &#39;powershell.exe -NoProfile ... &quot;D:\tongji_plugin\tongji_deepseek_mcp.ps1&quot;&#39;</code>——不仅把可执行文件与参数混在同一个 <code>command</code> 字符串里（会导致 Codex 底层 Rust 进程报找不到文件），而且 <code>D:\tongji_plugin\tongji_deepseek_mcp.ps1</code> 路径下原本没有脚本。</li>
 <li><strong>修复后</strong>：已改为标准 <code>command = &#39;powershell.exe&#39;</code> + <code>args = [...]</code> 数组格式，统一指向刚才升级好的 <code>tongji_deepseek_mcp.ps1</code>（同时也在 <code>D:/tongji_plugin/tongji_deepseek_mcp.ps1</code> 同步了一份完全一致的 <code>v2.0.0</code> 脚本备份），并注入了 <code>TONGJI_API_KEY</code>。</li>
 </ul>
-<ul>
+<ol>
 <li><strong>升级全局系统提示词</strong> <code>AGENTS.md</code></li>
+</ol>
+<ul>
 <li>完整保留了你原本写的两条核心原则（*“先讨论问题能否改进、是否存在错误前提或逻辑跳跃、优化问题再回答”* 与 *“不迎合观点、保持独立判断”*），并将其自然升级为完整的三阶段协议：</li>
 <li><strong>【阶段 1：意图解构与前提审视】</strong> $\rightarrow$ <strong>【阶段 2：问题重构与初步核心假设】</strong> $\rightarrow$ ⚡ <strong>调用 <code>delegate_to_deepseek({ question, draft_answer })</code> 红队逆向探针</strong> $\rightarrow$ <strong>【阶段 3：主模型终审裁决与最终交付】</strong>。</li>
 <li><strong>生效方式</strong>：<strong>重启一下已打开的 ChatGPT 客户端</strong>（或新建一个线程），新的 <code>config.toml</code> 和 <code>AGENTS.md</code> 就会立即生效。</li>
@@ -663,10 +682,10 @@
 <h3>一、 为什么刚才 GPT 报了 <code>403</code>？（好消息：GPT 已经成功触发了红队协议！）</h3>
 <p>我查看了你刚才那轮 ChatGPT 的底层会话日志（<code>rollout-...jsonl</code>），确认 <strong>GPT 已经完全遵循了我们写入 <code>AGENTS.md</code> 的三阶段协议</strong>，在给你输出光学方案前自动调用了 <code>tongji-deepseek-subagent</code> 的 <code>delegate_to_deepseek</code> 工具。</p>
 <p><strong>刚才返回 <code>403</code> 的真正原因</strong>：</p>
-<ul>
+<ol>
 <li>同济接口 <code>agi.tongji.edu.cn</code> 存在 <strong>“校内/公网双解析”</strong>：唯有走校园网物理网卡直达同济校内内网 IP（<code>10.67.0.251</code> / <code>10.67.0.252</code>）才放行；一旦请求进入 VPN 的 <code>Meta</code> 虚拟网卡，就会被代理内核用阿里公共 DoH 解析到公网 IP 或走香港节点转发，立即触发同济网关的 <code>403 当前网络环境不支持</code>。</li>
 <li>更关键的是：SakuraCat 每次重连或刷新时，<strong>会自动用云端订阅覆盖本地 <code>config.yaml</code></strong>，把写入配置文件的自定义直连规则冲掉。</li>
-</ul>
+</ol>
 <hr>
 <h3>二、 为什么 SakuraCat 刚才刚开始会“连接速度超时”？</h3>
 <p>在 SakuraCat 的内核日志 <code>service_20261106.out.log</code> 中，我抓到了导致超时的精确报错：</p>
@@ -678,10 +697,16 @@
 <hr>
 <h3>三、 终极修复方案：鱼与熊掌兼得（SakuraCat 保持全局秒连 + 同济 MCP 物理网卡级穿透）</h3>
 <p>既然 SakuraCat 开“全局模式”连接海外最快，且机场会覆盖配置文件，我直接在 MCP 脚本层做了 <strong>“操作系统物理网卡级直连绑定（Physical NIC Bypass）”</strong>，彻底解耦 VPN 与同济内网：</p>
-<ul>
+<ol>
 <li><strong>SakuraCat 已恢复为 <code>global</code>（全局模式）</strong>（<code>vortex.json</code>）：</li>
+</ol>
+<ul>
 <li>保持你最顺畅的全局代理模式，<code>chatgpt.com</code> 与 Antigravity 不会再出现任何 DNS 污染导致的连接超时。</li>
+</ul>
+<ol>
 <li><strong>MCP 脚本升级至 <code>v2.2.0</code>（物理网卡直连穿透）</strong>（<code>tongji_deepseek_mcp.ps1</code> &amp; <code>D:/tongji_plugin/tongji_deepseek_mcp.ps1</code>）：</li>
+</ol>
+<ul>
 <li><strong>自动识别物理校园网网卡</strong>：脚本每次调用时自动获取你物理无线网卡（<code>WLAN</code>，如 <code>100.72.x.x</code>）或有线网卡的真实 IP，自动跳过 <code>Meta</code> / <code>wintun</code> 等虚拟 VPN 网卡。</li>
 <li><strong>底层绑定物理网卡 + 校内内网 IP</strong>：通过系统原生 <code>curl.exe --interface &lt;物理校园网IP&gt; --resolve &quot;agi.tongji.edu.cn:443:10.67.0.251&quot;</code>（自带 <code>.252</code> 灾备切换）直接从物理无线网卡发包直达同济内网服务器。</li>
 <li><strong>完全免疫一切 VPN</strong>：已经在 <strong>SakuraCat 开启全局模式 + TUN 虚拟网卡模式</strong> 下实测通过——无论你用 SakuraCat 还是 SDKDNS、无论开全局还是规则模式，同济红队请求都会在硬件网卡层直接走校园网，<strong>永远不会再经过 VPN，也永远不会再被机场更新冲掉配置！</strong></li>
@@ -697,8 +722,10 @@
 <article class="turn assistant" data-role="assistant"><div class="role-tag">Antigravity Assistant</div><div class="bubble"><p>已经把 <strong>SDKDNS</strong> 以及 <strong>我身上（Antigravity）和 ChatGPT 共用的 <code>v2.2.0</code> 版红队探针</strong> 全部同步更新完毕！</p>
 <hr>
 <h3>一、 本次已同步更新的文件</h3>
-<ul>
+<ol>
 <li><strong>我（Antigravity）与 ChatGPT 共用的 MCP 核心脚本（<code>v2.2.0</code>）</strong>：</li>
+</ol>
+<ul>
 <li>主路径：<code>tongji_deepseek_mcp.ps1</code></li>
 <li>备份路径：<code>D:/tongji_plugin/tongji_deepseek_mcp.ps1</code></li>
 <li>Antigravity 工具 Schema 缓存：<code>delegate_to_deepseek.json</code></li>
@@ -707,8 +734,10 @@
 <li><code>max_tokens</code> 默认提升至 <code>8192</code>，并在思维链超限时自动触发免思考二次兜底，确保 100% 返回结构化三模块红队报告；</li>
 <li>显式 UTF-8 管道流读写，杜绝中文乱码。</li>
 </ul>
-<ul>
+<ol>
 <li><strong>SDKDNS 配置同步</strong>：<code>adv.json</code></li>
+</ol>
+<ul>
 <li>已将 <code>&quot;globalMode&quot;</code> 恢复为 <code>true</code>（与 SakuraCat 一样保持全局高速模式，防止访问 <code>chatgpt.com</code> 时被国内 DNS 污染拖慢超时）。</li>
 <li>同时保留了 <code>agi.tongji.edu.cn</code>、<code>tongji.edu.cn</code>、<code>edu.cn</code> 三条置顶 <code>DIRECT</code> 规则（SDKDNS 内核中自定义规则优先级高于 <code>globalMode</code>），再配合 <code>v2.2.0</code> 的物理网卡直连穿透，达成双重保险。</li>
 </ul>
@@ -728,11 +757,17 @@
 <h3>一、为什么连接校园网开启 SakuraCat 后，<code>DeepSeek Harness</code> 无法使用同济 API（关掉 VPN 才可用）？</h3>
 <h4>1. 根本原因分析</h4>
 <p>通过排查 <code>DeepSeek Harness</code> 的运行日志与同济大学 <code>agi.tongji.edu.cn</code> 的网络拓扑，定位到两层拦截机制：</p>
-<ul>
+<ol>
 <li><strong>同济 API 网关的「内外网双视图 DNS（Split-Horizon DNS）」与内网源 IP 校验</strong>：</li>
+</ol>
+<ul>
 <li>在校园网内使用同济 DNS（<code>202.120.190.208</code>）解析 <code>agi.tongji.edu.cn</code> 时，返回的是<strong>同济校内私网 IP</strong>（<code>10.67.0.251</code> / <code>10.67.0.252</code>），只有通过校园物理网卡直连该内网地址才能正常调用。</li>
 <li>当开启 SakuraCat（尤其是开启 <code>TUN 虚拟网卡 Meta</code> + <code>Global 全局模式</code>）时，<code>DeepSeek Harness</code>（底层基于 Electron / Node.js）发出的请求会被 <code>Meta</code> 虚拟网卡劫持，并通过香港代理节点（<code>using GLOBAL</code>）或公网 DoH（<code>dns.alidns.com</code>）出站，导致同济网关识别为校外公网访问，直接拦截并返回 <code>403 当前网络环境不支持</code> 或连接超时。</li>
+</ul>
+<ol>
 <li><strong>SakuraCat 客户端每次重连都会覆写内核配置</strong>：</li>
+</ol>
+<ul>
 <li>SakuraCat 每次开启或切换节点时，都会用默认模板覆盖 <code>config.yaml</code>，且如果将 SakuraCat 切为 <code>Rule</code>（规则模式），其内置的 <code>GEOIP, CN, DIRECT</code> 规则缺少 <code>no-resolve</code> 标记，会导致访问 <code>chatgpt.com</code> 时先向被污染的国内 DNS 发起解析并卡死超时（<code>i/o timeout</code>）。</li>
 </ul>
 <h4>2. 已为您实施的永久修复方案</h4>
@@ -740,8 +775,12 @@
 <ul>
 <li><strong><code>DeepSeek Harness</code> 底层注入物理网卡直连穿透钩子（无需关 VPN）</strong>：</li>
 <li>在 <code>DeepSeek Harness</code> 启动必加载的插件入口 <code>index.js</code> 顶部注入了 Node.js 网络层 Hook：</li>
+</ul>
+<ol>
 <li>拦截 <code>dns.lookup</code>：当目标域名为 <code>agi.tongji.edu.cn</code> 时，直接强制映射至同济校内网网关 <code>10.67.0.251</code>；</li>
 <li>拦截 <code>net.Socket.prototype.connect</code>：当连接目标为 <code>10.67.0.251</code> / <code>10.67.0.252</code> 时，自动枚举本机物理校园网网卡（<code>WLAN</code> / <code>以太网</code>，如 <code>100.78.x.x</code>）并强制绑定 <code>options.localAddress</code>，直接在 Socket 层绕过 SakuraCat 的 <code>Meta</code> 虚拟网卡。</li>
+</ol>
+<ul>
 <li><strong>在 <code>DeepSeek Harness</code> 中新增 <code>Kimi-K3.1-Pro</code> 模型</strong>：</li>
 <li>已更新配置文件 <code>cordis.patch.yml</code>，在 <code>tongji</code> 供应商下新增了 <strong><code>Kimi K3.1 Pro (校园免费)</code></strong>（模型 ID：<code>Kimi-K3.1-Pro</code>），重启 <code>DeepSeek Harness</code> 后即可在模型下拉列表中直接切换使用。</li>
 <li><strong>SakuraCat 与 SDKDNS 配置同步优化</strong>：</li>
@@ -753,10 +792,7 @@
 <p>相比于只用单一模型替代，<strong>将 <code>Kimi-K3.1-Pro</code> 与 <code>DeepSeek-V4.1-Flash</code> 组成「双盲并发正交红队」</strong> 能够产生更强的认知正交增量（<code>1 + 1 &gt; 2</code>）。我已将 MCP 服务端升级至 <strong><code>v3.0.0</code> 双引擎并行架构</strong>：</p>
 <h4>1. 双子模型正交职责分工（硬编码于 MCP 服务端内部）</h4>
 <p>主模型依然只需在 <strong>【阶段 2：问题重构】之后、【阶段 3：最终交付】之前</strong> 传入极简的 <code>{ question, draft_answer }</code> 两个参数，MCP 服务端 <code>tongji_deepseek_mcp.ps1</code>（及插件目录副本 <code>tongji_deepseek_mcp.ps1</code>）会在后台通过 <code>curl.exe --interface &lt;物理网卡IP&gt; --resolve agi.tongji.edu.cn:443:10.67.0.251</code> <strong>同时并发调用两个模型</strong>：</p>
-<p>| 并发探针通道 | 调用模型 ID | 专职红队攻击维度 | 输出结构 |</p>
-<p>| :--- | :--- | :--- | :--- |</p>
-<p>| <strong>🔴 探针 A</strong> | <code>Kimi-K3.1-Pro</code> | <strong>第一性原理、隐含前提与机制链审计</strong>：擅长长程逻辑链审视、跨尺度耦合漏洞排查与工程假设盲区刺破 | <code>1. 隐含前提刺破</code>&lt;br&gt;<code>2. 第一性原理与机制断层</code>&lt;br&gt;<code>3. 单点故障源定位</code> |</p>
-<p>| <strong>🔵 探针 B</strong> | <code>DeepSeek-V4.1-Flash</code> | <strong>定量数值反例、公式近似与代码/边界排雷</strong>：擅长构造具体极端数值反例、量纲/符号核查、泰勒高阶小量误用与代码边界排雷 | <code>1. 致命数值与极限反例</code>&lt;br&gt;<code>2. 公式/代码硬核排雷</code>&lt;br&gt;<code>3. 精确修正标尺</code> |</p>
+<div class="table-wrap"><table><thead><tr><th style="text-align:left">并发探针通道</th><th style="text-align:left">调用模型 ID</th><th style="text-align:left">专职红队攻击维度</th><th style="text-align:left">输出结构</th></tr></thead><tbody><tr><td style="text-align:left"><strong>🔴 探针 A</strong></td><td style="text-align:left"><code>Kimi-K3.1-Pro</code></td><td style="text-align:left"><strong>第一性原理、隐含前提与机制链审计</strong>：擅长长程逻辑链审视、跨尺度耦合漏洞排查与工程假设盲区刺破</td><td style="text-align:left"><code>1. 隐含前提刺破</code>&lt;br&gt;<code>2. 第一性原理与机制断层</code>&lt;br&gt;<code>3. 单点故障源定位</code></td></tr><tr><td style="text-align:left"><strong>🔵 探针 B</strong></td><td style="text-align:left"><code>DeepSeek-V4.1-Flash</code></td><td style="text-align:left"><strong>定量数值反例、公式近似与代码/边界排雷</strong>：擅长构造具体极端数值反例、量纲/符号核查、泰勒高阶小量误用与代码边界排雷</td><td style="text-align:left"><code>1. 致命数值与极限反例</code>&lt;br&gt;<code>2. 公式/代码硬核排雷</code>&lt;br&gt;<code>3. 精确修正标尺</code></td></tr></tbody></table></div>
 <h4>2. 实测验证结果（单光子激光雷达 SPAD 堆积效应红队盲测）</h4>
 <p>刚才已在开启 SakuraCat 的状态下对 <code>v3.0.0</code> 双引擎探针进行了实测：</p>
 <ul>
@@ -776,10 +812,10 @@
 </ul>
 <hr>
 <h3>三、生效操作提示</h3>
-<ul>
+<ol>
 <li><strong>重启 <code>DeepSeek Harness</code></strong>：完全退出并重新打开 <code>DeepSeek Harness</code>，此时即使开着 SakuraCat VPN，也可以直接使用同济大学的 <code>DeepSeek-V4.1-Flash</code> 和新增的 <code>Kimi-K3.1-Pro</code>。</li>
 <li><strong>重启 Antigravity / ChatGPT 客户端</strong>（可选）：重启后将加载最新 <code>v3.0.0</code> 双引擎工具描述缓存；而底层的 <code>tongji_deepseek_mcp.ps1</code> 脚本已经就地热更新，现在即可直接触发双引擎红队审计。</li>
-</ul>
+</ol>
 </div></article>
 <article class="turn user" data-role="user"><div class="role-tag">User</div><div class="bubble"><p>我觉得可以加大这两者的比例，因为我学校的积分还是比较充裕的，1000积分一周，上周其实根本都没用掉多少，所以为了结果更好我觉得可以适当抛弃一些保守的思想，可以加大积分使用力度，讨论的更加充分，你觉得呢？然后关于我学校的这两个模型的分工也可以根据哪个模型的特长进行重新分配一下，尽量做到最优解。然后我刚刚实验了一下，deepseek harness还是不可用，显示api密钥无效，同时我的账号资料也不显示，后半部分应该和vpn的使用有关，虽然kimi k3.1确实看到了。</p>
 </div></article>

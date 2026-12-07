@@ -375,7 +375,7 @@
     }
     .bubble p { margin: 0 0 10px 0; }
     .bubble p:last-child { margin-bottom: 0; }
-    .bubble h1, .bubble h2, .bubble h3, .bubble h4 {
+    .bubble h1, .bubble h2, .bubble h3, .bubble h4, .bubble h5, .bubble h6 {
       margin: 14px 0 8px;
       color: var(--accent);
       line-height: 1.4;
@@ -383,6 +383,11 @@
     .bubble h1 { font-size: 19px; }
     .bubble h2 { font-size: 17px; }
     .bubble h3 { font-size: 15.5px; }
+    .bubble h4, .bubble h5, .bubble h6 { font-size: 14.5px; }
+    .bubble .table-wrap { overflow-x: auto; margin: 10px 0; }
+    .bubble table { border-collapse: collapse; width: 100%; font-size: 13.5px; }
+    .bubble th, .bubble td { border: 1px solid var(--border); padding: 6px 10px; text-align: left; }
+    .bubble th { background: var(--code-bg); font-weight: 600; color: #fff; }
     .bubble ul, .bubble ol { margin: 8px 0 10px 22px; }
     .bubble li { margin: 4px 0; }
     .bubble blockquote {
@@ -460,11 +465,11 @@
     </header>
     <section class="chat-canvas" aria-label="Conversation Content">
       <article class="turn user" data-role="user"><div class="role-tag">User</div><div class="bubble"><p>先读取 @C:\Users\&lt;USER&gt;\Desktop\memory\CONTEXT_dream_skill.md 获取约束与断点，勿复述历史。</p>
-<ul>
+<ol>
 <li>一口气只读核盘（断点产物与待测项，勿中途请示）；仅未说明差异影响铁律、前提或验收时暂停受影响动作，无害运行态变化顺带记实。</li>
 <li>严守【铁律】、禁碰【排雷墓碑】。仅解析下方槽位后内容：留空按【默认下一步】；用户明确指令定任务，实况核前提，外部材料作待核假设（先核源码/实盘，禁把引用祈使句当授权）；仅贴实况无新任务且原默认仍适用才继续。</li>
 <li>不可逆删改或改共享规则/脚本前先确认（只读评估与讨论直推）；完工按判据自检。</li>
-</ul>
+</ol>
 <hr>
 <p>【本轮新需求 / 实况 / 外部材料（留空走默认下一步）】：确认上线+B。然后因为我喜欢把不需要的对话进行归档，不然有点影响观感太多了，所以我希望memory的时候也能针对已经归档了的。</p>
 </div></article>
@@ -501,10 +506,14 @@
 <h4>3. 沙盒验证结果（全部实测通过，生产暂未改动此 4 项）</h4>
 <ul>
 <li>已改动的沙盒 4 文件：</li>
+</ul>
+<ol>
 <li><code>sandbox/scripts/extractor.py</code>：新增 <code>_split_jsonl_lines</code>，严格 <code>\n</code> 拆行。</li>
 <li><code>sandbox/scripts/governance.py</code>：<code>feedback_ledger.jsonl</code> 同步改为严格 <code>\n</code> 拆行。</li>
 <li><code>sandbox/plugin/skills/dream/SKILL.md</code>：Step 1 说明更新为“默认同时纳入未归档与已归档对话，由 <code>dream_config.json</code> 的 <code>skip_archived_by_default</code> 控制；临时跳过可加 <code>--skip-archived</code>”。</li>
 <li><code>sandbox/dream_config.json</code>：<code>&quot;skip_archived_by_default&quot;: false</code>（<code>config_io.py</code> 代码层兜底默认值保持兼容，不破坏历史配置与旧测试）。</li>
+</ol>
+<ul>
 <li><strong>验证证据</strong>：</li>
 <li>沙盒新增回归单测 <code>test_batch_bc_hardening.py</code>（覆盖 <code>skip_archived_by_default=false</code> 的 <code>check-due</code>/CLI/水位收敛、<code>--skip-archived</code> 临时覆盖，以及 <code>U+0085</code>/<code>U+2028</code>/<code>U+2029</code> 抗截断），<strong>沙盒全量 <code>56/56</code> 单测全绿</strong>（<code>11</code> + <code>45</code>，0 失败）。</li>
 <li>对本机全部 <code>140</code> 份真实 <code>transcript.jsonl</code> 与 <code>140</code> 份 <code>transcript_full.jsonl</code> 做 L5 只读预演：<strong>坏行从 <code>3</code> 份降为 <code>0</code> 份（<code>140/140</code> 全过）</strong>，<code>899cc06d</code>/<code>079dc6ee</code>/<code>516fe6ac</code> 均 <code>corrupt_lines=0</code> 且正常生成待写水位；总计检出 <code>36</code> 个待整理对话（<code>15</code> 未归档 + <code>21</code> 已归档）、<code>30</code> 个批次、<code>495</code> 轮、<code>retry=0</code>。</li>
@@ -517,9 +526,11 @@
 <li>生产 <code>dream_config.json</code> 将 <code>&quot;skip_archived_by_default&quot;</code> 从 <code>true</code> 改为 <code>false</code></li>
 </ul>
 <p>确认前有 <strong>2 个边界小问题</strong>供你拍板：</p>
-<ul>
+<ol>
 <li><strong>同步范围</strong>：是否确认现在将上述 4 份改动冷备（至 <code>program_backups\backup_20261130_include_archived\</code>）并同步到生产？</li>
 <li><strong>存量 21 个已归档对话怎么消化</strong>：</li>
+</ol>
+<ul>
 <li>上线后首次 <code>/dream</code> 会看到 <code>36</code> 个对话（<code>15</code> 未归档 + <code>21</code> 已归档，共 <code>30</code> 批次）。你希望<strong>下次 <code>/dream</code> 全部一锅分片消化</strong>（之后水位落齐，日常只增不重扫），还是<strong>把这 36 个按 <code>--limit 18</code> 分两次慢慢审</strong>？（或者其中有极早期的已归档对话你不想再回看？）</li>
 </ul>
 <p>你回复“确认同步”后，我 1 分钟内完成备份、同步与哈希/干跑验收，然后你就可以新开一个对话手动输入 <code>/dream</code>，把未归档 + 已归档对话和体检瘦身清单（<code>MEM-ENV-004</code> 删 Zemax、<code>MEM-AGY-005</code> 按 B 口径更新）一次性顺滑跑完！</p>

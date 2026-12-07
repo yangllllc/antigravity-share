@@ -375,7 +375,7 @@
     }
     .bubble p { margin: 0 0 10px 0; }
     .bubble p:last-child { margin-bottom: 0; }
-    .bubble h1, .bubble h2, .bubble h3, .bubble h4 {
+    .bubble h1, .bubble h2, .bubble h3, .bubble h4, .bubble h5, .bubble h6 {
       margin: 14px 0 8px;
       color: var(--accent);
       line-height: 1.4;
@@ -383,6 +383,11 @@
     .bubble h1 { font-size: 19px; }
     .bubble h2 { font-size: 17px; }
     .bubble h3 { font-size: 15.5px; }
+    .bubble h4, .bubble h5, .bubble h6 { font-size: 14.5px; }
+    .bubble .table-wrap { overflow-x: auto; margin: 10px 0; }
+    .bubble table { border-collapse: collapse; width: 100%; font-size: 13.5px; }
+    .bubble th, .bubble td { border: 1px solid var(--border); padding: 6px 10px; text-align: left; }
+    .bubble th { background: var(--code-bg); font-weight: 600; color: #fff; }
     .bubble ul, .bubble ol { margin: 8px 0 10px 22px; }
     .bubble li { margin: 4px 0; }
     .bubble blockquote {
@@ -460,35 +465,57 @@
     </header>
     <section class="chat-canvas" aria-label="Conversation Content">
       <article class="turn user" data-role="user"><div class="role-tag">User</div><div class="bubble"><p>先读取 @C:\Users\&lt;USER&gt;\Desktop\ai-radar\CONTEXT_ai_radar.md 获取全部约束与断点，勿复述历史。</p>
-<ul>
+<ol>
 <li>单次只读核验“当前断点”磁盘现状（含待测/未实施项），一口气完成勿中途请示；若发现未说明的磁盘差异先汇报停手。</li>
 <li>严守【铁律】、禁碰【排雷墓碑】；若本消息下方附有我的新需求或最新实况，则优先执行我的新需求，否则直推卡内【默认下一步】。</li>
 <li>删改已有成果前先确认；完工按【外部验证判据】或新需求标准自检汇报。先完成接力恢复后，不要直接改代码——先只读检查当前 AIRadar 仓库里的配置模块、翻译/摘要队列模块、HTTP 客户端/代理模块和单文件 exe 打包脚本，然后给出一份最小改动方案等我确认后再实施。</li>
-</ul>
+</ol>
 <h3>核心目标</h3>
 <p>我想把学校每周赠送且当前有大量富余的同济免费 API 额度（1000 积分/周，与我本机同济 MCP 共用同一密钥与周额度池），接入 AIRadar 作为<strong>优先的批量翻译/摘要通道</strong>；同时保证<strong>离校、校园网不可达、限流或额度到达自设上限时，能无缝、不卡顿地自动回退到现有的智谱 <code>glm-4-flash</code></strong>，不破坏现有单文件 <code>AIRadar.exe</code> 打包与稳定运行。</p>
 <h3>必须严守的硬约束（逐条落进设计与验收）</h3>
-<ul>
+<ol>
 <li><strong>同济通道协议与模型约束</strong>：</li>
+</ol>
+<ul>
 <li>接口地址：<code>https://agi.tongji.edu.cn/v1/chat/completions</code>（标准 OpenAI 兼容格式，严禁走 <code>/messages</code>）。</li>
 <li>仅使用高吞吐模型 <code>DeepSeek-V4.1-Flash</code>（严禁把慢吞吐 <code>Kimi-K3.1-Pro</code> 用于批量翻译）。</li>
 <li><strong>强制关闭思考</strong>：请求体必须同时传 <code>chat_template_kwargs: { enable_thinking: false, thinking: false }</code>（漏传 <code>thinking: false</code> 会导致 DeepSeek 返回空 <code>content</code>）。</li>
+</ul>
+<ol>
 <li><strong>校园网直连穿透（极关键，否则必报 HTTP 403）</strong>：</li>
+</ol>
+<ul>
 <li>本机装有代理软件（SakuraCat <code>tun0</code> / SDKDNS <code>mihomo</code>），Node 22 若走全局代理或公网 VIP（<code>202.120.188.251</code>）访问同济必报 <code>403</code>。</li>
 <li>同济请求<strong>必须使用独立的、仅限本次请求使用的 HTTP 客户端/dispatcher</strong>（例如 per-request <code>undici.Agent</code> 或独立 <code>https.Agent</code>，绝不走 <code>HTTP_PROXY</code>/<code>HTTPS_PROXY</code>/<code>ALL_PROXY</code> 或全局 <code>ProxyAgent</code>）：</li>
 <li>自定义 DNS <code>lookup</code>：强制轮询解析到校内内网 VIP <code>10.67.0.251</code> / <code>10.67.0.252</code>；</li>
 <li>保留 TLS SNI 与证书校验：<code>servername: &#39;agi.tongji.edu.cn&#39;</code>；</li>
 <li>绑定物理校园 IPv4 出口网卡（<code>localAddress</code>）：匹配 <code>WLAN|Wi-Fi|以太网|Ethernet|本地连接</code>，并显式黑名单排除 <code>Meta|wintun|TAP|VPN|vEthernet|Loopback|sing-tun|mihomo|\btun\d*\b</code> 以及 <code>169.254.*</code>、<code>198.18.*</code>、<code>172.19.*</code>、<code>127.0.0.1</code>。</li>
+</ul>
+<ol>
 <li><strong>回退通道 <code>glm-4-flash</code> 严格隔离</strong>：</li>
+</ol>
+<ul>
 <li>原有 <code>glm-4-flash</code> 必须保持其独立的公网 Base URL、独立的 API Key 配置项与普通网络路由，<strong>绝对不可复用同济的 VIP lookup、物理网卡绑定或 <code>servername: &#39;agi.tongji.edu.cn&#39;</code></strong>。</li>
+</ul>
+<ol>
 <li><strong>防卡死超时、快速回退与离校冷却</strong>：</li>
+</ol>
+<ul>
 <li>同济请求必须同时设<strong>连接超时（≤5s）</strong>与 <strong>总请求超时（<code>AbortSignal</code>，如 25–30s）</strong>，避免 TLS 建连后响应挂死。</li>
 <li>遇 <code>401/402/403/429/5xx</code>、连接失败、超时或返回空 <code>content</code> 时，当次任务立刻透明回退到 <code>glm-4-flash</code> 完成，不影响入库与前端展示。</li>
 <li>遇 <code>401/402/403</code> 或物理网卡/内网 VIP 不可达（典型离校场景）时，启用<strong>进程内短冷却</strong>（例如 5–10 分钟内直接走 <code>glm-4-flash</code>，避免每条新闻白等 5 秒；支持手动刷新或冷却到期后自动重新探测）。</li>
+</ul>
+<ol>
 <li><strong>与本机 MCP 共享周额度的防饿死闸门</strong>：</li>
+</ol>
+<ul>
 <li>同济通道并发数严格限制在 <code>≤2</code>（避免冲击校内网关限流并撞车本机 MCP）。</li>
 <li>在 AIRadar 本地状态（如现有 SQLite）中增加一个<strong>可配置的同济日/周预算软上限</strong>（例如按请求数或 token 估算封顶，默认给本机 MCP 预留充足裕度，触顶后自动切回 <code>glm-4-flash</code>），并在状态接口/日志里可观测同济与智谱的命中与回退计数。</li>
+</ul>
+<ol>
 <li><strong>密钥安全与验收门槛</strong>：</li>
+</ol>
+<ul>
 <li><code>TONGJI_API_KEY</code> 只能从环境变量或未纳入 Git 的本地配置文件读取，严禁写入代码或打进 <code>AIRadar.exe</code>，未配置密钥时静默跳过同济通道直接走 <code>glm-4-flash</code>。</li>
 <li>实现完成后必须通过：① 离线 Mock 测试（覆盖 403 离校冷却、连接超时/总超时回退、空 <code>content</code> 回退、预算封顶切换、不影响 <code>glm-4-flash</code> 路由）；② 校内真实直连冒烟（验证 <code>DeepSeek-V4.1-Flash</code> 正常返回非空译文）；③ 单文件 <code>AIRadar.exe</code> 打包回归验证。</li>
 </ul>
@@ -499,27 +526,25 @@
 <article class="turn assistant" data-role="assistant"><div class="role-tag">Antigravity Assistant</div><div class="bubble"><p>已完成 <code>CONTEXT_ai_radar.md</code> 读取与仓库只读核验，<strong>当前未改动任何代码或数据文件</strong>。以下是盘点结果、同济优先通道最小改动方案，以及您补充的「浏览历史与清理」评估设计，待您拍板后动手。</p>
 <hr>
 <h3>一、断点磁盘核验与两处前置说明（实测）</h3>
-<p>| 核验项 | <code>CONTEXT</code> 断点记录 | 磁盘实测结果 | 状态 |</p>
-<p>| :--- | :--- | :--- | :---: |</p>
-<p>| 单文件成品 | <code>release/AIRadar.exe</code> 86.21 MB | <code>90,395,648 B</code>（86.21 MB，2026-11-26 13:42） | 一致 |</p>
-<p>| 生产库 | <code>release/data/radar.db</code> 3.23 MB + WAL 4.19 MB | <code>3,383,296 B</code>（3.23 MB）+ WAL <code>4,396,072 B</code>（4.19 MB），<code>user_version=32</code>，<strong>1,650 条</strong>（活跃 1,647 / 已读 973 / 收藏 4 / 已有 AI 999），近 4 日日均收录 <strong>~412 条/天</strong> | 一致 |</p>
-<p>| 当前 AI 配置 | 智谱 <code>glm-4-flash</code> | <code>baseUrl=https://open.bigmodel.cn/api/paas/v4</code>，<code>model=glm-4-flash</code>，<code>hasKey=true</code>，<code>batchSize=5</code>，<code>concurrency=2</code>，<code>timeoutSec=30</code> | 一致 |</p>
-<p>| Git 工作区 | 134 项二开未提交 | <code>git status --short</code> 实测 <strong>134 项</strong> | 一致 |</p>
-<p>| 本机运行环境 | Node 22 / 代理网卡 / 密钥 | Node v22.22.2 在位；当前网卡实测 <code>tun0 =&gt; 172.19.0.1</code>、<code>WLAN =&gt; 100.78.136.128</code>；环境变量 <code>TONGJI_API_KEY</code> 当前为 <code>False</code>，<code>release/</code> 下尚无 <code>.env</code>/<code>.env.local</code> | 已核实 |</p>
+<div class="table-wrap"><table><thead><tr><th style="text-align:left">核验项</th><th style="text-align:left"><code>CONTEXT</code> 断点记录</th><th style="text-align:left">磁盘实测结果</th><th style="text-align:center">状态</th></tr></thead><tbody><tr><td style="text-align:left">单文件成品</td><td style="text-align:left"><code>release/AIRadar.exe</code> 86.21 MB</td><td style="text-align:left"><code>90,395,648 B</code>（86.21 MB，2026-11-26 13:42）</td><td style="text-align:center">一致</td></tr><tr><td style="text-align:left">生产库</td><td style="text-align:left"><code>release/data/radar.db</code> 3.23 MB + WAL 4.19 MB</td><td style="text-align:left"><code>3,383,296 B</code>（3.23 MB）+ WAL <code>4,396,072 B</code>（4.19 MB），<code>user_version=32</code>，<strong>1,650 条</strong>（活跃 1,647 / 已读 973 / 收藏 4 / 已有 AI 999），近 4 日日均收录 <strong>~412 条/天</strong></td><td style="text-align:center">一致</td></tr><tr><td style="text-align:left">当前 AI 配置</td><td style="text-align:left">智谱 <code>glm-4-flash</code></td><td style="text-align:left"><code>baseUrl=https://open.bigmodel.cn/api/paas/v4</code>，<code>model=glm-4-flash</code>，<code>hasKey=true</code>，<code>batchSize=5</code>，<code>concurrency=2</code>，<code>timeoutSec=30</code></td><td style="text-align:center">一致</td></tr><tr><td style="text-align:left">Git 工作区</td><td style="text-align:left">134 项二开未提交</td><td style="text-align:left"><code>git status --short</code> 实测 <strong>134 项</strong></td><td style="text-align:center">一致</td></tr><tr><td style="text-align:left">本机运行环境</td><td style="text-align:left">Node 22 / 代理网卡 / 密钥</td><td style="text-align:left">Node v22.22.2 在位；当前网卡实测 <code>tun0 =&gt; 172.19.0.1</code>、<code>WLAN =&gt; 100.78.136.128</code>；环境变量 <code>TONGJI_API_KEY</code> 当前为 <code>False</code>，<code>release/</code> 下尚无 <code>.env</code>/<code>.env.local</code></td><td style="text-align:center">已核实</td></tr></tbody></table></div>
 <p><strong>需先汇报的两处差异/前提：</strong></p>
-<ul>
+<ol>
 <li><strong>未说明的根目录临时文件</strong>：工作区根目录下有一个未在 <code>CONTEXT</code> 中说明的未跟踪文件 <code>-</code>（14,312 B，2026-11-26 13:42，内容是 QR 矩阵校验 JSON，已计入 134 项内），本次只读未删；若无需保留可在实施时一并清除。</li>
 <li><strong>与【铁律】第一节的衔接</strong>：<code>CONTEXT</code> 第一节写明「AI 零成本红线：绝不依赖学校付费/限额 API；支持无 Key 纯规则运行并保留 3 家免费预设」。本次接入严格做成<strong>可选优先加速通道、绝不强制依赖</strong>（无 <code>TONGJI_API_KEY</code>/离校/限流/触顶均无缝退回 <code>glm-4-flash</code>，无任何 Key 仍纯规则运行），与原铁律精神不冲突；动手前需请您确认是否允许在第一节追加一条补充注记。</li>
-</ul>
+</ol>
 <hr>
 <h3>二、相关源码只读盘点</h3>
 <ul>
 <li><strong>配置与运行目录</strong>：<code>config.ts</code> 启动时已通过 <code>runtime.ts</code> 的 <code>runtimeBaseDir()</code> 自动加载 <code>.env.local</code> / <code>.env</code>（SEA 单文件模式下锁定 <code>AIRadar.exe</code> 同级目录）；<code>.gitignore</code> 已忽略 <code>.env</code> 与 <code>.env.local</code>（包含子目录 <code>release/.env.local</code>）。</li>
 <li><strong>翻译/摘要调用点</strong>：全库仅 4 处直调全局 <code>fetch(s.baseUrl + &quot;/chat/completions&quot;)</code>：</li>
+</ul>
+<ol>
 <li><code>ai-settings.ts</code> 的 <code>callOnce()</code>（批量审核 + 英文标题翻译 + 要点，供 <code>ai-queue.ts</code> 与 <code>ai-admin.ts</code> 补审使用）；</li>
 <li><code>ai-settings.ts</code> 的 <code>translateSingleItem()</code>（详情抽屉按需深度翻译）；</li>
 <li><code>ai-settings.ts</code> 的 <code>translateBatchForList()</code>（后台自动预译列表外文标题+要点）；</li>
 <li><code>ai-dedup.ts</code> 的 <code>findSemanticDuplicatesWithAi()</code>（AI 语义去重）。</li>
+</ol>
+<ul>
 <li><strong>范围裁剪决策</strong>：按您「作为优先的批量翻译/摘要通道」且防饿死本机 MCP 的要求，<strong>仅将前 3 处（翻译/审核/摘要）接入同济优先路由，<code>ai-dedup.ts</code> 保持只走智谱零改动</strong>，避免语义聚类白烧每周 1000 积分池。</li>
 <li><strong>HTTP/代理与 SEA 打包</strong>：<code>http.ts</code> 与 <code>network-settings.ts</code> 服务于信源抓取（curl 优先 + <code>undici.ProxyAgent</code>），与 AI 通道解耦；<code>build-sea.mjs</code> 仅用 <code>esbuild</code> 打包 <code>src/server/index.ts</code> 与 <code>dist/web</code>，绝不读入 <code>.env*</code>。<strong>因此 <code>http.ts</code>、<code>network-settings.ts</code>、<code>build-sea.mjs</code> 均无需修改</strong>。</li>
 </ul>
@@ -531,17 +556,27 @@
 <li><strong>拟采用方案：Node 22 原生 <code>node:https</code>（每请求 <code>agent: false</code> 独立短连接）</strong></li>
 <li><strong>为何放弃 <code>undici.Agent</code></strong>：仓库已有前车之鉴（见 <code>http.ts#L200-L202</code> 与 <code>telegram.ts</code>），Node 22 内置 <code>undici</code> v7 与 <code>node_modules/undici</code> v8 混用会抛 <code>InvalidArgumentError: invalid onRequestStart method</code>，且在 SEA 单文件 <code>esbuild</code> CJS 打包中额外引入版本兼容风险。原生 <code>node:https</code> 零第三方依赖、完全忽略 <code>HTTP_PROXY</code>/<code>HTTPS_PROXY</code>/<code>ALL_PROXY</code> 和全局 <code>ProxyAgent</code>，且能精确分离建连/TLS 握手与响应体读取超时。</li>
 <li><strong>直连穿透关键实现细节</strong>（新建 <code>src/server/enrich/tongji-transport.ts</code>）：</li>
+</ul>
+<ol>
 <li><strong>固定协议与关思考</strong>：固定打 <code>https://agi.tongji.edu.cn/v1/chat/completions</code>，强制 <code>model: &quot;DeepSeek-V4.1-Flash&quot;</code>，请求体必带 <code>chat_template_kwargs: { enable_thinking: false, thinking: false }</code>。</li>
 <li><strong>物理校园 IPv4 出口绑定</strong>：每次请求前实时枚举 <code>os.networkInterfaces()</code> 的非内部 IPv4：</li>
+</ol>
+<ul>
 <li>名称白名单匹配：<code>/WLAN|Wi-Fi|以太网|Ethernet|本地连接/i</code>；</li>
 <li>名称黑名单排除：<code>/Meta|wintun|TAP|VPN|vEthernet|Loopback|sing-tun|mihomo|Tailscale|WireGuard|ZeroTier|\btun\d*\b/i</code>；</li>
 <li>IPv4 黑名单排除：<code>169.254.*</code>、<code>198.18.*</code>、<code>172.19.*</code>、<code>127.0.0.1</code>（保留 <code>100.64.0.0/10</code>，因本机实测校园 <code>WLAN</code> 即为 <code>100.78.136.128</code>，而 Tailscale 由网卡名黑名单拦截）。</li>
+</ul>
+<ol>
 <li><strong>应用层双 VIP 轮询与 ≤5s 建连硬顶</strong>：</li>
+</ol>
+<ul>
 <li>绕坑说明：Node 22 在 <code>autoSelectFamily: false</code> 下，单个 <code>https.request</code> 的 <code>lookup</code> 即使返回多地址也只会连第一个。因此改为<strong>应用层明确最多 2 次独立 <code>https.request</code> 建连尝试</strong>（按轮询游标依次尝试 <code>10.67.0.251</code> / <code>10.67.0.252</code>，每次建连+TLS 握手定时 <code>≤2.5s</code>，总建连严格 <code>≤5s</code>）；</li>
 <li>自定义 <code>lookup</code> 同时兼容 <code>options?.all === true</code>（返回 <code>[{ address: vip, family: 4 }]</code>）与单地址回调，强制 <code>family: 4, autoSelectFamily: false</code>，保留 <code>servername: &quot;agi.tongji.edu.cn&quot;</code> 与 <code>rejectUnauthorized: true</code>；</li>
 <li><strong>防双扣铁律</strong>：仅在 <code>secureConnect</code> 完成前（尚未发送任何请求字节）建连失败时才切换备用 VIP；一旦 TLS 建连成功并写出请求体，严禁换 VIP 重试。</li>
-<li><strong>总超时与句柄回收</strong>：独立 <code>AbortController</code> 控制总请求超时 <strong>28s</strong>（25–30s 可配），覆盖建连、响应头与完整 JSON 响应体读取；<code>finally</code> 必清理 <code>connectTimer</code>、<code>totalTimer</code> 并销毁异常响应流。</li>
 </ul>
+<ol>
+<li><strong>总超时与句柄回收</strong>：独立 <code>AbortController</code> 控制总请求超时 <strong>28s</strong>（25–30s 可配），覆盖建连、响应头与完整 JSON 响应体读取；<code>finally</code> 必清理 <code>connectTimer</code>、<code>totalTimer</code> 并销毁异常响应流。</li>
+</ol>
 <h4>2. 路由、回退、冷却与隔离设计（新建 <code>src/server/enrich/ai-router.ts</code>）</h4>
 <ul>
 <li><strong>严格隔离</strong>：<code>glm-4-flash</code> 继续走 <code>settings.key = &#39;ai&#39;</code> 的独立 <code>baseUrl / apiKey / model</code> 与普通 <code>fetch</code>，绝不经过 <code>tongji-transport.ts</code>；<code>POST /api/ai/test</code>（草稿连通测试）显式传 <code>skipTongji: true</code> 保证只测表单里的智谱/备用草稿；另增 <code>POST /api/ai/tongji/probe</code> 供手动清冷却并单次实测同济。</li>
@@ -564,26 +599,18 @@
 <li><strong>扣费时机防双扣</strong>：仅当同济实际返回 HTTP 200（服务端确已执行推理，包括空 <code>content</code> / 仅 <code>reasoning_content</code>）时，通过 <code>BEGIN IMMEDIATE</code> 原子累加 SQLite 计数；403/离校/建连超时/并发溢出直切智谱时<strong>不扣</strong>同济预算。</li>
 </ul>
 <h4>4. 模块改动清单（最小改动）</h4>
-<p>| 操作 | 文件路径 | 改动要点 |</p>
-<p>| :---: | :--- | :--- |</p>
-<p>| 新增 | <code>src/server/enrich/tongji-transport.ts</code> | 物理 IPv4 筛选、双 VIP 应用层串行建连（≤5s）、<code>node:https</code> <code>agent:false</code>、SNI/证书校验、关思考请求体、28s 总超时、日志脱敏（严禁打印 <code>Authorization</code>） |</p>
-<p>| 新增 | <code>src/server/enrich/ai-router.ts</code> | 统一 <code>chatCompletion()</code> 入口、并发≤2 非阻塞信号量、长冷却/短退避状态机、SQLite 预算读写、同济/智谱命中与回退计数遥测 |</p>
-<p>| 微调 | <code>config.ts</code> | 仅从环境变量（含 <code>runtimeBaseDir()/.env.local</code>）读 <code>TONGJI_API_KEY</code> 及可选默认上限/冷却 env；不写代码、不进前端 |</p>
-<p>| 微调 | <code>db.ts</code> | Migration v33 新增轻表 <code>ai_channel_usage(period_type, period_key, req_count, token_est, updated_at)</code> |</p>
-<p>| 微调 | <code>ai-settings.ts</code> | <code>callOnce</code>、<code>translateSingleItem</code>、<code>translateBatchForList</code> 3 处改为调 <code>ai-router</code>；<code>testAiConnection</code> 保持 <code>skipTongji: true</code> 隔离；更新 <code>aiReady()</code> |</p>
-<p>| 微调 | <code>ai-admin.ts</code> &amp; <code>routes.ts</code> | 在 <code>/api/ai</code>、<code>/api/ai/live</code>、<code>/api/collect/status</code> 暴露同济状态与计数（脱敏无 Key）；新增 <code>PATCH /api/ai/tongji</code> 与 <code>POST /api/ai/tongji/probe</code> |</p>
-<p>| 微调 | <code>AiPanel.tsx</code> &amp; <code>types.ts</code> | 新增精简「同济校园优先通道」状态卡（启用开关、已用日/周预算与可调上限、同济/智谱命中与回退计数、冷却倒计时与「重新探测」按钮） |</p>
-<p>| 微调 | <code>.env.example</code> &amp; <code>ai-radar.test.ts</code> | 补 <code>TONGJI_API_KEY=</code> 空白占位说明；补齐离线 Mock 回归测试套件（含 API JSON 禁泄露密钥断言） |</p>
-<p>| <strong>不动</strong> | <code>http.ts</code>、<code>network-settings.ts</code>、<code>ai-dedup.ts</code>、<code>build-sea.mjs</code> | 保持信源代理、语义去重、SEA 打包脚手架零侵入 |</p>
+<div class="table-wrap"><table><thead><tr><th style="text-align:center">操作</th><th style="text-align:left">文件路径</th><th style="text-align:left">改动要点</th></tr></thead><tbody><tr><td style="text-align:center">新增</td><td style="text-align:left"><code>src/server/enrich/tongji-transport.ts</code></td><td style="text-align:left">物理 IPv4 筛选、双 VIP 应用层串行建连（≤5s）、<code>node:https</code> <code>agent:false</code>、SNI/证书校验、关思考请求体、28s 总超时、日志脱敏（严禁打印 <code>Authorization</code>）</td></tr><tr><td style="text-align:center">新增</td><td style="text-align:left"><code>src/server/enrich/ai-router.ts</code></td><td style="text-align:left">统一 <code>chatCompletion()</code> 入口、并发≤2 非阻塞信号量、长冷却/短退避状态机、SQLite 预算读写、同济/智谱命中与回退计数遥测</td></tr><tr><td style="text-align:center">微调</td><td style="text-align:left"><code>config.ts</code></td><td style="text-align:left">仅从环境变量（含 <code>runtimeBaseDir()/.env.local</code>）读 <code>TONGJI_API_KEY</code> 及可选默认上限/冷却 env；不写代码、不进前端</td></tr><tr><td style="text-align:center">微调</td><td style="text-align:left"><code>db.ts</code></td><td style="text-align:left">Migration v33 新增轻表 <code>ai_channel_usage(period_type, period_key, req_count, token_est, updated_at)</code></td></tr><tr><td style="text-align:center">微调</td><td style="text-align:left"><code>ai-settings.ts</code></td><td style="text-align:left"><code>callOnce</code>、<code>translateSingleItem</code>、<code>translateBatchForList</code> 3 处改为调 <code>ai-router</code>；<code>testAiConnection</code> 保持 <code>skipTongji: true</code> 隔离；更新 <code>aiReady()</code></td></tr><tr><td style="text-align:center">微调</td><td style="text-align:left"><code>ai-admin.ts</code> &amp; <code>routes.ts</code></td><td style="text-align:left">在 <code>/api/ai</code>、<code>/api/ai/live</code>、<code>/api/collect/status</code> 暴露同济状态与计数（脱敏无 Key）；新增 <code>PATCH /api/ai/tongji</code> 与 <code>POST /api/ai/tongji/probe</code></td></tr><tr><td style="text-align:center">微调</td><td style="text-align:left"><code>AiPanel.tsx</code> &amp; <code>types.ts</code></td><td style="text-align:left">新增精简「同济校园优先通道」状态卡（启用开关、已用日/周预算与可调上限、同济/智谱命中与回退计数、冷却倒计时与「重新探测」按钮）</td></tr><tr><td style="text-align:center">微调</td><td style="text-align:left"><code>.env.example</code> &amp; <code>ai-radar.test.ts</code></td><td style="text-align:left">补 <code>TONGJI_API_KEY=</code> 空白占位说明；补齐离线 Mock 回归测试套件（含 API JSON 禁泄露密钥断言）</td></tr><tr><td style="text-align:center"><strong>不动</strong></td><td style="text-align:left"><code>http.ts</code>、<code>network-settings.ts</code>、<code>ai-dedup.ts</code>、<code>build-sea.mjs</code></td><td style="text-align:left">保持信源代理、语义去重、SEA 打包脚手架零侵入</td></tr></tbody></table></div>
 <h4>5. 回滚方案与验收判据</h4>
 <ul>
 <li><strong>秒级软回滚（零代码改动）</strong>：删掉 <code>.env.local</code> 中的 <code>TONGJI_API_KEY</code> 或在网页关闭「同济优先通道」开关，立即 100% 退回现有纯 <code>glm-4-flash</code>。</li>
 <li><strong>完整硬回滚</strong>：删除 <code>tongji-transport.ts</code> / <code>ai-router.ts</code>，还原 <code>ai-settings.ts</code> 中 3 处 <code>fetch</code> 调用并重跑 <code>npm.cmd run build:exe</code> 覆写 <code>release/AIRadar.exe</code>；<code>release/data/radar.db</code> 新增的 <code>ai_channel_usage</code> 表与 <code>settings.key=&#39;ai_tongji&#39;</code> 对旧版完全无害，无需回滚数据库。</li>
 <li><strong>三步硬验收</strong>：</li>
+</ul>
+<ol>
 <li><strong>离线 Mock 单测</strong>：原 13 项 + 新增 Mock 套件全绿（覆盖 403 离校冷却、双 VIP 建连超时≤5s、28s 总超时回退、空 <code>content</code>/仅 <code>reasoning_content</code> 回退且计预算、429/5xx 短退避、并发≤2 溢出直切智谱、日/周预算封顶切换、智谱公网路由零污染、接口返回不含密钥明文）；</li>
 <li><strong>校内真实直连冒烟</strong>：通过外部临时注入环境变量跑 1 次真实请求（绕过 <code>tun0</code>，绑定 <code>WLAN 100.78.136.128</code> 连内网 VIP），验证 <code>DeepSeek-V4.1-Flash</code> 返回非空流畅中文译文与实际耗时；</li>
 <li><strong>SEA 打包与密钥安全回归</strong>：<code>npm.cmd run build:exe</code> 原地更新 <code>release/AIRadar.exe</code>（严守不动 <code>release/data/</code>），对 <code>AIRadar.exe</code> 扫描确认不含密钥字串，并在独立空目录异地 CWD 实机拉起 <code>8788</code> 验收通过。</li>
-</ul>
+</ol>
 <hr>
 <h3>四、关于您的新想法：「点开概要即记浏览历史」与「存储增长/清理」</h3>
 <h4>1. 先算空间账（基于 <code>release/data/radar.db</code> 实测）</h4>
@@ -593,24 +620,34 @@
 <li><strong>关键结论</strong>：「浏览历史」<strong>本身几乎零空间开销</strong>——因为帖子已经在 <code>items</code> 表里，只需在 <code>items</code> 表加 <code>last_viewed_at TEXT</code> 和 <code>view_count INTEGER DEFAULT 0</code>（加 1 个索引），<strong>不复制正文</strong>，就算点开 10,000 次历史也只多占 <strong>~300 KB</strong>。真正需要优化的是<strong>过期旧帖保留期与清理后的 WAL/磁盘空间回收</strong>。</li>
 </ul>
 <h4>2. 最小改动设计建议</h4>
-<ul>
+<ol>
 <li><strong>秒记历史（彻底解决「没加载完手快关窗也找不回」）</strong>：</li>
+</ol>
+<ul>
 <li>在 <code>App.tsx</code> 的 <code>openDetail(item)</code> 点击瞬间（不等详情正文返回、不等 4 秒自动已读、<strong>不改 <code>read_at</code>、不动 <code>visit_watermark</code></strong>），使用独立且不挂抽屉 <code>AbortController</code> 的 <code>fetch(&quot;/api/items/:id/view&quot;, { method: &quot;POST&quot;, keepalive: true })</code> 写入 <code>last_viewed_at</code> 与 <code>view_count + 1</code>；</li>
 <li>点击行内/卡片右上角「新标签打开原帖」时也顺手记入历史；因落在 <code>release/data/radar.db</code>，电脑与手机 PWA 天然共享浏览历史。</li>
+</ul>
+<ol>
 <li><strong>「最近浏览」入口</strong>：</li>
+</ol>
+<ul>
 <li>在左侧「我的收藏 / 已忽略」旁新增 <strong>「最近浏览」</strong>（<code>preset = &quot;history&quot;</code>），按 <code>last_viewed_at DESC</code> 倒序展示（刚点过的永远在最顶上），显示「看过时间 / 次数」，支持顶部搜索框直接搜历史；</li>
 <li>视图顶部提供「清空全部记录」与「清除 30 天前记录」按钮（<strong>仅清空 <code>last_viewed_at</code>，不删帖子本体也不影响收藏</strong>）。</li>
+</ul>
+<ol>
 <li><strong>补强现有自动清理（仓库已有 <code>retention.ts</code> 与「信源与代理 → 数据保留与清理」面板）</strong>：</li>
+</ol>
+<ul>
 <li>现有默认保留期为普通 60 天 / AI 有效 180 天 / 已忽略 14 天（收藏永不删），每天自动跑 2 次，但有两个小缺口：① <code>dbSizeMb()</code> 目前写死返回 <code>0</code>，界面看不到库大小；② <code>runCleanup()</code> 只 <code>DELETE</code> 不做 WAL 截断，磁盘不会马上变小。</li>
 <li><strong>增强点</strong>：补实 <code>radar.db + WAL</code> 实时 MB 体积显示；清理后执行 <code>PRAGMA wal_checkpoint(TRUNCATE)</code>（检查返回的 <code>busy</code> 标志，忙则短重试或提示，避免静默失败）并提供手动「压缩瘦身 (<code>VACUUM</code>)」按钮；同时在自动清理时，为近期看过（如最近 30 天内 <code>last_viewed_at</code> 非空）的帖子提供保护选项，避免想回头找的记录被过期规则静默清掉。</li>
 </ul>
 <hr>
 <h3>五、需要您确认的 3 个边界问题（确认后立即开干）</h3>
-<ul>
+<ol>
 <li><strong>分期节奏</strong>：建议<strong>先实施并三步验收完「同济 API 优先通道 + 智谱回退」</strong>，再紧接着实施「最近浏览历史 + 清理增强」；还是希望<strong>两者一次合并实施，只打 1 次 <code>AIRadar.exe</code></strong>？</li>
 <li><strong>同济 Key 存放位置与预算阈值</strong>：实施校内冒烟测试时，您希望把 <code>TONGJI_API_KEY</code> 放在 <code>release/.env.local</code>（单文件 exe 同级，已在 <code>.gitignore</code>）还是系统用户环境变量？预算默认先用 <strong>日 100 次 / 周 450 次 / 周 120 万 Token</strong>（以及 8 分钟离校冷却）是否合适？</li>
 <li><strong>两处小确认</strong>：① 是否同意在 <code>CONTEXT_ai_radar.md</code> 第一节追加一条「允许可选接入同济免费周额度作为无依赖优先通道」的澄清注记？② 根目录遗留的未跟踪临时文件 <code>-</code>（14 KB QR 测试输出）是否顺手删掉？</li>
-</ul>
+</ol>
 <blockquote>*注：本最小改动架构方案已经过 Claude Opus 5.5 (High) 独立盲审，已采纳其关于剔除 <code>ai-dedup</code> 省周额度、应用层双 VIP 串行建连防 <code>autoSelectFamily:false</code> 陷阱、并发满非阻塞溢出切智谱、429/5xx 短退避及 <code>keepalive: true</code> 记录浏览历史等关键修正。*</blockquote>
 </div></article>
 <article class="turn user" data-role="user"><div class="role-tag">User</div><div class="bubble"><p>我希望两者直接一次性搞定，同时我想让你进行再一次的深度审查，检验你现在的方案是否能够实现功能，有没有需要修改的地方。这个同济key存放位置有什么说法嘛，就是放在什么地方有什么区别，默认先用日100次把，这样能在早期就观察出大概的用量，然后等实行几天后在确认最终方案。我同意，顺手删掉把。</p>
@@ -625,51 +662,51 @@
 <hr>
 <h3>一、二次深度审查揪出并已提前修正的 5 处真实坑点</h3>
 <p>动手前逐行核对 <code>security.ts</code>、<code>feedQuery.ts</code>、<code>App.tsx</code> 与 <code>ai-settings.ts</code> 时，发现 5 个若按初版直接写会导致功能失灵的隐蔽问题，已在本次实现中全部封死：</p>
-<ul>
+<ol>
 <li><strong>浏览器 10 秒公有缓存会吞掉刚点开的历史</strong>：<code>security.ts</code> 原对未带 Cookie 的 <code>GET /api/items</code> 下发 <code>Cache-Control: public, max-age=10</code>。如果刚点开帖子立刻切去「最近浏览」，浏览器会返回 10 秒前的旧缓存导致新记录“消失”。已对 <code>preset=history</code> / <code>history=1</code> 豁免公有缓存，强制 <code>private, no-store</code>。</li>
 <li><strong>默认 <code>sort=newest</code> 会覆盖历史倒序</strong>：<code>feedQuery.ts</code> 原总是携带 <code>sort=newest</code>，会导致服务端 <code>applyChannelQuery</code> 里 <code>history</code> 的默认 <code>sort: &quot;viewed&quot;</code> 不生效（历史按发布时间而不是打开时间排）。已改为切换「最近浏览」自动切 <code>sort=viewed</code>，且关闭跨源 <code>merge</code> 与 3 天 <code>focus</code> 截断。</li>
 <li><strong>非情报流页签下「最近浏览」入口会消失 &amp; 键盘翻页触发 429</strong>：<code>App.tsx</code> 在非 <code>feed</code> 页签硬编码只显示 <code>starred</code>/<code>hidden</code>，已补齐 <code>history</code>；同时 <code>security.ts</code> 原把所有 POST 归入 60 次/分钟写限流桶，快速按 <code>↓</code> 浏览会挤占收藏/已读配额，已把 <code>/view</code> 单独归入 240 次/分钟读桶并加前端 2s 去重。</li>
 <li><strong>单配同济无智谱 Key 时单条翻译会被拦死</strong>：<code>ai-settings.ts</code> 的 <code>translateSingleItem</code> 原先硬判 <code>!s.baseUrl || !s.model || !s.apiKey</code> 直接报错，未给同济放行；且 <code>config.ts</code> 静态读取 <code>TONGJI_API_KEY</code> 会妨碍运行时隔离测试。已改为动态读取 <code>getTongjiApiKey()</code>，并在 <code>aiReady()</code> 与 <code>translateSingleItem()</code> 同时识别同济与备用通道（同时严格尊重主开关 <code>s.enabled</code>）。</li>
 <li><strong>同济双 VIP 切换绝不在发出请求体后重试</strong>：<code>tongji-transport.ts</code> 在原生 <code>node:https</code> 上严格等 <code>TLSSocket</code> 的 <code>secureConnect</code> 完成后才执行 <code>req.write/end</code>，确保首 VIP 建连前失败切换备用 VIP（总建连 <code>≤5s</code>）绝不会造成一次请求重复计费。</li>
-</ul>
+</ol>
 <hr>
 <h3>二、<code>TONGJI_API_KEY</code> 存放位置有什么区别？怎么选？</h3>
 <p>当前 <code>config.ts</code> 已原生支持两类位置，读取优先级为：<strong>系统环境变量 <code>TONGJI_API_KEY</code> &gt; 同级 <code>.env.local</code> &gt; 同级 <code>.env</code></strong>（Node 22 的 <code>process.loadEnvFile</code> 不会覆盖已存在的环境变量）：</p>
-<p>| 存放方式 | 具体位置 | 优点 | 注意点 / 风险 | 适合场景 |</p>
-<p>| :--- | :--- | :--- | :--- | :--- |</p>
-<p>| <strong>A. Windows 用户环境变量（推荐）</strong> | 系统「环境变量 → 用户变量」新建 <code>TONGJI_API_KEY</code> | ① <code>release/AIRadar.exe</code> 与源码开发模式（<code>npm start</code>）<strong>同时自动生效</strong>；② 以后打包分享或云盘备份整个 <code>release/</code> 目录时，<strong>绝不会顺手把你的学校密钥发出去</strong>；③ 把 exe 挪到桌面或 D 盘照样自动认 | 设置后需重启一次 <code>AIRadar.exe</code>（从资源管理器新开窗口）生效；若换另一台电脑需重新配置（对个人校园 Key 反而是安全优势） | <strong>仅在自己这台电脑用，追求零泄露与一劳永逸（首选）</strong> |</p>
-<p>| <strong>B. exe 同级 <code>.env.local</code></strong> | <code>release/.env.local</code> 中写一行 <code>TONGJI_API_KEY=你的密钥</code> | ① 仅对这一个 <code>AIRadar.exe</code> 生效，不影响系统里其他程序；② 想临时软回滚直接把文件改名/删掉即可；③ <code>.gitignore</code> 已全局忽略 <code>.env.local</code> | 若以后直接压缩整个 <code>release/</code> 发给别人，须记得排除 <code>.env.local</code>；且源码根目录运行 <code>npm start</code> 时不会读 <code>release/.env.local</code> | <strong>希望按目录隔离、随时记事本开关</strong> |</p>
+<div class="table-wrap"><table><thead><tr><th style="text-align:left">存放方式</th><th style="text-align:left">具体位置</th><th style="text-align:left">优点</th><th style="text-align:left">注意点 / 风险</th><th style="text-align:left">适合场景</th></tr></thead><tbody><tr><td style="text-align:left"><strong>A. Windows 用户环境变量（推荐）</strong></td><td style="text-align:left">系统「环境变量 → 用户变量」新建 <code>TONGJI_API_KEY</code></td><td style="text-align:left">① <code>release/AIRadar.exe</code> 与源码开发模式（<code>npm start</code>）<strong>同时自动生效</strong>；② 以后打包分享或云盘备份整个 <code>release/</code> 目录时，<strong>绝不会顺手把你的学校密钥发出去</strong>；③ 把 exe 挪到桌面或 D 盘照样自动认</td><td style="text-align:left">设置后需重启一次 <code>AIRadar.exe</code>（从资源管理器新开窗口）生效；若换另一台电脑需重新配置（对个人校园 Key 反而是安全优势）</td><td style="text-align:left"><strong>仅在自己这台电脑用，追求零泄露与一劳永逸（首选）</strong></td></tr><tr><td style="text-align:left"><strong>B. exe 同级 <code>.env.local</code></strong></td><td style="text-align:left"><code>release/.env.local</code> 中写一行 <code>TONGJI_API_KEY=你的密钥</code></td><td style="text-align:left">① 仅对这一个 <code>AIRadar.exe</code> 生效，不影响系统里其他程序；② 想临时软回滚直接把文件改名/删掉即可；③ <code>.gitignore</code> 已全局忽略 <code>.env.local</code></td><td style="text-align:left">若以后直接压缩整个 <code>release/</code> 发给别人，须记得排除 <code>.env.local</code>；且源码根目录运行 <code>npm start</code> 时不会读 <code>release/.env.local</code></td><td style="text-align:left"><strong>希望按目录隔离、随时记事本开关</strong></td></tr></tbody></table></div>
 <blockquote><strong>如何立刻启用（任选其一，无需重打 exe）</strong>：</blockquote>
 <blockquote>- 选 A：在 PowerShell 运行 <code>[Environment]::SetEnvironmentVariable(&quot;TONGJI_API_KEY&quot;, &quot;你的密钥&quot;, &quot;User&quot;)</code>，然后重新双击 <code>release\AIRadar.exe</code>；</blockquote>
 <blockquote>- 选 B：在 <code>C:\Users\&lt;USER&gt;\Desktop\ai-radar\release\</code> 下新建纯文本 <code>.env.local</code>，写 <code>TONGJI_API_KEY=你的密钥</code>，再重启 <code>AIRadar.exe</code>。</blockquote>
 <blockquote>- 启用后打开网页左侧 <strong>「AI 引擎」→「同济校园网免费优先通道」</strong> 卡片，点一下 <strong>「重新探测」</strong> 即可直观看到校内直连延迟、命中/回退计数与今日 <code>0 / 100</code> 消耗进度。</blockquote>
 <hr>
 <h3>三、本次合并改动摘要</h3>
-<ul>
+<ol>
 <li><strong>同济校园网免费优先通道 + 智谱回退</strong>：</li>
+</ol>
+<ul>
 <li>新增 <code>tongji-transport.ts</code>：原生 <code>node:https</code>（<code>agent: false</code> 绕开系统代理与全局 <code>ProxyAgent</code>）、物理 IPv4 筛选（自动排除 <code>tun0</code>/<code>mihomo</code>/<code>Tailscale</code>/<code>172.19.*</code>/<code>198.18.*</code>/<code>169.254.*</code>/<code>127.0.0.1</code>，保留校园 <code>WLAN 100.78.*</code>）、双 VIP <code>10.67.0.251/252</code> 应用层串行≤5s 建连、28s 总超时、强制 <code>DeepSeek-V4.1-Flash</code> 与 <code>chat_template_kwargs: { enable_thinking: false, thinking: false }</code>、日志/错误严格脱敏。</li>
 <li>新增 <code>ai-router.ts</code>：统一路由 <code>ai-settings.ts</code> 中 3 处翻译/摘要/审核调用（<code>ai-dedup.ts</code> 保持只走智谱省周额度），并发≤2 非阻塞直切智谱、401/402/403/离校 8 分钟冷却、429/5xx 短退避、SQLite 持久化日 <code>100</code> 次 / 周 <code>500</code> 次 / 周 <code>150万</code> Token 软上限（周一 00:00 重置，仅 HTTP 200 计费）。</li>
 <li>更新 <code>AiPanel.tsx</code>、<code>routes.ts</code>、<code>ai-admin.ts</code>：可观测同济/智谱命中与回退计数、预算热调与一键「重新探测」。</li>
+</ul>
+<ol>
 <li><strong>浏览历史（「最近浏览」）+ 数据保留/清理瘦身</strong>：</li>
+</ol>
+<ul>
 <li><code>db.ts</code> Migration v33：新增 <code>ai_channel_usage</code> 表及 <code>items.last_viewed_at</code> / <code>view_count</code> 与索引（不复制正文，零膨胀）。</li>
 <li><code>App.tsx</code> &amp; <code>ItemView.tsx</code> &amp; <code>routes.ts</code>：点开概要抽屉或点击行内「打开原文」瞬间通过独立 <code>fetch(..., { keepalive: true })</code> 记入历史（不动 <code>read_at</code>、不动 <code>visit_watermark</code>，哪怕 0.1 秒手快关窗也稳稳留档，电脑手机共享）；左侧「我的收藏 / 已忽略」旁新增 <strong>「最近浏览」</strong>，支持搜索与顶部「清除 30 天前记录 / 清空全部历史」（只清时间戳不删帖）。</li>
 <li><code>retention.ts</code> &amp; <code>OpsPanel.tsx</code>：补实 <code>radar.db + WAL</code> 实时 MB 体积显示，新增 <code>historyDays</code>（默认 30 天，自动清理时保护近期看过的条目不被删），清理后执行 <code>PRAGMA wal_checkpoint(TRUNCATE)</code>（含 <code>busy</code> 核验重试），并新增手动 <strong>「清理并压缩体积 (<code>VACUUM</code>)」</strong> 按钮。</li>
-<li><strong>收尾清理</strong>：已删除根目录遗留临时文件 <code>-</code>，并按约定更新 <code>CONTEXT_ai_radar.md</code>。</li>
 </ul>
+<ol>
+<li><strong>收尾清理</strong>：已删除根目录遗留临时文件 <code>-</code>，并按约定更新 <code>CONTEXT_ai_radar.md</code>。</li>
+</ol>
 <hr>
 <h3>四、实测验收结果（全部实测通过）</h3>
-<p>| 验收项 | 实测命令 / 手段 | 实测结果 |</p>
-<p>| :--- | :--- | :--- |</p>
-<p>| 类型检查 + 前端构建 | <code>npm.cmd run build</code>（<code>tsc --noEmit &amp;&amp; vite build</code>） | <strong>0 报错</strong>，4.17s 构建完成 |</p>
-<p>| 离线 Mock 单测 | <code>npm.cmd test</code>（<code>ai-radar.test.ts</code>） | <strong>17/17 全绿</strong>（覆盖物理网卡筛选、双 VIP ≤5s 切换、403 离校冷却、空 <code>content</code> 计费回退、总超时回退、并发≤2 溢出直切智谱、日预算封顶、密钥零泄露、历史 <code>no-store</code> 与清理保护） |</p>
-<p>| 校内真实直连冒烟 | 临时在内存注入密钥直测 <code>sendTongjiChat()</code>（本机开着 <code>tun0 172.19.0.1</code>） | <strong>HTTP 200 通过</strong>：经 <code>WLAN 100.78.136.128</code> → 内网 VIP <code>10.67.0.251</code>，TTFB <strong>418ms</strong> / 总耗时 <strong>429ms</strong> / <code>totalTokens=49</code>，返回流畅非空译文「OpenAI发布支持MCP的轻量级本地编码代理」 |</p>
-<p>| 单文件 exe 打包与安全核验 | <code>npm.cmd run build:exe</code> + 二进制字节扫描 + 异地空目录 CWD 拉起测试 | <code>release/AIRadar.exe</code> <strong>86.27 MB</strong>，<code>KEY_IN_EXE=False</code>（零密钥残留）；异地空目录启动 <code>SEA_OK=True</code>、<code>dbInExeDir=True</code>、<code>/api/ai</code> 与 <code>/api/items?preset=history</code>（<code>private, no-store</code>）与 <code>/api/retention</code> 均返回 200；原有生产库 <code>release/data/radar.db</code> 无损保留 |</p>
+<div class="table-wrap"><table><thead><tr><th style="text-align:left">验收项</th><th style="text-align:left">实测命令 / 手段</th><th style="text-align:left">实测结果</th></tr></thead><tbody><tr><td style="text-align:left">类型检查 + 前端构建</td><td style="text-align:left"><code>npm.cmd run build</code>（<code>tsc --noEmit &amp;&amp; vite build</code>）</td><td style="text-align:left"><strong>0 报错</strong>，4.17s 构建完成</td></tr><tr><td style="text-align:left">离线 Mock 单测</td><td style="text-align:left"><code>npm.cmd test</code>（<code>ai-radar.test.ts</code>）</td><td style="text-align:left"><strong>17/17 全绿</strong>（覆盖物理网卡筛选、双 VIP ≤5s 切换、403 离校冷却、空 <code>content</code> 计费回退、总超时回退、并发≤2 溢出直切智谱、日预算封顶、密钥零泄露、历史 <code>no-store</code> 与清理保护）</td></tr><tr><td style="text-align:left">校内真实直连冒烟</td><td style="text-align:left">临时在内存注入密钥直测 <code>sendTongjiChat()</code>（本机开着 <code>tun0 172.19.0.1</code>）</td><td style="text-align:left"><strong>HTTP 200 通过</strong>：经 <code>WLAN 100.78.136.128</code> → 内网 VIP <code>10.67.0.251</code>，TTFB <strong>418ms</strong> / 总耗时 <strong>429ms</strong> / <code>totalTokens=49</code>，返回流畅非空译文「OpenAI发布支持MCP的轻量级本地编码代理」</td></tr><tr><td style="text-align:left">单文件 exe 打包与安全核验</td><td style="text-align:left"><code>npm.cmd run build:exe</code> + 二进制字节扫描 + 异地空目录 CWD 拉起测试</td><td style="text-align:left"><code>release/AIRadar.exe</code> <strong>86.27 MB</strong>，<code>KEY_IN_EXE=False</code>（零密钥残留）；异地空目录启动 <code>SEA_OK=True</code>、<code>dbInExeDir=True</code>、<code>/api/ai</code> 与 <code>/api/items?preset=history</code>（<code>private, no-store</code>）与 <code>/api/retention</code> 均返回 200；原有生产库 <code>release/data/radar.db</code> 无损保留</td></tr></tbody></table></div>
 <hr>
 <h3>五、试跑数日后的边界观察建议</h3>
-<ul>
+<ol>
 <li><strong>观察同济积分消耗比</strong>：目前尚未实测 <code>DeepSeek-V4.1-Flash</code> 在学校控制台精确的「token → 积分」折算率；按日 100 次跑满 2–3 天后，可以对照同济控制台剩余积分与「AI 引擎」里的 <code>k tok</code> 统计，直接在网页热调日/周上限（无需重打包）。</li>
 <li><strong>观察数据库清理节奏</strong>：当前 <code>release/data/radar.db</code>（3.29 MB + WAL 4.19 MB）在下次打开软件后，你可以到 <strong>「信源与代理 → 数据保留与清理」</strong> 点一次 <strong>「清理并压缩体积」</strong>，顺手把 4 MB 的历史 WAL 归并瘦身并观察当前真实体积。</li>
-</ul>
+</ol>
 <p>你希望先用 <strong>Windows 用户环境变量</strong> 还是 <strong><code>release/.env.local</code></strong> 来放 <code>TONGJI_API_KEY</code>？如果你告诉我选哪一种，我也可以直接帮你校验配置是否被 <code>AIRadar.exe</code> 正常识别（绝不打印密钥明文）。</p>
 </div></article>
 <article class="turn user" data-role="user"><div class="role-tag">User</div><div class="bubble"><p>选择方案A把，既然有100条的要求，当然也应该有分配，你最好把每个区都进行分配一下，工具开源可以适当多分配一些。论文、科技、时政目前不需要。而且只应该对已经筛选了的半小时精选内的内容。最后我觉得可以进行一次gpt的审查，可以是你来调动进行一次整体的查看，也可以你发我提示词我在codex上新建个对话，我觉得你能使用的话就你来吧。</p>

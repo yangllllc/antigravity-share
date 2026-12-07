@@ -375,7 +375,7 @@
     }
     .bubble p { margin: 0 0 10px 0; }
     .bubble p:last-child { margin-bottom: 0; }
-    .bubble h1, .bubble h2, .bubble h3, .bubble h4 {
+    .bubble h1, .bubble h2, .bubble h3, .bubble h4, .bubble h5, .bubble h6 {
       margin: 14px 0 8px;
       color: var(--accent);
       line-height: 1.4;
@@ -383,6 +383,11 @@
     .bubble h1 { font-size: 19px; }
     .bubble h2 { font-size: 17px; }
     .bubble h3 { font-size: 15.5px; }
+    .bubble h4, .bubble h5, .bubble h6 { font-size: 14.5px; }
+    .bubble .table-wrap { overflow-x: auto; margin: 10px 0; }
+    .bubble table { border-collapse: collapse; width: 100%; font-size: 13.5px; }
+    .bubble th, .bubble td { border: 1px solid var(--border); padding: 6px 10px; text-align: left; }
+    .bubble th { background: var(--code-bg); font-weight: 600; color: #fff; }
     .bubble ul, .bubble ol { margin: 8px 0 10px 22px; }
     .bubble li { margin: 4px 0; }
     .bubble blockquote {
@@ -472,14 +477,16 @@
 <li><code>使用说明.txt</code> 与 <code>.env.example</code>：本地起 <code>127.0.0.1:8788</code> Web 服务，支持代理、定时采集、OpenAI 兼容 AI 审核、Telegram 推送、登录态采集回传（知乎/小红书/小黑盒）和多用户 OAuth。</li>
 <li><code>radar.db</code>（SQLite WAL）：已内置 <strong>116 个数据源</strong>（<code>rss</code> 77 个，加上 V2EX、LINUX DO、Telegram、GitHub README、NGA、Steam/Epic/GOG、CCTV、B 站等），已抓到 <strong>839 条内容</strong>和 <strong>1 条日报（<code>digests</code>）</strong>。</li>
 <li>两个值得注意的实测现状：</li>
+</ul>
+<ol>
 <li><strong>近半数默认信源在你当前网络环境下跑不通</strong>：<code>runs</code> 表 125 次抓取记录中，<strong>62 次 <code>ok</code>、59 次 <code>failed</code></strong>（大概率与直连海外/Cloudflare 防护有关），正好说明做减法很有必要。</li>
 <li><strong>AI 审核尚未开启且存在大量你未必需要的“公开站”表结构</strong>：当前 <code>settings</code> 中 <code>ai.enabled = false</code>；数据库里还有一整套多用户、邀请码、LINUX DO / GitHub OAuth 账号体系，单人自用完全可以裁掉或隐藏。</li>
-</ul>
+</ol>
 <p><strong>关键结论</strong>：</p>
-<ul>
+<ol>
 <li><strong>不能也不必去魔改 <code>FreebieRadar.exe</code></strong>。根据公开检索，原项目 <code>ZiChuanLan/freebie-radar</code> 是 <strong>MIT 开源协议</strong>（允许自由二开、改名、私有化定制，保留原 MIT 声明即可），技术栈非常轻：<strong>Node.js（≥ 22.5）+ 原生 <code>node:sqlite</code> + TypeScript + React + pnpm</strong>，零外部数据库依赖。后续改造应该另建一个源码目录直接 <code>git clone</code> 官方仓库二开，且现有 <code>data/radar.db</code> 可以直接复用或平滑迁移。</li>
 <li><strong>本机环境现状（实测）</strong>：已安装 <code>git 2.53.0</code>，但 <strong><code>node</code>、<code>npm</code>、<code>pnpm</code>、<code>docker</code> 当前都不在系统 PATH 中</strong>；本机已有可用的 Python 3.13 环境。若基于原项目源码二开，起步需先装一下 <strong>Node.js 24 LTS + pnpm</strong>（本机内存偏紧，直接原生跑 Node + SQLite 比 Docker 轻得多）。</li>
-</ul>
+</ol>
 <hr>
 <h3>二、原软件 vs「阿梨 AI 早晚报」：核心矛盾与互补点</h3>
 <blockquote><strong>调研边界先说明</strong>：浏览器打开 <code>https://www.bilibili.com/toy/AI-Daily/index.html</code> 时，B 站外层宿主壳能正常打开，但正文内容嵌套在跨站 <code>iframe</code>（<code>bilibilitoy.com</code>）中，因跨站帧权限隔离未能直接读到内部卡片与滚动正文。以下对其功能与排版的归纳来自<strong>公开网络检索</strong>，具体你最看重哪几个视觉/交互细节，欢迎稍后补充或直接贴 1–2 张截图。</blockquote>
@@ -495,24 +502,32 @@
 </ul>
 <hr>
 <h3>三、三条可行改造路线与各自代价（先不替你定死）</h3>
-<p>| 路线 | 做法 | 优点 | 代价 / 局限 |</p>
-<p>| :--- | :--- | :--- | :--- |</p>
-<p>| <strong>A. 先零代码轻配置验证</strong> | 直接用现有 <code>FreebieRadar.exe</code>，在网页后台停用不想要的信源 + 填上你的 AI API 测试过滤和自带日报 | 今天就能跑出效果，零环境安装 | 改不了品牌名、功能删减有限，做不出“早晚报精读版式” |</p>
-<p>| <strong>B. 基于 <code>freebie-radar</code> 源码做「减法 + 早晚报精读台」二开（推荐）</strong> | 另建目录 <code>git clone</code> MIT 源码 → 裁掉多用户 OAuth/无用分类和失效信源 → 扩展 <code>digests</code> 为「早/晚报精读视图 + 你的自定义专题与模型卡片」 | 复用成熟的采集/去重/SQLite 骨架，界面和功能完全变成你的专属软件；后期可继续打包成自己的 <code>.exe</code> | 需先安装 Node.js 24 + pnpm；改动越大，未来跟上游同步成本越高（可通过模块化新增视图降低冲突） |</p>
-<p>| <strong>C. 只借思路，用 Python 从零写轻量专属早晚报</strong> | 复用本机现成 Python 环境 + SQLite + 极简单页前端，只抓你精选的 10–25 个高质量源，定时调用 LLM 生成结构化早晚报 | 代码完全归零掌控、体量极小、不装 Node | 放弃原项目 116 个现成源适配器与完整的后台管理 UI，后续加反爬站点要自己补爬虫 |</p>
+<div class="table-wrap"><table><thead><tr><th style="text-align:left">路线</th><th style="text-align:left">做法</th><th style="text-align:left">优点</th><th style="text-align:left">代价 / 局限</th></tr></thead><tbody><tr><td style="text-align:left"><strong>A. 先零代码轻配置验证</strong></td><td style="text-align:left">直接用现有 <code>FreebieRadar.exe</code>，在网页后台停用不想要的信源 + 填上你的 AI API 测试过滤和自带日报</td><td style="text-align:left">今天就能跑出效果，零环境安装</td><td style="text-align:left">改不了品牌名、功能删减有限，做不出“早晚报精读版式”</td></tr><tr><td style="text-align:left"><strong>B. 基于 <code>freebie-radar</code> 源码做「减法 + 早晚报精读台」二开（推荐）</strong></td><td style="text-align:left">另建目录 <code>git clone</code> MIT 源码 → 裁掉多用户 OAuth/无用分类和失效信源 → 扩展 <code>digests</code> 为「早/晚报精读视图 + 你的自定义专题与模型卡片」</td><td style="text-align:left">复用成熟的采集/去重/SQLite 骨架，界面和功能完全变成你的专属软件；后期可继续打包成自己的 <code>.exe</code></td><td style="text-align:left">需先安装 Node.js 24 + pnpm；改动越大，未来跟上游同步成本越高（可通过模块化新增视图降低冲突）</td></tr><tr><td style="text-align:left"><strong>C. 只借思路，用 Python 从零写轻量专属早晚报</strong></td><td style="text-align:left">复用本机现成 Python 环境 + SQLite + 极简单页前端，只抓你精选的 10–25 个高质量源，定时调用 LLM 生成结构化早晚报</td><td style="text-align:left">代码完全归零掌控、体量极小、不装 Node</td><td style="text-align:left">放弃原项目 116 个现成源适配器与完整的后台管理 UI，后续加反爬站点要自己补爬虫</td></tr></tbody></table></div>
 <hr>
 <h3>四、为了把你的初创想法收敛成具体方案，先向你确认 4 个关键问题</h3>
-<ul>
+<ol>
 <li><strong>核心内容边界（删什么 / 加什么）</strong>：</li>
+</ol>
+<ul>
 <li>在现有已抓到的分类（游戏喜加一、VPS 促销、软件限免、AI、科技新闻、财经、开源、泛热点）里，哪些是你<strong>明确想彻底砍掉</strong>的？</li>
 <li>你最想<strong>新增</strong>什么信源或专题？（例如：特定 AI 模型发布页/基准排行、GitHub 趋势、arXiv/特定科研领域、B 站/知乎/微信公众号或自定义 RSS？）</li>
+</ul>
+<ol>
 <li><strong>「阿梨 AI 早晚报」你最想借鉴哪一块？</strong></li>
+</ol>
+<ul>
 <li>你刚才提到“比较好的介绍的模型”，是指<strong>它展示/对比大模型的卡片结构</strong>，还是指<strong>整体早晚报这种产品范式</strong>（今日要点 + 分栏锚点 + 早晚刊切换 + 阅读打卡）？方便的话可以把你觉得最惊艳的那一屏截 1–2 张图发我，我按图拆解交互细节。</li>
+</ul>
+<ol>
 <li><strong>运行形态与 AI 接入方式</strong>：</li>
+</ol>
+<ul>
 <li>是只在本机自己打开看（甚至希望最后也打包成你自己的免安装 <code>.exe</code>），还是未来打算放到云服务器 / 顺便推送到微信、飞书或 Telegram？</li>
 <li>生成结构化摘要和“今日要点”需要调 LLM API，你计划接哪种兼容接口（如 DeepSeek、OpenAI 中转或校内 API）？</li>
-<li><strong>你更倾向路线 B（在 <code>freebie-radar</code> 源码上做减法+改造）还是路线 C（用 Python 另起极简版）？</strong></li>
 </ul>
+<ol>
+<li><strong>你更倾向路线 B（在 <code>freebie-radar</code> 源码上做减法+改造）还是路线 C（用 Python 另起极简版）？</strong></li>
+</ol>
 <blockquote>如果你想在敲定代码前先把产品形态、删减清单和早晚报卡片结构彻底盘清楚，也可以直接输入 <code>/grill-me</code> 让我逐项追问帮你收敛成完整设计稿；或者直接回复上面 4 个问题，我们就定下第一版 MVP 范围并开始搭环境。</blockquote>
 </div></article>
 <article class="turn user" data-role="user"><div class="role-tag">User</div><div class="bubble"><p>/grilling 关于游戏、软件限免的、财经的这些我想全部删除，然后是关于ai的这些我想重点关注。我是想借鉴它的内容，并不是学习他的模板。是只在本机自己打开看（甚至希望最后也打包成你自己的免安装 .exe）。兼容接口这个我不太了解，可以接学校的，但是学校的api也有用处，最好是免费的。</p>
@@ -542,12 +557,12 @@
 <p>➡️ 选备选 A：全部清掉与 AI/技术无关的噪音分类，只保留 <strong>AI 核心 + 高信噪比开源/科技前沿</strong>，彻底告别“捡漏羊毛站”的杂乱感。</p>
 <hr>
 <p>❓ <strong>Q3</strong> - <strong>AI 重点内容的 4 个子维度</strong>：「阿梨 AI 早晚报」之所以好看，是因为它把 AI 情报拆得很清晰。你的软件在 AI 内容覆盖上，是否按以下 <strong>3 大主力板块 + 1 个可开关的论文板块</strong>来构建？</p>
-<ul>
+<ol>
 <li><strong>模型与能力动态</strong>：主流大模型发布、版本更新、API 降价/免费新模型（保留现有的 OpenRouter 免费模型监控，补齐 OpenAI / Anthropic / Google / DeepSeek / Qwen 等官方动态）；</li>
 <li><strong>AI 应用、Agent 与开源工具</strong>：高星开源项目、实用 AI 工具、工作流与开发框架；</li>
 <li><strong>行业、算力与大厂动态</strong>：核心商业进展、芯片算力、安全与政策动向；</li>
 <li><strong>前沿论文速览（可选开关）</strong>：如 Hugging Face Daily Papers 每日精选，默认提供独立板块，不想看时可一键关闭。</li>
-</ul>
+</ol>
 <p>➡️ 全部纳入：以 1–3 为主力信息流，第 4 块（前沿论文）做成可随时开关的独立板块。</p>
 <hr>
 <p>❓ <strong>Q4</strong> - <strong>海外一手信源与代理策略</strong>：实测你本地 <code>radar.db</code> 之前的 125 次抓取里有 59 次失败，主要就是海外源（GitHub / Reddit / Google News / 外媒）无代理直连超时。你的电脑平时使用该软件时，是否按「<strong>双轨采集：支持自动走本机代理抓取海外一手 AI 源（OpenAI / Anthropic / Hugging Face / GitHub / Hacker News），同时内置国内直连中文 AI 源（量子位 / 机器之心 / 雷锋网等）</strong>」来设计？（不开代理时海外源自动快速降级跳过，不拖慢启动和刷新）</p>
@@ -565,12 +580,12 @@
 <p>➡️ 采用“纯规则兜底 + 免费国内直连模型预设（首选智谱 <code>GLM-4-Flash</code>）”方案。</p>
 <hr>
 <p>❓ <strong>Q6</strong> - <strong>前端界面改造边界</strong>：你提到“是想借鉴它的内容，并不是学习他的模板”，那我们在前端上是否<strong>延续 <code>freebie-radar</code> 原来的工作台交互框架</strong>（顶部筛选、信息卡片/列表切换、收藏、已读、屏蔽词），主要做以下 4 项定制，而<strong>不推翻重做成报刊/早晚报模板</strong>？</p>
-<ul>
+<ol>
 <li>去掉原软件的“免费/羊毛/抽奖/价格/获取方式”等无关标签与筛选器；</li>
 <li>砍掉你单机自用完全用不到的模块（多用户登录、邀请码、OAuth、Telegram 推送配置、公开站限流提示等）；</li>
 <li>把软件名称、Logo、标题、分类导航完全改成你自己的专属 AI 雷达；</li>
 <li>保留并优化原软件自带的「每日摘要（Digest）」视图，用来汇总当天最重要的 AI 要点。</li>
-</ul>
+</ol>
 <p>➡️ 是：沿用原工作台清晰高效的操作手感，把冗余功能切干净并全面转向你的专属 AI 情报体验。</p>
 <hr>
 <p>你可以直接按题号简短回复（例如“全同意”，或“Q2 保留数码科技，Q3 不要论文，其余同意”），我们下一轮再细化到具体的<strong>信源清单、软件命名/交互细节与数据迁移</strong>。</p>
@@ -578,9 +593,11 @@
 <article class="turn user" data-role="user"><div class="role-tag">User</div><div class="bubble"><p>1.A，主要是因为选B的话还需要大量的功夫嘛？2. 1和2删掉，3需要保留，我觉得这个也挺重要的。3.按你说的。4.A。5.可以的，那么我该从哪里寻找这个免费的模型，或者你直接帮我找进行使用吧。6.可以的</p>
 </div></article>
 <article class="turn assistant" data-role="assistant"><div class="role-tag">Antigravity Assistant</div><div class="bubble"><p>先简短回复你在第 1 轮顺带问的两个问题：</p>
-<ul>
+<ol>
 <li><strong>为什么选 B（Python 从零重写）功夫大很多？</strong> 因为 <code>freebie-radar</code> 已经写好了定时调度、SQLite URL/标题双去重、多站点解析器、AI 并发审核队列，以及带暗黑模式/筛选/收藏/屏蔽词/日报的整套 React 界面；从零重写等于把这套前后端和各种抓取防坑细节全重造一遍，而在 MIT 源码上做减法+定制，几天就能出完整成品，且稳定性高得多。</li>
 <li><strong>免费大模型 API 怎么找、怎么用？</strong> 免费平台的 API Key 必须绑定你个人账号/手机号实名生成，我不能替你注册；但我已经帮你查好了 <strong>3 个国内直连、无需挂代理、兼容 OpenAI 格式的免费入口</strong>，后续会直接把它们的接口地址和模型名做成软件设置页里的<strong>“一键预设”</strong>，你只需 2 分钟注册复制一个 Key 粘贴进去就能零成本跑起来：</li>
+</ol>
+<ul>
 <li><strong>首选：智谱 AI 开放平台</strong>（https://open.bigmodel.cn/）— <code>glm-4-flash</code> 系列长期完全免费、128K 上下文、中文理解极佳，接口地址 <code>https://open.bigmodel.cn/api/paas/v4</code>。</li>
 <li><strong>备选 1：阿里魔搭 ModelScope</strong>（https://modelscope.cn/）— 绑定阿里云实名后每日约 2000 次免费调用，可跑 Qwen / DeepSeek 等开源模型，接口地址 <code>https://api-inference.modelscope.cn/v1</code>。</li>
 <li><strong>备选 2：硅基流动 SiliconFlow</strong>（https://cloud.siliconflow.cn/）— 聚合多个开源免费/低价模型，接口地址 <code>https://api.siliconflow.cn/v1</code>。</li>
@@ -589,14 +606,14 @@
 <p>现在进入 <strong><code>/grilling</code> 第 2 轮（细化分类、信源、AI 加工与单机裁剪）</strong>。以下 5 题同样按<strong>回“同意”即采纳推荐方案</strong>表述：</p>
 <hr>
 <p>❓ <strong>Q7</strong> - <strong>精简后的 6 大专属分类体系</strong>：是否将原软件杂乱的 28 个分类和「价格 / 优惠获取方式 / 羊毛类型」彻底清除，重构为以下 <strong>6 个干净的主分类</strong>？</p>
-<ul>
+<ol>
 <li><strong>模型动态</strong>：大模型发布、版本升级、能力评测、免费新模型/降价（含 OpenRouter 免费模型监控）</li>
 <li><strong>AI 工具与开源</strong>：Agent、Coding 工具、GitHub 热门 AI 与开源自托管项目</li>
 <li><strong>AI 行业与算力</strong>：大厂动态、芯片算力、商业与安全监管</li>
 <li><strong>前沿论文</strong>：Hugging Face Daily Papers 等精选论文速览（可在信源里一键开关）</li>
 <li><strong>硬核科技</strong>：芯片硬件、系统/云架构、开发者极客周刊</li>
 <li><strong>国内外时政</strong>：国内重要新闻与国际时政要闻</li>
-</ul>
+</ol>
 <p>➡️ 同意：采用以上 6 大分类，彻底删除原软件里的 <code>freebie / deal / obtain / price</code> 等羊毛维度。</p>
 <hr>
 <p>❓ <strong>Q8</strong> - <strong>首批精选信源清单与“泛数码快讯”取舍</strong>：我已对照你本地 <code>radar.db</code> 的 116 个旧源做完筛查，是否采用下面这套「<strong>保留 15 个高信噪比旧源 + 新增 12 个一手 AI/开源/论文源 + 删除其余 ~95 个噪音源</strong>」的首批清单，同时<strong>把更新极频、偏手机家电八卦的 <code>IT之家 / 爱范儿 / 钛媒体</code> 也删掉</strong>？（后续你在软件网页后台随时可手动增删任意 RSS）</p>
@@ -612,28 +629,28 @@
 <p>➡️ 同意：按此精选清单起步，删掉泛数码八卦源，并在落盘前实测所有新增源的连通性与解析稳定性。</p>
 <hr>
 <p>❓ <strong>Q9</strong> - <strong>AI 情报编辑规则与「今日精选」升级</strong>：原软件的 AI 提示词是用来“防假羊毛、判抽奖”的。我们是否把它<strong>全面改写为面向你的 AI 情报编辑提示词</strong>，当你填入免费 Key 后自动完成以下 5 件事（无 Key 时优雅降级为纯规则运行）？</p>
-<ul>
+<ol>
 <li><strong>英文一手源自动翻译流畅中文标题</strong>（卡片同时保留原文标题可对照）；</li>
 <li><strong>提炼 1–2 句中文核心要点</strong>（一眼看懂“发了什么 / 强在哪 / 影响什么”）；</li>
 <li><strong>1–5 星重要度打分 + 精准归入上述 6 个分类</strong>；</li>
 <li><strong>自动过滤软文广告与重复搬运新闻</strong>；</li>
 <li><strong>升级自带的「每日摘要」为结构化「今日精选」</strong>（按 模型动态 / AI 工具 / 行业动态 / 国内外时政 分板块汇总高分条目）。</li>
-</ul>
+</ol>
 <p>➡️ 同意：重写为专属 AI 情报编辑管线，兼顾无 Key 兜底与有 Key 后的中文提炼体验。</p>
 <hr>
 <p>❓ <strong>Q10</strong> - <strong>专属软件命名与单机极简界面</strong>：</p>
-<ul>
+<ol>
 <li>软件名称暂定为 <strong><code>AI 情报雷达（AI Radar）</code></strong>（你如果有更喜欢的专属名字，直接写给我）；</li>
 <li>是否将单机自用完全多余的模块——<strong>多用户登录/注册、邀请码、LINUX DO/GitHub OAuth、管理密码锁、Telegram 推送配置、知乎/小红书外部登录回传</strong>——从界面导航和默认流程中全部清理，只保留极简的 <strong>6 个核心工作区</strong>（信息流 / 今日精选 / 我的收藏 / 屏蔽词 / AI 引擎设置 / 信源管理）？</li>
-</ul>
+</ol>
 <p>➡️ 同意：采用简洁单机 6 区布局（免登录、双击打开即看），名字按暂定名或你指定的专属名落地。</p>
 <hr>
 <p>❓ <strong>Q11</strong> - <strong>开发目录、全新数据库与抓取/代理细节</strong>：我实测检查了你现有 <code>radar.db</code>，里面的收藏数和屏蔽词均为 <strong>0</strong>（仅 6 条已读、13 条忽略），没有需要抢救的个人记录。是否确认以下 3 项工程落地细节？</p>
-<ul>
+<ol>
 <li><strong>独立新目录开发</strong>：在桌面新建纯英文路径 <code>C:\Users\&lt;USER&gt;\Desktop\ai-radar</code> 进行源码二开与 <code>.exe</code> 打包（避开中文与 <code>【】</code> 括号在 Node 打包工具链中的路径坑，原 <code>【资源雷达成品整合包】</code> 文件夹原样不动当备份）；</li>
 <li><strong>全新 SQLite 数据库</strong>：从干净的 <code>data/radar.db</code> 起步，避免旧游戏/羊毛历史数据污染新软件；</li>
 <li><strong>刷新与代理体验</strong>：双击启动后自动检查刷新一次，运行期间默认每 2 小时自动采集一次（也可随时点“立即抓取”）；在网页「设置」里直接增加<strong>本机代理地址输入框</strong>（例如填入你代理软件的 <code>http://127.0.0.1:7890</code>），无需手动改 <code>.env</code> 文件即可热切换海外一手源采集。</li>
-</ul>
+</ol>
 <p>➡️ 同意：按上述 3 条落地，保证开发、使用与最终打包单文件 <code>.exe</code> 全程干净可控。</p>
 <hr>
 <p>这 5 题敲定后，整个产品设计树的分支就基本闭环了！你可以继续按题号简短回复（有想额外加入的特定网站/UP主/领域也可以顺手加上）。</p>
@@ -644,25 +661,21 @@
 <hr>
 <h3><code>/grilling</code> 第 3 轮（最后一题：社区讨论源与防噪机制）</h3>
 <p>❓ <strong>Q12</strong> - <strong>社区讨论类信源清单与防噪分类方式</strong>：<code>NodeLoc</code> 这类玩家/开发者社区的精华在于“一线实测、真实口碑、避坑技巧和民间新玩法”，刚好补齐官方博客与媒体的盲区；但社区帖子往往夹杂着 VPS 倒卖、水贴和日常闲聊。我们是否按以下方案把社区源优雅地接进来？</p>
-<ul>
+<ol>
 <li><strong>首批接入 5 个高活度社区源</strong>：</li>
+</ol>
+<ul>
 <li>国内直连轨：<code>NodeLoc</code>、<code>DeepFlood（AI 与实用资源）</code></li>
 <li>代理轨：<code>LINUX DO（前沿快讯 + 开发调优）</code>、<code>V2EX（分享发现 + 技术节点）</code>、<code>Reddit r/LocalLLaMA</code>（全球质量最高的开源大模型玩家社区）</li>
+</ul>
+<ol>
 <li><strong>双轴展示，既能混看也能单逛</strong>：利用原软件自带的「分类 × 内容类型」双轴筛选，把 6 大主题分类和 5 种内容形态正交分开——<strong>内容形态设为 <code>官方一手 / 社区热议 / 开源项目 / 媒体快讯 / 前沿论文</code></strong>。平时按主题看全局，想刷社区口碑时点一下「<strong>社区热议</strong>」即可一键只看社区精华。</li>
 <li><strong>社区专属防噪阀</strong>：对社区源默认挂一层<strong>AI/技术关键词预过滤 + AI 语义复审</strong>，自动滤掉里面的 VPS 交易、水贴和无关闲聊，只保留真正有价值的 AI/开源/技术讨论。</li>
-</ul>
+</ol>
 <p>➡️ 同意：接入上述 5 个精选社区源，启用「社区热议」独立内容形态筛选 + 默认防噪过滤（若某些社区源因为站点反爬/Cloudflare 偶发失败，保持优雅跳过并在信源页标明状态）。</p>
 <hr>
 <h3>若 Q12 无异议，以下是即将落地的完整设计蓝图（请一并确认）</h3>
-<p>| 维度 | 最终敲定方案 |</p>
-<p>| :--- | :--- |</p>
-<p>| <strong>软件名称与目录</strong> | <strong><code>AI 情报雷达（AI Radar）</code></strong>；新源码目录 <code>C:\Users\&lt;USER&gt;\Desktop\ai-radar</code>，原桌面 <code>FreebieRadar</code> 文件夹保持原样不动 |</p>
-<p>| <strong>技术底座与数据</strong> | 基于 <code>ZiChuanLan/freebie-radar</code>（MIT）源码二开，复用本机 Node 22.22.2 + 原生 <code>node:sqlite</code> + React；使用<strong>全新干净数据库</strong>起步 |</p>
-<p>| <strong>内容分类（6×5 双轴）</strong> | <strong>6 大主题</strong>：模型动态 / AI 工具与开源 / AI 行业与算力 / 前沿论文（可开关）/ 硬核科技 / 国内外时政&lt;br&gt;<strong>5 种形态</strong>：官方一手 / 社区热议 / 开源项目 / 媒体快讯 / 前沿论文&lt;br&gt;<strong>彻底删除</strong>：游戏、软件限免、财经、羊毛/抽奖/网盘、VPS 促销、泛数码八卦 |</p>
-<p>| <strong>信源策略（~32 源）</strong> | <strong>双轨采集</strong>：国内直连（量子位、机器之心、雷锋网、DeepFlood、NodeLoc、央视新闻、中新网等）+ 代理轨（OpenAI、Anthropic、DeepMind、HF Blog &amp; Daily Papers、GitHub Trending、HN、LINUX DO、V2EX、Reddit LocalLLaMA、BBC/法广/DW 等）；无代理时海外源快速跳过不卡死 |</p>
-<p>| <strong>零成本 AI 引擎</strong> | 无 Key 时纯规则正常运行；内置 3 家国内直连免费一键预设（首选智谱 <code>glm-4-flash</code>，备选魔搭 ModelScope、硅基流动），重写提示词实现<strong>英文译中文标题 + 1–2 句核心要点 + 1–5 星评分 + 去重滤水 + 分板块「今日精选」</strong> |</p>
-<p>| <strong>单机极简界面</strong> | 延续原工作台交互，裁掉多用户登录/OAuth/邀请码/管理密码锁/Telegram 推送/知乎小红书外部回传；只留 <strong>6 区</strong>（信息流 / 今日精选 / 收藏 / 屏蔽词 / AI 引擎 / 信源管理），并在网页设置里直接提供<strong>本机代理地址输入框</strong> |</p>
-<p>| <strong>分阶段交付</strong> | <strong>阶段 1</strong>：本地可运行完整版，你在浏览器中验收信源、分类与界面手感；&lt;br&gt;<strong>阶段 2</strong>：验收满意后，补齐 Node SEA 打包脚本，编译产出免安装单文件 <strong><code>AIRadar.exe</code></strong>（双击自动打开浏览器，数据保存在同级 <code>data/</code>） |</p>
+<div class="table-wrap"><table><thead><tr><th style="text-align:left">维度</th><th style="text-align:left">最终敲定方案</th></tr></thead><tbody><tr><td style="text-align:left"><strong>软件名称与目录</strong></td><td style="text-align:left"><strong><code>AI 情报雷达（AI Radar）</code></strong>；新源码目录 <code>C:\Users\&lt;USER&gt;\Desktop\ai-radar</code>，原桌面 <code>FreebieRadar</code> 文件夹保持原样不动</td></tr><tr><td style="text-align:left"><strong>技术底座与数据</strong></td><td style="text-align:left">基于 <code>ZiChuanLan/freebie-radar</code>（MIT）源码二开，复用本机 Node 22.22.2 + 原生 <code>node:sqlite</code> + React；使用<strong>全新干净数据库</strong>起步</td></tr><tr><td style="text-align:left"><strong>内容分类（6×5 双轴）</strong></td><td style="text-align:left"><strong>6 大主题</strong>：模型动态 / AI 工具与开源 / AI 行业与算力 / 前沿论文（可开关）/ 硬核科技 / 国内外时政&lt;br&gt;<strong>5 种形态</strong>：官方一手 / 社区热议 / 开源项目 / 媒体快讯 / 前沿论文&lt;br&gt;<strong>彻底删除</strong>：游戏、软件限免、财经、羊毛/抽奖/网盘、VPS 促销、泛数码八卦</td></tr><tr><td style="text-align:left"><strong>信源策略（~32 源）</strong></td><td style="text-align:left"><strong>双轨采集</strong>：国内直连（量子位、机器之心、雷锋网、DeepFlood、NodeLoc、央视新闻、中新网等）+ 代理轨（OpenAI、Anthropic、DeepMind、HF Blog &amp; Daily Papers、GitHub Trending、HN、LINUX DO、V2EX、Reddit LocalLLaMA、BBC/法广/DW 等）；无代理时海外源快速跳过不卡死</td></tr><tr><td style="text-align:left"><strong>零成本 AI 引擎</strong></td><td style="text-align:left">无 Key 时纯规则正常运行；内置 3 家国内直连免费一键预设（首选智谱 <code>glm-4-flash</code>，备选魔搭 ModelScope、硅基流动），重写提示词实现<strong>英文译中文标题 + 1–2 句核心要点 + 1–5 星评分 + 去重滤水 + 分板块「今日精选」</strong></td></tr><tr><td style="text-align:left"><strong>单机极简界面</strong></td><td style="text-align:left">延续原工作台交互，裁掉多用户登录/OAuth/邀请码/管理密码锁/Telegram 推送/知乎小红书外部回传；只留 <strong>6 区</strong>（信息流 / 今日精选 / 收藏 / 屏蔽词 / AI 引擎 / 信源管理），并在网页设置里直接提供<strong>本机代理地址输入框</strong></td></tr><tr><td style="text-align:left"><strong>分阶段交付</strong></td><td style="text-align:left"><strong>阶段 1</strong>：本地可运行完整版，你在浏览器中验收信源、分类与界面手感；&lt;br&gt;<strong>阶段 2</strong>：验收满意后，补齐 Node SEA 打包脚本，编译产出免安装单文件 <strong><code>AIRadar.exe</code></strong>（双击自动打开浏览器，数据保存在同级 <code>data/</code>）</td></tr></tbody></table></div>
 <p>如果 <strong>Q12 同意</strong> 且对上面这份蓝图没有其他增删改，回复一声<strong>“确认，开始吧”</strong>，我们就正式进入阶段 1 的落地实施（并同步为你建好单文件进度锚点 <code>CONTEXT_ai_radar.md</code>）。</p>
 </div></article>
 <article class="turn user" data-role="user"><div class="role-tag">User</div><div class="bubble"><p>确认，开始把</p>
@@ -690,27 +703,21 @@
 <article class="turn assistant" data-role="assistant"><div class="role-tag">Antigravity Assistant</div><div class="bubble"><p><strong>AI 情报雷达（AI Radar）阶段 1 本地可运行完整版</strong>已全部构建并完成端到端实测验收。原桌面的 <code>【资源雷达成品整合包】</code> 目录保持原封不动，所有新代码与干净数据库位于独立目录：<code>C:\Users\&lt;USER&gt;\Desktop\ai-radar</code>。</p>
 <hr>
 <h3>一、现在就能直接打开体验（2 步）</h3>
-<ul>
+<ol>
 <li>双击桌面新目录里的 <code>启动AI情报雷达.bat</code>（已自动绑定你电脑现成的 <code>Node.js v22.22.2</code>，无需折腾环境变量，启动后自动打开 <code>http://127.0.0.1:8788</code>；关闭黑窗口即停服）。</li>
 <li>打开后库里已经有刚刚实测抓回的 <strong>420 条最新 AI / 开源 / 社区 / 论文 / 科技 / 时政情报</strong>与今日 <strong>6 板块结构化精选（20 条）</strong>，无需先填 API Key 就能立刻刷起来。</li>
-</ul>
+</ol>
 <hr>
 <h3>二、阶段 1 已落地核心改动与实测结果</h3>
-<p>| 模块 | 已落地内容（关键文件） | 实测验收结果 |</p>
-<p>| :--- | :--- | :--- |</p>
-<p>| <strong>6×5 分类与去羊毛评分</strong> | 重构 <code>taxonomy.ts</code>、<code>channel-query.ts</code>、<code>enrich/index.ts</code> 与 <code>score.ts</code>：彻底删除游戏、软件限免、财经、羊毛/抽奖/网盘、VPS 促销与泛数码八卦，改为 <strong>6 主题</strong>（模型动态 / AI 工具与开源 / 行业与算力 / 前沿论文 / 硬核科技 / 国内外时政）× <strong>5 形态</strong>（官方一手 / 社区热议 / 开源项目 / 媒体快讯 / 前沿论文） | <code>tsc --noEmit</code> 零报错；<code>ai-radar.test.ts</code> <strong>7/7 单元测试通过</strong> |</p>
-<p>| <strong>38 个双轨精选信源 + 社区防噪</strong> | 重写 <code>collectors/index.ts</code>，新增 <code>hf-papers.ts</code>（Hugging Face Daily Papers）与 <code>github-trending.ts</code>（GitHub AI 新星 + DeepSeek/Ollama/vLLM 发布）；在 <code>noise.ts</code> 为 NodeLoc / DeepFlood / V2EX / LINUX DO 加上社区防噪阀（过滤 VPS 交易、拼车、水贴）；剔除实测失效的旧地址（如机器之心 HTML 与 Anthropic 旧 404） | 实测 30 个默认开启源 <strong>0 异常</strong>，入库 <strong>420 条</strong>；NodeLoc / DeepFlood / V2EX / HN 社区实测成功筛出 AI 讨论并拦截 VPS/水贴 |</p>
-<p>| <strong>本机代理热配置</strong> | 新增 <code>network-settings.ts</code> 与 <code>NetworkProxyCard.tsx</code>：国内源永远直连不被代理拖垮，海外一手 AI 源支持在网页「信源与代理」顶部直接填代理、一键测速或开启无代理跳过，无需改 <code>.env</code> 或重启 | 浏览器实测页面渲染正常，API 校验与直连/代理分轨通过单测 |</p>
-<p>| <strong>零成本 AI 引擎与 6 板块今日精选</strong> | 升级 <code>ai-settings.ts</code>、<code>digest.ts</code> 与 <code>ItemView.tsx</code>：内置 <strong>智谱 GLM-4-Flash（长期免费） / 阿里魔搭 ModelScope / 硅基流动</strong> 3 个一键预设；填入免费 Key 后自动将英文标题译为中文（<code>titleZh</code>）并提炼 1–2 句中文核心要点（<code>takeaway</code>） | 实测生成的今日精选完整覆盖全部 <strong>6 个板块</strong>（模型动态 4 / AI 工具与开源 4 / 行业与算力 3 / 前沿论文 3 / 硬核科技 2 / 国内外时政 4） |</p>
-<p>| <strong>单机极简 6 区前端</strong> | 改造 <code>App.tsx</code>、<code>AiPanel.tsx</code>、<code>OpsPanel.tsx</code>：换皮为「AI 情报雷达」，顶栏加「立即抓取」按钮，彻底移除多用户登录、OAuth、邀请码、管理员锁、Telegram 推送、Cookie 托管、价格/兑换码/截止时间筛选及旧版残余文案 | <code>vite build</code> 4.06 秒通过；已启动本地服务并用浏览器逐页验证 4 大核心区零控制台报错 |</p>
+<div class="table-wrap"><table><thead><tr><th style="text-align:left">模块</th><th style="text-align:left">已落地内容（关键文件）</th><th style="text-align:left">实测验收结果</th></tr></thead><tbody><tr><td style="text-align:left"><strong>6×5 分类与去羊毛评分</strong></td><td style="text-align:left">重构 <code>taxonomy.ts</code>、<code>channel-query.ts</code>、<code>enrich/index.ts</code> 与 <code>score.ts</code>：彻底删除游戏、软件限免、财经、羊毛/抽奖/网盘、VPS 促销与泛数码八卦，改为 <strong>6 主题</strong>（模型动态 / AI 工具与开源 / 行业与算力 / 前沿论文 / 硬核科技 / 国内外时政）× <strong>5 形态</strong>（官方一手 / 社区热议 / 开源项目 / 媒体快讯 / 前沿论文）</td><td style="text-align:left"><code>tsc --noEmit</code> 零报错；<code>ai-radar.test.ts</code> <strong>7/7 单元测试通过</strong></td></tr><tr><td style="text-align:left"><strong>38 个双轨精选信源 + 社区防噪</strong></td><td style="text-align:left">重写 <code>collectors/index.ts</code>，新增 <code>hf-papers.ts</code>（Hugging Face Daily Papers）与 <code>github-trending.ts</code>（GitHub AI 新星 + DeepSeek/Ollama/vLLM 发布）；在 <code>noise.ts</code> 为 NodeLoc / DeepFlood / V2EX / LINUX DO 加上社区防噪阀（过滤 VPS 交易、拼车、水贴）；剔除实测失效的旧地址（如机器之心 HTML 与 Anthropic 旧 404）</td><td style="text-align:left">实测 30 个默认开启源 <strong>0 异常</strong>，入库 <strong>420 条</strong>；NodeLoc / DeepFlood / V2EX / HN 社区实测成功筛出 AI 讨论并拦截 VPS/水贴</td></tr><tr><td style="text-align:left"><strong>本机代理热配置</strong></td><td style="text-align:left">新增 <code>network-settings.ts</code> 与 <code>NetworkProxyCard.tsx</code>：国内源永远直连不被代理拖垮，海外一手 AI 源支持在网页「信源与代理」顶部直接填代理、一键测速或开启无代理跳过，无需改 <code>.env</code> 或重启</td><td style="text-align:left">浏览器实测页面渲染正常，API 校验与直连/代理分轨通过单测</td></tr><tr><td style="text-align:left"><strong>零成本 AI 引擎与 6 板块今日精选</strong></td><td style="text-align:left">升级 <code>ai-settings.ts</code>、<code>digest.ts</code> 与 <code>ItemView.tsx</code>：内置 <strong>智谱 GLM-4-Flash（长期免费） / 阿里魔搭 ModelScope / 硅基流动</strong> 3 个一键预设；填入免费 Key 后自动将英文标题译为中文（<code>titleZh</code>）并提炼 1–2 句中文核心要点（<code>takeaway</code>）</td><td style="text-align:left">实测生成的今日精选完整覆盖全部 <strong>6 个板块</strong>（模型动态 4 / AI 工具与开源 4 / 行业与算力 3 / 前沿论文 3 / 硬核科技 2 / 国内外时政 4）</td></tr><tr><td style="text-align:left"><strong>单机极简 6 区前端</strong></td><td style="text-align:left">改造 <code>App.tsx</code>、<code>AiPanel.tsx</code>、<code>OpsPanel.tsx</code>：换皮为「AI 情报雷达」，顶栏加「立即抓取」按钮，彻底移除多用户登录、OAuth、邀请码、管理员锁、Telegram 推送、Cookie 托管、价格/兑换码/截止时间筛选及旧版残余文案</td><td style="text-align:left"><code>vite build</code> 4.06 秒通过；已启动本地服务并用浏览器逐页验证 4 大核心区零控制台报错</td></tr></tbody></table></div>
 <blockquote><strong>如何零成本开启「英文译中文 + 核心要点提炼」</strong>：启动后点左侧 <strong>「AI 引擎」</strong> → 在免费模型预设里点 <strong>智谱 AI · GLM-4-Flash</strong> 的「<strong>一键填入</strong>」→ 点旁边的「<strong>领免费 Key</strong>」去 https://open.bigmodel.cn/ 注册复制 Key 粘贴保存 → 点「<strong>测试草稿配置</strong>」通过后，再点「<strong>立即执行（历史库补审）</strong>」即可免费给当前 420 条英文情报批量翻中文并提炼要点。</blockquote>
 <hr>
 <h3>三、下一步：请你先试用，验收满意后再封装 <code>.exe</code></h3>
 <p>项目进度锚点已更新在 <code>CONTEXT_ai_radar.md</code>。你现在可以先双击 <code>启动AI情报雷达.bat</code> 实际逛一逛各个频道，看两个地方合不合你胃口：</p>
-<ul>
+<ol>
 <li><strong>信源与分类</strong>：有没有还想加进来的特定 AI 网站 / 社区 / RSS，或者现有 30 个默认源里哪几个你觉得太吵想关掉？</li>
 <li><strong>界面与阅读体验</strong>：列表行密度、卡片信息、今日精选的板块配额或排序方式要不要微调？</li>
-</ul>
+</ol>
 <p>等你试完告诉我需要微调的细节，或者直接说<strong>“没问题，开始打包 <code>.exe</code>”</strong>，我就立刻进入阶段 2，用 Node SEA 把后端与内嵌前端打成你专属的免安装单文件 <strong><code>AIRadar.exe</code></strong>。</p>
 </div></article>
 

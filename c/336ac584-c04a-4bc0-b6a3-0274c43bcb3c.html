@@ -375,7 +375,7 @@
     }
     .bubble p { margin: 0 0 10px 0; }
     .bubble p:last-child { margin-bottom: 0; }
-    .bubble h1, .bubble h2, .bubble h3, .bubble h4 {
+    .bubble h1, .bubble h2, .bubble h3, .bubble h4, .bubble h5, .bubble h6 {
       margin: 14px 0 8px;
       color: var(--accent);
       line-height: 1.4;
@@ -383,6 +383,11 @@
     .bubble h1 { font-size: 19px; }
     .bubble h2 { font-size: 17px; }
     .bubble h3 { font-size: 15.5px; }
+    .bubble h4, .bubble h5, .bubble h6 { font-size: 14.5px; }
+    .bubble .table-wrap { overflow-x: auto; margin: 10px 0; }
+    .bubble table { border-collapse: collapse; width: 100%; font-size: 13.5px; }
+    .bubble th, .bubble td { border: 1px solid var(--border); padding: 6px 10px; text-align: left; }
+    .bubble th { background: var(--code-bg); font-weight: 600; color: #fff; }
     .bubble ul, .bubble ol { margin: 8px 0 10px 22px; }
     .bubble li { margin: 4px 0; }
     .bubble blockquote {
@@ -532,43 +537,53 @@
 </ul>
 <h4>4. 分享站“几乎没筛选，抓多少放多少”（实测 100% 证实）</h4>
 <p>实测线上 <code>digest-lite.json</code>（260 条）查出 <strong>4 个连环漏洞</strong>：</p>
-<ul>
+<ol>
 <li><strong>63% 条目从未经过 AI 审校</strong>：260 条里 <strong>163 条 <code>ai_quality = null</code>、<code>ai_keep</code> 未审</strong>；连首页「速览精选」30 条里也有 <strong>19/30 未审</strong>，单频道更严重：<code>模型动态</code> <strong>16/20 未审</strong>、<code>硬核科技</code> <strong>22/24 未审</strong>、<code>AI 工具</code> <strong>24/28 未审</strong>。</li>
+</ol>
+<ul>
 <li>根因：<code>export-static.ts</code> 每轮只跑 <code>runAutoPreTranslate(65)</code>；其中 <code>ai-focus-curator.ts</code> 把<strong>外文排在中文之前</strong>（<code>isForeign</code> 插队），免费池遇到 8 次限流后额度全耗在英文 <code>tools/learning</code> 上，中文 <code>models/tech</code> 根本排不上号；随后的溢出通道 <code>ai-admin.ts</code> <strong>只翻译、不做 <code>keep/quality</code> 噪音审查</strong>。</li>
+</ul>
+<ol>
 <li><strong>导出 SQL 默认放行所有未审条目</strong>：<code>static-export.ts</code> 写的 <code>COALESCE(ai_keep, 1) != 0</code> 让未审条目全数直出——CI 抓到 <code>307</code> 条、去重导出 <code>260</code> 条（<code>85%</code> 直接上线）。</li>
 <li><strong>「速览精选」开了 <code>|| it.fresh24h</code> 放水后门</strong>：<code>static-export.ts</code> 只要是 24h 内的新帖就无视 <code>STATIC_FOCUS_MIN_SCORE=52</code> 门槛直接进精选。实测 <strong>41 分的拼车广告帖</strong>（<code>ChatGPT business试用1个月，1个席位30元</code>）与 <code>邀请码接力帖</code>、<code>大会软文</code> 全都放进了精选，且 <code>模型动态</code> 20 条里精选放了 <strong>20/20（100%）</strong>。</li>
 <li><strong>访客切「全部收录」或选任意筛选</strong>：<code>repo-static.ts</code> 会直接退回未筛的 260 条全量池。</li>
-</ul>
+</ol>
 <hr>
 <h3>二、整改方案与需要你拍板的 2 个方向</h3>
 <h4>确定必改项（确认方向后一并落地并重打 <code>AIRadar.exe</code>）</h4>
-<ul>
+<ol>
 <li><strong>本地工作台加「公开分享站」入口</strong>：顶栏/侧栏一键直达卡片（打开链接 / 复制分享网址 / 二维码 / 自定义分享地址）。</li>
 <li><strong>修本地 <code>LIMIT 400</code> 跨板块饥饿 Bug</strong>：<code>focus-selection.ts</code> 与 <code>routes.ts</code> 改为按启用板块分桶召回（<code>ROW_NUMBER() OVER (PARTITION BY category ...)</code> 每板块保底召回足够候选后再进 <code>applyFocusSlice</code>），彻底修掉 <code>tech=0</code>、<code>models=2</code> 问题；叠加时间/评分/关键词等主动筛选时自动在全量池筛选，不再被精选上限二次挤压。</li>
 <li><strong>给分享站装真严审硬闸门</strong>：</li>
+</ol>
+<ul>
 <li>删除 <code>|| it.fresh24h</code> 放水后门；</li>
 <li>修复 CI 审校“外文插队饿死中文”与“只译不审”问题，让公开 4 板块中英文公平进入 AI <code>keep/quality</code> 审校；</li>
 <li><code>static-export.ts</code> 严格过滤：未通过 AI 严审（<code>ai_keep != 1</code>）或低于星级/质量门槛的条目<strong>绝不进入精选</strong>，且加防白屏保底（若云端免费池偶发全挂导致本轮通过率异常低，保留上一版健康快照而不发空站）。</li>
 </ul>
 <h4>待你拍板的核心架构选择（已列出取舍与潜在失效机制）</h4>
-<ul>
+<ol>
 <li><strong>决策 A：本地与分享站的同步拓扑（避免精力分散）</strong></li>
+</ol>
+<ul>
 <li><strong>路线 1（本地主库单源直推 + 云端超时 &gt;12h 兜底，推荐）</strong>：平时你电脑开机时，本地工作台提供「一键同步到分享站」（也可采集审完自动推），直接从本地 <code>release/data/radar.db</code> 吃满<strong>同济旗舰模型</strong>严审成果、严格剥离时政/已读/收藏/密钥后推送 Cloudflare Pages；云端 GitHub Actions 每次跑批前先查线上 <code>digest-lite.json</code> 时间戳，<strong>仅当超过 12 小时未更新（说明电脑关机）才接管兜底</strong>，平时直接跳过不覆盖本地成果。</li>
 <li>*代价/风险点*：需在本机未入 Git 的 <code>release/.env.local</code> 填入 Cloudflare Token/Account ID；同时须做乐观锁/时间防竞态检查（防止本地刚推完 1 分钟被进行中的 CI 覆盖）。</li>
 <li><strong>路线 2（纯本地单源直推，停用 CI 定时覆盖）</strong>：100% 单源同库、绝无覆盖竞态，完全吃满同济大模型严审；代价是电脑连续几天关机时分享站暂停更新。</li>
 <li><strong>路线 3（纯云端严审闭环，本地不存 Cloudflare Token）</strong>：云端继续每 3h 独立跑，但装上上面的真严审硬闸门、彻底消灭未审水帖；本地只读放「分享站快捷入口」。优点是零本机密钥、24h 不断更；代价是两端仍独立跑批，精选重合度预计约 <code>70–85%</code>（推断，待实测），且云端用免费池审校而非同济旗舰。</li>
 </ul>
-<ul>
+<ol>
 <li><strong>决策 B：分享站对外展出范围（彻底告别“抓多少放多少”）</strong></li>
+</ol>
+<ul>
 <li><strong>方案 B1（推荐 · 严审干净池 + 速览精选）</strong>：默认首屏只展示「速览精选」（上限 <code>24–30</code> 条，4 板块均衡、仅放 <code>ai_keep=1</code> 且 <code>≥4★</code> 或高分已审项）；访客点「全部收录」时也<strong>只展示近 5 天已通过 AI 严审（<code>ai_keep=1</code> 且 <code>≥3★</code>）的干净条目</strong>，彻底绝迹未审水帖。</li>
 <li><strong>方案 B2（极简橱窗 · 仅保留严审精选）</strong>：分享站取消「全部收录」按钮，只对外展示筛选后的 <code>30–50</code> 条高价值精选，朋友打开 3 分钟就能刷完。</li>
 </ul>
 <hr>
 <h3>三、2 个边界追问（帮你提前避坑）</h3>
-<ul>
+<ol>
 <li>如果选择本地直推（路线 1 或 2），你希望本地采集+审校完<strong>全自动静默推送</strong>到分享站，还是<strong>手动点一下顶栏「同步到分享站」按钮</strong>才发布（防止刚抓完还没来得及看/误分类就发出去）？</li>
 <li>分享站的「AI 学习与光学」板块里包含不少光学仿真开源库（如 <code>EMpy</code>、<code>ray-optics</code>、<code>beamz</code>）——给朋友看时，是继续原样保留这 4 个公开板块，还是希望分享站弱化纯光学小众仓库、把名额更多留给通用 AI 工具与模型？</li>
-</ul>
+</ol>
 <p>请直接点选下方选项（或文字补充你的偏好），确认后我一次性改代码、跑全量回归并重打本地 <code>AIRadar.exe</code>。</p>
 <p>Analyzed SKILL.md:L1-41</p>
 <p>Analyzed build-sea.mjs:L1-275</p>
@@ -610,14 +625,18 @@
      Wraps: (6) unknown model key MODEL_PLACEHOLDER_M535
      Wraps: (8) model not found</code></pre>
 <h3>二、还原故障时间线与机制</h3>
-<ul>
+<ol>
 <li><strong>正常背景（实测）</strong>：在云端 <code>fetchAvailableModels</code> 下发的模型目录里，<code>Gemini 4 Neon (XHigh)</code> 的外部 key 是 <code>gemini-4-neon-xhigh</code>，内部占位枚举是 <code>MODEL_PLACEHOLDER_M535</code>（枚举号 <code>1535</code>）。这种 <code>MODEL_PLACEHOLDER_*</code> 枚举<strong>没有写死在客户端的 <code>staticCatalog</code> 静态表里</strong>，必须依赖运行时的动态模型目录缓存解析。</li>
 <li><strong>前 18 步全部正常（<code>12:02:28</code> – <code>12:12:17</code>，<code>step 1</code>–<code>96</code>）</strong>：<code>transcript.jsonl</code> 均正确映射并记录为 <code>gemini-4-neon-xhigh</code>。</li>
 <li><strong>异常拐点发生在 <code>step 102</code>（<code>12:12:27</code> 发起，耗时 63s 至 <code>12:13:34</code> 结束）</strong>：</li>
+</ol>
+<ul>
 <li>该步在 <code>12:12:27</code> 发起时仍正常跑通并拿到响应（输出 <code>6,646</code> tokens），后续工具 <code>step 107</code>（检查本地 DB 与测试）也于 <code>12:13:40</code> 以 <strong>退出码 <code>0</code></strong> 正常结束。</li>
 <li>但 <code>step 102</code> 落盘 <code>transcript.jsonl</code> 时，<code>model</code> 字段突然从 <code>gemini-4-neon-xhigh</code> 退化成原始枚举串 <code>MODEL_PLACEHOLDER_M535</code>（本机近 15 个会话里仅此 1 步出现）。</li>
-<li><strong>紧接着 <code>step 108</code>（<code>12:13:47</code>）直接报错终止</strong>：工具跑完进入下一轮生成时，本地 <code>CodeAssistClient.ResolveModelInfo</code> 查不到动态目录里的 <code>MODEL_PLACEHOLDER_M535</code>，落入 <code>staticCatalog.GetModelInfoFromKey</code> 报 <code>model not found</code>（请求甚至没发到远端），界面将其统一折叠显示为 <code>Error Unknown: Agent execution terminated due to error.</code>。</li>
 </ul>
+<ol>
+<li><strong>紧接着 <code>step 108</code>（<code>12:13:47</code>）直接报错终止</strong>：工具跑完进入下一轮生成时，本地 <code>CodeAssistClient.ResolveModelInfo</code> 查不到动态目录里的 <code>MODEL_PLACEHOLDER_M535</code>，落入 <code>staticCatalog.GetModelInfoFromKey</code> 报 <code>model not found</code>（请求甚至没发到远端），界面将其统一折叠显示为 <code>Error Unknown: Agent execution terminated due to error.</code>。</li>
+</ol>
 <p><strong>直接诱因边界（推断，未验证原始日志）</strong>：推测是在 <code>12:12:27</code>–<code>12:13:34</code> 期间，<code>language_server</code> 后台刷新模型目录/鉴权状态时出现瞬时异常或缓存被清空。因为你在 <code>12:14:23</code> 切号并重启了 Antigravity，<code>language_server.log</code> 在 <code>12:14:27</code> 重启时被覆写，故障那一秒的运行期日志已无法回溯。</p>
 <h3>三、已排除的常见误判（实测证伪）</h3>
 <ul>
@@ -628,12 +647,12 @@
 </ul>
 <hr>
 <h3>四、怎么处理与验证</h3>
-<ul>
+<ol>
 <li><strong>无需改动本地任何配置</strong>：重启后的新 <code>language_server</code> 已正常重新加载动态模型目录（实测：当前对话全程稳定走 <code>Gemini 4 Neon (XHigh)</code>，无回退 <code>MODEL_PLACEHOLDER_M535</code>）。</li>
 <li><strong>恢复 <code>ai-radar</code> 任务</strong>：原会话 [fde35740](conversation://fde35740-8cd2-4bde-88b5-33dbae8205ee) 在崩溃前只完成了调研验证、<strong>尚未修改任何业务代码</strong>；直接回原会话发一句「继续」即可（若原会话单窗再复现同一报错，切换一下模型再切回 <code>Gemini 4 Neon (XHigh)</code> 或直接新开窗口继续）。</li>
 <li><strong>顺带发现的一个账号小提示（实测）</strong>：<code>12:14:23</code> 你切入的新账号 <code>sp***3@g***l.com</code> 在 <code>app.log.2026-11-30</code> 与 <code>language_server.log</code> 中均提示 <code>refresh_token</code> 缺少 <code>https://www.googleapis.com/auth/aicode</code> 权限（目前会自动降级走 CCPA 通道可用，但若后续出现自动掉登录，在 Cockpit Tools 里对该账号重新 OAuth 授权一次即可）。</li>
 <li><strong>若下次再复现的取证判据</strong>：在<strong>重启或切号之前</strong>，先复制一份 <code>language_server.log</code> 留档，即可直接锁定是什么后台事件清空了动态模型目录。</li>
-</ul>
+</ol>
 <p>需要我直接核对一下 <code>ai-radar</code> 工作区当前是否完全干净，还是你直接回原窗口继续？</p>
 </div></article>
 

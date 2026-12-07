@@ -375,7 +375,7 @@
     }
     .bubble p { margin: 0 0 10px 0; }
     .bubble p:last-child { margin-bottom: 0; }
-    .bubble h1, .bubble h2, .bubble h3, .bubble h4 {
+    .bubble h1, .bubble h2, .bubble h3, .bubble h4, .bubble h5, .bubble h6 {
       margin: 14px 0 8px;
       color: var(--accent);
       line-height: 1.4;
@@ -383,6 +383,11 @@
     .bubble h1 { font-size: 19px; }
     .bubble h2 { font-size: 17px; }
     .bubble h3 { font-size: 15.5px; }
+    .bubble h4, .bubble h5, .bubble h6 { font-size: 14.5px; }
+    .bubble .table-wrap { overflow-x: auto; margin: 10px 0; }
+    .bubble table { border-collapse: collapse; width: 100%; font-size: 13.5px; }
+    .bubble th, .bubble td { border: 1px solid var(--border); padding: 6px 10px; text-align: left; }
+    .bubble th { background: var(--code-bg); font-weight: 600; color: #fff; }
     .bubble ul, .bubble ol { margin: 8px 0 10px 22px; }
     .bubble li { margin: 4px 0; }
     .bubble blockquote {
@@ -460,11 +465,11 @@
     </header>
     <section class="chat-canvas" aria-label="Conversation Content">
       <article class="turn user" data-role="user"><div class="role-tag">User</div><div class="bubble"><p>先读取 @C:\Users\&lt;USER&gt;\Desktop\ai-radar\CONTEXT_ai_radar.md 获取全部约束与断点，勿复述历史。</p>
-<ul>
+<ol>
 <li>先一口气完成只读核盘（核对“当前断点”与待测项，勿中途请示）；发现未说明的磁盘差异先汇报停手。</li>
 <li>严守【铁律】、禁碰【排雷墓碑】；若本消息附有新需求或最新实况则优先执行，否则按【默认下一步】推进。</li>
 <li>涉及不可逆删改或修改共享规则/脚本前先确认（只读评估与方案讨论直接推进）；完工按【外部验证判据】或新需求标准自检。我发现了一个新问题，就是这个网站只有在我链接校园网的情况下才能运行，但是这就限制了我的范围，我希望他能够让我出门的时候也能观看，或者说分享给我的朋友一起观看这样。然后是我的朋友推荐我说可以上传给github，进行数字资产积累，这样也能在以后的简历上介绍一下，如果这个能够出彩的话</li>
-</ul>
+</ol>
 </div></article>
 <article class="turn assistant" data-role="assistant"><div class="role-tag">Antigravity Assistant</div><div class="bubble"><p>已完成只读核盘（未改任何文件、未动 <code>release/data/</code>），先汇报核盘实况，再针对你的两个新诉求给出拆解与可行路线。</p>
 <hr>
@@ -473,16 +478,18 @@
 <li><strong>磁盘与断点对齐</strong>：与 <code>CONTEXT_ai_radar.md</code> 一致，无未说明的磁盘差异——<code>HEAD</code> 为 <code>d7e8634</code>，48 个已修改文件未提交，<code>release/AIRadar.exe</code> 为 <code>86.45 MB</code>（<code>90,654,208 B</code>），<code>git ls-files release data .env</code> 均为空。</li>
 <li><strong>运行态实况</strong>：<code>AIRadar.exe</code>（PID <code>15292</code>）正监听 <code>0.0.0.0:8788</code>（<code>mobile_access.enabled = true</code>），库内共 <code>2461</code> 条（近 24h 新增 <code>463</code> 条、收藏 <code>5</code> 条）。</li>
 <li><strong>核盘顺手抓出 2 个实测异常</strong>：</li>
+</ul>
+<ol>
 <li><strong>1/36 启用源当前失败</strong>：<code>github-deepseek-releases</code> 报 <code>HTTP 403</code>（未配 <code>GITHUB_TOKEN</code> 触发 GitHub 匿名 API 限流），其余 35 源正常。</li>
 <li><strong>手机同步地址误标 Bug</strong>：<code>mobile-access.ts</code> 仅凭 <code>100.64.0.0/10</code> 网段就判定为 Tailscale，导致把本机校园网 CGNAT <code>WLAN</code>（<code>100.73.189.227</code>）<strong>误标成了“外出远程 · Tailscale”</strong>，把代理虚拟网卡 <code>tun0</code>（<code>172.19.0.1</code>）误标成了“局域网 Wi-Fi”（本机实测未装 <code>tailscale</code> / <code>cloudflared</code> / <code>gh</code>）。</li>
-</ul>
+</ol>
 <hr>
 <h3>二、核心矛盾拆解：为什么现在“离了校园网就看不了”？</h3>
 <p>先把两个容易混为一谈的层面拆开：</p>
-<ul>
+<ol>
 <li><strong>访问层（你遇到的真正瓶颈 · 实测）</strong>：网站目前是跑在你这台 Windows 笔记本上的本地进程，手机连的是校园网内网 CGNAT 地址 <code>http://100.73.189.227:8788</code>。一旦你出门切 4G/5G，或者朋友在别的网络，<strong>公网根本路由不到你这台笔记本</strong>；而且笔记本合盖休眠/关机后服务也会停。</li>
 <li><strong>AI 后端层（消除误区 · 源码实测）</strong>：电脑本身离校后<strong>并不会挂</strong>。<code>tongji-transport.ts</code> 与 <code>ai-router.ts</code> 仅把同济内网 VIP 作为校内优先免费加速层（只跑 <code>review</code> 与时政 L2），离校建连失败 ≤5s 即进 8 分钟冷却并<strong>自动回退</strong>公网 Tier 1 免费模型池；外文预译与去重本来就 0 同济消耗。</li>
-</ul>
+</ol>
 <p>同时有个<strong>必须先点破的前提冲突</strong>：当前架构按【铁律】是<strong>单机共享库免登录工作台</strong>——如果直接把本机服务穿透到公网分享给朋友，会出现两个硬伤：</p>
 <ul>
 <li><strong>状态互相污染</strong>：朋友点已读、收藏、屏蔽会直接改你的 <code>radar.db</code>；</li>
@@ -490,35 +497,41 @@
 </ul>
 <hr>
 <h3>三、出门观看 + 分享朋友：三条路线对比（先收敛再动手）</h3>
-<p>| 路线 | 做法 | 成本 | 电脑关机能看？ | 适合朋友看？ | 致命代价与边界 |</p>
-<p>| :--- | :--- | :--- | :---: | :---: | :--- |</p>
-<p>| <strong>A. 静态只读情报站（推荐主力）</strong> | 保留本机 <code>AIRadar.exe</code> 做私有完整工作台；新增<strong>静态只读导出</strong> + <strong>GitHub Actions 定时抓取/免费池翻译</strong> → 自动发布到 <strong>GitHub Pages</strong>（前端复用现有 React UI + 浏览器 <code>localStorage</code> 本地收藏/已读） | <strong>\$0</strong>（公开仓库 Actions + Pages 免费） | <strong>能（7×24）</strong> | <strong>最适合</strong>（发链接即看，绝对不污染你的库、零越权风险） | ① 与你电脑本地已读/收藏<strong>不双向同步</strong>；② 公开网页<strong>强烈建议默认排除「国内外时政」</strong>（规避新闻聚合合规风险，时政留本地看）；③ Actions 海外 IP 抓国内部分社区源（如 NodeLoc/LINUX DO）连通性【未验证，需先跑探针】，但 GitHub/AI 官方博客/光学源反而免代理且自带 <code>GITHUB_TOKEN</code> 不再 403。 |</p>
-<p>| <strong>B. 本机 + Tailscale（仅补自用同步）</strong> | 电脑和<strong>自己手机</strong>装免费 Tailscale 同账号组网 + 修复 <code>mobile-access.ts</code> 网卡判定 | <strong>\$0</strong> | <strong>不能</strong>（笔记本休眠/断网即失联） | <strong>不适合</strong>（朋友需装客户端且共享写权限） | 只解决“自己出门同步个人已读/收藏”，解决不了分享与笔记本合盖问题。 |</p>
-<p>| <strong>C. 云主机/免费 PaaS 跑完整动态版</strong> | 租轻量云服务器或 Render/Fly.io 跑完整后端 + 重做访客只读/管理员鉴权 | 免费层易休眠丢 SQLite；国内学生云约 ¥50–100/年 | 能 | 改造完鉴权后可看 | <strong>突破零成本红线</strong>，要补写完整权限隔离与运维，且国内公网服务器展示时政/新闻有备案与合规红线；免费海外 PaaS 国内直连慢且冷启动体验差。 |</p>
+<div class="table-wrap"><table><thead><tr><th style="text-align:left">路线</th><th style="text-align:left">做法</th><th style="text-align:left">成本</th><th style="text-align:center">电脑关机能看？</th><th style="text-align:center">适合朋友看？</th><th style="text-align:left">致命代价与边界</th></tr></thead><tbody><tr><td style="text-align:left"><strong>A. 静态只读情报站（推荐主力）</strong></td><td style="text-align:left">保留本机 <code>AIRadar.exe</code> 做私有完整工作台；新增<strong>静态只读导出</strong> + <strong>GitHub Actions 定时抓取/免费池翻译</strong> → 自动发布到 <strong>GitHub Pages</strong>（前端复用现有 React UI + 浏览器 <code>localStorage</code> 本地收藏/已读）</td><td style="text-align:left"><strong>\$0</strong>（公开仓库 Actions + Pages 免费）</td><td style="text-align:center"><strong>能（7×24）</strong></td><td style="text-align:center"><strong>最适合</strong>（发链接即看，绝对不污染你的库、零越权风险）</td><td style="text-align:left">① 与你电脑本地已读/收藏<strong>不双向同步</strong>；② 公开网页<strong>强烈建议默认排除「国内外时政」</strong>（规避新闻聚合合规风险，时政留本地看）；③ Actions 海外 IP 抓国内部分社区源（如 NodeLoc/LINUX DO）连通性【未验证，需先跑探针】，但 GitHub/AI 官方博客/光学源反而免代理且自带 <code>GITHUB_TOKEN</code> 不再 403。</td></tr><tr><td style="text-align:left"><strong>B. 本机 + Tailscale（仅补自用同步）</strong></td><td style="text-align:left">电脑和<strong>自己手机</strong>装免费 Tailscale 同账号组网 + 修复 <code>mobile-access.ts</code> 网卡判定</td><td style="text-align:left"><strong>\$0</strong></td><td style="text-align:center"><strong>不能</strong>（笔记本休眠/断网即失联）</td><td style="text-align:center"><strong>不适合</strong>（朋友需装客户端且共享写权限）</td><td style="text-align:left">只解决“自己出门同步个人已读/收藏”，解决不了分享与笔记本合盖问题。</td></tr><tr><td style="text-align:left"><strong>C. 云主机/免费 PaaS 跑完整动态版</strong></td><td style="text-align:left">租轻量云服务器或 Render/Fly.io 跑完整后端 + 重做访客只读/管理员鉴权</td><td style="text-align:left">免费层易休眠丢 SQLite；国内学生云约 ¥50–100/年</td><td style="text-align:center">能</td><td style="text-align:center">改造完鉴权后可看</td><td style="text-align:left"><strong>突破零成本红线</strong>，要补写完整权限隔离与运维，且国内公网服务器展示时政/新闻有备案与合规红线；免费海外 PaaS 国内直连慢且冷启动体验差。</td></tr></tbody></table></div>
 <p><strong>为什么优先推荐「路线 A（主力）」，必要时再叠加「路线 B（仅自己用）」？</strong></p>
 <p>路线 A 可以<strong>一鱼三吃</strong>：出门手机随时看 + 发链接给朋友无负担看 + 直接充当 <strong>GitHub 仓库的 7×24 Live Demo</strong>（简历最加分的一环）。而路线 C 投入产出比最低，建议放弃。</p>
 <hr>
 <h3>四、上传 GitHub 做数字资产 &amp; 简历出彩：实测排雷清单</h3>
 <p>朋友的建议<strong>方向很对，但绝不能直接推送当前仓库</strong>。实测扫描出 6 处必须先处理的开源卫生与“去套壳化”问题：</p>
-<ul>
+<ol>
 <li><strong>Remote 与上游残留（实测）</strong>：<code>origin</code> 仍指向 <code>ZiChuanLan/freebie-radar.git</code>，<code>config.ts</code> 的 <code>appRepo</code> 和 <code>auth.ts</code> 的 <code>User-Agent</code> 仍是 <code>freebie-radar</code>。<strong>合规做法</strong>：新建你自己的独立仓库，保留原始 MIT <code>LICENSE</code>，并在 <code>README.md</code> 坦诚注明基于 <code>ZiChuanLan/freebie-radar</code> 深度重构及改动边界（反而显专业，避免面试官查历史质疑套壳）。</li>
 <li><strong>个人邮箱暴露（实测）</strong>：当前 9 条本地提交的作者邮箱均为明文 QQ 邮箱 <code>[REDACTED_EMAIL]</code>；开源前应切到 GitHub <code>noreply</code> 邮箱，并决定用“新库干净历史首提”还是“重写邮箱后推送”。</li>
 <li><strong>校内内网拓扑与内部工作流暴露（实测）</strong>：</li>
+</ol>
+<ul>
 <li><code>CONTEXT_ai_radar.md</code> 目前被 Git 追踪（含本机路径与个人额度明细），不应进公开主仓库；</li>
 <li><code>tongji-transport.ts</code> 硬编码了 <code>agi.tongji.edu.cn</code> 及内网 VIP <code>10.67.0.251/252</code>、公网 VIP <code>202.120.188.251</code>。<strong>建议脱敏重构</strong>为通用的「多物理网卡内网直连加速通道（Host/VIP 全部走环境变量注入）」——既保护学校内网信息，又在简历上多了一个通用网络工程亮点。</li>
+</ul>
+<ol>
 <li><strong>旧版游戏/羊毛死代码拉低观感（实测）</strong>：<code>src/server/collectors/</code> 下仍残存 <code>steam.ts</code>、<code>epic.ts</code>、<code>gog.ts</code>、<code>cheapshark.ts</code>、<code>gamerpower.ts</code>、<code>nga.ts</code>、<code>weibo.ts</code>、<code>bili.ts</code> 等原项目文件。面试官点开源码目录一眼看到这些会直接扣分，开源前应清理死代码（单独 commit 留回滚点）。</li>
 <li><strong>缺门面与可验证工程叙事（实测）</strong>：目前无 <code>README.md</code>。要让项目在简历上真正<strong>出彩</strong>，不能只写“做了一个 AI 资讯网站”，而应围绕你<strong>已经做实的 4 个硬核亮点</strong>来组织 <code>README</code>（配系统架构图 + 界面截图 + Live Demo 链接）：</li>
+</ol>
+<ul>
 <li><strong>零成本多免费 LLM 分层路由引擎</strong>：Tier 1 永久免费优先 / Tier 2 赠额熔断兜底、审校与翻译解耦、跨槽密钥脱敏、48 项自动化单测覆盖；</li>
 <li><strong>低噪情报管线</strong>：规则防噪 + AI 质量审查 + 语义去重聚类 + 30 日滑窗曝光降权与高分破冰；</li>
 <li><strong>安全与单文件分发工程</strong>：防 DNS 重绑定 + 6 位 PIN/HttpOnly Cookie 守卫、多网卡绕过代理直连引擎（通用脱敏版）、Node 22 SEA 单文件打包与优雅停服；</li>
 <li><strong>零成本 CI/CD 静态情报站（若选路线 A）</strong>：GitHub Actions 定时抓取→AI 审校翻译→GitHub Pages 自动发布，面试官一键点开即用。</li>
-<li><strong>好消息（实测安全）</strong>：代码中无明文 API Key，<code>release/</code>、<code>data/</code>、<code>.env</code> 均未入库。</li>
 </ul>
+<ol>
+<li><strong>好消息（实测安全）</strong>：代码中无明文 API Key，<code>release/</code>、<code>data/</code>、<code>.env</code> 均未入库。</li>
+</ol>
 <hr>
 <h3>五、需要你拍板的 2 个边界问题（确认后再动手改代码）</h3>
-<ul>
+<ol>
 <li><strong>访问路线与板块边界</strong>：是否采用 <strong>「路线 A（GitHub Actions + GitHub Pages 静态只读公开站，含 Live Demo）为主」</strong>（可选另补 Tailscale 供你自己外出同步）？且公网静态版是否同意<strong>只公开 AI 模型 / 工具与开源 / 学习与光学 / 硬核科技（默认剔除国内外时政）</strong>，时政继续保留在你本地私有工作台？</li>
 <li><strong>Git 仓库发布策略</strong>：传到你的新 GitHub 仓库时，你更倾向哪种方式？</li>
+</ol>
+<ul>
 <li><strong>方式 1（推荐，最干净安全）</strong>：在本地保留现有开发历史作备份分支，面向 GitHub 另建一个<strong>干净脱敏的公开分支/首提</strong>（改用 GitHub <code>noreply</code> 邮箱、移出 <code>CONTEXT_ai_radar.md</code>、将同济直连抽成通用环境变量通道、清理游戏死代码、补齐中英双语 <code>README</code> 与 MIT 致谢）；</li>
 <li><strong>方式 2</strong>：保留原有全部 commit 历史，仅用 <code>git filter-repo</code> 清洗邮箱与敏感文件后再推（改动不可逆，需先做完整备份）。</li>
 </ul>
@@ -547,19 +560,19 @@
 <h4>1. 严格锁定审稿边界</h4>
 <ul>
 <li><strong>✅ 只挑这 5 块主体必用功能</strong>：</li>
+</ul>
+<ol>
 <li><strong>首页信息流与半小时精选</strong>：频道导航与 <code>taxonomy.ts</code> 定位、<code>focus-selection.ts</code> 的配额/排序（5 天约 54 条：<code>tools 18 / models 10 / learning 10 / tech 8 / politics 8</code>）、去重折叠、外文 <code>titleZh + takeaway + summaryZh</code> 阅读流；</li>
 <li><strong>移动端与朋友首访体验</strong>：手机单手阅读密度、PWA 添加桌面、陌生访客前 10 秒能不能看懂价值；</li>
 <li><strong>信源与防噪稳定性</strong>：36 启用源（含 <code>github-deepseek-releases</code> 403 限流修复）、海外 GitHub Actions 跑采集时的连通性与失败降级；</li>
 <li><strong>单源码“静态只读化”的真实断层</strong>：切到 <code>snapshot.json</code> + <code>localStorage</code> 后哪些按钮/交互会失效、管理入口与时政板块隔离是否严密；</li>
 <li><strong>开源洁净度与简历说服力</strong>：去除上游残留（如 <code>App.tsx</code> 硬编码的 <code>freebie-radar</code> 链接、游戏死代码、校内 VIP 环境变量化）。</li>
+</ol>
+<ul>
 <li><strong>❌ 明令禁审</strong>：多用户账号/OAuth/邀请码、Telegram/Webhook 推送、站点运营后台、付费云服务器/微服务架构建议。</li>
 </ul>
 <h4>2. 省额度三层分工（把贵额度花在刀刃上）</h4>
-<p>| 分工层 | 负责模型 | 审什么 | 额度消耗 |</p>
-<p>| :--- | :--- | :--- | :--- |</p>
-<p>| <strong>第一层（现在就可甩）</strong> | <strong>外部免费 Gemini</strong>（AI Studio / Gemini App） | <strong>产品体验、信息架构、朋友首访盲区、静态版交互断层、简历/GitHub 叙事防质疑</strong>（不依赖读源码，外部最划算） | <strong>0 Antigravity 额度</strong> |</p>
-<p>| <strong>第二层（落地骨架用）</strong> | <strong>同济双核 MCP</strong> | 静态导出方案拆解、死代码清理清单、边界测试矩阵 | 校内免费周积分 |</p>
-<p>| <strong>第三层（精准工程刀口）</strong> | <strong>Opus（独立 5h 池）</strong> 或 <strong>本机 Codex（GPT）</strong>（已核实 <code>invoke_codex_review.ps1</code> 在岗） | 只针对<strong>核心代码路径</strong>（主信息流、精选排序、免费模型路由、静态只读隔离安全）查真 Bug 与架构死角，严禁废话 | 仅 1 轮代码审 + 1 轮发布前安全复核 |</p>
+<div class="table-wrap"><table><thead><tr><th style="text-align:left">分工层</th><th style="text-align:left">负责模型</th><th style="text-align:left">审什么</th><th style="text-align:left">额度消耗</th></tr></thead><tbody><tr><td style="text-align:left"><strong>第一层（现在就可甩）</strong></td><td style="text-align:left"><strong>外部免费 Gemini</strong>（AI Studio / Gemini App）</td><td style="text-align:left"><strong>产品体验、信息架构、朋友首访盲区、静态版交互断层、简历/GitHub 叙事防质疑</strong>（不依赖读源码，外部最划算）</td><td style="text-align:left"><strong>0 Antigravity 额度</strong></td></tr><tr><td style="text-align:left"><strong>第二层（落地骨架用）</strong></td><td style="text-align:left"><strong>同济双核 MCP</strong></td><td style="text-align:left">静态导出方案拆解、死代码清理清单、边界测试矩阵</td><td style="text-align:left">校内免费周积分</td></tr><tr><td style="text-align:left"><strong>第三层（精准工程刀口）</strong></td><td style="text-align:left"><strong>Opus（独立 5h 池）</strong> 或 <strong>本机 Codex（GPT）</strong>（已核实 <code>invoke_codex_review.ps1</code> 在岗）</td><td style="text-align:left">只针对<strong>核心代码路径</strong>（主信息流、精选排序、免费模型路由、静态只读隔离安全）查真 Bug 与架构死角，严禁废话</td><td style="text-align:left">仅 1 轮代码审 + 1 轮发布前安全复核</td></tr></tbody></table></div>
 <hr>
 <h3>三、已拆好：直接复制甩给外部 Gemini 的零额度挑刺包</h3>
 <p>下面这段已自包含真实架构与严格防跑偏约束，直接复制到 <strong>AI Studio / Gemini App</strong> 即可（挑完把它的高价值意见粘贴回来，我帮你去伪存真并入改造清单）：</p>
@@ -587,12 +600,16 @@
 输出要求：直接按 1~4 分点列出最致命的问题（每点最多挑 3 个真正要命的，宁缺毋滥），最后附一份按“先修什么、后修什么”排序的 Top 5 优先级清单。</code></pre>
 <hr>
 <h3>四、等你的 2 个决策（决定下一步节奏）</h3>
-<ul>
+<ol>
 <li><strong>代码级红队挑刺的时机</strong>：</li>
+</ol>
+<ul>
 <li><strong>选项 A（最省额度，推荐）</strong>：你先拿上面这份包甩外部 <strong>Gemini</strong>，把你认可的产品/体验挑刺贴回来；我们确定最终要改的主体清单后，再派 <strong>1 轮 Opus 或 Codex（GPT）</strong> 专审<strong>真正要动的核心代码与静态化架构</strong>（不白审没定稿的东西）；</li>
 <li><strong>选项 B（并行提速）</strong>：你甩外部 Gemini 的同时，我现在就先派 <strong>Opus（独立 5h 池）</strong> 或 <strong>本机 Codex（GPT）</strong> 对现有源码主体（<code>App.tsx</code> 主信息流、<code>focus-selection.ts</code>、<code>ai-router.ts</code>、<code>mobile-access.ts</code>）做 1 轮代码硬伤挑刺，两边合龙后一次改完。</li>
-<li><strong>公开版中「AI 学习与光学」频道的定位</strong>：面向朋友和未来简历时，你更倾向<strong>直接保留</strong>（突出“跨学科真实自用痛点”，简历差异化强），还是在公开静态版里把光学内容做成<strong>可切换子标签/低调入口</strong>，让公共首页对泛科技朋友更友好？</li>
 </ul>
+<ol>
+<li><strong>公开版中「AI 学习与光学」频道的定位</strong>：面向朋友和未来简历时，你更倾向<strong>直接保留</strong>（突出“跨学科真实自用痛点”，简历差异化强），还是在公开静态版里把光学内容做成<strong>可切换子标签/低调入口</strong>，让公共首页对泛科技朋友更友好？</li>
+</ol>
 </div></article>
 <article class="turn user" data-role="user"><div class="role-tag">User</div><div class="bubble"><p>直接保留把，也没有必要弄成低调入口，这是我们一起制作的东西，我肯定是第一目的。关于你说的献给朋友内测的这些GitHub的private仓库这些你直接帮我操作了吧，还是一样得github账号。下面是gemini的回答：## 1. 陌生朋友第一眼打开的致命体验漏洞</p>
 <h3>1.1 「半小时精选」的标题压迫感 + 首屏信息过载</h3>
@@ -667,13 +684,13 @@
 </ul>
 <hr>
 <h2>Top 5 修复优先级清单（先修生死线，再修简历含金量）</h2>
-<ul>
+<ol>
 <li><strong>P0 — 堵住手机端首屏流失与静态交互断层</strong>：手机端默认切紧凑视图、详情抽屉绑定 <code>history.pushState</code> 拦截返回键、取消当前会话已读实时重排、补上 <code>localStorage</code> 本地存储提示与 Markdown 收藏导出。</li>
 <li><strong>P1 — 重构导航与默认信息流结构</strong>：删掉顶栏重复的「社区热议」入口、把默认精选瘦身至 25–30 条并拆分「过去 24 小时 / 近 5 日补遗」防旧闻霸榜、拆瘦 <code>digest-lite.json</code> 并在顶栏透出快照更新时间戳与延迟预警。</li>
 <li><strong>P2 — 剥离个人偏好与公共产品边界</strong>：将「光学与科研」移出公共版默认精选配额，改为独立可插拔的专题频道；理清「模型动态」与「开发工具」的互斥分类规则，并补齐搜索范围提示与 LLM 失败兜底降级展示。</li>
 <li><strong>P3 — 清理双形态前端架构债</strong>：落地 <code>FeedRepository</code> 接口与 Vite 编译期替换，彻底消灭散落的 <code>if (isStatic)</code> 判断，并确保静态构建产物中零残留管理/密钥/代理相关代码。</li>
 <li><strong>P4 — 补齐面向面试官的 GitHub 工程硬证据</strong>：在 README 置顶「上游 MIT 项目架构 Diff 对照表」、补充跨源折叠与打分单元测试集、上线基于 Actions 产物驱动的 <code>pipeline-metrics.json</code> 管线观测弹窗。</li>
-</ul>
+</ol>
 </div></article>
 <article class="turn assistant" data-role="assistant"><div class="role-tag">Antigravity Assistant</div><div class="bubble"><p>正在运行全量验证链路（<code>tsc</code> 类型检查 + 动态前端构建 + 51 项回归单测 + 只读静态快照导出 + 静态前端 Tree-shake 编译与敏感词扫描），待本轮校验结果返回后继续收口与私有仓库创建。</p>
 </div></article>
@@ -690,46 +707,52 @@
 <ul>
 <li><strong>坚决保留（按你要求驳回 Gemini 3.2）</strong>：<strong>完整保留「AI 学习与光学」在主导航与精选配额中</strong>（实测导出快照含 <code>learning</code> 33 条、频道精选 24 条），绝不降级成低调入口。</li>
 <li><strong>已落地修复的核心主体改造</strong>：</li>
+</ul>
+<ol>
 <li><strong>单代码库编译期双形态（消灭 <code>if (isStatic)</code> 面条代码）</strong>：在 <code>vite.config.ts</code> 通过 <code>VITE_STATIC_MODE=1</code> 编译期别名切换 <code>repo-http.ts</code> / <code>repo-static.ts</code> 与 <code>admin-panels-live.tsx</code> / <code>admin-panels-stub.tsx</code>，将管理/代理/AI 密钥/手机同步面板从静态 JS 中<strong>彻底 Tree-shake 物理剔除</strong>。</li>
 <li><strong>静态快照瘦身 + 24h 防旧闻霸榜 + 管线观测</strong>：新增 <code>static-export.ts</code> 与 <code>export-static.ts</code>，只读原子导出 <code>digest-lite.json</code>（零长正文、4 板块均衡保底、严格剔除 <code>politics</code>）、按需懒加载 <code>details.json</code>（含折叠子项）与 <code>pipeline-metrics.json</code>（对应页脚「管线健康度」弹窗 <code>PipelineMetricsModal.tsx</code>）。</li>
 <li><strong>移动端与朋友首访体验（<code>App.tsx</code> / <code>ItemView.tsx</code>）</strong>：</li>
+</ol>
+<ul>
 <li>去掉顶栏重复的「社区热议」频道 Tab，静态公开版仅留单层 5 个清爽频道；</li>
 <li>首页顶部新增 3 条封顶「今日必看 · 15 秒速览」锚点 + 列表「过去 24 小时最新 / 近 5 日高分补遗」分段；</li>
 <li>详情抽屉绑定 <code>history.pushState</code>/<code>popstate</code> 拦截安卓/微信物理返回键，外链按钮显式标注域名与 <code>(EN)</code>；</li>
 <li>静态版会话内标已读仅置灰不跳底、首次收藏弹本机存储轻提示、「我的收藏」新增<strong>一键复制 Markdown 清单</strong>、顶栏挂快照更新时间胶囊（&gt;12h 自动变黄预警）、搜索框诚实标明快照范围、翻译缺失条目安静回退原文并隐藏失效按钮。</li>
+</ul>
+<ol>
 <li><strong>开源脱敏与基础修复</strong>：</li>
+</ol>
+<ul>
 <li><code>tongji-transport.ts</code> 全部校内域名与 VIP 改为环境变量注入（本机非密地址已写入未入 Git 的 <code>.env.local</code> 与 <code>release/.env.local</code>，<code>TONGJI_API_KEY</code> 保持系统环境变量）；</li>
 <li>修复 <code>mobile-access.ts</code> 把校园 CGNAT <code>WLAN</code> 误标为 Tailscale 及暴露 <code>tun0</code> 的 Bug；</li>
 <li>删除 10 个已确认无引用的旧版游戏/羊毛采集器，清理 <code>App.tsx</code> 上游羊毛映射与仓库链接，补齐 <code>README.md</code>（含「与上游 MIT 项目架构对照表」）与 <code>.github/workflows/static-pages.yml</code>。</li>
 </ul>
 <hr>
 <h3>二、Claude Opus 5.5 终审捕获并已修复的 4 项真缺陷</h3>
-<ul>
+<ol>
 <li><strong>静态刷新缓存脱节</strong>：<code>repo-static.ts</code> 强制刷新 <code>digest-lite.json</code> 时改为同步失效 <code>details.json</code>/<code>metrics</code> 缓存，并用 <code>?v=&lt;generatedAt&gt;</code> 校验版本一致性防 Pages 缓存错配。</li>
 <li><strong>抽屉跨刷新历史栈残留</strong>：<code>App.tsx</code> 挂载时清理上次刷新遗留的 <code>aiRadarDrawer</code> 状态，返回判断升级为比对当前抽屉 ID。</li>
 <li><strong>未分类政治源纵深防御</strong>：<code>static-export.ts</code> 改为同时按 <code>category</code> 与 <code>source_id</code> 双重拦截排除板块（即使 <code>category IS NULL</code> 也绝不漏进静态包），并已补单测锁死。</li>
 <li><strong>CI 静态产物 JS 扫描</strong>：<code>.github/workflows/static-pages.yml</code> 校验步补齐对 <code>dist-static/assets/*.js</code> 的管理/密钥标记断言。</li>
-</ul>
+</ol>
 <hr>
 <h3>三、实测验证与私有仓库状态</h3>
-<p>| 验证项 | 实测结果 |</p>
-<p>| :--- | :--- |</p>
-<p>| 动态构建 + 静态构建 | <code>npm run build</code> &amp; <code>npm run build:static</code> 均 0 错误；静态包从 16 个 JS 分块裁剪至 4 个（移除全部 6 个管理面板分块） |</p>
-<p>| 自动化回归测试 | <strong>51 / 51 通过</strong>（新增网卡分级、直连环境变量降级、静态快照隔离与去重排序 3 组测试） |</p>
-<p>| 零泄露扫描 | <code>dist-static/assets/*.js</code> 管理/密钥串 <strong>0 命中</strong>；源码树校内域名/VIP/QQ 邮箱 <strong>0 命中</strong>；<code>git ls-files release data dist dist-static .env.local CONTEXT_ai_radar.md</code> <strong>为空</strong> |</p>
-<p>| 真实库只读快照 | <code>release/data/radar.db</code> 原封未动；导出 <code>260</code> 条（<code>tools:137 / tech:52 / models:38 / learning:33</code>，<code>politics:0</code>，<code>focusAll:30</code>，<code>topPicks:3</code>），<code>digest-lite.json</code> 195.5 KB、<code>details.json</code> 121.7 KB |</p>
-<p>| 私有 GitHub 仓库 | 已创建并推送 <strong><code>https://github.com/yangllllc/ai-radar</code></strong>（<code>private = True</code>，提交 <code>99fd538</code>，作者已切换为 <code>166833245+yangllllc@users.noreply.github.com</code>）；原 9 条本地历史保留在本地分支 <code>backup/local-history-2026-11-29</code>；<code>origin</code> 指私有库、<code>upstream</code> 指原上游；未触碰 <code>yangllllc.github.io</code> 与 <code>antigravity-share</code>；<code>CONTEXT_ai_radar.md</code> 已同步（未改 <code>## 1</code> 铁律） |</p>
+<div class="table-wrap"><table><thead><tr><th style="text-align:left">验证项</th><th style="text-align:left">实测结果</th></tr></thead><tbody><tr><td style="text-align:left">动态构建 + 静态构建</td><td style="text-align:left"><code>npm run build</code> &amp; <code>npm run build:static</code> 均 0 错误；静态包从 16 个 JS 分块裁剪至 4 个（移除全部 6 个管理面板分块）</td></tr><tr><td style="text-align:left">自动化回归测试</td><td style="text-align:left"><strong>51 / 51 通过</strong>（新增网卡分级、直连环境变量降级、静态快照隔离与去重排序 3 组测试）</td></tr><tr><td style="text-align:left">零泄露扫描</td><td style="text-align:left"><code>dist-static/assets/*.js</code> 管理/密钥串 <strong>0 命中</strong>；源码树校内域名/VIP/QQ 邮箱 <strong>0 命中</strong>；<code>git ls-files release data dist dist-static .env.local CONTEXT_ai_radar.md</code> <strong>为空</strong></td></tr><tr><td style="text-align:left">真实库只读快照</td><td style="text-align:left"><code>release/data/radar.db</code> 原封未动；导出 <code>260</code> 条（<code>tools:137 / tech:52 / models:38 / learning:33</code>，<code>politics:0</code>，<code>focusAll:30</code>，<code>topPicks:3</code>），<code>digest-lite.json</code> 195.5 KB、<code>details.json</code> 121.7 KB</td></tr><tr><td style="text-align:left">私有 GitHub 仓库</td><td style="text-align:left">已创建并推送 <strong><code>https://github.com/yangllllc/ai-radar</code></strong>（<code>private = True</code>，提交 <code>99fd538</code>，作者已切换为 <code>166833245+yangllllc@users.noreply.github.com</code>）；原 9 条本地历史保留在本地分支 <code>backup/local-history-2026-11-29</code>；<code>origin</code> 指私有库、<code>upstream</code> 指原上游；未触碰 <code>yangllllc.github.io</code> 与 <code>antigravity-share</code>；<code>CONTEXT_ai_radar.md</code> 已同步（未改 <code>## 1</code> 铁律）</td></tr></tbody></table></div>
 <hr>
 <h3>四、实测卡点与需要你拍板的 2 件事</h3>
 <ul>
 <li><strong>实测重要限制</strong>：对新建的私有仓库 <code>yangllllc/ai-radar</code> 调用 GitHub Pages API 返回 <strong><code>HTTP 422</code></strong>（当前 <code>yangllllc</code> 为 GitHub Free 计划，不支持在 <strong>Private</strong> 仓库直接开 GitHub Pages；公开仓库才免费支持）。</li>
 </ul>
-<ul>
+<ol>
 <li><strong>怎么立刻生成给朋友内测的预览网址（源码继续保持 Private）？</strong></li>
+</ol>
+<ul>
 <li><strong>方案 1（最省心，零源码暴露）</strong>：登录 <strong>Cloudflare Pages</strong>（免费）绑定刚建好的私有仓库 <code>yangllllc/ai-radar</code>（构建命令 <code>npx tsx scripts/export-static.ts --ci-collect --out dist-static/data &amp;&amp; npm run build:static</code>，输出目录 <code>dist-static</code>），马上拿一个未公开的 <code>*.pages.dev</code> 链接发给朋友（你也可顺手用校园邮箱申领 <strong>GitHub Student Developer Pack</strong> 免费升级 Pro，解锁私有库原生 GitHub Pages）；</li>
 <li><strong>方案 2（纯 GitHub 零新账号，我可以直接帮你秒配）</strong>：源码继续 100% 锁在私有的 <code>yangllllc/ai-radar</code>，我帮你把<strong>仅编译后的静态网页产物 <code>dist-static/</code>（零后端源码、零密钥、零时政）</strong>推到一个临时预览库（如 <code>yangllllc/ai-radar-preview</code>）开 Pages，你 1 分钟内就能拿 <code>https://yangllllc.github.io/ai-radar-preview/</code> 在手机和微信发给朋友试看，内测完一键删掉预览库再把 <code>ai-radar</code> 改 Public。</li>
-<li><strong>本地工作台同步</strong>：是否需要我现在把本机运行中的 <code>release/AIRadar.exe</code> 也按最新代码重打一遍（合入网卡误标修复、抽屉返回键拦截和收藏 Markdown 导出，不动 <code>release/data/radar.db</code>）？另外是否同意在 <code>CONTEXT_ai_radar.md</code> 的 <code>## 1</code> 中补记“单代码库双形态（本地 EXE + 静态只读站）”定位？</li>
 </ul>
+<ol>
+<li><strong>本地工作台同步</strong>：是否需要我现在把本机运行中的 <code>release/AIRadar.exe</code> 也按最新代码重打一遍（合入网卡误标修复、抽屉返回键拦截和收藏 Markdown 导出，不动 <code>release/data/radar.db</code>）？另外是否同意在 <code>CONTEXT_ai_radar.md</code> 的 <code>## 1</code> 中补记“单代码库双形态（本地 EXE + 静态只读站）”定位？</li>
+</ol>
 </div></article>
 <article class="turn user" data-role="user"><div class="role-tag">User</div><div class="bubble"><p>@[c:\Users\&lt;USER&gt;\Desktop\gemini\AI跨会话无损接力与脱水元协议.md]</p>
 </div></article>

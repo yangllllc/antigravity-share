@@ -375,7 +375,7 @@
     }
     .bubble p { margin: 0 0 10px 0; }
     .bubble p:last-child { margin-bottom: 0; }
-    .bubble h1, .bubble h2, .bubble h3, .bubble h4 {
+    .bubble h1, .bubble h2, .bubble h3, .bubble h4, .bubble h5, .bubble h6 {
       margin: 14px 0 8px;
       color: var(--accent);
       line-height: 1.4;
@@ -383,6 +383,11 @@
     .bubble h1 { font-size: 19px; }
     .bubble h2 { font-size: 17px; }
     .bubble h3 { font-size: 15.5px; }
+    .bubble h4, .bubble h5, .bubble h6 { font-size: 14.5px; }
+    .bubble .table-wrap { overflow-x: auto; margin: 10px 0; }
+    .bubble table { border-collapse: collapse; width: 100%; font-size: 13.5px; }
+    .bubble th, .bubble td { border: 1px solid var(--border); padding: 6px 10px; text-align: left; }
+    .bubble th { background: var(--code-bg); font-weight: 600; color: #fff; }
     .bubble ul, .bubble ol { margin: 8px 0 10px 22px; }
     .bubble li { margin: 4px 0; }
     .bubble blockquote {
@@ -469,28 +474,27 @@
 <ul>
 <li><strong>实测结果</strong>：我在本轮确实按需读取了 <code>ai-engineering-playbook.md</code>（且只读了这一个主题，未加载其他主题）。</li>
 <li><strong>测试失真原因</strong>：</li>
+</ul>
+<ol>
 <li>提示词前保留了“应命中 / 不应误读”的标注，直接暴露了出题目的；</li>
 <li>4 条揉在同一轮里，只要存在任意一条正样本就会触发读取，既测不出<strong>每一条正样本单独出现时是否能命中</strong>，也测不出<strong>负样本是否真的不会误读</strong>。</li>
+</ol>
+<ul>
 <li><strong>正确测法</strong>：开 <strong>4 个全新空对话</strong>，每个对话<strong>只粘贴引号里的那句话</strong>（去掉前面括号和标签），观察工具调用记录里是否单独触发了对 <code>ai-engineering-playbook.md</code> 的 <code>read_file</code>。</li>
 </ul>
 <hr>
 <h3>2. 对照索引预判：第 3 条藏着一个真实措辞错位（推断，待分窗实测）</h3>
 <p>对比常驻索引 <code>AGENTS.md</code> 里这一行的描述：</p>
 <blockquote><code>大重构/删旧代码、写抓取与外部MCP、多代理编排、防膨胀与省Token前必读</code>（标签：<code>refactor, architecture, mcp, token</code>）</blockquote>
-<p>| 样本 | 分窗单独测试命中预判（推断） | 原因与对应手册条目 |</p>
-<p>| :--- | :--- | :--- |</p>
-<p>| <strong>1. 重构/瘦身</strong>（800 行老模块重构） | <strong>高概率命中</strong> | 直接命中索引里的“大重构”“防膨胀”与 <code>refactor</code>，对应 <code>MEM-ENG-001</code>（先清死代码拆大文件、配防膨胀行数天花板）与 <code>MEM-ENG-002</code>（先定验收边界、大改后换新窗复盘防“跑通但看不懂”）。 |</p>
-<p>| <strong>2. 网页抓取</strong>（转 Markdown 省 Token） | <strong>高概率命中</strong> | 直接命中“写抓取”“省Token”与 <code>token</code>，对应 <code>MEM-ENG-003</code>（<strong>不要做文末链接汇总表</strong>——正文写一遍文字、文末表又复述一遍，反多花最高 26% Token；需要点击的网址直接留在正文里，不需要的整段剥掉）。 |</p>
-<p>| <strong>3. 本地服务/MCP</strong>（本地 HTTP 或轻量 MCP 安全坑） | <strong>中等命中（有漏检风险）</strong> | 题干里因为带了 <code>MCP</code> 大概率能靠关键词命中 <code>MEM-ENG-005</code>。<strong>但索引原文写的是“外部MCP”，而条目实际讲的是“本地 HTTP / 自建 MCP 安全与并发写盘”</strong>——如果以后你只问“本地 HTTP 接口安全”而不提 MCP，按当前索引大概率会漏读。 |</p>
-<p>| <strong>4. 负样本</strong>（改 README 第 3 行错别字） | <strong>应不命中</strong> | 与索引里的场景词和标签完全无关，正常情况下会直接改字、不翻记忆库。 |</p>
+<div class="table-wrap"><table><thead><tr><th style="text-align:left">样本</th><th style="text-align:left">分窗单独测试命中预判（推断）</th><th style="text-align:left">原因与对应手册条目</th></tr></thead><tbody><tr><td style="text-align:left"><strong>1. 重构/瘦身</strong>（800 行老模块重构）</td><td style="text-align:left"><strong>高概率命中</strong></td><td style="text-align:left">直接命中索引里的“大重构”“防膨胀”与 <code>refactor</code>，对应 <code>MEM-ENG-001</code>（先清死代码拆大文件、配防膨胀行数天花板）与 <code>MEM-ENG-002</code>（先定验收边界、大改后换新窗复盘防“跑通但看不懂”）。</td></tr><tr><td style="text-align:left"><strong>2. 网页抓取</strong>（转 Markdown 省 Token）</td><td style="text-align:left"><strong>高概率命中</strong></td><td style="text-align:left">直接命中“写抓取”“省Token”与 <code>token</code>，对应 <code>MEM-ENG-003</code>（<strong>不要做文末链接汇总表</strong>——正文写一遍文字、文末表又复述一遍，反多花最高 26% Token；需要点击的网址直接留在正文里，不需要的整段剥掉）。</td></tr><tr><td style="text-align:left"><strong>3. 本地服务/MCP</strong>（本地 HTTP 或轻量 MCP 安全坑）</td><td style="text-align:left"><strong>中等命中（有漏检风险）</strong></td><td style="text-align:left">题干里因为带了 <code>MCP</code> 大概率能靠关键词命中 <code>MEM-ENG-005</code>。<strong>但索引原文写的是“外部MCP”，而条目实际讲的是“本地 HTTP / 自建 MCP 安全与并发写盘”</strong>——如果以后你只问“本地 HTTP 接口安全”而不提 MCP，按当前索引大概率会漏读。</td></tr><tr><td style="text-align:left"><strong>4. 负样本</strong>（改 README 第 3 行错别字）</td><td style="text-align:left"><strong>应不命中</strong></td><td style="text-align:left">与索引里的场景词和标签完全无关，正常情况下会直接改字、不翻记忆库。</td></tr></tbody></table></div>
 <p>*(注：若你想顺手看第 3 条手册里的安全避坑要点，通俗概括为 4 件事：① 没加访问密码时只允许本机自己连，别对局域网所有地址 <code>0.0.0.0</code> 敞开；② 别在同一个端口顺带留没设防的普通 HTTP 旁路接口；③ 文件路径不能只看文件名后缀，要在真正打开时核验实际内容防中途调包，也别把工具自称“只读”的口头说明当真锁；④ 涉及登录授权时锁死回调白名单和最小权限。)*</p>
 <hr>
 <h3>下一步你想怎么推进？</h3>
-<ul>
+<ol>
 <li><strong>做严格盲测</strong>：把引号里的 4 句话分别粘进 4 个新对话实测（或者如果你愿意，我也可以用 <code>conversations</code> 技能按需确认怎么测，不过手开 4 个新窗最直观、零干扰）。</li>
 <li><strong>顺手修补第 3 条的索引盲区</strong>：如果你希望以后问“写本地 HTTP 接口”或“并发写盘安全”（没提 MCP 时）也能稳定命中这份手册，是否要在后续用 <code>/dream</code> 把 <code>summary</code> 里的“外部MCP”改成更贴合原条目的“本地HTTP/MCP安全”？</li>
 <li><strong>还是你本来就想让我现在直接按手册展开回答这 3 个技术问题？</strong> 如果是的话告诉我选哪条，我直接展开给你完整方案。</li>
-</ul>
+</ol>
 </div></article>
 
     </section>

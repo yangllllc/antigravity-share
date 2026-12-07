@@ -375,7 +375,7 @@
     }
     .bubble p { margin: 0 0 10px 0; }
     .bubble p:last-child { margin-bottom: 0; }
-    .bubble h1, .bubble h2, .bubble h3, .bubble h4 {
+    .bubble h1, .bubble h2, .bubble h3, .bubble h4, .bubble h5, .bubble h6 {
       margin: 14px 0 8px;
       color: var(--accent);
       line-height: 1.4;
@@ -383,6 +383,11 @@
     .bubble h1 { font-size: 19px; }
     .bubble h2 { font-size: 17px; }
     .bubble h3 { font-size: 15.5px; }
+    .bubble h4, .bubble h5, .bubble h6 { font-size: 14.5px; }
+    .bubble .table-wrap { overflow-x: auto; margin: 10px 0; }
+    .bubble table { border-collapse: collapse; width: 100%; font-size: 13.5px; }
+    .bubble th, .bubble td { border: 1px solid var(--border); padding: 6px 10px; text-align: left; }
+    .bubble th { background: var(--code-bg); font-weight: 600; color: #fff; }
     .bubble ul, .bubble ol { margin: 8px 0 10px 22px; }
     .bubble li { margin: 4px 0; }
     .bubble blockquote {
@@ -460,11 +465,11 @@
     </header>
     <section class="chat-canvas" aria-label="Conversation Content">
       <article class="turn user" data-role="user"><div class="role-tag">User</div><div class="bubble"><p>先读取 @C:\Users\&lt;USER&gt;\Desktop\ai-radar\CONTEXT_ai_radar.md 获取全部约束与断点，勿复述历史。</p>
-<ul>
+<ol>
 <li>先一口气完成只读核盘（核对“当前断点”与待测项，勿中途请示）；发现未说明的磁盘差异先汇报停手。</li>
 <li>严守【铁律】、禁碰【排雷墓碑】；若本消息附有新需求或最新实况则优先执行，否则按【默认下一步】推进。</li>
 <li>涉及不可逆删改或修改共享规则/脚本前先确认（只读评估与方案讨论直接推进）；完工按【外部验证判据】或新需求标准自检。我确定我现在使用的两个api，一个是魔搭的最高权限指令令牌了，一个是腾讯云的api码，你看看是不是你的这个弄错了。然后你检查一下将所有的问题解决，opus没有额度了，不过gpt还有可以使用gpt帮忙</li>
-</ul>
+</ol>
 </div></article>
 <article class="turn assistant" data-role="assistant"><div class="role-tag">Antigravity Assistant</div><div class="bubble"><p>已完成只读核盘与方案复核：实机确认您的魔搭 <code>ms-</code> 令牌与腾讯云 <code>sk-V...</code> 密钥均有效（魔搭卡在预设模型 <code>Qwen/Qwen2.5-7B-Instruct</code> 已下线，改 <code>Qwen/Qwen3.8-Flash-Next</code> 即通；腾讯云密钥属于新版 TokenHub 国际站 <code>https://tokenhub-intl.tencentmaas.com/v1</code>，调 <code>hy4-flash</code> 即通），同时定位到 <code>testAiConnection</code> 吞错、400/401 误重试被冷却文案覆盖、新模型默认开思考拖慢 2 倍等问题。接下来先修复路由错误透传、防无效重试与定向关思考逻辑。</p>
 </div></article>
@@ -491,30 +496,39 @@
 <article class="turn assistant" data-role="assistant"><div class="role-tag">Antigravity Assistant</div><div class="bubble"><p><strong>你的判断完全正确：你的两个 API 密钥本身都没问题，是之前的预设配置与探测端点弄错了。</strong> 全部问题已排查定位、经 <strong>GPT-6.2-Astra（只读红队审稿）</strong> 复核并修补完成，已重新打包运行 <code>AIRadar.exe</code> 且实机 4 个公网槽位全部测通。</p>
 <hr>
 <h3>1. 两个 API 失败的真实根因（实测确认）</h3>
-<p>| 通道 | 你的密钥状态 | 之前失败的原因 | 现已修正为 | 实机 <code>/api/ai/test</code> 结果 |</p>
-<p>| :--- | :--- | :--- | :--- | :--- |</p>
-<p>| <strong>阿里魔搭 ModelScope</strong> | 实机库中已更新为有效 <code>ms-</code> 令牌（<code>ms-785ef57...1670</code>） | 预设仍填着已下线的旧模型 <code>Qwen/Qwen2.5-7B-Instruct</code>（魔搭直接返回 HTTP 400 <code>has no provider supported</code>），且旧版 <code>testAiConnection</code> 把真实报错吞成了通用提示 | 模型改为 <code>Qwen/Qwen3.8-Flash-Next</code>（并自动传 <code>enable_thinking: false</code>，延迟从 10.1s 降至 3.7s、省 61% Token） | <strong>通过 · 4,808 ms</strong>（4/4 样本，3 留 1 拦） |</p>
-<p>| <strong>腾讯云 TokenHub</strong> | 有效密钥（<code>sk-VPoE1Ao...9IaY</code>） | 之前预设填的是旧版混元端点 <code>api.hunyuan.cloud.tencent.com/v1</code>，而前次排查又只试了国内站 <code>tokenhub.tencentmaas.com/v1</code> 和非 OpenAI 网关，漏掉了 <strong>新加坡/国际站</strong> <code>https://tokenhub-intl.tencentmaas.com/v1</code> | 端点改为 <code>https://tokenhub-intl.tencentmaas.com/v1</code>，模型改为 <code>hy4-flash</code>（并自动传 <code>thinking: { type: &quot;disabled&quot; }</code>，延迟从 10.7s 降至 5.5s、<code>reasoning_tokens=0</code>） | <strong>通过 · 7,089 ms</strong>（4/4 样本，3 留 1 拦） |</p>
-<p>| <strong>硅基流动 SiliconFlow</strong> | 有效 | 原已连通 | 保持 <code>Qwen/Qwen2.5-7B-Instruct</code> | <strong>通过 · 7,434 ms</strong>（4/4 样本，3 留 1 拦） |</p>
-<p>| <strong>智谱 AI</strong> | 有效 | 原已连通 | 保持 <code>glm-4-flash</code> | <strong>通过 · 9,970 ms</strong>（4/4 样本，3 留 1 拦） |</p>
+<div class="table-wrap"><table><thead><tr><th style="text-align:left">通道</th><th style="text-align:left">你的密钥状态</th><th style="text-align:left">之前失败的原因</th><th style="text-align:left">现已修正为</th><th style="text-align:left">实机 <code>/api/ai/test</code> 结果</th></tr></thead><tbody><tr><td style="text-align:left"><strong>阿里魔搭 ModelScope</strong></td><td style="text-align:left">实机库中已更新为有效 <code>ms-</code> 令牌（<code>ms-785ef57...1670</code>）</td><td style="text-align:left">预设仍填着已下线的旧模型 <code>Qwen/Qwen2.5-7B-Instruct</code>（魔搭直接返回 HTTP 400 <code>has no provider supported</code>），且旧版 <code>testAiConnection</code> 把真实报错吞成了通用提示</td><td style="text-align:left">模型改为 <code>Qwen/Qwen3.8-Flash-Next</code>（并自动传 <code>enable_thinking: false</code>，延迟从 10.1s 降至 3.7s、省 61% Token）</td><td style="text-align:left"><strong>通过 · 4,808 ms</strong>（4/4 样本，3 留 1 拦）</td></tr><tr><td style="text-align:left"><strong>腾讯云 TokenHub</strong></td><td style="text-align:left">有效密钥（<code>sk-VPoE1Ao...9IaY</code>）</td><td style="text-align:left">之前预设填的是旧版混元端点 <code>api.hunyuan.cloud.tencent.com/v1</code>，而前次排查又只试了国内站 <code>tokenhub.tencentmaas.com/v1</code> 和非 OpenAI 网关，漏掉了 <strong>新加坡/国际站</strong> <code>https://tokenhub-intl.tencentmaas.com/v1</code></td><td style="text-align:left">端点改为 <code>https://tokenhub-intl.tencentmaas.com/v1</code>，模型改为 <code>hy4-flash</code>（并自动传 <code>thinking: { type: &quot;disabled&quot; }</code>，延迟从 10.7s 降至 5.5s、<code>reasoning_tokens=0</code>）</td><td style="text-align:left"><strong>通过 · 7,089 ms</strong>（4/4 样本，3 留 1 拦）</td></tr><tr><td style="text-align:left"><strong>硅基流动 SiliconFlow</strong></td><td style="text-align:left">有效</td><td style="text-align:left">原已连通</td><td style="text-align:left">保持 <code>Qwen/Qwen2.5-7B-Instruct</code></td><td style="text-align:left"><strong>通过 · 7,434 ms</strong>（4/4 样本，3 留 1 拦）</td></tr><tr><td style="text-align:left"><strong>智谱 AI</strong></td><td style="text-align:left">有效</td><td style="text-align:left">原已连通</td><td style="text-align:left">保持 <code>glm-4-flash</code></td><td style="text-align:left"><strong>通过 · 9,970 ms</strong>（4/4 样本，3 留 1 拦）</td></tr></tbody></table></div>
 <blockquote><strong>零成本红线提醒（请知悉）</strong>：魔搭（每日免费额度）、智谱 <code>glm-4-flash</code>（长期免费）、硅基流动 <code>Qwen2.5-7B</code>（开源免费层）均为持续免费；而腾讯云 <strong>TokenHub</strong>（<code>tokenhub-intl.tencentmaas.com/v1</code>）通常是<strong>新户赠送 1M 免费 Token 试用包</strong>，免费包用尽或到期后会转为按量计费。建议在腾讯云 TokenHub 控制台核对一下该密钥的免费额度余量与余额告警；如需严格绝对零支出，用完免费包后可直接在「AI 引擎 → 免费公网模型池」取消勾选该槽位。</blockquote>
 <hr>
 <h3>2. 一并解决的代码缺陷与 GPT-6.2-Astra 红队加固</h3>
 <p>在修复上述两个槽位的同时，对整条 AI 路由与测通链路做了全面排查，并由 <strong>GPT-6.2-Astra</strong> 进行了独立只读红队审稿，共修补以下关键问题：</p>
-<ul>
+<ol>
 <li><strong>真实上游错误透传与防冷却覆盖</strong>（<code>ai-router.ts</code>、<code>ai-settings.ts</code>）</li>
+</ol>
+<ul>
 <li>新增 <code>extractUpstreamErrorDetail</code>：有界读取上游错误响应体（上限 64 KB），优先解析 JSON <code>error.message_zh</code> / <code>error.message</code> 与错误码 <code>code</code>。</li>
 <li>修正 <code>reviewItems</code> 外层重试逻辑：依据返回瞬间各槽实时冷却状态设置 <code>nonRetryable</code>，防止单槽遇 HTTP 400/401 时无意义重发导致真实报错被第二次的“冷却中”文案覆盖；<code>testAiConnection</code> 的 <code>onBatch</code> 直接捕获并透传首个非冷却真实错误。</li>
+</ul>
+<ol>
 <li><strong>定向关思考提速 + 400/422 无参安全回退</strong>（<code>ai-router.ts</code>）</li>
+</ol>
+<ul>
 <li>新增 <code>buildFreeSlotRequestBody</code>：仅对实测支持的 <code>api-inference.modelscope.cn</code> 下 <code>Qwen/Qwen3*</code> 传 <code>enable_thinking: false</code>，仅对 <code>tokenhub*.tencentmaas.com</code> 下 <code>hy3</code>/<code>hy4*</code> 传 <code>thinking: { type: &quot;disabled&quot; }</code>（智谱、硅基流动、TokenHub 非 Hy 模型如 <code>glm-5.3-flash</code> 均不附加任何多余字段）。</li>
 <li>若某模型变体仍以 HTTP 400/422 拒绝该参数（含中文报错如“该模型不支持 thinking 参数”），且未超时中止，自动去掉参数重发 1 次；模型不存在或无关 400 绝不瞎重发。</li>
+</ul>
+<ol>
 <li><strong>GPT-6.2-Astra 发现的 P0/P1 安全与边界漏洞全部封堵</strong>（<code>tongji-transport.ts</code>、<code>ai-router.ts</code>、<code>ai-settings.ts</code>、<code>ai-dedup.ts</code>）</li>
+</ol>
+<ul>
 <li><strong>P0 跨槽全量脱敏</strong>：新增 <code>collectAllKnownAiSecrets</code>，测通单槽与日常调度/语义去重均把库内<strong>全部槽位（含已禁用槽）+ 草稿 + <code>TONGJI_API_KEY</code></strong> 送入统一脱敏出口，堵住测试 A 槽时上游回显 B 槽 Key 写入响应或运行历史的风险。</li>
 <li><strong>P0 坏 JSON 异常防泄密</strong>：<code>JSON.parse</code> 失败统一转为固定诊断文案，禁止 Node 22 <code>SyntaxError.message</code> 夹带模型原文片段写入日志与历史。</li>
 <li><strong>P1 脱敏幂等性与编码边界</strong>：修复 <code>redactSecret</code> 多次调用叠加 <code>Bearer [redacted]]]]]]</code> 的 bug，并兼容小写 <code>%2f</code> 百分号转义与 ≥4 字符短密钥；单槽内部 <code>catch</code> 改为全密钥先脱敏后截断。</li>
 <li><strong>P1 防重定向绕过同济隔离</strong>：免费池请求强制 <code>redirect: &quot;error&quot;</code>，防止公网端点 302 跳转至同济内网 VIP。</li>
 <li><strong>P2 URL 契约与界面口径</strong>：<code>resolveChatCompletionsEndpoint</code> 改用 <code>URL.pathname</code> 拼接（保留 query 参数并去重末尾 <code>/chat/completions</code>）；<code>validateAiApiKey</code> 改按 <code>hostname</code> 判断域名并拦截误填到魔搭的百炼 <code>sk-ws-</code> 密钥。</li>
+</ul>
+<ol>
 <li><strong>预设与前端面板刷新</strong>（<code>ai-settings.ts</code>、<code>AiPanel.tsx</code>）</li>
+</ol>
+<ul>
 <li><code>FREE_AI_PRESETS</code> 升级为 6 家预设（智谱 / 魔搭 <code>Qwen3.8-Flash-Next</code> / 硅基流动 / 腾讯旧混元 Lite / 腾讯云 TokenHub <code>hy4-flash</code> / 阿里云百炼 <code>qwen-flash</code>），明确区分“长期免费”与“新户赠免费包（额尽按量计费）”，同步更新提示标题、3 列卡片排版、长报错折行及单槽测通后即时刷新状态。</li>
 </ul>
 <hr>
@@ -526,10 +540,10 @@
 </ul>
 <hr>
 <h3>两个值得你确认的边界问题</h3>
-<ul>
+<ol>
 <li><strong>腾讯云 TokenHub 额度耗尽策略</strong>：如果你希望“哪怕免费包用完也绝对不扣费”，是否需要我再给免费池槽位加一个可选的“每日/累计调用上限”自动熔断停用阈值，还是你准备直接在腾讯云控制台关闭后付费/设消费限额？</li>
 <li><strong>后台常驻进程提醒</strong>：本次已顺手拉起新版 <code>AIRadar.exe</code> 监听 <code>http://127.0.0.1:8788</code>（你现在直接刷新网页就能看到 4 槽就绪和 6 个新预设）；由于当前是从对话后台守护拉起的，如果你重启电脑，系统会由已注册的 <code>HKCU\...\Run</code> 无窗自启脚本自动拉起新版 <code>AIRadar.exe</code>。</li>
-</ul>
+</ol>
 </div></article>
 <article class="turn assistant" data-role="assistant"><div class="role-tag">Antigravity Assistant</div><div class="bubble"><p>已核查重启后的本机服务状态：新版 <code>AIRadar.exe</code> 已独立无窗运行中（<code>PID=21728</code>，<code>HealthHTTP=200</code>），无需重新拉起。</p>
 </div></article>

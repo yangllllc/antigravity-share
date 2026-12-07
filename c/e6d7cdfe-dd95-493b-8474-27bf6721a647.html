@@ -375,7 +375,7 @@
     }
     .bubble p { margin: 0 0 10px 0; }
     .bubble p:last-child { margin-bottom: 0; }
-    .bubble h1, .bubble h2, .bubble h3, .bubble h4 {
+    .bubble h1, .bubble h2, .bubble h3, .bubble h4, .bubble h5, .bubble h6 {
       margin: 14px 0 8px;
       color: var(--accent);
       line-height: 1.4;
@@ -383,6 +383,11 @@
     .bubble h1 { font-size: 19px; }
     .bubble h2 { font-size: 17px; }
     .bubble h3 { font-size: 15.5px; }
+    .bubble h4, .bubble h5, .bubble h6 { font-size: 14.5px; }
+    .bubble .table-wrap { overflow-x: auto; margin: 10px 0; }
+    .bubble table { border-collapse: collapse; width: 100%; font-size: 13.5px; }
+    .bubble th, .bubble td { border: 1px solid var(--border); padding: 6px 10px; text-align: left; }
+    .bubble th { background: var(--code-bg); font-weight: 600; color: #fff; }
     .bubble ul, .bubble ol { margin: 8px 0 10px 22px; }
     .bubble li { margin: 4px 0; }
     .bubble blockquote {
@@ -468,10 +473,12 @@
 <ul>
 <li>项目文件 <code>294f1ad0-1416-4696-9f8f-7882f7296f91.json</code> 完整存在，指向 <code>C:\Users\&lt;USER&gt;\Desktop\Zemax</code>，<code>isWorkspaceOnly: false</code> 且没有 <code>archived: true</code>；实时查询 Antigravity Language Server（<code>ListProjects</code> / <code>ReadProjects</code>）也均已加载 <code>Zemax</code>。</li>
 <li>之所以创建完切走后界面上看不到，原因如下：</li>
+</ul>
+<ol>
 <li><code>Zemax</code> 文件夹当前是空目录（<code>0</code> 项）且尚未创建任何对话（<code>0</code> 条记录）；</li>
 <li>日志中在 <code>10:28:42</code>、<code>10:29:35</code> 出现过设置页请求（<code>wsl:get-state failed</code>，来自 Settings 页），且 <code>app_storage.json</code> 中 <code>projectsOrder</code> 此前只记录了 <code>光路</code>（未包含 <code>Zemax</code>），<code>new-convo-last-selected-project</code> 被切换到了 <code>outside-of-project</code>（即当前这条外部独立对话）；</li>
 <li>Antigravity 左侧栏的展开/收起状态（快捷键 <code>Ctrl+B</code> 或左上角 <code>Toggle Sidebar</code> 图标，内部状态 <code>sideBar.isOpen</code>）<strong>不持久化</strong>在配置文件中；此外，若误点左侧栏顶部的漏斗筛选菜单（<code>Display Options</code>）把 <code>Group By</code> 设为非 <code>Project</code>、勾选了 <code>Last 7 days</code> / <code>Archived Only</code>，或误点击收起了 <code>Projects</code> 分组标题，都会让 <strong>0 对话的空项目 <code>Zemax</code></strong> 直接隐藏。</li>
-</ul>
+</ol>
 <h4>2. 已执行的持久化修复与当前窗口确认步骤</h4>
 <ul>
 <li>已原子更新 <code>app_storage.json</code>：</li>
@@ -479,10 +486,12 @@
 <li>确认 <code>projectsArchivedOnlyView</code> 为 <code>&quot;false&quot;</code>、<code>sidebar_collapsed_section_headers</code> 为 <code>&quot;[]&quot;</code>、<code>sidebar_collapsed_sections</code> 不包含 <code>Zemax</code>；</li>
 <li>将 <code>new-convo-last-selected-project</code> 设回 <code>Zemax</code>。</li>
 <li><strong>如果当前已打开的窗口左侧仍未显示</strong>：</li>
+</ul>
+<ol>
 <li>按 <strong><code>Ctrl+B</code></strong>（或点击界面左上角的侧边栏折叠/展开按钮）确认左侧栏已展开；</li>
 <li>点击左侧栏 <strong><code>Projects</code></strong> 右侧的 <strong>漏斗图标（<code>Display Options</code>）</strong>：确认 <code>Group By</code> 为 <strong><code>Project</code></strong>，且未勾选 <strong><code>Archived Only</code></strong> 与 <strong><code>Last 7 days</code></strong>；</li>
 <li>也可以直接点击下方新建的插件面板，在「<strong>项目管理与恢复</strong>」页签中一键为 <code>Zemax</code> 发起首条对话（一旦有对话，它会自动出现在所有时间/状态筛选中）或刷新重载窗口。</li>
-</ul>
+</ol>
 <hr>
 <h3>二、新建插件：归档与项目管理器（<code>antigravity-archive-manager</code>）</h3>
 <p>已在 <code>antigravity-archive-manager</code> 下建成独立插件与原生辅助面板，<strong>无需修改任何内置程序，且已热加载运行</strong>：</p>
@@ -516,23 +525,29 @@
 </ul>
 <hr>
 <h3>三、实测验证结果</h3>
-<ul>
+<ol>
 <li><strong>隔离单元测试</strong>（通过 Antigravity 内置 Node 运行 <code>test_store.mjs</code>）：覆盖 <code>.pbtxt</code> 编解码、对话归档/取消归档、删除进回收站与无损还原（含 SQLite <code>raw_summary</code> BLOB 校验）、项目归档恢复、侧栏诊断修复及孤立索引清理，全部通过（<code>ALL STORE TESTS PASSED</code>）。</li>
 <li><strong>CLI 只读扫描真实数据</strong>（<code>cli.mjs status</code>）：正确识别当前 <code>11</code> 条对话（<code>0</code> 已归档，<code>11</code> 活跃）、<code>2</code> 个用户项目（<code>Zemax</code> <code>0</code> 条对话、<code>光路</code> <code>2</code> 条对话，均在 <code>projectsOrder</code> 中且 <code>isHealthy: true</code>）、<code>4</code> 条孤立 <code>.pbtxt</code> 残留。</li>
 <li><strong>Sidecar Web 路由与鉴权冒烟测试</strong>：验证 <code>/</code>、<code>/styles.css</code>、<code>/app.js</code>、<code>/preload.js</code>、<code>/api/state</code> 均返回 HTTP <code>200</code>，无 Token 的 <code>POST</code> 请求被拒绝（<code>401</code>），非法 UUID 参数返回 JSON <code>400</code>。</li>
 <li><strong>Antigravity 实时插件与服务状态</strong>（<code>GetAllPlugins</code> &amp; <code>GetSidecars</code>）：<code>antigravity-archive-manager</code> 已无报错加载（<code>loadError: null</code>、<code>disabled: null</code>），内置技能 <code>archive-manager</code> 已注册，<code>antigravity-archive-manager/archive_manager</code> 状态为 <strong><code>SIDECAR_STATUS_RUNNING</code></strong>（无错误）。</li>
-</ul>
+</ol>
 </div></article>
 <article class="turn user" data-role="user"><div class="role-tag">User</div><div class="bubble"><p>Zemax项目我已经看到了，不过你制作的插件的使用流程我不太懂，我观察了一圈只发现了多了两个项目。你可以在界面上多设置一项专门是这个插件的嘛，或者在settings里面也可以。</p>
 </div></article>
 <article class="turn assistant" data-role="assistant"><div class="role-tag">Antigravity Assistant</div><div class="bubble"><p>先把两个关键现象说清楚：<strong>你没有看漏，也无法在不改 Antigravity 软件主程序的前提下，把第三方插件硬塞进 <code>Settings</code> 菜单或左侧主栏成为独立一级按钮</strong>。但你已经可以通过对话按钮、<code>Customizations</code>（插件中心）或对话右侧面板直接打开完整中文界面。</p>
 <hr>
 <h2>一、为什么会这样？（实查结论）</h2>
-<ul>
+<ol>
 <li><strong>为什么左侧主栏和 <code>Settings</code> 里没有单独多出这个插件按钮</strong></li>
+</ol>
+<ul>
 <li>核查 Antigravity 主程序前端逻辑与运行时开关（<code>GetMendelFlags</code>）：左侧主栏插件独立分区（<code>x2c</code> / <code>pluginSidebarSection</code>）当前被特性开关 <code>enable-plugin-sidebar-section</code> 关闭；<code>Settings</code> 菜单项也是内置硬编码列表（<code>Account / General / Appearance / Notifications / Customizations / Browser / App / Shortcuts / Models / Developer / Running</code>）。</li>
 <li>第三方插件只能挂载到 Antigravity 开放的两个原生位置：<strong>Customizations（插件中心）</strong> 与 <strong>对话右侧辅助面板（Extensions / Aux Pane）</strong>。</li>
+</ul>
+<ol>
 <li><strong>为什么观察一圈发现“多了两个项目”</strong></li>
+</ol>
+<ul>
 <li>Antigravity 的语言服务会自动为带 Web UI 服务的插件创建一个<strong>后台沙盒载体项目</strong>。目前你的本地项目共有 4 个非临时项目 ID：</li>
 <li>你的真实业务项目：<code>Zemax</code>（已恢复到首位）和 <code>光路</code>；</li>
 <li>插件服务载体项目：<code>antigravity-archive-manager/archive_manager</code>（我们刚创建的归档管理后台服务）和 <code>swarm/swarm_board</code>（Antigravity 内置多智能体扩展自带的后台服务）。</li>
@@ -546,12 +561,14 @@
 <p>[打开归档与项目管理面板](sidecar://antigravity-archive-manager/archive_manager/)</p>
 <h3>方式 2：从 Antigravity 原生界面“插件中心”打开</h3>
 <p>如果你当前没有打开对话、或者想从一个固定管理入口进去：</p>
-<ul>
+<ol>
 <li>点击下方入口（或打开左侧栏 / Settings 里的 <strong>Customizations -&gt; Installed</strong>）：</li>
-</ul>
+</ol>
 <p>   [归档与项目管理器](customization://antigravity-archive-manager)</p>
-<ul>
+<ol>
 <li>进入插件详情页后：</li>
+</ol>
+<ul>
 <li>顶部会显示插件中文说明和 <strong>3 个快捷指令</strong>（点击即可直接发起对应操作对话）；</li>
 <li>向下滚动到 <strong>UI Extensions</strong>，点击 <strong><code>归档管理</code></strong>，在弹窗里点击 <strong><code>Open in Side Pane</code></strong>，即可直接在右侧面板打开管理界面。</li>
 </ul>
@@ -562,11 +579,11 @@
 </ul>
 <hr>
 <h2>三、打开面板后的操作流程</h2>
-<ul>
+<ol>
 <li><strong>已归档对话 / 全部对话</strong>：上方支持关键字搜索与状态筛选；单条点<strong>恢复</strong>或勾选多条批量点<strong>恢复到侧边栏 / 删除</strong>（取消归档后立即回到主侧边栏）。</li>
 <li><strong>项目与侧栏诊断</strong>：只展示你的真实业务项目（当前为 <code>Zemax</code> 和 <code>光路</code>），自动检测诸如 <code>projectsOrder</code> 缺失、折叠或未对齐等异常并一键修复。</li>
 <li><strong>回收站安全保护</strong>：删除对话默认先进入插件的 <code>.trash/</code> 回收站目录，可随时还原；确认不再需要后再在回收站内<strong>彻底删除</strong>（当前还检测到 4 条历史孤立索引残留，可在面板内查看后决定是否清理）。</li>
-</ul>
+</ol>
 <p>&lt;details&gt;</p>
 <p>&lt;summary&gt;本次补充与运行自检记录（已验证通过）&lt;/summary&gt;</p>
 <ul>
@@ -585,10 +602,12 @@
 <ul>
 <li><strong>根因（实测）</strong>：Antigravity 的 <code>preload.js</code> 会在加载时通过<strong>内联样式</strong>将 <code>body</code> 背景切为宿主变量 <code>var(--background)</code>（浅色模式下变白），同时通过 <code>theme-change</code> 消息把宿主配色变量写入 <code>:root</code>。但旧版 <code>styles.css</code> 全部硬编码了深色模式专属浅色字（<code>#eef2ff</code>、<code>#cbd5e1</code>、<code>#93c5fd</code>、<code>#fde68a</code>、<code>#6ee7b7</code> 等），<code>app.js</code> 中还有一处内联浅绿色字体，导致切换浅色主题后变成“白底浅字 / 深黑弹窗浮在白底上”。</li>
 <li><strong>修复方式</strong>：</li>
+</ul>
+<ol>
 <li><strong>对齐官方 <code>swarm_board</code> 宿主变量机制</strong>：<code>styles.css</code> 全面改由宿主变量驱动（<code>--background</code> / <code>--card</code> / <code>--foreground</code> / <code>--muted-foreground</code> / <code>--border</code> / <code>--primary</code> / <code>--primary-foreground</code>），并为浅色模式（<code>:root</code>）与深色模式（<code>:root[data-theme=&quot;dark&quot;]</code>）分别配置高对比度的语义状态色、弹窗、胶囊标签、下拉选项和滚动条。</li>
 <li><strong>实时双层主题同步</strong>：<code>app.js</code> 优先监听 Antigravity 宿主发出的 <code>theme-change</code> 中的 <code>themeType</code>（实查主程序为 <code>light</code> / <code>hcLight</code> / <code>dark</code> / <code>hcDark</code>），并用 <code>MutationObserver</code> + 1×1 <code>canvas</code> 亮度采样兼容任意 CSS 色域（含 <code>oklch</code> / <code>color(srgb ...)</code>）及独立浏览器回退。</li>
 <li><strong>禁止旧样式缓存</strong>：<code>main.mjs</code> 为 <code>/</code>、<code>/styles.css</code>、<code>/app.js</code> 和 <code>/api/*</code> 统一加上 <code>Cache-Control: no-store, no-cache, must-revalidate</code>，避免 WebView 残留旧 CSS。</li>
-</ul>
+</ol>
 <hr>
 <h3>二、顺带排查并修复的插件不足</h3>
 <h4>1. 后端数据一致性与协议 Bug（<code>store.mjs</code>）</h4>
