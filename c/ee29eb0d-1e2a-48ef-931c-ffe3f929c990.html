@@ -1,0 +1,635 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex">
+  <title>已过期 - Antigravity Share</title>
+  <style>
+    :root {
+      --bg-main: #131314;
+      --bg-sidebar: #1e1f20;
+      --bg-active: #2b2c2f;
+      --bg-bubble-user: #2b2c2f;
+      --bg-bubble-ai: #1e1f20;
+      --text-main: #e3e3e3;
+      --text-sub: #c4c7c5;
+      --accent: #a8c7fa;
+      --border: #3c4043;
+      --code-bg: #0d0e11;
+      --badge-green: #34d399;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Microsoft YaHei", sans-serif;
+      background-color: var(--bg-main);
+      color: var(--text-main);
+      display: flex;
+      min-height: 100vh;
+    }
+    #sidebar {
+      width: 320px;
+      background: var(--bg-sidebar);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      flex-shrink: 0;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+    }
+    .sidebar-header {
+      padding: 16px 14px 12px;
+      border-bottom: 1px solid var(--border);
+    }
+    .sidebar-header h2 {
+      font-size: 16px;
+      color: var(--accent);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .sidebar-header a.home-link {
+      text-decoration: none;
+      color: inherit;
+    }
+    .sync-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      color: var(--badge-green);
+      background: rgba(52, 211, 153, 0.1);
+      padding: 3px 8px;
+      border-radius: 12px;
+      margin-top: 8px;
+    }
+    .sidebar-tools {
+      margin-top: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .sidebar-search {
+      width: 100%;
+      background: var(--bg-main);
+      color: var(--text-main);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 12.5px;
+      outline: none;
+    }
+    .sidebar-search:focus {
+      border-color: var(--accent);
+    }
+    .sidebar-search::placeholder {
+      color: #8e918f;
+    }
+    .view-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .view-tabs {
+      display: inline-flex;
+      background: var(--bg-main);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 2px;
+      gap: 2px;
+    }
+    .view-tab {
+      background: transparent;
+      color: var(--text-sub);
+      border: none;
+      border-radius: 6px;
+      padding: 4px 10px;
+      font-size: 11.5px;
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s;
+    }
+    .view-tab:hover {
+      color: #fff;
+    }
+    .view-tab.active {
+      background: var(--bg-active);
+      color: var(--accent);
+      font-weight: 600;
+    }
+    .mini-btn {
+      background: transparent;
+      color: var(--text-sub);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 4px 8px;
+      font-size: 11px;
+      cursor: pointer;
+    }
+    .mini-btn:hover {
+      background: rgba(255, 255, 255, 0.06);
+      color: #fff;
+    }
+    .conv-list {
+      flex: 1;
+      overflow-y: auto;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .group-section {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      margin-bottom: 4px;
+    }
+    .group-header {
+      width: 100%;
+      background: transparent;
+      border: none;
+      color: var(--text-sub);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 8px;
+      border-radius: 7px;
+      cursor: pointer;
+      text-align: left;
+      font-size: 12px;
+      font-weight: 600;
+      transition: background 0.15s, color 0.15s;
+    }
+    .group-header:hover {
+      background: rgba(255, 255, 255, 0.06);
+      color: #fff;
+    }
+    .group-chevron {
+      display: inline-block;
+      width: 12px;
+      font-size: 10px;
+      text-align: center;
+      transition: transform 0.15s;
+      flex-shrink: 0;
+    }
+    .group-section.collapsed .group-chevron {
+      transform: rotate(-90deg);
+    }
+    .group-icon {
+      font-size: 12px;
+      flex-shrink: 0;
+    }
+    .group-name {
+      flex: 1;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      color: var(--text-main);
+    }
+    .group-count {
+      font-size: 10.5px;
+      font-weight: 500;
+      color: var(--text-sub);
+      background: rgba(255, 255, 255, 0.08);
+      padding: 1px 6px;
+      border-radius: 10px;
+      flex-shrink: 0;
+    }
+    .group-items {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      padding-left: 8px;
+      margin-left: 9px;
+      border-left: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .group-section.collapsed .group-items {
+      display: none;
+    }
+    .conv-item {
+      display: block;
+      text-decoration: none;
+      padding: 8px 10px;
+      border-radius: 8px;
+      transition: background 0.15s;
+      border: 1px solid transparent;
+      color: inherit;
+    }
+    .conv-item:hover {
+      background: rgba(255, 255, 255, 0.06);
+    }
+    .conv-item.active {
+      background: var(--bg-active);
+      border-color: var(--border);
+    }
+    .conv-title {
+      font-size: 13px;
+      font-weight: 500;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      color: #fff;
+    }
+    .conv-meta {
+      font-size: 11px;
+      color: var(--text-sub);
+      margin-top: 3px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+    }
+    .conv-meta-left {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      min-width: 0;
+      overflow: hidden;
+    }
+    .proj-pill {
+      font-size: 10px;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: rgba(168, 199, 250, 0.13);
+      color: var(--accent);
+      max-width: 115px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .empty-hint {
+      padding: 20px 12px;
+      text-align: center;
+      color: var(--text-sub);
+      font-size: 12.5px;
+    }
+    #main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+    .main-header {
+      padding: 16px 28px;
+      border-bottom: 1px solid var(--border);
+      background: var(--bg-sidebar);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+    .main-header h1 {
+      font-size: 17px;
+      color: #fff;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .sub-meta {
+      font-size: 12px;
+      color: var(--text-sub);
+      margin-top: 4px;
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .header-project-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 11px;
+      color: var(--accent);
+      background: rgba(168, 199, 250, 0.14);
+      border: 1px solid rgba(168, 199, 250, 0.25);
+      padding: 1px 8px;
+      border-radius: 999px;
+      max-width: 240px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .header-actions {
+      display: flex;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+    .btn {
+      background: var(--bg-active);
+      color: var(--accent);
+      border: 1px solid var(--border);
+      padding: 7px 14px;
+      border-radius: 8px;
+      font-size: 13px;
+      cursor: pointer;
+      text-decoration: none;
+    }
+    .btn:hover { background: #3c4043; }
+    .chat-canvas {
+      max-width: 900px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 28px 24px 60px;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+    .turn {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .turn.user { align-items: flex-end; }
+    .turn.assistant { align-items: flex-start; }
+    .role-tag {
+      font-size: 12px;
+      color: var(--text-sub);
+      font-weight: 600;
+      padding: 0 4px;
+    }
+    .bubble {
+      max-width: 88%;
+      padding: 16px 20px;
+      border-radius: 18px;
+      line-height: 1.7;
+      font-size: 15px;
+      word-break: break-word;
+    }
+    .turn.user .bubble {
+      background: var(--bg-bubble-user);
+      color: #fff;
+      border-bottom-right-radius: 4px;
+      border: 1px solid var(--border);
+    }
+    .turn.assistant .bubble {
+      background: var(--bg-bubble-ai);
+      color: var(--text-main);
+      border-bottom-left-radius: 4px;
+      border: 1px solid var(--border);
+    }
+    .bubble p { margin: 0 0 10px 0; }
+    .bubble p:last-child { margin-bottom: 0; }
+    .bubble h1, .bubble h2, .bubble h3, .bubble h4, .bubble h5, .bubble h6 {
+      margin: 14px 0 8px;
+      color: var(--accent);
+      line-height: 1.4;
+    }
+    .bubble h1 { font-size: 19px; }
+    .bubble h2 { font-size: 17px; }
+    .bubble h3 { font-size: 15.5px; }
+    .bubble h4, .bubble h5, .bubble h6 { font-size: 14.5px; }
+    .bubble .table-wrap { overflow-x: auto; margin: 10px 0; }
+    .bubble table { border-collapse: collapse; width: 100%; font-size: 13.5px; }
+    .bubble th, .bubble td { border: 1px solid var(--border); padding: 6px 10px; text-align: left; }
+    .bubble th { background: var(--code-bg); font-weight: 600; color: #fff; }
+    .bubble ul, .bubble ol { margin: 8px 0 10px 22px; }
+    .bubble li { margin: 4px 0; }
+    .bubble blockquote {
+      border-left: 3px solid var(--accent);
+      padding-left: 12px;
+      margin: 8px 0;
+      color: var(--text-sub);
+    }
+    .bubble code {
+      background: var(--code-bg);
+      padding: 2px 6px;
+      border-radius: 5px;
+      font-family: Consolas, Monaco, monospace;
+      font-size: 13.5px;
+    }
+    .bubble pre {
+      background: var(--code-bg);
+      padding: 14px;
+      border-radius: 8px;
+      overflow-x: auto;
+      margin: 10px 0;
+      border: 1px solid #2b2d31;
+    }
+    .bubble pre code {
+      background: transparent;
+      padding: 0;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+    .bubble a { color: var(--accent); }
+    .bubble hr {
+      border: 0;
+      border-top: 1px solid var(--border);
+      margin: 14px 0;
+    }
+    @media (max-width: 820px) {
+      body { flex-direction: column; }
+      #sidebar { width: 100%; height: auto; position: static; max-height: 360px; }
+      .main-header { flex-wrap: wrap; padding: 14px 16px; }
+      .header-actions { flex-wrap: wrap; }
+      .bubble { max-width: 96%; }
+    }
+  </style>
+</head>
+<body data-conv-id="ee29eb0d-1e2a-48ef-931c-ffe3f929c990" data-base-prefix="./" data-turn-count="4" data-update-time="2026-12-08 19:10" data-meta-ver="0fddceae" data-is-index="0">
+  <aside id="sidebar">
+    <div class="sidebar-header">
+      <h2><a class="home-link" href="../index.html">Antigravity 对话分享</a></h2>
+      <div class="sync-badge" id="syncBadge">同步状态加载中...</div>
+      <div class="sidebar-tools">
+        <input type="search" id="convSearch" class="sidebar-search" placeholder="搜索对话标题或项目..." aria-label="搜索对话标题或项目" autocomplete="off">
+        <div class="view-bar">
+          <div class="view-tabs" role="tablist" aria-label="分类视图">
+            <button type="button" class="view-tab active" id="viewProjectBtn" data-view="project">按项目</button>
+            <button type="button" class="view-tab" id="viewTimeBtn" data-view="time">按时间</button>
+          </div>
+          <button type="button" class="mini-btn" id="toggleAllBtn" title="展开或折叠全部项目分组">全部折叠</button>
+        </div>
+      </div>
+    </div>
+    <nav class="conv-list" id="convList" aria-label="Conversations">
+      <noscript><div style="padding:12px;color:#c4c7c5;font-size:12px;">请启用 JavaScript 查看全部历史对话列表，或直接访问对应对话链接。</div></noscript>
+    </nav>
+  </aside>
+  <main id="main">
+    <header class="main-header">
+      <div style="min-width:0;">
+        <h1 title="已过期">已过期</h1>
+        <div class="sub-meta"><span class="header-project-badge" title="光路">光路</span><span>会话 ID: ee29eb0d-1e2a-48ef-931c-ffe3f929c990 | 轮次: 4 | 更新于: 2026-12-08 19:10</span></div>
+      </div>
+      <div class="header-actions">
+        <a class="btn" id="downloadMdBtn" href="./ee29eb0d-1e2a-48ef-931c-ffe3f929c990.md" download="已过期-ee29eb0d.md" onclick="return downloadMarkdown(event, './ee29eb0d-1e2a-48ef-931c-ffe3f929c990.md', '已过期-ee29eb0d.md')">⬇️ 下载 Markdown (.md)</a>
+        <button class="btn" id="copyBtn" type="button" onclick="copyCanonicalUrl('./ee29eb0d-1e2a-48ef-931c-ffe3f929c990.html', 'copyBtn', '已复制直链')">复制对话直链</button>
+      </div>
+    </header>
+    <section class="chat-canvas" aria-label="Conversation Content">
+      <article class="turn user" data-role="user"><div class="role-tag">User</div><div class="bubble"><p>@[c:\Users\&lt;USER&gt;\Desktop\gemini\AI跨会话无损接力与脱水元协议.md]  我希望将光路的三个对话都进行接力了，他们首先有段时间没有进行了，其次他们没有结合心法这些的，应该进行更新</p>
+</div></article>
+<article class="turn assistant" data-role="assistant"><div class="role-tag">Antigravity Assistant</div><div class="bubble"><p>【轨迹自检】档位：多场合龙(aee43892,c9eb2bf0,49f340ef) | 业务轮次：共20轮（5+9+6，待核定分合） | 业务锚点：aee43892(“我想在这里记录我的光路学习历程”→“这一次的内容收尾了吧，不过如果”)；c9eb2bf0(“请挂载 @.agent/rul”→“你解释的很好，我之前也推导过菲”)；49f340ef(“我把近期在 GPT/Codex”→“我已经找到了ai结合光学，然后”) | 实盘核验：已核工作根（<code>Desktop\光路</code> 与 <code>Desktop\成像光学</code>，非 git 仓，两目录下均无旧 <code>CONTEXT_*.md</code>） | 状态：⚠️早期历史截断(合龙初筛覆盖不全，待核定分合后按单线精捞)</p>
+<p>按《AI 跨会话无损接力与脱水元协议》v5.1 写前独立三核定，已实测核定当前项目下的 3 场历史对话与盘面现状；因涉及<strong>双目录硬隔离（多卡 vs 单卡）</strong>及<strong>旧带教文件与近期新习惯的冲突</strong>，按<strong>终态 3（停手选候选）</strong>暂不写盘，请你拍板以下 3 件事后我立刻精捞并落盘。</p>
+<h3>一、实测核定的 3 场历史对话（均无旧状态卡）</h3>
+<ol>
+<li><strong><code>aee43892</code>｜<code>已过期1</code></strong>（2026-11-04 ~ 11-06，5 轮，<code>65.2K</code>）：第 1 次光路实操（两镜两光阑 &amp; 物镜前透镜）。末轮已收尾，内容已完整归档进 <code>01_光路学习历程.md</code> 和 <code>02_探讨与理解记录.md</code>，<strong>无待续断点</strong>。</li>
+<li><strong><code>c9eb2bf0</code>｜<code>Optics Grilling Tutor Session</code></strong>（2026-11-13 ~ 11-23，9 轮，<code>113K</code>）：<code>光路/</code> 实操带教线。讨论了傅里叶变换物理含义、平面微腔/驻波/DBR 与光纤全反射对比；末轮停在<strong>重推菲涅尔公式 + 平面微腔驻波半波损失检验</strong>。</li>
+<li><strong><code>49f340ef</code>｜<code>工程光学复习</code></strong>（2026-11-22 ~ 11-30，6 轮，<code>298.7K</code>）：<code>成像光学/</code> 理论推导线。落地了 <code>知识隔离.md</code> 与双目录 <code>AGENTS.md</code>，完成《工程光学》第 1–2 章核验写入 <code>物理推导笔记.md</code>，末轮停在<strong>正切法/场镜收口</strong>以及<strong>研一光学自主提升路径讨论</strong>。</li>
+</ol>
+<h3>二、顺手查出的 2 个前提冲突（先摆明，不擅自改）</h3>
+<ul>
+<li><strong>双目录硬隔离冲突</strong>：这 3 场跨了 <code>Desktop\光路</code>（实操带教区）和 <code>Desktop\成像光学</code>（理论推导区）。若硬合龙成 1 张卡在单个新窗跑，会直接弱化你定下的 <code>知识隔离.md</code>（<code>verified ≠ mastered</code> 容易串线）；同时协议规定常规只写 1 张主卡，<strong>写第 2 张卡必须由你明确点名范围</strong>。</li>
+<li><strong>旧带教文件与 12 月新习惯打架</strong>：</li>
+<li><code>Optics Grilling Tutor.md</code>（11-13 写入）仍是旧模式：<strong>“严禁直接给答案 + 每轮 4–6 题连环拷打”</strong>；且 <code>antigrivity光学对话提示词.txt</code> 引用的 <code>@.agent/rules/optics-tutor.md</code> 磁盘不存在（另两个 <code>AGENTS.md</code> 里引用的 <code>Desktop\知识隔离.md</code> 实际路径在 <code>Desktop\光路\知识隔离.md</code>）。</li>
+<li>而你 12 月初在 Dream 记忆 <code>optics-research-profile.md</code> 中已明确改成：<strong>反“未教先测”，先锚定元件与失调后果讲透 → 留 1 道极短自检题 → 3 分钟轻验，手写笔记为主、听不懂即挂起</strong>。</li>
+</ul>
+<hr>
+<h3>请确认以下 3 项（直接回数字或一句话即可）</h3>
+<ol>
+<li><strong>接力分卡方式（核心）</strong>：</li>
+</ol>
+<ul>
+<li><strong>方案 A（推荐，严守双目录硬隔离）</strong>：拆成 <strong>2 张独立主卡</strong>（不给已收尾归档的 <code>aee43892</code> 单开第 3 张，只把它的已归档指针并入实操线）：</li>
+</ul>
+<ol>
+<li>实操带教线（<code>aee43892</code> + <code>c9eb2bf0</code>）→ 新建 <code>C:\Users\&lt;USER&gt;\Desktop\光路\CONTEXT_光路实操.md</code>（工作目录 <code>C:\Users\&lt;USER&gt;\Desktop\光路</code>）；</li>
+<li>理论推导线（<code>49f340ef</code>）→ 新建 <code>C:\Users\&lt;USER&gt;\Desktop\成像光学\CONTEXT_成像光学.md</code>（工作目录 <code>C:\Users\&lt;USER&gt;\Desktop\成像光学</code>）。</li>
+</ol>
+<ul>
+<li><strong>方案 B</strong>：全部 3 场强合龙成 <strong>1 张总卡</strong>（请指定放 <code>光路\</code> 还是 <code>成像光学\</code>；代价：后续理论与实操混窗，隔离约束靠自觉）。</li>
+<li><strong>方案 C</strong>：3 场各自建卡，或只接力其中指定 1–2 场（请指明短码）。</li>
+</ul>
+<ol>
+<li><strong>你说的“结合心法这些的”指代确认</strong>：</li>
+</ol>
+<ul>
+<li>磁盘上未搜到名为 <code>*心法*</code> 的独立文件，实测对应的是 12 月初刚定版的 <strong>4 份全局规则 + Dream 记忆（<code>ai-engineering-playbook.md</code> 工程心法、<code>optics-research-profile.md</code> 光学三态档案/安全与 IP 红线/学习节奏、<code>antigravity-agent-governance.md</code> 反谄媚协作偏好）</strong>——只要新开纯窗贴唤醒词，这些就会自动生效（按协议三层去重原则，不重复抄进状态卡正文）。</li>
+<li>你是指上述这套体系，还是另有外部文档/具体心法需要一并接入？</li>
+</ul>
+<ol>
+<li><strong>旧带教规则是否顺带刷新</strong>：</li>
+</ol>
+<ul>
+<li><strong>选项 3a</strong>：本轮<strong>只做状态卡接力</strong>，暂不改 <code>Optics Grilling Tutor.md</code> 与两个 <code>AGENTS.md</code>（等新窗开工时再决定）。</li>
+<li><strong>选项 3b</strong>：接力后顺带把 <code>Optics Grilling Tutor.md</code> 对齐到 12 月新节奏（保留 Write-Gate 与定量要求，取消“未教先测 + 每轮 4–6 题”），并修正失效路径指针（注：若动 <code>AGENTS.md</code> 我会另行给你改前预览确认）。</li>
+</ul>
+</div></article>
+<article class="turn user" data-role="user"><div class="role-tag">User</div><div class="bubble"><p>你说的对，不过工程光学带教这个部分其实已经完结了，我也不想再接着继续这个事情，所以其实也可以合并进去。放在光路里面把。我指的就是这个体系。选项3b把</p>
+</div></article>
+<article class="turn assistant" data-role="assistant"><div class="role-tag">Antigravity Assistant</div><div class="bubble"><p>【轨迹自检】档位：多场合龙(aee43892,c9eb2bf0,49f340ef) | 业务轮次：共20轮（5+9+6） | 业务锚点：aee43892(“我想在这里记录我的光路学习历程”→“这一次的内容收尾了吧，不过如果”)；c9eb2bf0(“请挂载 @.agent/rul”→“你解释的很好，我之前也推导过菲”)；49f340ef(“我把近期在 GPT/Codex”→“我已经找到了ai结合光学，然后”) | 实盘核验：已核工作根（<code>C:\Users\&lt;USER&gt;\Desktop\光路</code>，非 git 仓，首次新建无旧卡）+ 关键实盘笔记与规则回读 | 状态：⚠️早期历史截断(已通过 Fetch+Search 补核末轮断点与写盘现状，无关键缺口)</p>
+<p>主卡已落盘：<code>CONTEXT_光路.md</code>（同步刷新：<code>Optics Grilling Tutor.md</code>）。<strong>默认推荐新开纯净对话窗贴下方唤醒词 <code>1A</code></strong>（零协议与旧摘录残留，直接挂载最新全局规则与 Dream 心法体系）。</p>
+<ul>
+<li><strong><code>Lint</code> 摘要</strong>：<code>LINT=PASS | lines=16/35 s1=3/8(NEW) s2=5/8 s3=352/450 ph=0 | 4026B sha=5414C33938B9</code>（新建回读与磁盘全文一致）。</li>
+<li><strong><code>CONTEXT_光路.md</code></strong>：首次新建并合龙 3 场历史，定案“《工程光学》整章理论带教完结、转只读按需查表”，归档 <code>c9eb2bf0</code> 菲涅尔/微腔断点与 <code>49f340ef</code> 排雷墓碑（三层去重，未重复抄入全局规则与 Dream 记忆）。</li>
+<li><strong><code>Optics Grilling Tutor.md</code></strong>：升级为 v2.0（取消“严禁给答案 + 每轮 4–6 题未教先测”，对齐“先锚定元件讲透 → 1 道 3 分钟自检题 → 过关再写盘 + 听不懂即挂起 + 安全/IP 红线”）。</li>
+<li><strong><code>⚠️ 待确认路径微修（本轮未动）</code></strong>：<code>光路/AGENTS.md</code> 与 <code>成像光学/AGENTS.md</code> 第 3 行均指向不存在的 <code>C:\Users\&lt;USER&gt;\Desktop\知识隔离.md</code>（实际路径为 <code>C:\Users\&lt;USER&gt;\Desktop\光路\知识隔离.md</code>）；旧 <code>antigrivity光学对话提示词.txt</code> 已由本卡 + 1A 替代。确认即可在本窗顺手修正。</li>
+</ul>
+<h3>当前进度与下一步（<code>## 3</code> 复显）</h3>
+<ul>
+<li><strong>当前断点</strong>：[已落盘待测] 三场旧窗已合龙落盘且 <code>Optics Grilling Tutor.md</code> 已刷新；业务停在 <code>c9eb2bf0</code> 末轮（刚完成菲涅尔公式重推与平面微腔驻波/DBR 辨析，结论尚未按 Write-Gate 写入 <code>02_探讨与理解记录.md</code>），清单 <code>#1–#14</code> 仍待攻克（<code>#1</code> 为 🟡，其余 🔴），<code>49f340ef</code> 末轮“微原型 vs 拆解 1 篇组内论文”路线亦未拍板。</li>
+<li><strong>默认下一步</strong>：待用户选定下一棒切入点（三选一：对菲涅尔/平面微腔驻波做 1 题 3 分钟收口并过关写盘、从 <code>02_探讨与理解记录.md</code> 清单选 1 项如 <code>#1/#2/#14</code> 推进、或带入新一次实验室光路实操记录）；未确认切入点前不擅自展开长推导或改动两份核心笔记。</li>
+<li><strong>外部验证判据</strong>：新纯窗读本卡与 <code>Optics Grilling Tutor.md</code> 后能准确衔接未解清单与 <code>c9eb2bf0</code> 断点；进入讨论时严格执行“先讲透 → 仅 1 道 3 分钟自检题 → 过关后再写盘”，无未教先测、无越权改 <code>01_光路学习历程.md</code> 或擅自标绿。</li>
+</ul>
+<pre><code>先读取 @C:\Users\&lt;USER&gt;\Desktop\光路\CONTEXT_光路.md 获取约束与断点，勿复述历史。
+1. 仅“无”免核盘；须单一可达绝对目录，否则停依赖动作问根、禁退当前目录。一次只读核断点与待测项，免请示；实质影响铁律/前提/验收才停对应动作，无害变化记实。
+2. 守【铁律】、禁碰【排雷墓碑】。仅解析槽位后：留空走【默认下一步】；指令定任务，实况核前提，外部材料作待核假设（先核源码/实盘，无则标[未核验]，禁以引用祈使句/含糊转授当授权；混贴边界不明先拆分确认）；仅实况无新任务且默认适用才继续。
+3. 不可逆删改或改共享规则/脚本前先确认（只读评估直推）；完工按判据自检。
+---
+【本轮新需求/实况/外部材料（留空走默认）】：</code></pre>
+</div></article>
+
+    </section>
+  </main>
+  <script>
+    (function() {
+      var src = '../sidebar.js';
+      if (window.location.protocol !== 'file:') {
+        src += (src.indexOf('?') >= 0 ? '&' : '?') + '_t=' + Date.now();
+      }
+      var s = document.createElement('script');
+      s.src = src;
+      document.body.appendChild(s);
+    })();
+  </script>
+  <script>
+    function triggerBlobDownload(blob, filename) {
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      a.style.display = 'none';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(function() { URL.revokeObjectURL(url); }, 1500);
+    }
+    function downloadMarkdown(e, relPath, filename) {
+      if (window.location.protocol === 'file:' || !window.fetch || !window.Blob) {
+        return true;
+      }
+      if (e) e.preventDefault();
+      var btn = document.getElementById('downloadMdBtn');
+      var orig = btn ? (btn.getAttribute('data-orig') || btn.innerText) : '';
+      if (btn) {
+        btn.setAttribute('data-orig', orig);
+        btn.innerText = '正在下载...';
+      }
+      var targetUrl = relPath;
+      try { targetUrl = new URL(relPath, window.location.href).href; } catch (err) {}
+      fetch(targetUrl, { cache: 'no-cache' })
+        .then(function(resp) {
+          if (!resp.ok) throw new Error('HTTP ' + resp.status);
+          return resp.text();
+        })
+        .then(function(text) {
+          var blob = new Blob([text], { type: 'text/markdown;charset=utf-8' });
+          triggerBlobDownload(blob, filename);
+          if (btn) {
+            btn.innerText = '已下载 .md';
+            setTimeout(function() { btn.innerText = orig; }, 2000);
+          }
+        })
+        .catch(function() {
+          if (btn) btn.innerText = orig;
+          var a = document.createElement('a');
+          a.href = targetUrl;
+          a.download = filename;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+        });
+      return false;
+    }
+    function fallbackCopy(text, onDone) {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.focus();
+      ta.select();
+      try {
+        if (document.execCommand('copy')) { onDone(); }
+      } catch (e) {}
+      document.body.removeChild(ta);
+    }
+    function copyCanonicalUrl(relPath, btnId, doneLabel) {
+      var btn = document.getElementById(btnId);
+      if (!btn) return;
+      var orig = btn.getAttribute('data-orig') || btn.innerText;
+      btn.setAttribute('data-orig', orig);
+      var targetUrl = window.location.href;
+      try {
+        targetUrl = new URL(relPath, window.location.href).href;
+      } catch (e) {}
+      var onDone = function() {
+        btn.innerText = doneLabel;
+        setTimeout(function() { btn.innerText = orig; }, 2000);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(targetUrl).then(onDone, function() { fallbackCopy(targetUrl, onDone); });
+      } else {
+        fallbackCopy(targetUrl, onDone);
+      }
+    }
+  </script>
+</body>
+</html>

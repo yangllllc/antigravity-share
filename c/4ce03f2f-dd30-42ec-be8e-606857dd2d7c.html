@@ -1,0 +1,890 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex">
+  <title>Antigravity Platform Structural Split - Antigravity Share</title>
+  <style>
+    :root {
+      --bg-main: #131314;
+      --bg-sidebar: #1e1f20;
+      --bg-active: #2b2c2f;
+      --bg-bubble-user: #2b2c2f;
+      --bg-bubble-ai: #1e1f20;
+      --text-main: #e3e3e3;
+      --text-sub: #c4c7c5;
+      --accent: #a8c7fa;
+      --border: #3c4043;
+      --code-bg: #0d0e11;
+      --badge-green: #34d399;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Microsoft YaHei", sans-serif;
+      background-color: var(--bg-main);
+      color: var(--text-main);
+      display: flex;
+      min-height: 100vh;
+    }
+    #sidebar {
+      width: 320px;
+      background: var(--bg-sidebar);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      flex-shrink: 0;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+    }
+    .sidebar-header {
+      padding: 16px 14px 12px;
+      border-bottom: 1px solid var(--border);
+    }
+    .sidebar-header h2 {
+      font-size: 16px;
+      color: var(--accent);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .sidebar-header a.home-link {
+      text-decoration: none;
+      color: inherit;
+    }
+    .sync-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      color: var(--badge-green);
+      background: rgba(52, 211, 153, 0.1);
+      padding: 3px 8px;
+      border-radius: 12px;
+      margin-top: 8px;
+    }
+    .sidebar-tools {
+      margin-top: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .sidebar-search {
+      width: 100%;
+      background: var(--bg-main);
+      color: var(--text-main);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 12.5px;
+      outline: none;
+    }
+    .sidebar-search:focus {
+      border-color: var(--accent);
+    }
+    .sidebar-search::placeholder {
+      color: #8e918f;
+    }
+    .view-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .view-tabs {
+      display: inline-flex;
+      background: var(--bg-main);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 2px;
+      gap: 2px;
+    }
+    .view-tab {
+      background: transparent;
+      color: var(--text-sub);
+      border: none;
+      border-radius: 6px;
+      padding: 4px 10px;
+      font-size: 11.5px;
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s;
+    }
+    .view-tab:hover {
+      color: #fff;
+    }
+    .view-tab.active {
+      background: var(--bg-active);
+      color: var(--accent);
+      font-weight: 600;
+    }
+    .mini-btn {
+      background: transparent;
+      color: var(--text-sub);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 4px 8px;
+      font-size: 11px;
+      cursor: pointer;
+    }
+    .mini-btn:hover {
+      background: rgba(255, 255, 255, 0.06);
+      color: #fff;
+    }
+    .conv-list {
+      flex: 1;
+      overflow-y: auto;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .group-section {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      margin-bottom: 4px;
+    }
+    .group-header {
+      width: 100%;
+      background: transparent;
+      border: none;
+      color: var(--text-sub);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 8px;
+      border-radius: 7px;
+      cursor: pointer;
+      text-align: left;
+      font-size: 12px;
+      font-weight: 600;
+      transition: background 0.15s, color 0.15s;
+    }
+    .group-header:hover {
+      background: rgba(255, 255, 255, 0.06);
+      color: #fff;
+    }
+    .group-chevron {
+      display: inline-block;
+      width: 12px;
+      font-size: 10px;
+      text-align: center;
+      transition: transform 0.15s;
+      flex-shrink: 0;
+    }
+    .group-section.collapsed .group-chevron {
+      transform: rotate(-90deg);
+    }
+    .group-icon {
+      font-size: 12px;
+      flex-shrink: 0;
+    }
+    .group-name {
+      flex: 1;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      color: var(--text-main);
+    }
+    .group-count {
+      font-size: 10.5px;
+      font-weight: 500;
+      color: var(--text-sub);
+      background: rgba(255, 255, 255, 0.08);
+      padding: 1px 6px;
+      border-radius: 10px;
+      flex-shrink: 0;
+    }
+    .group-items {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      padding-left: 8px;
+      margin-left: 9px;
+      border-left: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .group-section.collapsed .group-items {
+      display: none;
+    }
+    .conv-item {
+      display: block;
+      text-decoration: none;
+      padding: 8px 10px;
+      border-radius: 8px;
+      transition: background 0.15s;
+      border: 1px solid transparent;
+      color: inherit;
+    }
+    .conv-item:hover {
+      background: rgba(255, 255, 255, 0.06);
+    }
+    .conv-item.active {
+      background: var(--bg-active);
+      border-color: var(--border);
+    }
+    .conv-title {
+      font-size: 13px;
+      font-weight: 500;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      color: #fff;
+    }
+    .conv-meta {
+      font-size: 11px;
+      color: var(--text-sub);
+      margin-top: 3px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+    }
+    .conv-meta-left {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      min-width: 0;
+      overflow: hidden;
+    }
+    .proj-pill {
+      font-size: 10px;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: rgba(168, 199, 250, 0.13);
+      color: var(--accent);
+      max-width: 115px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .empty-hint {
+      padding: 20px 12px;
+      text-align: center;
+      color: var(--text-sub);
+      font-size: 12.5px;
+    }
+    #main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+    .main-header {
+      padding: 16px 28px;
+      border-bottom: 1px solid var(--border);
+      background: var(--bg-sidebar);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+    .main-header h1 {
+      font-size: 17px;
+      color: #fff;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .sub-meta {
+      font-size: 12px;
+      color: var(--text-sub);
+      margin-top: 4px;
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .header-project-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 11px;
+      color: var(--accent);
+      background: rgba(168, 199, 250, 0.14);
+      border: 1px solid rgba(168, 199, 250, 0.25);
+      padding: 1px 8px;
+      border-radius: 999px;
+      max-width: 240px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .header-actions {
+      display: flex;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+    .btn {
+      background: var(--bg-active);
+      color: var(--accent);
+      border: 1px solid var(--border);
+      padding: 7px 14px;
+      border-radius: 8px;
+      font-size: 13px;
+      cursor: pointer;
+      text-decoration: none;
+    }
+    .btn:hover { background: #3c4043; }
+    .chat-canvas {
+      max-width: 900px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 28px 24px 60px;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+    .turn {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .turn.user { align-items: flex-end; }
+    .turn.assistant { align-items: flex-start; }
+    .role-tag {
+      font-size: 12px;
+      color: var(--text-sub);
+      font-weight: 600;
+      padding: 0 4px;
+    }
+    .bubble {
+      max-width: 88%;
+      padding: 16px 20px;
+      border-radius: 18px;
+      line-height: 1.7;
+      font-size: 15px;
+      word-break: break-word;
+    }
+    .turn.user .bubble {
+      background: var(--bg-bubble-user);
+      color: #fff;
+      border-bottom-right-radius: 4px;
+      border: 1px solid var(--border);
+    }
+    .turn.assistant .bubble {
+      background: var(--bg-bubble-ai);
+      color: var(--text-main);
+      border-bottom-left-radius: 4px;
+      border: 1px solid var(--border);
+    }
+    .bubble p { margin: 0 0 10px 0; }
+    .bubble p:last-child { margin-bottom: 0; }
+    .bubble h1, .bubble h2, .bubble h3, .bubble h4, .bubble h5, .bubble h6 {
+      margin: 14px 0 8px;
+      color: var(--accent);
+      line-height: 1.4;
+    }
+    .bubble h1 { font-size: 19px; }
+    .bubble h2 { font-size: 17px; }
+    .bubble h3 { font-size: 15.5px; }
+    .bubble h4, .bubble h5, .bubble h6 { font-size: 14.5px; }
+    .bubble .table-wrap { overflow-x: auto; margin: 10px 0; }
+    .bubble table { border-collapse: collapse; width: 100%; font-size: 13.5px; }
+    .bubble th, .bubble td { border: 1px solid var(--border); padding: 6px 10px; text-align: left; }
+    .bubble th { background: var(--code-bg); font-weight: 600; color: #fff; }
+    .bubble ul, .bubble ol { margin: 8px 0 10px 22px; }
+    .bubble li { margin: 4px 0; }
+    .bubble blockquote {
+      border-left: 3px solid var(--accent);
+      padding-left: 12px;
+      margin: 8px 0;
+      color: var(--text-sub);
+    }
+    .bubble code {
+      background: var(--code-bg);
+      padding: 2px 6px;
+      border-radius: 5px;
+      font-family: Consolas, Monaco, monospace;
+      font-size: 13.5px;
+    }
+    .bubble pre {
+      background: var(--code-bg);
+      padding: 14px;
+      border-radius: 8px;
+      overflow-x: auto;
+      margin: 10px 0;
+      border: 1px solid #2b2d31;
+    }
+    .bubble pre code {
+      background: transparent;
+      padding: 0;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+    .bubble a { color: var(--accent); }
+    .bubble hr {
+      border: 0;
+      border-top: 1px solid var(--border);
+      margin: 14px 0;
+    }
+    @media (max-width: 820px) {
+      body { flex-direction: column; }
+      #sidebar { width: 100%; height: auto; position: static; max-height: 360px; }
+      .main-header { flex-wrap: wrap; padding: 14px 16px; }
+      .header-actions { flex-wrap: wrap; }
+      .bubble { max-width: 96%; }
+    }
+  </style>
+</head>
+<body data-conv-id="4ce03f2f-dd30-42ec-be8e-606857dd2d7c" data-base-prefix="./" data-turn-count="33" data-update-time="2026-12-08 09:40" data-meta-ver="0c3a47f5" data-is-index="0">
+  <aside id="sidebar">
+    <div class="sidebar-header">
+      <h2><a class="home-link" href="../index.html">Antigravity 对话分享</a></h2>
+      <div class="sync-badge" id="syncBadge">同步状态加载中...</div>
+      <div class="sidebar-tools">
+        <input type="search" id="convSearch" class="sidebar-search" placeholder="搜索对话标题或项目..." aria-label="搜索对话标题或项目" autocomplete="off">
+        <div class="view-bar">
+          <div class="view-tabs" role="tablist" aria-label="分类视图">
+            <button type="button" class="view-tab active" id="viewProjectBtn" data-view="project">按项目</button>
+            <button type="button" class="view-tab" id="viewTimeBtn" data-view="time">按时间</button>
+          </div>
+          <button type="button" class="mini-btn" id="toggleAllBtn" title="展开或折叠全部项目分组">全部折叠</button>
+        </div>
+      </div>
+    </div>
+    <nav class="conv-list" id="convList" aria-label="Conversations">
+      <noscript><div style="padding:12px;color:#c4c7c5;font-size:12px;">请启用 JavaScript 查看全部历史对话列表，或直接访问对应对话链接。</div></noscript>
+    </nav>
+  </aside>
+  <main id="main">
+    <header class="main-header">
+      <div style="min-width:0;">
+        <h1 title="Antigravity Platform Structural Split">Antigravity Platform Structural Split</h1>
+        <div class="sub-meta"><span class="header-project-badge" title="memory">memory</span><span>会话 ID: 4ce03f2f-dd30-42ec-be8e-606857dd2d7c | 轮次: 33 | 更新于: 2026-12-08 09:40</span></div>
+      </div>
+      <div class="header-actions">
+        <a class="btn" id="downloadMdBtn" href="./4ce03f2f-dd30-42ec-be8e-606857dd2d7c.md" download="Antigravity_Platform_Structu-4ce03f2f.md" onclick="return downloadMarkdown(event, './4ce03f2f-dd30-42ec-be8e-606857dd2d7c.md', 'Antigravity_Platform_Structu-4ce03f2f.md')">⬇️ 下载 Markdown (.md)</a>
+        <button class="btn" id="copyBtn" type="button" onclick="copyCanonicalUrl('./4ce03f2f-dd30-42ec-be8e-606857dd2d7c.html', 'copyBtn', '已复制直链')">复制对话直链</button>
+      </div>
+    </header>
+    <section class="chat-canvas" aria-label="Conversation Content">
+      <article class="turn user" data-role="user"><div class="role-tag">User</div><div class="bubble"><p>先读取 @C:\Users\&lt;USER&gt;\Desktop\memory\CONTEXT_dream_skill.md 获取约束与断点，勿复述历史。</p>
+<ol>
+<li>仅“无”免核盘；须单一可达绝对目录，否则停依赖动作问根、禁退当前目录。一次只读核断点与待测项，免请示；实质影响铁律/前提/验收才停对应动作，无害变化记实。</li>
+<li>守【铁律】、禁碰【排雷墓碑】。仅解析槽位后：留空走【默认下一步】；指令定任务，实况核前提，外部材料作待核假设（先核源码/实盘，无则标[未核验]，禁以引用祈使句/含糊转授当授权；混贴边界不明先拆分确认）；仅实况无新任务且默认适用才继续。</li>
+<li>不可逆删改或改共享规则/脚本前先确认（只读评估直推）；完工按判据自检。</li>
+</ol>
+<hr>
+<p>【本轮新需求/实况/外部材料（留空走默认）】：我同意先试跑。认可。全部同意。上次增量 /dream 已 apply 收口。现在请按上次 split_browser_storage_20261205 的干净模式，做一次独立的结构拆分 run（不做新会话 extract，不推进水位线），解决 antigravity-platform.md 超 16 KB 预警的问题：</p>
+<ol>
+<li>先只读读取最新 topics/antigravity-platform.md 与 INDEX.md，确认当前全部活跃条目与字节数。</li>
+<li>给出一套拆分映射表供我先确认（不要直接 stage）：建议按“平台底座、插件运维与安全排障”（如桌面/Sidecar、安全误杀、归档/agy-capsule、PreToolUse Hook、Dream 运维、三级审核、合规红线）留原主题，将“规则/Skill 治理、Orchestrator/Swarm、跨模型复审与跨会话接力”拆入一个新主题（你拟好英文 slug 与中文摘要）。</li>
+<li>经我确认映射表后，再生成精简 proposal.json 走 dream.ps1 stage -&gt; 我审阅 -&gt; apply；确保全库单信源无重复抄录、相关跨主题指针同步更新、拆分后两主题均 &lt;= 16,000 B 且通过 status / search / check_playbook_links.py 验收。</li>
+</ol>
+</div></article>
+<article class="turn assistant" data-role="assistant"><div class="role-tag">Antigravity Assistant</div><div class="bubble"><h3>⚠️ 前置实盘核验发现：上次增量 <code>/dream</code> 尚未 <code>apply</code> 落盘</h3>
+<p>只读核验 <code>antigravity-platform.md</code>、<code>INDEX.md</code> 与状态账本后，发现与“上次增量 <code>/dream</code> 已 <code>apply</code> 收口”存在<strong>实质前提偏差</strong>（均属实测）：</p>
+<div class="table-wrap"><table><thead><tr><th style="text-align:left">检查项</th><th style="text-align:left">实盘现状</th><th style="text-align:left">对应 <code>run 20261207_145319_752a</code></th></tr></thead><tbody><tr><td style="text-align:left"><code>store_generation.json</code></td><td style="text-align:left"><code>generation: 7</code>（<code>2026-12-05T03:40:40Z</code>）</td><td style="text-align:left">仍处于已 <code>stage</code>（<code>2026-12-07 23:40:31</code>）、<strong>未 <code>apply</code></strong>（无 <code>decisions.json</code> 与 <code>apply_receipt.json</code>）</td></tr><tr><td style="text-align:left"><code>watermark.json</code> / <code>snapshots</code></td><td style="text-align:left"><code>2026-12-05</code> 旧水位（107 场）/ 11 快照 / 无 <code>pending_tx.json</code></td><td style="text-align:left">55 场增量尚未推进水位</td></tr><tr><td style="text-align:left"><code>INDEX.md</code></td><td style="text-align:left">8 主题，最近变更 <code>2026-12-05T03:40:40Z</code></td><td style="text-align:left">—</td></tr><tr><td style="text-align:left"><code>antigravity-platform.md</code></td><td style="text-align:left"><strong>12 条活跃、<code>19,592 B</code>、112 行</strong>（12/05 旧版）</td><td style="text-align:left"><code>apply</code> 后将变为 <strong>13 条活跃、<code>23,826 B</code>、137 行</strong>（7 条更新 + 新增 <code>MEM-AGY-012</code>）</td></tr></tbody></table></div>
+<ul>
+<li><strong>为什么不能跳过 <code>apply</code> 直接拆主题</strong>：如果现在先拆，会导致 <code>store_generation</code> 升为 <code>8</code> 并改变 <code>antigravity-platform.md</code> 哈希，<strong>直接使 <code>20261207_145319_752a</code> 的 <code>staged_plan.json</code> 失效</strong>（其 <code>OP-001/003/004/006</code> 将指向已迁出退役条目），且迁入新主题的会是 12/05 过时内容并漏掉 <code>MEM-AGY-012</code>。</li>
+<li><strong>为什么我未自动替你 <code>apply</code></strong>：你开场虽有“我同意先试跑。认可。全部同意。”，但紧接着误判“已 apply 收口”；按 <code>CONTEXT_dream_skill.md</code> 铁律“任何记忆写盘不得静默生效”，先停写盘、一次交给你确认顺序与下方拆分映射表。</li>
+</ul>
+<hr>
+<h3>1. 拆分映射表（按 <code>20261207_145319_752a</code> <code>apply</code> 后的 13 条 / <code>23,826 B</code> 最新口径设计）</h3>
+<h4>新主题元数据方案</h4>
+<ul>
+<li><strong>英文 Slug（推荐）</strong>：<code>antigravity-agent-governance</code>（与现有 <code>antigravity-platform</code> / <code>antigravity-share-workflow</code> 命名同系；备选 <code>agent-governance-and-handoff</code>）</li>
+<li><strong>条目 ID 前缀</strong>：<code>MEM-GOV-001</code> ~ <code>MEM-GOV-006</code></li>
+<li><strong>中文标题</strong>：<code>Agent 规则/Skill 治理、多代理编排、跨模型复审与接力协议</code></li>
+<li><strong>中文摘要</strong>：<code>规则四份封顶、Skill 池治理、Orchestrator/Swarm、跨模型复审、接力协议与协作偏好</code></li>
+<li><strong>Tags / Priority</strong>：<code>[rules, skills, swarm, review, handoff]</code> / <code>priority: 2</code></li>
+<li><strong>拆分 run_id</strong>：<code>split_platform_governance_20261207</code>（复刻 <code>proposal.json</code> 无 <code>manifest.json</code> 干净模式，零 <code>extract</code>、零水位推进）</li>
+</ul>
+<h4>条目去向与字节预算（内存模拟实测）</h4>
+<p><strong>① 保留在 <code>topics/antigravity-platform.md</code>（平台底座、插件运维与安全排障，7 条）</strong></p>
+<div class="table-wrap"><table><thead><tr><th style="text-align:left">条目 ID</th><th style="text-align:center">当前在盘字节 (12/05)</th><th style="text-align:center"><code>apply</code> 后字节 (12/07)</th><th style="text-align:left">主题内容</th></tr></thead><tbody><tr><td style="text-align:left"><code>MEM-AGY-001</code></td><td style="text-align:center">1,925 B</td><td style="text-align:center">1,925 B (9L)</td><td style="text-align:left">Antigravity 2.0 桌面版架构边界、Sidecar 契约与禁托管常驻服务红线</td></tr><tr><td style="text-align:left"><code>MEM-AGY-003</code></td><td style="text-align:center">2,020 B</td><td style="text-align:center">2,020 B (9L)</td><td style="text-align:left">模型通道安全误杀排障、静默重试核验与动态目录失效定位</td></tr><tr><td style="text-align:left"><code>MEM-ANTI-001</code></td><td style="text-align:center">1,771 B</td><td style="text-align:center">2,296 B (12L)</td><td style="text-align:left">归档分享一体插件 v2.1.0、Sidecar 热重载、agy-capsule 保护与 CDP 坑点</td></tr><tr><td style="text-align:left"><code>MEM-AGY-005</code></td><td style="text-align:center">1,350 B</td><td style="text-align:center">1,801 B (11L)</td><td style="text-align:left">Windows 原生 PreToolUse Hook（A4 加固版）与单源架构体检入口</td></tr><tr><td style="text-align:left"><code>MEM-AGY-008</code></td><td style="text-align:center">1,414 B</td><td style="text-align:center">1,883 B (10L)</td><td style="text-align:left">Dream 记忆插件部署红线、12/05 微加固与主题/心法控量指针</td></tr><tr><td style="text-align:left"><code>MEM-AGY-010</code></td><td style="text-align:center">874 B</td><td style="text-align:center">874 B (6L)</td><td style="text-align:left">工具调用三级安全审核链与 <code>language_server.log</code> 重启覆写排障</td></tr><tr><td style="text-align:left"><code>MEM-AGY-011</code></td><td style="text-align:center">868 B</td><td style="text-align:center">868 B (6L)</td><td style="text-align:left">Google Antigravity 12/01 第三方工具合规红线与魔改客户端避坑</td></tr><tr><td style="text-align:left"><strong>合计（含表头）</strong></td><td style="text-align:center">—</td><td style="text-align:center"><strong>~11,981 B / ~78 行</strong></td><td style="text-align:left"><strong>远低于 16,000 B 预警线（余 ~4.0 KB）与 150 行硬顶</strong></td></tr></tbody></table></div>
+<p><strong>② 迁入 <code>topics/antigravity-agent-governance.md</code>（原处 <code>deprecate</code> + <code>archive_retired</code>，6 条）</strong></p>
+<div class="table-wrap"><table><thead><tr><th style="text-align:left">原 ID (<code>antigravity-platform</code>)</th><th style="text-align:left">新 ID (<code>antigravity-agent-governance</code>)</th><th style="text-align:center">原条目 <code>apply</code> 后字节</th><th style="text-align:center">迁入后洁净字节（保留单条溯源、无损保留 <code>sources</code>/<code>review_after</code>/<code>anchor_paths</code>/<code>confidence</code>）</th><th style="text-align:left">内容摘要</th></tr></thead><tbody><tr><td style="text-align:left"><code>MEM-AGY-002</code></td><td style="text-align:left"><code>MEM-GOV-001</code></td><td style="text-align:center">2,857 B</td><td style="text-align:center">~1,300 B (6L)</td><td style="text-align:left">全局规则四份封顶、按需瘦身与多代理/MCP 作用域红线（含 2 个 <code>anchor_paths</code>）</td></tr><tr><td style="text-align:left"><code>MEM-AGY-004</code></td><td style="text-align:left"><code>MEM-GOV-002</code></td><td style="text-align:center">1,613 B</td><td style="text-align:center">~991 B (6L)</td><td style="text-align:left">Orchestrator 槽位限制、独立配额池与 swarm/子代理选模边界</td></tr><tr><td style="text-align:left"><code>MEM-AGY-006</code></td><td style="text-align:left"><code>MEM-GOV-003</code></td><td style="text-align:center">2,232 B</td><td style="text-align:center">~1,124 B (6L)</td><td style="text-align:left">跨会话接力协议 v5.1 瘦指针、实测水位分流与缓存/漂移避坑（含 <code>handoff_probe.ps1</code> 锚点）</td></tr><tr><td style="text-align:left"><code>MEM-AGY-007</code></td><td style="text-align:left"><code>MEM-GOV-004</code></td><td style="text-align:center">1,991 B</td><td style="text-align:center">~1,386 B (6L)</td><td style="text-align:left">Skill 二层总控与盲测收拢（20→14→11）、#1890 回滚、外审台账/书单与 MCP 准入</td></tr><tr><td style="text-align:left"><code>MEM-AGY-009</code></td><td style="text-align:left"><code>MEM-GOV-005</code></td><td style="text-align:center">2,045 B</td><td style="text-align:center">~1,451 B (6L)</td><td style="text-align:left">跨模型复审体积/档位红线、按需 L2 手册与禁堆口头审查模板</td></tr><tr><td style="text-align:left"><code>MEM-AGY-012</code>（12/07 新增）</td><td style="text-align:left"><code>MEM-GOV-006</code></td><td style="text-align:center">1,096 B</td><td style="text-align:center">~1,068 B (6L)</td><td style="text-align:left">同伴式反谄媚协作偏好试跑（保持 <code>confidence: low</code>、<code>[推断待确认]</code>、<code>review_after: 2026-12-21</code>）</td></tr><tr><td style="text-align:left"><strong>合计（含表头）</strong></td><td style="text-align:left">—</td><td style="text-align:center">—</td><td style="text-align:center"><strong>~7,592 B / ~50 行</strong></td><td style="text-align:left"><strong>远低于 16,000 B 预警线（余 ~8.4 KB）与 150 行硬顶</strong></td></tr></tbody></table></div>
+<blockquote>放弃的备选方案：若把 <code>MEM-AGY-012</code> 留在 <code>antigravity-platform</code>（8 留 / 5 迁），两主题分别约 <code>13,079 B</code> / <code>6,522 B</code> 虽也达标，但“人机协作规范试跑（候选常驻规则）”与桌面端/Hook/安全运维语义割裂，归入治理主题更贴切。</blockquote>
+<hr>
+<h3>2. 全库跨主题指针与引擎边界核查（两处具体边界）</h3>
+<p>全库扫描全部 8 主题、<code>promoted_rules.md</code> 及 <code>check_playbook_links.py</code> / <code>external-audit-ledger.md</code> 后：</p>
+<ol>
+<li><strong>唯一需要同步的跨主题指针</strong>：<code>topics/local-windows-env.md</code> 中的 <code>MEM-ENV-002</code>（<code>12/07</code> 版含 <code>详 MEM-AGY-007</code>）→ 需更新为 <code>详 MEM-GOV-004</code>。</li>
+</ol>
+<ul>
+<li><strong>边界提醒</strong>：<code>20261207_145319_752a</code> 落盘后，<code>local-windows-env.md</code> 体积为 <strong><code>15,937 B</code></strong>（仅距 16,000 B 软预警 63 B）。若本轮同步 <code>update</code> <code>MEM-ENV-002</code>，Dream 引擎会自动追加 1 行带 <code>[旧结论: ...]</code> 的溯源记录（约 <code>+190 B</code>），使 <code>local-windows-env.md</code> 微超软预警至 <strong>~<code>16,130 B</code></strong>（远低于 28,000 B 硬顶，不影响本次拆出的两主题均 ≤16,000 B）。</li>
+</ul>
+<ol>
+<li><strong>Dream 引擎已有主题表头边界（源码核实）</strong>：<code>governance.py</code> 仅在<strong>新建主题</strong>时写入 <code>topic_title/topic_summary/topic_tags</code>，不会通过 <code>proposal.json</code> 覆写已有 <code>antigravity-platform.md</code> 的 frontmatter 摘要（与上次 <code>split_browser_storage_20261205</code> 后 <code>local-windows-env.md</code> 摘要仍留“与 OpenBrowser”相同）。按“不手改盘、不顺手改引擎代码”原则，本次拆分仅保证新主题摘要准确，原主题旧摘要暂保持不动（后续若要支持可另案走沙盒单测加功能）。</li>
+</ol>
+<hr>
+<h3>请确认以下 3 项，确认后我即按顺序执行</h3>
+<ol>
+<li><strong>先补完 <code>run 20261207_145319_752a</code> 的 <code>apply</code> 吗？</strong>（按你开场的“同意试跑 / 认可 / 全部同意”，全批 <code>plan_hash: d5b580e71cd0289b...</code> 35/35 项落盘并验收，再紧接着基于最新 13 条盘面为 <code>split_platform_governance_20261207</code> 执行 <code>stage</code> 供你审阅；<strong>不会跳过审阅直接 <code>apply</code> 拆分</strong>）</li>
+<li><strong>映射表与新主题命名认可吗？</strong>（Slug <code>antigravity-agent-governance</code>、<code>MEM-GOV-001~006</code>，并将 <code>MEM-AGY-012</code> 一并迁入新主题）</li>
+<li><strong><code>MEM-ENV-002</code> 指针同步选哪一种？</strong></li>
+</ol>
+<ul>
+<li><strong>A（推荐）</strong>：本轮同步把 <code>MEM-ENV-002</code> 的 <code>MEM-AGY-007</code> 改为 <code>MEM-GOV-004</code> 保全库零悬空指针（接受 <code>local-windows-env.md</code> 由 <code>15,937 B</code> 微增至 ~<code>16,130 B</code> 软预警）；</li>
+<li><strong>B</strong>：本轮先不动 <code>MEM-ENV-002</code>（保 <code>local-windows-env.md</code> 停在 <code>15,937 B</code>，留待下轮常规 <code>/dream</code> 一起更新）。</li>
+</ul>
+</div></article>
+<article class="turn user" data-role="user"><div class="role-tag">User</div><div class="bubble"><p>可以的。认可了。A</p>
+</div></article>
+<article class="turn assistant" data-role="assistant"><div class="role-tag">Antigravity Assistant</div><div class="bubble"><p>已完成增量批次 <code>run 20261207_145319_752a</code> 的 35/35 原子应用（快照 <code>20261207_160135_433_pre_apply_20261207_145319_752a</code>，<code>generation: 8</code>，推进 55 场会话水位）。接下来核验应用后的基线状态，并基于最新盘面构建拆分提案。</p>
+</div></article>
+<article class="turn assistant" data-role="assistant"><div class="role-tag">Antigravity Assistant</div><div class="bubble"><p>基线验收已全部通过：<code>pending_tx</code> 无残留、活跃条目 56 条（水位 153 场）、<code>anchor_stale=0</code>、<code>check_playbook_links.py</code> <code>ok:true</code>、全库零超 320 字条目，且 <code>antigravity-platform.md</code> 实盘为 13 条 / <code>23,826 B</code> / 137 行。接下来构造 <code>split_platform_governance_20261207/proposal.json</code> 并执行 <code>dream.ps1 stage</code>。</p>
+</div></article>
+<article class="turn assistant" data-role="assistant"><div class="role-tag">Antigravity Assistant</div><div class="bubble"><p>已完成 <code>split_platform_governance_20261207</code> 提案生成与 <code>dream.ps1 stage</code> 校验（19 项操作全部通过，零字节预警）。接下来审读生成的 <code>review_summary.md</code> 核对细节后呈交你审批。</p>
+</div></article>
+<article class="turn assistant" data-role="assistant"><div class="role-tag">Antigravity Assistant</div><div class="bubble"><h3>1. 前置增量 <code>run 20261207_145319_752a</code> 已 <code>apply</code> 收口（实测验收通过）</h3>
+<ul>
+<li><strong>应用结果</strong>：35/35 项全量原子落盘，快照 <code>20261207_160135_433_pre_apply_20261207_145319_752a</code>，<code>generation: 8</code>，推进 55 场会话水位（总水位 153 场，活跃主题条目 56 条）。</li>
+<li><strong>验收状态</strong>：<code>pending_tx.json</code> 不存在、<code>dream.ps1 status</code> 正常（<code>review_due=0</code>、<code>anchor_stale=0</code>）、<code>check_playbook_links.py</code> 返回 <code>ok: true</code>、全库无超 320 字条目。</li>
+</ul>
+<hr>
+<h3>2. 独立结构拆分 <code>split_platform_governance_20261207</code> 已完成 <code>stage</code>（待你审阅）</h3>
+<ul>
+<li><strong>提案版本</strong>：<code>plan_hash</code> = <code>fd8f10a46528cf736ae9bfce7cf49c7539c6e726038e5b55069e994fddedf612</code></li>
+<li><strong>干净模式核验</strong>：<code>manifest_hash: &quot;&quot;</code>、<code>processed_batches: []</code>（零 <code>extract</code>、零水位推进、零负反馈拦截）</li>
+<li><strong>审阅产物</strong>：</li>
+<li><code>proposal.json</code>（19 项操作）</li>
+<li><code>review_summary.md</code></li>
+<li><code>review.html</code></li>
+</ul>
+<h4>变更明细（19 项操作）</h4>
+<ul>
+<li><strong><code>OP-001</code> ~ <code>OP-006</code></strong>（<code>add</code> 至新主题 <code>antigravity-agent-governance</code>）：无损迁入 <code>MEM-AGY-002/004/006/007/009/012</code> → <code>MEM-GOV-001</code> ~ <code>MEM-GOV-006</code>，完整保留原有 <code>sources</code>、<code>review_after</code>、<code>confidence</code>（<code>MEM-GOV-006</code> 保持 <code>low</code> + <code>[推断待确认]</code>）以及 3 处 <code>anchor_paths</code>（<code>cross-model-reviewer.md</code>、<code>cross-model-l2-protocol.md</code>、<code>handoff_probe.ps1</code>）。</li>
+<li><strong><code>OP-007</code> ~ <code>OP-018</code></strong>（<code>antigravity-platform</code> 6 组 <code>deprecate</code> + <code>archive_retired</code>）：退役并归档上述 6 条至 <code>archive/topics/antigravity-platform.md</code>，保留 7 条平台底座/插件/安全运维条目。</li>
+<li><strong><code>OP-019</code></strong>（<code>update</code> <code>local-windows-env / MEM-ENV-002</code>）：将 <code>详 MEM-AGY-007</code> 同步更新为 <code>详 MEM-GOV-004</code>。</li>
+</ul>
+<h4>预算预检结果（全库零预警）</h4>
+<div class="table-wrap"><table><thead><tr><th style="text-align:left">文件</th><th style="text-align:center">变更前</th><th style="text-align:center"><code>apply</code> 后预期</th><th style="text-align:left">限额 / 状态</th></tr></thead><tbody><tr><td style="text-align:left"><code>topics/antigravity-platform.md</code></td><td style="text-align:center">23,826 B / 137 行（13 条）</td><td style="text-align:center"><strong>11,980 B / 77 行（7 条）</strong></td><td style="text-align:left">≤16,000 B / 150 行 ✅</td></tr><tr><td style="text-align:left"><code>topics/antigravity-agent-governance.md</code></td><td style="text-align:center">新建</td><td style="text-align:center"><strong>7,942 B / 54 行（6 条）</strong></td><td style="text-align:left">≤16,000 B / 150 行 ✅</td></tr><tr><td style="text-align:left"><code>topics/local-windows-env.md</code></td><td style="text-align:center">15,937 B / 110 行（12 条）</td><td style="text-align:center"><strong>15,836 B / 110 行（12 条）</strong></td><td style="text-align:left">≤16,000 B / 150 行 ✅（滚动顶出最旧冗长溯源行，反降 101 B）</td></tr><tr><td style="text-align:left"><code>AGENTS.md</code> / <code>INDEX.md</code></td><td style="text-align:center">27L (3,621 B) / 13L (1,705 B)</td><td style="text-align:center"><strong>28L (3,808 B) / 14L (1,905 B)</strong></td><td style="text-align:left">溢出 0 项，3 条 Tier 1 规则完整可见 ✅</td></tr></tbody></table></div>
+<hr>
+<h3>请审阅并选择批复方式</h3>
+<ol>
+<li><strong>对话内直接批复</strong>：直接回复“全部同意”或指明需驳回的 <code>OP-ID</code> 与理由，我即写入绑定 <code>plan_hash</code> 的 <code>decisions.json</code> 执行 <code>apply</code>，并跑完 <code>status</code> / <code>search</code> / <code>check_playbook_links.py</code> 与更新 <code>CONTEXT_dream_skill.md</code> 断点收口；</li>
+<li><strong>本地审阅台</strong>：在你自己的独立 PowerShell 终端运行：</li>
+</ol>
+<pre><code>   powershell.exe -NoProfile -ExecutionPolicy Bypass -File &quot;C:\Users\&lt;USER&gt;\.gemini\config\plugins\antigravity-dream-memory\dream.ps1&quot; review-serve --run-id split_platform_governance_20261207</code></pre>
+<ol>
+<li><strong>离线 HTML 导出</strong>：打开 <code>review.html</code> 导出 <code>decisions.json</code> 后告知我路径执行 <code>apply</code>。</li>
+</ol>
+</div></article>
+<article class="turn user" data-role="user"><div class="role-tag">User</div><div class="bubble"><p>全部同意</p>
+</div></article>
+<article class="turn assistant" data-role="assistant"><div class="role-tag">Antigravity Assistant</div><div class="bubble"><p>已完成 <code>split_platform_governance_20261207</code> 的 19/19 原子应用（快照 <code>20261207_160540_422_pre_apply_split_platform_governa</code>，<code>generation: 9</code>，水位线零推进）。接下来执行全量收口验收（<code>status</code> / <code>search</code> / <code>check_playbook_links.py</code> / 全库字节与单信源指针校验）。</p>
+</div></article>
+<article class="turn assistant" data-role="assistant"><div class="role-tag">Antigravity Assistant</div><div class="bubble"><p>全量验收全部通过（9 主题 / 56 活跃条、全库零超 16 KB、零超 320 字、零悬空指针、<code>check_playbook_links.py</code> <code>ok:true</code>、<code>status</code>/<code>search</code> 正常、水位线保持 153 场未推进）。接下来更新 <code>CONTEXT_dream_skill.md</code> 断点收口。</p>
+</div></article>
+<article class="turn assistant" data-role="assistant"><div class="role-tag">Antigravity Assistant</div><div class="bubble"><p>已完成独立结构拆分 <code>split_platform_governance_20261207</code> 的全量原子应用、验收与断点收口。</p>
+<h3>1. 应用回执（实测）</h3>
+<ul>
+<li><strong>应用状态</strong>：19/19 项全部生效，<code>generation: 9</code>，快照 <code>20261207_160540_422_pre_apply_split_platform_governa</code></li>
+<li><strong>水位线隔离</strong>：<code>manifest_hash: &quot;&quot;</code>、<code>processed_batches: []</code>、<code>advanced_watermarks: []</code>（总水位保持 <code>153</code> 场、<code>last_run_at: 2026-12-07T16:01:35Z</code> 未推进）</li>
+<li><strong>产物与落盘</strong>：</li>
+<li>新建第 9 主题 <code>antigravity-agent-governance.md</code>（<code>MEM-GOV-001</code> ~ <code>MEM-GOV-006</code>，完整保留 <code>sources</code>/<code>review_after</code>/<code>confidence</code>/3 处 <code>anchor_paths</code>）</li>
+<li>瘦身原主题 <code>antigravity-platform.md</code>（7 条活跃），迁出 6 条退役并归档至 <code>archive/topics/antigravity-platform.md</code></li>
+<li>同步跨主题指针 <code>local-windows-env.md</code>（<code>MEM-ENV-002</code>: <code>MEM-AGY-007</code> → <code>MEM-GOV-004</code>）</li>
+<li>自动重编 <code>INDEX.md</code>（14 行 / <code>1,905 B</code>）与 <code>AGENTS.md</code>（28 行 / <code>3,808 B</code>，3 条 Tier 1 规则完整可见）</li>
+<li>已更新断点卡 <code>CONTEXT_dream_skill.md</code>（仅更新页眉、<code>## 2</code> 与 <code>## 3</code>，未动 <code>## 1</code>）</li>
+</ul>
+<h3>2. 全量验收结果（全部实测通过）</h3>
+<ul>
+<li><strong>事务与状态</strong>：<code>pending_tx.json</code> 不存在；<code>dream.ps1 status</code> 返回 <code>topics_count: 9</code>、<code>topic_entries_active: 56</code>、<code>promoted_rules_active: 3</code>、<code>snapshots_count: 13</code>、<code>review_due_count: 0</code>、<code>anchor_stale_count: 0</code>、<code>recovered_tx: null</code>。</li>
+<li><strong>内存 FTS5 检索（<code>dream.ps1 search</code>）</strong>：</li>
+<li><code>&quot;接力协议&quot;</code> → 命中新主题 <code>antigravity-agent-governance</code> / <code>MEM-GOV-003</code>（含 <code>handoff_probe.ps1</code> 锚点）</li>
+<li><code>&quot;PreToolUse&quot;</code> → 命中原主题 <code>antigravity-platform</code> / <code>MEM-AGY-005</code>（含 <code>hooks.json</code>、<code>guard_pretool.py</code> 锚点）</li>
+<li><code>&quot;反谄媚&quot;</code> → 命中新主题 <code>antigravity-agent-governance</code> / <code>MEM-GOV-006</code>（<code>confidence: low</code>，<code>review_after: 2026-12-21</code>）</li>
+<li><strong>双向链校验</strong>：<code>check_playbook_links.py</code> 返回 <code>ok: true</code>（<code>playbook_lines: 55</code>、<code>playbook_bytes: 8741</code>，零悬空指针）。</li>
+<li><strong>全库 9 主题容量与单信源审计</strong>（零超 <code>16,000 B</code>、零超 320 字、零指向已迁出 <code>MEM-AGY-*</code> 的悬空引用）：</li>
+</ul>
+<div class="table-wrap"><table><thead><tr><th style="text-align:left">主题文件</th><th style="text-align:center">UTF-8 字节</th><th style="text-align:center">行数</th><th style="text-align:center">活跃条目</th><th style="text-align:center">状态</th></tr></thead><tbody><tr><td style="text-align:left"><code>antigravity-platform.md</code></td><td style="text-align:center"><strong>11,980 B</strong></td><td style="text-align:center">77</td><td style="text-align:center">7</td><td style="text-align:center">✅（由 23,826 B 释放）</td></tr><tr><td style="text-align:left"><code>antigravity-agent-governance.md</code></td><td style="text-align:center"><strong>7,942 B</strong></td><td style="text-align:center">54</td><td style="text-align:center">6</td><td style="text-align:center">✅（新建）</td></tr><tr><td style="text-align:left"><code>local-windows-env.md</code></td><td style="text-align:center"><strong>15,836 B</strong></td><td style="text-align:center">110</td><td style="text-align:center">12</td><td style="text-align:center">✅（指针同步后反降 101 B）</td></tr><tr><td style="text-align:left"><code>tongji-mcp-and-network.md</code></td><td style="text-align:center">15,663 B</td><td style="text-align:center">92</td><td style="text-align:center">9</td><td style="text-align:center">✅</td></tr><tr><td style="text-align:left"><code>optics-research-profile.md</code></td><td style="text-align:center">13,843 B</td><td style="text-align:center">65</td><td style="text-align:center">6</td><td style="text-align:center">✅</td></tr><tr><td style="text-align:left"><code>ai-engineering-playbook.md</code></td><td style="text-align:center">8,741 B</td><td style="text-align:center">55</td><td style="text-align:center">6</td><td style="text-align:center">✅</td></tr><tr><td style="text-align:left"><code>ppt-video-workflow.md</code></td><td style="text-align:center">6,432 B</td><td style="text-align:center">43</td><td style="text-align:center">4</td><td style="text-align:center">✅</td></tr><tr><td style="text-align:left"><code>antigravity-share-workflow.md</code></td><td style="text-align:center">6,325 B</td><td style="text-align:center">39</td><td style="text-align:center">3</td><td style="text-align:center">✅</td></tr><tr><td style="text-align:left"><code>local-browser-and-storage.md</code></td><td style="text-align:center">4,088 B</td><td style="text-align:center">34</td><td style="text-align:center">3</td><td style="text-align:center">✅</td></tr></tbody></table></div>
+<h3>一个留供后续评估的边界点</h3>
+<ul>
+<li>查看最新 <code>INDEX.md</code> 可见，当前已有 3 个主题的表头 <code>summary</code> 落后于正文演进：<code>antigravity-platform</code>（仍写有“规则封顶/多代理/swarm、接力协议”）、<code>local-windows-env</code>（仍写“与 OpenBrowser”）、<code>ppt-video-workflow</code>（仍写 <code>course-ppt-lab 0.5.0</code>）。因为 Tier 2 索引会常驻进新对话的 <code>AGENTS.md</code> 供按需路由判断，如果后续发现模型因此把规则/接力问题误读成 <code>antigravity-platform.md</code> 而不是 <code>antigravity-agent-governance.md</code>，值得另开一次小沙盒改造给 Dream 引擎补上受控的 <code>update_topic_meta</code> 动作。目前阶段你不需要立刻改代码，先正常使用观察即可。</li>
+</ul>
+</div></article>
+<article class="turn user" data-role="user"><div class="role-tag">User</div><div class="bubble"><p>我们的mem记忆也实行过很多次了。我突然想起我们的这个插件是不是也应该要更新变得更加优秀才对。我觉得可以结合心法进行升级，同时也从头再审一遍，思考一下我们还有什么死角漏掉了。可以结合gpt和opus还有同济的两个模型对我们的memory进行审查验收。</p>
+</div></article>
+<article class="turn assistant" data-role="assistant"><div class="role-tag">Antigravity Assistant</div><div class="bubble"><p>我将先对 Dream 插件的<strong>已脱敏架构与代码机制</strong>（绝不送入任何个人记忆条目或会话正文）做同济双核前置审视，再收敛成精简体检与升级规格交无头 Codex GPT 做设计盲审（Opus Swarm 留作后续你拍板改造后的精简代码 Diff 终审，严格遵守单交付物单 L2 终审与 <code>&lt;15 KB</code> 切片护栏）。</p>
+</div></article>
+<article class="turn assistant" data-role="assistant"><div class="role-tag">Antigravity Assistant</div><div class="bubble"><p>已完成同济双核（DeepSeek + Kimi）对已脱敏插件架构的前置对抗审视，并与本地代码/遥测实盘核对收敛为精简体检与升级规格。接下来将规格送无头 Codex（GPT）做只读盲审。</p>
+</div></article>
+<article class="turn assistant" data-role="assistant"><div class="role-tag">Antigravity Assistant</div><div class="bubble"><p>已将脱敏后的 Dream vNext 体检与升级规格派发给无头 Codex（GPT，<code>high</code> 档，常规 <code>180s</code> 预算）只读盲审，等待回执后统一裁决交付（如急用可回复“跳过”直接收口）。</p>
+</div></article>
+<article class="turn assistant" data-role="assistant"><div class="role-tag">Antigravity Assistant</div><div class="bubble"><p>已完成无头 Codex（GPT）只读盲审与逐条独立裁决，并清理临时审稿文件。接下来向你交付完整体检报告与分级升级方案供拍板。</p>
+</div></article>
+<article class="turn assistant" data-role="assistant"><div class="role-tag">Antigravity Assistant</div><div class="bubble"><p>本次体检已完成<strong>三层只读交叉审查</strong>（本机源码 + 近 50 场真实会话遥测 + <code>external-audit-ledger.md</code> 10 条 <code>memory → 待体检</code> 积压项 → 同济双核 DeepSeek/Kimi 脱敏架构前置审视 → 无头 Codex GPT 盲审裁决）。全程<strong>未修改任何生产文件，也未向外部/同济发送任何个人记忆条目或会话正文</strong>。</p>
+<blockquote><strong>跨模型分工说明</strong>：为守住“同一交付物至多 1 个 L2 终审、禁并行双派、禁塞全仓”护栏，本次<strong>方案与架构体检（交付物 1）</strong>已由同济双核前置 + <strong>Codex GPT</strong> 盲审封口；<strong>Opus Swarm</strong> 预留给你拍板后、在沙盒落码完的 <strong><code>&lt;15 KB</code> 精简代码 Diff 终审验收（交付物 2）</strong>。</blockquote>
+<hr>
+<h3>一、先看一组实测数据：别把好用的系统改复杂了</h3>
+<p>对最近 50 场顶层会话做只读聚合统计（排除 7 场 <code>/dream</code> 维护会话，看 43 场真实日常会话）：</p>
+<ul>
+<li><strong>36/43 场（83.7%）</strong>日常会话在没有人为提醒的情况下，主动按常驻 <code>AGENTS.md</code> 目录按需读取了主题文件或调用检索；</li>
+<li>在合计 75 次日常召回调用中，<strong>70 次（93.3%）是模型看一眼 <code>AGENTS.md</code> 里的一句话摘要后直接 <code>read_file</code> 读整个 <code>topics/*.md</code></strong>，只有 <strong>5 次（6.7%）</strong>跑了 <code>dream.ps1 search</code>（最常读：<code>ai-engineering-playbook</code> 18 次、<code>local-windows-env</code> 17 次、<code>antigravity-platform</code> 15 次）。</li>
+</ul>
+<p><strong>核心结论</strong>（三模型高度共识）：<strong>56 条 / 89 KB 的单用户 Markdown 记忆体系已经非常成功，绝不要往里硬塞向量库、知识图谱或重型算法</strong>；当前真正的瓶颈不在“功能不够炫”，而在<strong>“每次直接读文件白烧 30%–51% 旧字”与“常驻路由摘要漂移”这两处高频损耗，加上 4 个确定性代码死角</strong>。</p>
+<hr>
+<h3>二、实盘 + 多模型挖出的 6 个真实死角</h3>
+<div class="table-wrap"><table><thead><tr><th style="text-align:center">编号</th><th style="text-align:left">死角与源码证据</th><th style="text-align:left">实际危害（用大白话讲清）</th></tr></thead><tbody><tr><td style="text-align:center"><strong>1</strong></td><td style="text-align:left"><strong>常驻路由摘要无法经流程更新</strong>（<code>governance.py</code> 仅新建主题时写表头）</td><td style="text-align:left">93.3% 的召回靠 <code>AGENTS.md</code> 的一句话摘要找文件，但目前已有 <strong>3/9 个主题摘要过时</strong>（<code>antigravity-platform</code> 还写着规则/接力，<code>local-windows-env</code> 还写着 OpenBrowser，<code>ppt-video-workflow</code> 还写着 <code>0.5.0</code>），新会话容易找错门。</td></tr><tr><td style="text-align:center"><strong>2</strong></td><td style="text-align:left"><strong>活跃文件 30%–51% 是过时 <code>[旧结论]</code> 溯源，且污染检索双路径</strong>（<code>governance.py</code>、<code>fts_index.py</code> 与 <code>L328</code>）</td><td style="text-align:left"><code>optics-research-profile.md</code> <strong>51.2%</strong>、<code>antigravity-share-workflow.md</code> <strong>42.7%</strong>、<code>antigravity-platform.md</code> <strong>39.1%</strong>、<code>tongji-mcp-and-network.md</code> <strong>38.9%</strong>、<code>local-windows-env.md</code> <strong>34.2%</strong> 全是历史 <code>[旧结论]</code>——每次读主题近一半上下文花在废话上；且 <strong>FTS5 与单字中文子串回退两路都索引了旧溯源</strong>，已推翻的旧偏方仍会被搜出来。完整历史其实早已存在 <code>snapshots/</code> 和 <code>apply_receipt.json</code> 里。</td></tr><tr><td style="text-align:center"><strong>3</strong></td><td style="text-align:left"><strong>文件受损时会静默丢条目返回空结果</strong>（<code>store.py</code>、<code>fts_index.py</code>）</td><td style="text-align:left">万一某个主题文件写入截断出现落单的 <code>ENTRY_START</code> / <code>ENTRY_END</code>，解析器会悄悄把它当成普通备注跳过；<code>search</code> 用 <code>errors=&quot;replace&quot;</code> 强解坏 UTF-8，可能静默少条或返空却报 <code>ok: true</code>（撞外部台账 <code>plur9</code> 死角）。</td></tr><tr><td style="text-align:center"><strong>4</strong></td><td style="text-align:left"><strong>本地审阅台 HTTP 请求体长度缺严格校验</strong>（<code>review_ui.py</code>）</td><td style="text-align:left"><code>do_POST</code> 直接 <code>int(Content-Length)</code> 传给 <code>rfile.read(length)</code>——既没上限（大包打爆内存）也没拦负数（<code>-1</code> 在 Python 里会一直读到连接断开）、没校验是否读满、没设 socket 超时；<code>do_GET</code> 读 <code>review.html</code> 未复核 <code>assert_path_readable_in_store</code>。</td></tr><tr><td style="text-align:center"><strong>5</strong></td><td style="text-align:left"><strong>高频纪律仍靠提示词软约束，缺统一只读体检</strong>（<code>SKILL.md</code>）</td><td style="text-align:left">“单条结论 ≤320 字”与“跨主题 <code>MEM-*</code> 引用防悬空”目前代码里完全不检，全靠模型手数和临时写脚本（今天拆主题就是临时手扫才发现 <code>MEM-ENV-002</code> 引用了旧 <code>MEM-AGY-007</code>）；同时 <code>state/runs/</code> 已堆到 <code>13.8 MB</code> 缺可视化盘点。</td></tr><tr><td style="text-align:center"><strong>6</strong></td><td style="text-align:left"><strong>核心引擎巨石文件无行数棘轮</strong>（违背 <code>MEM-ENG-001</code> 心法）</td><td style="text-align:left"><code>governance.py</code> 达 <strong>2,341 行（108 KB）</strong>（单函数最长 488 行）、<code>store.py</code> <strong>1,066 行</strong>、<code>extractor.py</code> <strong>999 行</strong>，且无 <code>size_ratchet</code> 守卫，导致以后每改一点都要耗大量上下文，也难切 <code>&lt;15 KB</code> Diff 做外审。</td></tr></tbody></table></div>
+<hr>
+<h3>三、结合心法与 GPT 盲审修正后的分级升级菜单</h3>
+<blockquote>Codex GPT 盲审额外帮我们堵住了 <strong>5 个极隐蔽的升级反例</strong>（已全部吸收进下方方案）：① 撤回 <code>update_topic_meta</code> 不能整文件回滚否则会吞掉后来更新的条目，必须字段级 CAS 仅还原元数据；② 升级前后若有尚未 <code>apply</code> 的旧 <code>staged_plan</code>，旧计划的审批预览和新的 2 条溯源上限会不一致，需加方案版本号要求旧计划重跑 <code>stage</code>；③ 删检索溯源必须同时删 <strong>FTS5 和单字中文 <code>_substring_search</code></strong> 两路；④ <code>Content-Length</code> 必须拦负数/非纯数字/半包，不只加最大值；⑤ <code>doctor</code> 必须<strong>严格零写入</strong>（即使有 <code>pending_tx.json</code> 也只报告不触发恢复写盘），且与 <code>stage</code> 共用同一个 <code>claim_max_chars</code> 配置源。</blockquote>
+<h4>🟢 P0：高 ROI 外科手术（4 项，改动集中、收益立竿见影）</h4>
+<ol>
+<li><strong><code>update_topic_meta</code> 受控元数据更新动作</strong></li>
+</ol>
+<ul>
+<li>允许在 <code>proposal.json</code> 中更新已有主题的 <code>title / summary(≤72字) / tags / priority</code>，走正常 <code>stage -&gt; 人工审阅 -&gt; apply</code>；</li>
+<li><code>apply_receipt.json</code> 记录元数据前后快照，单条 <code>revert</code> 时只做元数据字段级 CAS 还原并重编 <code>INDEX.md</code> + <code>AGENTS.md</code>，绝不伤正文条目。</li>
+<li><strong>立竿见影效果</strong>：升级后可立刻用 1 次 3 项小提案，把 <code>antigravity-platform</code> / <code>local-windows-env</code> / <code>ppt-video-workflow</code> 3 个过时常驻摘要修准。</li>
+</ul>
+<ol>
+<li><strong>止住活跃层溯源膨胀与检索污染（CAS 无损兼容）</strong></li>
+</ol>
+<ul>
+<li><code>fts_index.py</code> 的 <strong>FTS5 主路径与 <code>_substring_search</code> 回退路径</strong>同时移除 <code>changelog_str</code>，杜绝旧偏方被搜出；</li>
+<li>仅对<strong>新执行的 <code>update</code> 操作</strong>不再追加 <code>[旧结论: ...]</code>（完整 <code>before_entry</code> 已在 <code>apply_receipt.json</code> 与快照里），并将新变动条目的活跃溯源收敛至最近 2 条；<strong>严禁改动未触碰旧条目的渲染切片</strong>，确保历史 <code>revert</code> 的字节级 CAS 100% 兼容（并增加计划版本校验防跨版本 <code>stage/apply</code> 漂移）。</li>
+</ul>
+<ol>
+<li><strong>Fail-Closed 损坏拦截 + 审阅台 HTTP 边界加固</strong></li>
+</ol>
+<ul>
+<li><code>parse_topic_text</code> 若在 <code>extra_notes</code> 检测到孤立 <code>&lt;!-- ENTRY_START</code> / <code>&lt;!-- ENTRY_END</code> 直接报错拦截；<code>fts_index.py</code> 改用严格 UTF-8 解码（损坏即报错而非静默漏条）；</li>
+<li><code>review_ui.py</code> 加严：<code>Content-Length</code> 须为单一合法十进制整数且 <code>0 ≤ len ≤ 1 MB</code>、校验读满完整字节、设请求 socket 超时、<code>do_GET</code> 走 <code>assert_path_readable_in_store</code>。</li>
+</ul>
+<ol>
+<li><strong>把软规则变成确定性硬门禁 + 零写入 <code>dream.ps1 doctor</code></strong></li>
+</ol>
+<ul>
+<li><code>dream_config.json</code> 增加 <code>claim_max_chars</code>（默认 <code>320</code>），<code>stage</code> 对新增/更新条目硬校验并<strong>与 <code>doctor</code> 共用同一配置源</strong>；</li>
+<li>新增<strong>严格零写入</strong>子命令 <code>dream.ps1 doctor</code>：一键报告 ① 超 <code>claim_max_chars</code> 条目、② 跨主题活跃正文里的悬空 <code>MEM-*</code> 指针、③ 孤立标记/坏编码、④ <code>pending_tx</code>、<code>review_due</code>、<code>anchor_stale</code>、⑤ 各主题字节水位与 <code>state/runs/</code> 历史占用报告（<strong>只报告不自动删旧计划</strong>，防误删审阅中草稿）。</li>
+</ul>
+<h4>🟡 P1：结构卫生（1 项，可选同批或单独做）</h4>
+<ul>
+<li><strong>拆分 <code>governance.py</code> 巨石 + 上线 <code>size_ratchet</code> 单测（落实 <code>MEM-ENG-001</code>）</strong>：将 2,341 行按职责拆为内部子模块（<code>governance_stage.py</code> / <code>governance_apply.py</code> / <code>governance_revert.py</code>），原 <code>governance.py</code> 保留全部对外导出，保证现有 61 条沙盒单测零破坏；在 <code>sandbox/tests/</code> 补 1 条文件行数棘轮测试防止后续回弹。</li>
+</ul>
+<h4>🔴 明确拒绝的过度设计（结合心法 + 三模型共识，建议直接划掉）</h4>
+<ul>
+<li>❌ <strong>向量嵌入 / 知识图谱</strong>：83.7% 会话直接按目录读 MD 文件，9 主题共 89 KB，引入重依赖纯属倒退；</li>
+<li>❌ <strong>算法半衰期自动遗忘 / 衰减打分</strong>：56–150 条规模下现有 <code>review_after</code> + <code>anchor_stale</code> + 人工审阅台更可控，自动遗忘易误杀低频但关键的红线；</li>
+<li>❌ <strong>FTS5 BM25 复杂调权</strong>（从原 P1 降级延后）：日常仅 5 次搜索，GPT 与 Kimi 均指出“无真实排错样本前别瞎调权重”，先去掉旧溯源污染即可；</li>
+<li>❌ <strong>冲突双留状态机 / 自动化 A/B 记忆学习评测管道 / 按天数自动删 <code>runs/</code></strong>：单用户本机过度工程化，得不偿失。</li>
+</ul>
+<hr>
+<h3>请你拍板 2 个范围问题，确认后按“先锁黑盒回归测 → 沙盒改造 → Opus Swarm 审精简 Diff → 核哈希部署”推进</h3>
+<ol>
+<li><strong>升级范围选哪一档？</strong></li>
+</ol>
+<ul>
+<li><strong>A（推荐，先做纯高 ROI 外科手术）</strong>：只落 <strong>P0 的 4 项</strong>（改动小、风险极低、Diff 干净，Opus Swarm 一次审透）；</li>
+<li><strong>B（一步到位清架构债）</strong>：<strong>P0（4 项）+ P1（拆分 <code>governance.py</code> + <code>size_ratchet</code> 棘轮）</strong>，分两轮小 Diff 推进避免单次改动面过大。</li>
+</ul>
+<ol>
+<li><strong>现有 9 个主题里积攒的 ~32 KB 历史 <code>[旧结论]</code> 溯源怎么处理？</strong></li>
+</ol>
+<ul>
+<li><strong>选项 1（最保守，推荐）</strong>：只对<strong>以后新发生的更新</strong>生效（旧条目自然随后续 <code>/dream</code> 慢慢瘦身，现有文件零扰动）；</li>
+<li><strong>选项 2（立刻立减 ~30% 体积）</strong>：P0 上线后，顺手再跑一次独立的受控瘦身提案（走快照 + 人工 <code>apply</code>），把当前 9 个主题里的历史 <code>[旧结论]</code> 一次性压干净（连同 3 个过时表头摘要一次修完）。</li>
+</ul>
+</div></article>
+<article class="turn user" data-role="user"><div class="role-tag">User</div><div class="bubble"><p>我觉得选B把，直接一步到位，然后检验一段时间再检查。选项2把</p>
+</div></article>
+<article class="turn assistant" data-role="assistant"><div class="role-tag">Antigravity Assistant</div><div class="bubble"><p>我将严格按“先只读影响面评估与沙盒基线核验 → 第一阶段纯结构拆出 <code>governance.py</code>（零行为变化过 61 测）→ 第二阶段先补黑盒回归单测再落 P0 四项与 <code>size_ratchet</code> → 送 Opus Swarm 做 <code>&lt;15 KB</code> 精简 Diff 盲审验收 → 外置冷备并核 SHA-256 部署生产 → 生成选项 2 受控瘦身与表头修正提案 <code>stage</code> 待你批复”的节奏推进。现在先读取 <code>blast-radius/SKILL.md</code> 并核对沙盒与生产基线哈希。</p>
+</div></article>
+<article class="turn assistant" data-role="assistant"><div class="role-tag">Antigravity Assistant</div><div class="bubble"><p>已完成 <code>blast-radius</code> 影响面评估（L4 实证：沙盒与生产 9/9 脚本 SHA-256 一致、零 monkeypatch 耦合、已核对 Hook Rule A/B 与 <code>check_arch_health.py</code> 边界，旧 61 项单测基线就绪）。接下来先在 <code>sandbox/scripts/</code> 执行第一阶段：<code>governance.py</code> 零行为变化拆分为 5 个内聚子模块 + 门面重导出，并全量复跑 61 项单测验证等价性。</p>
+</div></article>
+<article class="turn assistant" data-role="assistant"><div class="role-tag">Antigravity Assistant</div><div class="bubble"><p>已完成第一阶段纯结构拆分：<code>governance.py</code>（2,341 行）已无行为变化拆分为 5 个内聚子模块（各 ≤629 行）+ 77 行门面导出，全量 61/61 旧沙盒单测绿灯通过，并已冻结 Phase 1 基线供后续精确计算 Phase 2 精简 Diff。接下来进入第二阶段：先落黑盒验收单测与 <code>size_ratchet</code> 棘轮，再逐项实现 P0 四项升级与 <code>compact_changelog</code>。</p>
+</div></article>
+<article class="turn assistant" data-role="assistant"><div class="role-tag">Antigravity Assistant</div><div class="bubble"><p>新增的 8 项 vNext 黑盒回归测试（含历史 CAS 兼容夹具、<code>update_topic_meta</code> 交错撤回、检索双路径去溯源、坏标记/坏 UTF-8 失败即拒、HTTP 边界、零写入 <code>doctor</code> 与全脚本 <code>size_ratchet</code>）已 8/8 通过。接下来运行全量 69 项沙盒测试，并计算 Phase 2 精简纯逻辑 Diff 体积，为 Opus Swarm 代码盲审做准备。</p>
+</div></article>
+<article class="turn assistant" data-role="assistant"><div class="role-tag">Antigravity Assistant</div><div class="bubble"><p>已完成第二阶段改造并通过全量 <strong>69/69</strong> 沙盒单测（含 61 项既有回归 + 8 项新增 vNext 黑盒单测与 <code>size_ratchet</code> 棘轮）。接下来将聚焦变更切片派发给 <strong>Opus Swarm（<code>claude-opus-5-5-high</code>，配额 100%）</strong> 做只读代码与状态机终审。</p>
+</div></article>
+<article class="turn assistant" data-role="assistant"><div class="role-tag">Antigravity Assistant</div><div class="bubble"><p>已将聚焦变更切片派发给原生 Swarm 工位 <code>op-dream-vnext-1</code>（Claude Opus 5.5 High，常规 <code>180s</code> 硬等待预算）做只读代码与状态机盲审，等待回执后独立裁决并推进部署（如急用可回复“跳过”）。</p>
+<p>[Open the Swarm UI](sidecar://swarm/swarm_board/?auto_open=false)</p>
+</div></article>
+<article class="turn assistant" data-role="assistant"><div class="role-tag">Antigravity Assistant</div><div class="bubble"><p>已完成对 Opus Swarm（<code>op-dream-vnext-1</code>）7 条盲审意见的逐条核验：采纳全部 6 项确定性边界修复（v1 漂移拦截挪至幂等回执之后、空白 <code>topic_title/summary</code> 拒绝、<code>edited_meta_fields</code> 仅记真实变更字段、<code>meta</code> 负反馈指纹改哈希规范化变更字典防 <code>claim</code> 伪造、<code>review_ui</code> 非 ASCII token 改字节比对防 <code>TypeError</code>、<code>doctor</code> <code>batch_bytes</code> <code>stat()</code> 异常保护），并核查第 6 条 <code>_diff_entry_fields</code> 是否已覆含 <code>changelog</code>。先回收工位再落地补丁并复跑全量测试。</p>
+</div></article>
+<article class="turn assistant" data-role="assistant"><div class="role-tag">Antigravity Assistant</div><div class="bubble"><p>已落地 Opus 盲审的 6 项确定性修复并新增回归锁死用例（<code>test_vn09</code>），当前正在沙盒运行全量 <strong>70 项</strong>单测验收；测试通过后立即外置冷备、核对 SHA-256 部署生产，并生成选项 2 的受控瘦身与表头修正提案 <code>stage</code> 供你审阅。</p>
+</div></article>
+<article class="turn assistant" data-role="assistant"><div class="role-tag">Antigravity Assistant</div><div class="bubble"><p>全量 <strong>70/70</strong> 沙盒回归单测已全绿通过（含 61 项既有测试 + 9 项新增 vNext 与 Opus 盲审锁死用例）。接下来外置冷备生产插件、部署 15 份脚本并逐一核对 SHA-256，随后执行生产只读烟测与生成选项 2 受控提案。</p>
+</div></article>
+<article class="turn assistant" data-role="assistant"><div class="role-tag">Antigravity Assistant</div><div class="bubble"><p>已完成外置冷备（<code>program_backups\backup_20261208_dream_vnext</code>）与 15 份脚本部署（15/15 SHA-256 与沙盒完全一致，插件目录零 <code>.bak</code>/临时文件）。接下来执行生产只读烟测（<code>doctor</code> / <code>status</code> / <code>check-due</code> / <code>search</code> / <code>check_arch_health.py</code>），并生成选项 2 受控表头修正与历史溯源瘦身提案 <code>cleanup_meta_changelog_20261208</code> 执行 <code>stage</code> 待你审阅。</p>
+</div></article>
+<article class="turn assistant" data-role="assistant"><div class="role-tag">Antigravity Assistant</div><div class="bubble"><h3>一、Dream Memory vNext 升级已完成沙盒验收、Opus 代码盲审与生产部署</h3>
+<ol>
+<li><strong>代码升级与结构拆分（方案 B 全部落地）</strong></li>
+</ol>
+<ul>
+<li><strong>P1 巨石拆解 + <code>size_ratchet</code></strong>：原 2,341 行 <code>governance.py</code> 已无行为变化拆分为 5 个内聚子模块（<code>governance_common.py</code>、<code>governance_tx.py</code>、<code>governance_stage.py</code>、<code>governance_apply.py</code>、<code>governance_revert.py</code>，均 ≤712 行）+ 80 行门面重导出，并新增 <code>test_vnext_upgrade.py</code> 的全脚本 <code>size_ratchet</code> 守卫（覆盖全部 15 个 <code>.py</code> 文件）。</li>
+<li><strong>P0-1 受控元数据更新</strong>：新增 <code>update_topic_meta</code> 动作（<code>summary ≤ 72</code> 字硬校验、拒绝空白标题/摘要、仅记真实变更字段，单条 <code>revert</code> 做字段级 CAS 还原并重编 <code>INDEX.md</code>/<code>AGENTS.md</code>，绝不伤后续新增/更新的正文条目）。</li>
+<li><strong>P0-2 止住溯源膨胀与检索污染</strong>：<code>fts_index.py</code> 的 FTS5 主路径与单字中文 <code>_substring_search</code> 回退路径<strong>同时移除旧溯源索引</strong>；新 <code>update</code> 不再塞 <code>[旧结论: ...]</code> 且新变动条目活跃溯源收敛至最近 2 条（保留 <code>MemoryEntry.render()</code> 的 <code>[-5:]</code> 切片使未触碰旧条目字节级不变、历史 CAS <code>revert</code> 100% 兼容）；新增 <code>engine_schema_version=2</code> 防跨版本 <code>stage/apply</code> 漂移；新增受控 <code>compact_changelog</code> 动作（完整快照与 CAS 可撤回）。</li>
+<li><strong>P0-3 Fail-Closed 与审阅台 HTTP 加固</strong>：<code>store.py</code> 拦截孤立/错配 <code>ENTRY_START</code>/<code>ENTRY_END</code> 标记；<code>fts_index.py</code> 与扫描器改为严格 UTF-8 失败即拒；<code>review_ui.py</code> 强制单一合法十进制 <code>Content-Length</code>（<code>0 ≤ len ≤ 1 MB</code>）、校验读满完整字节、设 15s socket 超时、字节级 <code>compare_digest</code> 防非 ASCII Token 崩溃、<code>do_GET</code> 补 <code>assert_path_readable_in_store</code>。</li>
+<li><strong>P0-4 硬字数门禁 + 零写入体检</strong>：<code>dream_config.json</code> 新增 <code>budgets.claim_max_chars: 320</code>，由 <code>stage</code> 与新模块 <code>doctor.py</code>（<code>dream.ps1 doctor</code>）共用同一配置源；<code>doctor</code> 严格零写入（即使 <code>pending_tx.json</code> 存在也不触发恢复写盘）。</li>
+</ul>
+<ol>
+<li><strong>多模型审验收口与部署核验（全部实测通过）</strong></li>
+</ol>
+<ul>
+<li><strong>Opus Swarm 代码盲审</strong>：<code>op-dream-vnext-1</code>（Claude Opus 5.5 High）抓出 6 项确定性边角缺陷（v1 漂移拦截与幂等回执先后顺序、空白元数据字段、未变字段误记进 <code>edited_meta_fields</code>、<code>meta</code> 负反馈指纹防 <code>claim</code> 伪造、<code>review_ui</code> 非 ASCII token <code>TypeError</code>、<code>doctor</code> 并发 <code>stat()</code> 保护），已全部修复并写入 <code>test_vn09</code> 回归锁死（工位已回收、临时文件已清理）。</li>
+<li><strong>沙盒回归测试</strong>：<strong>70/70 全部通过</strong>（61 项既有测试 + 9 项新增 vNext 黑盒测试与棘轮）。</li>
+<li><strong>冷备与生产哈希对齐</strong>：已冷备旧版至 <code>program_backups\backup_20261208_dream_vnext\</code>，同步 15 份脚本至生产插件目录（<strong>15/15 SHA-256 与沙盒完全一致</strong>，插件目录零 <code>.bak</code>/临时文件），同步更新 <code>SKILL.md</code>。</li>
+<li><strong>生产实盘烟测</strong>：<code>dream.ps1 doctor</code> 返回 <code>ok: true</code>（<code>read_only: true</code>、<code>parse_errors: []</code>、<code>dangling_pointers: []</code>、<code>claim_length_violations: []</code>）、<code>check-due</code> 契约正常、<code>search</code> 正常、<code>check_arch_health.py</code> 全绿。</li>
+</ul>
+<hr>
+<h3>二、选项 2 受控瘦身与表头修正提案已完成 <code>stage</code>（待你批复 <code>apply</code>）</h3>
+<ul>
+<li><strong>Run ID / <code>plan_hash</code></strong>：<code>cleanup_meta_changelog_20261208</code> / <code>698a2886a1386caeee453b739394a30d7c5813714070ecb63d5255d7bd647521</code></li>
+<li><strong>干净模式核验</strong>：<code>manifest_hash: &quot;&quot;</code>、<code>processed_batches: []</code>（零 <code>extract</code>、零水位推进、零负反馈拦截）</li>
+<li><strong>审阅产物</strong>：<code>proposal.json</code> · <code>review_summary.md</code> · <code>review.html</code></li>
+</ul>
+<h4>1) 5 项过时常驻路由摘要修正（<code>OP-001</code> ~ <code>OP-005</code>，<code>update_topic_meta</code>）</h4>
+<ul>
+<li><code>antigravity-platform</code>：<code>桌面端/Sidecar、安全误杀、归档与agy-capsule、PreToolUse Hook、Dream运维、三级审核与合规红线</code>（标签同步更新为 <code>[antigravity, plugins, hooks, security]</code>）</li>
+<li><code>local-windows-env</code>：<code>Python/Node/uv/Codex CLI 契约、多端 Skill 边界、PS 编码与云端工具协议</code></li>
+<li><code>ppt-video-workflow</code>：<code>80/20 混合出片、course-ppt-lab 0.6.0 门禁、去AI味偏好与研究生课程文献汇报规范</code></li>
+<li><code>local-browser-and-storage</code>：<code>原版 Chrome 四单间隔离（OpenBrowser 冷备）、Edge 最小权限偏好与 512GB 盘符红线</code></li>
+<li><code>antigravity-share-workflow</code>：<code>archive-manager v2.1.0 一体化导出分享、按需发布门禁/Fencing/脱敏与 Gemini 抓取</code></li>
+</ul>
+<h4>2) 35 项历史溯源瘦身（<code>OP-006</code> ~ <code>OP-040</code>，<code>compact_changelog</code>，全库总减重 ~21.6 KB / -23.8%，零知识损失）</h4>
+<div class="table-wrap"><table><thead><tr><th style="text-align:left">主题</th><th style="text-align:center">变更前</th><th style="text-align:center"><code>apply</code> 后预期</th><th style="text-align:center">净释放</th></tr></thead><tbody><tr><td style="text-align:left"><code>optics-research-profile</code></td><td style="text-align:center">13,843 B (65L)</td><td style="text-align:center"><strong>7,974 B (53L)</strong></td><td style="text-align:center">-5,869 B (-42.4%)</td></tr><tr><td style="text-align:left"><code>tongji-mcp-and-network</code></td><td style="text-align:center">15,663 B (92L)</td><td style="text-align:center"><strong>11,456 B (83L)</strong></td><td style="text-align:center">-4,207 B (-26.9%)</td></tr><tr><td style="text-align:left"><code>local-windows-env</code></td><td style="text-align:center">15,836 B (110L)</td><td style="text-align:center"><strong>12,510 B (102L)</strong></td><td style="text-align:center">-3,326 B (-21.0%)</td></tr><tr><td style="text-align:left"><code>antigravity-platform</code></td><td style="text-align:center">11,980 B (77L)</td><td style="text-align:center"><strong>8,866 B (68L)</strong></td><td style="text-align:center">-3,114 B (-26.0%)</td></tr><tr><td style="text-align:left"><code>antigravity-share-workflow</code></td><td style="text-align:center">6,325 B (39L)</td><td style="text-align:center"><strong>4,418 B (34L)</strong></td><td style="text-align:center">-1,907 B (-30.1%)</td></tr><tr><td style="text-align:left"><code>ppt-video-workflow</code></td><td style="text-align:center">6,432 B (43L)</td><td style="text-align:center"><strong>4,775 B (40L)</strong></td><td style="text-align:center">-1,657 B (-25.8%)</td></tr><tr><td style="text-align:left"><code>ai-engineering-playbook</code></td><td style="text-align:center">8,741 B (55L)</td><td style="text-align:center"><strong>7,474 B (54L)</strong></td><td style="text-align:center">-1,267 B (-14.5%)</td></tr><tr><td style="text-align:left"><code>local-browser-and-storage</code></td><td style="text-align:center">4,088 B (34L)</td><td style="text-align:center"><strong>3,851 B (34L)</strong></td><td style="text-align:center">-237 B (-5.8%)</td></tr><tr><td style="text-align:left"><code>AGENTS.md</code> / <code>INDEX.md</code></td><td style="text-align:center">28L (3,808 B) / 14L (1,905 B)</td><td style="text-align:center"><strong>28L (3,932 B) / 14L (2,029 B)</strong></td><td style="text-align:center">溢出 0 项 ✅</td></tr></tbody></table></div>
+<hr>
+<h3>请审阅并选择批复方式</h3>
+<ol>
+<li><strong>对话内直接批复</strong>：回复“全部同意”或指定需调整/驳回项，我即执行 <code>apply</code>、跑完最终 <code>doctor</code> / <code>status</code> / <code>search</code> / <code>check_playbook_links.py</code> 验收并更新 <code>CONTEXT_dream_skill.md</code> 断点收口；</li>
+<li><strong>本地审阅台</strong>：在你自己的独立 PowerShell 终端运行：</li>
+</ol>
+<pre><code>   powershell.exe -NoProfile -ExecutionPolicy Bypass -File &quot;C:\Users\&lt;USER&gt;\.gemini\config\plugins\antigravity-dream-memory\dream.ps1&quot; review-serve --run-id cleanup_meta_changelog_20261208</code></pre>
+<ol>
+<li><strong>离线 HTML 导出</strong>：打开 <code>review.html</code> 勾选导出 <code>decisions.json</code> 后交我 <code>apply</code>。</li>
+</ol>
+</div></article>
+<article class="turn user" data-role="user"><div class="role-tag">User</div><div class="bubble"><p>全部同意</p>
+</div></article>
+<article class="turn assistant" data-role="assistant"><div class="role-tag">Antigravity Assistant</div><div class="bubble"><p>已完成 <code>cleanup_meta_changelog_20261208</code> 的 40/40 原子应用（快照 <code>20261208_013854_205_pre_apply_cleanup_meta_changelog</code>，<code>generation: 10</code>，水位线零推进）。接下来执行最终全量验收（<code>doctor</code> / <code>status</code> / <code>search</code> / <code>check_playbook_links.py</code> / <code>check_arch_health.py</code> 与新编 <code>INDEX.md</code>/<code>AGENTS.md</code> 核验）。</p>
+</div></article>
+<article class="turn assistant" data-role="assistant"><div class="role-tag">Antigravity Assistant</div><div class="bubble"><p>全部生产验收已全绿通过：<code>dream.ps1 doctor</code>（<code>ok:true</code>，9 主题体积全部压降至 3.8–12.5 KB、溯源占比降至 7%–17.6%）、<code>status</code>、<code>search</code>、<code>check_playbook_links.py</code> 与 <code>check_arch_health.py</code>（<code>[PASS]</code>）均无告警。接下来更新 <code>CONTEXT_dream_skill.md</code> 断点收口。</p>
+</div></article>
+<article class="turn assistant" data-role="assistant"><div class="role-tag">Antigravity Assistant</div><div class="bubble"><p>已全部应用并完成最终收口验收。</p>
+<h3>1. 应用回执与实测验收（全部通过）</h3>
+<ul>
+<li><strong>原子应用</strong>：<code>cleanup_meta_changelog_20261208</code> 40/40 项生效（5 项 <code>update_topic_meta</code> + 35 项 <code>compact_changelog</code>），快照 <code>20261208_013854_205_pre_apply_cleanup_meta_changelog</code>，<code>generation: 10</code>，水位线零推进（保持 153 场 / <code>2026-12-07T16:01:35Z</code>）。</li>
+<li><strong>只读体检（<code>dream.ps1 doctor</code>）</strong>：<code>ok: true</code>、<code>read_only: true</code>、<code>pending_tx_present: false</code>、<code>parse_errors: []</code>、<code>claim_length_violations: []</code>、<code>dangling_pointers: []</code>、<code>summary_warnings: []</code>、<code>review_due_count: 0</code>、<code>anchor_stale_count: 0</code>。</li>
+<li><strong>全库 9 主题最终体量</strong>（溯源占比从 30%–51% 统一压降至 <strong>7%–17.6%</strong>，全部远低于 16 KB 预警线）：</li>
+<li><code>local-windows-env</code>: <code>12,510 B</code> (102L, 12 条)</li>
+<li><code>tongji-mcp-and-network</code>: <code>11,456 B</code> (83L, 9 条)</li>
+<li><code>antigravity-platform</code>: <code>8,866 B</code> (68L, 7 条)</li>
+<li><code>optics-research-profile</code>: <code>7,974 B</code> (53L, 6 条)</li>
+<li><code>antigravity-agent-governance</code>: <code>7,942 B</code> (54L, 6 条)</li>
+<li><code>ai-engineering-playbook</code>: <code>7,474 B</code> (54L, 6 条)</li>
+<li><code>ppt-video-workflow</code>: <code>4,775 B</code> (40L, 4 条)</li>
+<li><code>antigravity-share-workflow</code>: <code>4,418 B</code> (34L, 3 条)</li>
+<li><code>local-browser-and-storage</code>: <code>3,851 B</code> (34L, 3 条)</li>
+<li><strong>常驻入口与外围护栏</strong>：</li>
+<li><code>AGENTS.md</code>（28 行 / <code>3,932 B</code>）与 <code>INDEX.md</code>（14 行 / <code>2,029 B</code>）9 主题路由摘要已全部对齐最新内容；</li>
+<li><code>check_playbook_links.py</code> 返回 <code>ok: true</code>（54 行 / <code>7,474 B</code>）；</li>
+<li><code>check_arch_health.py</code> 返回 <strong><code>[PASS]</code></strong>（4 份常驻总计 <code>16,840 / 20,000 B</code>）；</li>
+<li>已更新断点卡 <code>CONTEXT_dream_skill.md</code>（24/35 非空行，<code>## 1</code> 未动）。</li>
+</ul>
+<h3>2. 留待下一阶段检验时的两个抓手</h3>
+<ul>
+<li>正常使用 1–2 周后，复检时只需要看两条实测指标：① 跑 <code>dream.ps1 doctor</code> 看有没有新漂移或 <code>state/runs/</code> 体积增长；② 复跑一次近 50 场顶层会话的 <code>read_file</code> 遥测，确认改准常驻路由摘要后，新拆出的 <code>antigravity-agent-governance</code> 能被日常会话有机命中且没有错路由回 <code>antigravity-platform</code>。</li>
+<li>另外提醒：<code>external-audit-ledger.md</code> 里涉及记忆体检的条目本次按边界未代改，等你后续整理台账或下一轮外审时可顺手将已核验/已否决项消号。</li>
+</ul>
+</div></article>
+
+    </section>
+  </main>
+  <script>
+    (function() {
+      var src = '../sidebar.js';
+      if (window.location.protocol !== 'file:') {
+        src += (src.indexOf('?') >= 0 ? '&' : '?') + '_t=' + Date.now();
+      }
+      var s = document.createElement('script');
+      s.src = src;
+      document.body.appendChild(s);
+    })();
+  </script>
+  <script>
+    function triggerBlobDownload(blob, filename) {
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      a.style.display = 'none';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(function() { URL.revokeObjectURL(url); }, 1500);
+    }
+    function downloadMarkdown(e, relPath, filename) {
+      if (window.location.protocol === 'file:' || !window.fetch || !window.Blob) {
+        return true;
+      }
+      if (e) e.preventDefault();
+      var btn = document.getElementById('downloadMdBtn');
+      var orig = btn ? (btn.getAttribute('data-orig') || btn.innerText) : '';
+      if (btn) {
+        btn.setAttribute('data-orig', orig);
+        btn.innerText = '正在下载...';
+      }
+      var targetUrl = relPath;
+      try { targetUrl = new URL(relPath, window.location.href).href; } catch (err) {}
+      fetch(targetUrl, { cache: 'no-cache' })
+        .then(function(resp) {
+          if (!resp.ok) throw new Error('HTTP ' + resp.status);
+          return resp.text();
+        })
+        .then(function(text) {
+          var blob = new Blob([text], { type: 'text/markdown;charset=utf-8' });
+          triggerBlobDownload(blob, filename);
+          if (btn) {
+            btn.innerText = '已下载 .md';
+            setTimeout(function() { btn.innerText = orig; }, 2000);
+          }
+        })
+        .catch(function() {
+          if (btn) btn.innerText = orig;
+          var a = document.createElement('a');
+          a.href = targetUrl;
+          a.download = filename;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+        });
+      return false;
+    }
+    function fallbackCopy(text, onDone) {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.focus();
+      ta.select();
+      try {
+        if (document.execCommand('copy')) { onDone(); }
+      } catch (e) {}
+      document.body.removeChild(ta);
+    }
+    function copyCanonicalUrl(relPath, btnId, doneLabel) {
+      var btn = document.getElementById(btnId);
+      if (!btn) return;
+      var orig = btn.getAttribute('data-orig') || btn.innerText;
+      btn.setAttribute('data-orig', orig);
+      var targetUrl = window.location.href;
+      try {
+        targetUrl = new URL(relPath, window.location.href).href;
+      } catch (e) {}
+      var onDone = function() {
+        btn.innerText = doneLabel;
+        setTimeout(function() { btn.innerText = orig; }, 2000);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(targetUrl).then(onDone, function() { fallbackCopy(targetUrl, onDone); });
+      } else {
+        fallbackCopy(targetUrl, onDone);
+      }
+    }
+  </script>
+</body>
+</html>

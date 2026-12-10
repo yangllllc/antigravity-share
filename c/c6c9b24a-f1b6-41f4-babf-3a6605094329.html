@@ -1,0 +1,626 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex">
+  <title>英语作业 - Antigravity Share</title>
+  <style>
+    :root {
+      --bg-main: #131314;
+      --bg-sidebar: #1e1f20;
+      --bg-active: #2b2c2f;
+      --bg-bubble-user: #2b2c2f;
+      --bg-bubble-ai: #1e1f20;
+      --text-main: #e3e3e3;
+      --text-sub: #c4c7c5;
+      --accent: #a8c7fa;
+      --border: #3c4043;
+      --code-bg: #0d0e11;
+      --badge-green: #34d399;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Microsoft YaHei", sans-serif;
+      background-color: var(--bg-main);
+      color: var(--text-main);
+      display: flex;
+      min-height: 100vh;
+    }
+    #sidebar {
+      width: 320px;
+      background: var(--bg-sidebar);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      flex-shrink: 0;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+    }
+    .sidebar-header {
+      padding: 16px 14px 12px;
+      border-bottom: 1px solid var(--border);
+    }
+    .sidebar-header h2 {
+      font-size: 16px;
+      color: var(--accent);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .sidebar-header a.home-link {
+      text-decoration: none;
+      color: inherit;
+    }
+    .sync-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      color: var(--badge-green);
+      background: rgba(52, 211, 153, 0.1);
+      padding: 3px 8px;
+      border-radius: 12px;
+      margin-top: 8px;
+    }
+    .sidebar-tools {
+      margin-top: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .sidebar-search {
+      width: 100%;
+      background: var(--bg-main);
+      color: var(--text-main);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 12.5px;
+      outline: none;
+    }
+    .sidebar-search:focus {
+      border-color: var(--accent);
+    }
+    .sidebar-search::placeholder {
+      color: #8e918f;
+    }
+    .view-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .view-tabs {
+      display: inline-flex;
+      background: var(--bg-main);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 2px;
+      gap: 2px;
+    }
+    .view-tab {
+      background: transparent;
+      color: var(--text-sub);
+      border: none;
+      border-radius: 6px;
+      padding: 4px 10px;
+      font-size: 11.5px;
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s;
+    }
+    .view-tab:hover {
+      color: #fff;
+    }
+    .view-tab.active {
+      background: var(--bg-active);
+      color: var(--accent);
+      font-weight: 600;
+    }
+    .mini-btn {
+      background: transparent;
+      color: var(--text-sub);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 4px 8px;
+      font-size: 11px;
+      cursor: pointer;
+    }
+    .mini-btn:hover {
+      background: rgba(255, 255, 255, 0.06);
+      color: #fff;
+    }
+    .conv-list {
+      flex: 1;
+      overflow-y: auto;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .group-section {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      margin-bottom: 4px;
+    }
+    .group-header {
+      width: 100%;
+      background: transparent;
+      border: none;
+      color: var(--text-sub);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 8px;
+      border-radius: 7px;
+      cursor: pointer;
+      text-align: left;
+      font-size: 12px;
+      font-weight: 600;
+      transition: background 0.15s, color 0.15s;
+    }
+    .group-header:hover {
+      background: rgba(255, 255, 255, 0.06);
+      color: #fff;
+    }
+    .group-chevron {
+      display: inline-block;
+      width: 12px;
+      font-size: 10px;
+      text-align: center;
+      transition: transform 0.15s;
+      flex-shrink: 0;
+    }
+    .group-section.collapsed .group-chevron {
+      transform: rotate(-90deg);
+    }
+    .group-icon {
+      font-size: 12px;
+      flex-shrink: 0;
+    }
+    .group-name {
+      flex: 1;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      color: var(--text-main);
+    }
+    .group-count {
+      font-size: 10.5px;
+      font-weight: 500;
+      color: var(--text-sub);
+      background: rgba(255, 255, 255, 0.08);
+      padding: 1px 6px;
+      border-radius: 10px;
+      flex-shrink: 0;
+    }
+    .group-items {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      padding-left: 8px;
+      margin-left: 9px;
+      border-left: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .group-section.collapsed .group-items {
+      display: none;
+    }
+    .conv-item {
+      display: block;
+      text-decoration: none;
+      padding: 8px 10px;
+      border-radius: 8px;
+      transition: background 0.15s;
+      border: 1px solid transparent;
+      color: inherit;
+    }
+    .conv-item:hover {
+      background: rgba(255, 255, 255, 0.06);
+    }
+    .conv-item.active {
+      background: var(--bg-active);
+      border-color: var(--border);
+    }
+    .conv-title {
+      font-size: 13px;
+      font-weight: 500;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      color: #fff;
+    }
+    .conv-meta {
+      font-size: 11px;
+      color: var(--text-sub);
+      margin-top: 3px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+    }
+    .conv-meta-left {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      min-width: 0;
+      overflow: hidden;
+    }
+    .proj-pill {
+      font-size: 10px;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: rgba(168, 199, 250, 0.13);
+      color: var(--accent);
+      max-width: 115px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .empty-hint {
+      padding: 20px 12px;
+      text-align: center;
+      color: var(--text-sub);
+      font-size: 12.5px;
+    }
+    #main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+    .main-header {
+      padding: 16px 28px;
+      border-bottom: 1px solid var(--border);
+      background: var(--bg-sidebar);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+    .main-header h1 {
+      font-size: 17px;
+      color: #fff;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .sub-meta {
+      font-size: 12px;
+      color: var(--text-sub);
+      margin-top: 4px;
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .header-project-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 11px;
+      color: var(--accent);
+      background: rgba(168, 199, 250, 0.14);
+      border: 1px solid rgba(168, 199, 250, 0.25);
+      padding: 1px 8px;
+      border-radius: 999px;
+      max-width: 240px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .header-actions {
+      display: flex;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+    .btn {
+      background: var(--bg-active);
+      color: var(--accent);
+      border: 1px solid var(--border);
+      padding: 7px 14px;
+      border-radius: 8px;
+      font-size: 13px;
+      cursor: pointer;
+      text-decoration: none;
+    }
+    .btn:hover { background: #3c4043; }
+    .chat-canvas {
+      max-width: 900px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 28px 24px 60px;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+    .turn {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .turn.user { align-items: flex-end; }
+    .turn.assistant { align-items: flex-start; }
+    .role-tag {
+      font-size: 12px;
+      color: var(--text-sub);
+      font-weight: 600;
+      padding: 0 4px;
+    }
+    .bubble {
+      max-width: 88%;
+      padding: 16px 20px;
+      border-radius: 18px;
+      line-height: 1.7;
+      font-size: 15px;
+      word-break: break-word;
+    }
+    .turn.user .bubble {
+      background: var(--bg-bubble-user);
+      color: #fff;
+      border-bottom-right-radius: 4px;
+      border: 1px solid var(--border);
+    }
+    .turn.assistant .bubble {
+      background: var(--bg-bubble-ai);
+      color: var(--text-main);
+      border-bottom-left-radius: 4px;
+      border: 1px solid var(--border);
+    }
+    .bubble p { margin: 0 0 10px 0; }
+    .bubble p:last-child { margin-bottom: 0; }
+    .bubble h1, .bubble h2, .bubble h3, .bubble h4, .bubble h5, .bubble h6 {
+      margin: 14px 0 8px;
+      color: var(--accent);
+      line-height: 1.4;
+    }
+    .bubble h1 { font-size: 19px; }
+    .bubble h2 { font-size: 17px; }
+    .bubble h3 { font-size: 15.5px; }
+    .bubble h4, .bubble h5, .bubble h6 { font-size: 14.5px; }
+    .bubble .table-wrap { overflow-x: auto; margin: 10px 0; }
+    .bubble table { border-collapse: collapse; width: 100%; font-size: 13.5px; }
+    .bubble th, .bubble td { border: 1px solid var(--border); padding: 6px 10px; text-align: left; }
+    .bubble th { background: var(--code-bg); font-weight: 600; color: #fff; }
+    .bubble ul, .bubble ol { margin: 8px 0 10px 22px; }
+    .bubble li { margin: 4px 0; }
+    .bubble blockquote {
+      border-left: 3px solid var(--accent);
+      padding-left: 12px;
+      margin: 8px 0;
+      color: var(--text-sub);
+    }
+    .bubble code {
+      background: var(--code-bg);
+      padding: 2px 6px;
+      border-radius: 5px;
+      font-family: Consolas, Monaco, monospace;
+      font-size: 13.5px;
+    }
+    .bubble pre {
+      background: var(--code-bg);
+      padding: 14px;
+      border-radius: 8px;
+      overflow-x: auto;
+      margin: 10px 0;
+      border: 1px solid #2b2d31;
+    }
+    .bubble pre code {
+      background: transparent;
+      padding: 0;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+    .bubble a { color: var(--accent); }
+    .bubble hr {
+      border: 0;
+      border-top: 1px solid var(--border);
+      margin: 14px 0;
+    }
+    @media (max-width: 820px) {
+      body { flex-direction: column; }
+      #sidebar { width: 100%; height: auto; position: static; max-height: 360px; }
+      .main-header { flex-wrap: wrap; padding: 14px 16px; }
+      .header-actions { flex-wrap: wrap; }
+      .bubble { max-width: 96%; }
+    }
+  </style>
+</head>
+<body data-conv-id="c6c9b24a-f1b6-41f4-babf-3a6605094329" data-base-prefix="./" data-turn-count="8" data-update-time="2026-12-08 19:35" data-meta-ver="e78e4c70" data-is-index="0">
+  <aside id="sidebar">
+    <div class="sidebar-header">
+      <h2><a class="home-link" href="../index.html">Antigravity 对话分享</a></h2>
+      <div class="sync-badge" id="syncBadge">同步状态加载中...</div>
+      <div class="sidebar-tools">
+        <input type="search" id="convSearch" class="sidebar-search" placeholder="搜索对话标题或项目..." aria-label="搜索对话标题或项目" autocomplete="off">
+        <div class="view-bar">
+          <div class="view-tabs" role="tablist" aria-label="分类视图">
+            <button type="button" class="view-tab active" id="viewProjectBtn" data-view="project">按项目</button>
+            <button type="button" class="view-tab" id="viewTimeBtn" data-view="time">按时间</button>
+          </div>
+          <button type="button" class="mini-btn" id="toggleAllBtn" title="展开或折叠全部项目分组">全部折叠</button>
+        </div>
+      </div>
+    </div>
+    <nav class="conv-list" id="convList" aria-label="Conversations">
+      <noscript><div style="padding:12px;color:#c4c7c5;font-size:12px;">请启用 JavaScript 查看全部历史对话列表，或直接访问对应对话链接。</div></noscript>
+    </nav>
+  </aside>
+  <main id="main">
+    <header class="main-header">
+      <div style="min-width:0;">
+        <h1 title="英语作业">英语作业</h1>
+        <div class="sub-meta"><span class="header-project-badge" title="课程论文">课程论文</span><span>会话 ID: c6c9b24a-f1b6-41f4-babf-3a6605094329 | 轮次: 8 | 更新于: 2026-12-08 19:35</span></div>
+      </div>
+      <div class="header-actions">
+        <a class="btn" id="downloadMdBtn" href="./c6c9b24a-f1b6-41f4-babf-3a6605094329.md" download="英语作业-c6c9b24a.md" onclick="return downloadMarkdown(event, './c6c9b24a-f1b6-41f4-babf-3a6605094329.md', '英语作业-c6c9b24a.md')">⬇️ 下载 Markdown (.md)</a>
+        <button class="btn" id="copyBtn" type="button" onclick="copyCanonicalUrl('./c6c9b24a-f1b6-41f4-babf-3a6605094329.html', 'copyBtn', '已复制直链')">复制对话直链</button>
+      </div>
+    </header>
+    <section class="chat-canvas" aria-label="Conversation Content">
+      <article class="turn user" data-role="user"><div class="role-tag">User</div><div class="bubble"><p>我的英语老师布置了份英语作业，要求在word文档里面。然后我放在了课程论文文件夹中的英语作业里面。@[c:\Users\&lt;USER&gt;\Desktop\课程论文\英语作业\62篇的整体语类分析.md] 这个是用来作为模板的。然后就是英文文献和中文文献了。对英文论文的摘要进行语类结构分析，然后对照上一步的语类结构，对中文论文的摘要进行转译。但是还有额外的要求是直接在这篇word上进行修改，然后需要开修订模式，也就是记录我们的改动。</p>
+</div></article>
+<article class="turn assistant" data-role="assistant"><div class="role-tag">Antigravity Assistant</div><div class="bubble"><p>正在使用本机 Office 引擎校验修订模式并导出带修订标记的预览 PDF，稍等片刻完成视觉核查。</p>
+</div></article>
+<article class="turn assistant" data-role="assistant"><div class="role-tag">Antigravity Assistant</div><div class="bubble"><p>正在重新生成优化排版后的修订版 Word 文档并导出预览 PDF，稍等片刻完成最终视觉验收。</p>
+</div></article>
+<article class="turn assistant" data-role="assistant"><div class="role-tag">Antigravity Assistant</div><div class="bubble"><p>已修复第 6 页底部的孤悬表头并正在重新导出 PDF 做最后一轮核验。</p>
+</div></article>
+<article class="turn assistant" data-role="assistant"><div class="role-tag">Antigravity Assistant</div><div class="bubble"><p>正在收紧尾页行距消除末尾空白页，并重新校验 PDF 页数。</p>
+</div></article>
+<article class="turn assistant" data-role="assistant"><div class="role-tag">Antigravity Assistant</div><div class="bubble"><p>已完成英文论文摘要语类结构分析与中文论文摘要转译，并直接在原 Word 文档 <code>2班-摘要转译-中译英.docx</code> 中以 <strong>Word 修订模式（Track Changes）</strong> 写入全部作答内容（老师原始题目、要求列表、超链接与中英文原摘要均完整保留未改）。</p>
+<hr>
+<h3>一、英文论文摘要语类结构分析要点（已写入原文档第一部分）</h3>
+<p>严格对照模板 <code>62篇的整体语类分析.md</code> 的五功能块（B/P/M/R/C）、三条归并规则、14 种句首模板（P1–P14）与 14 项句式标记，对范本摘要（Fan et al., *Scientific Reports*, 2025）实测结果如下：</p>
+<ul>
+<li><strong>篇幅与结构序列</strong>：共 <strong>6 句、195 词</strong>（空格分词；破折号拆词计 197 词，平均句长 32.5 词）。逐句序列为 <code>S1[B, P12] → S2[P+M 合流, P1] → S3[M, P6+we] → S4[R+, P4] → S5[R-, P5] → S6[C, P2]</code>；按模板归并规则展开合并后为完整五块型 <strong><code>B → P → M → R → C</code></strong>（62 篇样本中仅占 8.1%）。</li>
+<li><strong>三个关键修辞特征</strong>：</li>
+</ul>
+<ol>
+<li><strong>缺口隐性 + 结果内转折</strong>：S1 仅陈述 GAI 在高等教育中的关注热度（隐性缺口，符合 62 篇中 71% 的主流），S5 句首的 <code>However</code> 位于 <strong>R 块内部</strong>，用于制造「效率提升 vs 实际成绩未变/担忧专业准确性」的反差张力。</li>
+<li><strong>零被动 + 高作者显性化</strong>：全篇被动语态 <strong>0 次</strong>（连 <code>be</code> 动词均未出现），第一人称 <code>we/Our</code> <strong>2 次</strong>，无具体百分比数值（改用 <code>more than half / nearly half</code>）。</li>
+<li><strong>跨学科语类定位</strong>：虽刊于自然科学综合刊、研究对象为工科生，但整体范式高度契合模板中的 <strong>B 类社科建模型（实证调查子类）</strong>，而非工程实验型。</li>
+</ol>
+<ul>
+<li><strong>时态三段式蓝图</strong>：<code>S1 现在完成时 → S2–S5 一般过去时 → S6 一般现在时</code>。</li>
+</ul>
+<hr>
+<h3>二、对照语类结构的中文论文摘要转译成稿（已写入原文档第二部分）</h3>
+<blockquote><strong>Engineering Students’ Willingness to Use Generative Artificial Intelligence and Its Impact on Learning Behavior</strong></blockquote>
+<p>&gt;</p>
+<blockquote><strong>Abstract</strong></blockquote>
+<blockquote>With the rapid advancement of generative artificial intelligence (GAI), higher education models have undergone significant transformation, making the appropriate use of GAI tools an essential competency for engineering students. This study investigated willingness to use GAI among 825 undergraduate engineering students at a Chinese “Double First-Class” university (637 of whom used GAI), focusing on its impact on their learning behaviors and outcomes. Based on a multidimensional framework integrating the technology acceptance model (TAM) and learning engagement theory, we classified these GAI users into embracers, triers, and wait-and-see learners across four dimensions—usage frequency, perceived assistive efficacy, risk perception, and substitution anxiety—and examined differences in their learning behaviors and influencing pathways. The results showed that, overall, usage frequency, perceived assistive efficacy, and risk perception significantly enhanced engineering students’ learning engagement and gains, with marked gradient differences emerging across the three groups as embracers outperformed triers and wait-and-see learners. However, substitution anxiety exerted a negative impact on students’ learning engagement and gains, and subgroup analyses revealed that neither usage frequency nor perceived assistive efficacy significantly improved learning behaviors among triers and wait-and-see learners. Our findings provide empirical insights into promoting appropriate GAI use and digital literacy among engineering students, while offering targeted recommendations—including tiered assessment and intervention mechanisms, progressive curricula, and ethical governance—for effectively integrating GAI into engineering education.</blockquote>
+<p><strong>转译关键取舍与质量核验（原文档第三部分附有逐句镜像对照表）</strong>：</p>
+<ul>
+<li><strong>为何由 3 句重构为 6 句并据正文补缺</strong>：中文原摘要仅 3 句（<code>B → P+M → R</code>），缺总样本量、缺 R 内正反分层、完全缺失 <strong>C 结论与建议块</strong>。为真正对齐英文范本的 6 句五块结构，严格依据中文 PDF 正文第 2–5 页补入真实数据与结论：补齐样本口径 <code>825</code> 人及其中的 <code>637</code> 名 GAI 使用者（消除 S2→S3 聚类样本指代断层）；在 S4 加 <code>overall</code> 限定总体口径，S5 据表 3–4 补出尝试型与观望型的分组不显著结果（避免 S4/S5 逻辑冲突）；S6 据第 3–4 节补齐实证启示与三项培养治理建议。</li>
+<li><strong>统计画像镜像度（实测）</strong>：转译成稿 <strong>6 句、216 词</strong>（破折号拆词 220 词）、被动语态 <strong>0 次</strong>、第一人称 <code>we/Our</code> <strong>2 次</strong>、<code>However</code> 结果内转折 <strong>1 次</strong>，时态与范本完全同步。同时避免沿用中文 PDF 第 1 页原附英文摘要的明显硬伤（如拼写漏字母 <code>enerative rtificial</code> / <code>cceptance</code>、中式标题 <code>Research on...</code>、频繁被动语态与缺失 C 块）。</li>
+</ul>
+<hr>
+<h3>三、Word 修订模式与排版实测结果</h3>
+<ul>
+<li><strong>实测验证</strong>：通过本机 Microsoft Word COM 只读打开 <code>2班-摘要转译-中译英.docx</code> 并导出带修订标记的预览 PDF，确认：</li>
+<li><code>TrackRevisions = True</code>（打开 Word / WPS 即默认开启修订状态）；</li>
+<li>全部新增标题、段落与表格均以标准 OOXML <code>&lt;w:ins&gt;</code> 留痕，作者显示为 <strong><code>杨立础</code></strong>（依据 <code>上一节课</code> 目录及模板中 <code>2632667</code> 信息）；</li>
+<li>经 8 页渲染截图目测确认：无孤悬表头、无空白尾页、表格跨页自动重复表头、老师原文档第 1 页与第 5 页原文分毫未动；且 <code>英语作业</code> 目录保持整洁，未生成冗余备份文件。</li>
+</ul>
+<hr>
+<h3>两个边界问题供你确认</h3>
+<ol>
+<li><strong>补缺尺度是否符合老师预期</strong>：目前转译版为了 100% 镜像英文范本的 6 句五块结构（尤其是补齐样本量与 C 结论建议块），据中文论文正文做了有据增补（并在文档第 3 部分明确标注了每处信息来源）。如果老师更严格要求<strong>“只能译中文摘要里出现的那三句话、不能从正文补信息”</strong>，我可以立刻为你再补一版纯忠实 3 句对照版，或直接替换。</li>
+<li><strong>提交命名与作者名</strong>：老师作业要求里写到文件命名需为 <code>学号+姓名+班级+内容</code>（同时还需提交人机对话记录与录屏），目前我按你的要求直接修改了原文件 <code>2班-摘要转译-中译英.docx</code>；如需我帮你另存按规范命名的提交版文件，或调整修订记录里的作者名，随时告诉我。</li>
+</ol>
+</div></article>
+<article class="turn user" data-role="user"><div class="role-tag">User</div><div class="bubble"><p>我觉得还可以，我已经修改了名字</p>
+</div></article>
+<article class="turn assistant" data-role="assistant"><div class="role-tag">Antigravity Assistant</div><div class="bubble"><p>好的，那文档主体就可以直接用了！</p>
+<p>提交前顺手核对一下老师要求清单里剩下的两项就行：</p>
+<ul>
+<li><strong>人机对话记录</strong>（如果需要我帮你把本次对话整理或导出成干净的 <code>.md</code> / <code>.html</code> 提交件，直接告诉我即可）</li>
+<li><strong>全过程录屏文件</strong>（同样按 <code>学号+姓名+班级+内容</code> 命名，上传到网盘的 <code>2班（周二34节）</code> 文件夹）</li>
+</ul>
+<p>后续如果老师有修改意见或者还需要微调表达，随时叫我。</p>
+</div></article>
+
+    </section>
+  </main>
+  <script>
+    (function() {
+      var src = '../sidebar.js';
+      if (window.location.protocol !== 'file:') {
+        src += (src.indexOf('?') >= 0 ? '&' : '?') + '_t=' + Date.now();
+      }
+      var s = document.createElement('script');
+      s.src = src;
+      document.body.appendChild(s);
+    })();
+  </script>
+  <script>
+    function triggerBlobDownload(blob, filename) {
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      a.style.display = 'none';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(function() { URL.revokeObjectURL(url); }, 1500);
+    }
+    function downloadMarkdown(e, relPath, filename) {
+      if (window.location.protocol === 'file:' || !window.fetch || !window.Blob) {
+        return true;
+      }
+      if (e) e.preventDefault();
+      var btn = document.getElementById('downloadMdBtn');
+      var orig = btn ? (btn.getAttribute('data-orig') || btn.innerText) : '';
+      if (btn) {
+        btn.setAttribute('data-orig', orig);
+        btn.innerText = '正在下载...';
+      }
+      var targetUrl = relPath;
+      try { targetUrl = new URL(relPath, window.location.href).href; } catch (err) {}
+      fetch(targetUrl, { cache: 'no-cache' })
+        .then(function(resp) {
+          if (!resp.ok) throw new Error('HTTP ' + resp.status);
+          return resp.text();
+        })
+        .then(function(text) {
+          var blob = new Blob([text], { type: 'text/markdown;charset=utf-8' });
+          triggerBlobDownload(blob, filename);
+          if (btn) {
+            btn.innerText = '已下载 .md';
+            setTimeout(function() { btn.innerText = orig; }, 2000);
+          }
+        })
+        .catch(function() {
+          if (btn) btn.innerText = orig;
+          var a = document.createElement('a');
+          a.href = targetUrl;
+          a.download = filename;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+        });
+      return false;
+    }
+    function fallbackCopy(text, onDone) {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.focus();
+      ta.select();
+      try {
+        if (document.execCommand('copy')) { onDone(); }
+      } catch (e) {}
+      document.body.removeChild(ta);
+    }
+    function copyCanonicalUrl(relPath, btnId, doneLabel) {
+      var btn = document.getElementById(btnId);
+      if (!btn) return;
+      var orig = btn.getAttribute('data-orig') || btn.innerText;
+      btn.setAttribute('data-orig', orig);
+      var targetUrl = window.location.href;
+      try {
+        targetUrl = new URL(relPath, window.location.href).href;
+      } catch (e) {}
+      var onDone = function() {
+        btn.innerText = doneLabel;
+        setTimeout(function() { btn.innerText = orig; }, 2000);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(targetUrl).then(onDone, function() { fallbackCopy(targetUrl, onDone); });
+      } else {
+        fallbackCopy(targetUrl, onDone);
+      }
+    }
+  </script>
+</body>
+</html>
