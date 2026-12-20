@@ -1,0 +1,789 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex">
+  <title>已过期 - Antigravity Share</title>
+  <style>
+    :root {
+      --bg-main: #131314;
+      --bg-sidebar: #1e1f20;
+      --bg-active: #2b2c2f;
+      --bg-bubble-user: #2b2c2f;
+      --bg-bubble-ai: #1e1f20;
+      --text-main: #e3e3e3;
+      --text-sub: #c4c7c5;
+      --accent: #a8c7fa;
+      --border: #3c4043;
+      --code-bg: #0d0e11;
+      --badge-green: #34d399;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Microsoft YaHei", sans-serif;
+      background-color: var(--bg-main);
+      color: var(--text-main);
+      display: flex;
+      min-height: 100vh;
+    }
+    #sidebar {
+      width: 320px;
+      background: var(--bg-sidebar);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      flex-shrink: 0;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+    }
+    .sidebar-header {
+      padding: 16px 14px 12px;
+      border-bottom: 1px solid var(--border);
+    }
+    .sidebar-header h2 {
+      font-size: 16px;
+      color: var(--accent);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .sidebar-header a.home-link {
+      text-decoration: none;
+      color: inherit;
+    }
+    .sync-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      color: var(--badge-green);
+      background: rgba(52, 211, 153, 0.1);
+      padding: 3px 8px;
+      border-radius: 12px;
+      margin-top: 8px;
+    }
+    .sidebar-tools {
+      margin-top: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .sidebar-search {
+      width: 100%;
+      background: var(--bg-main);
+      color: var(--text-main);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 12.5px;
+      outline: none;
+    }
+    .sidebar-search:focus {
+      border-color: var(--accent);
+    }
+    .sidebar-search::placeholder {
+      color: #8e918f;
+    }
+    .view-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .view-tabs {
+      display: inline-flex;
+      background: var(--bg-main);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 2px;
+      gap: 2px;
+    }
+    .view-tab {
+      background: transparent;
+      color: var(--text-sub);
+      border: none;
+      border-radius: 6px;
+      padding: 4px 10px;
+      font-size: 11.5px;
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s;
+    }
+    .view-tab:hover {
+      color: #fff;
+    }
+    .view-tab.active {
+      background: var(--bg-active);
+      color: var(--accent);
+      font-weight: 600;
+    }
+    .mini-btn {
+      background: transparent;
+      color: var(--text-sub);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 4px 8px;
+      font-size: 11px;
+      cursor: pointer;
+    }
+    .mini-btn:hover {
+      background: rgba(255, 255, 255, 0.06);
+      color: #fff;
+    }
+    .conv-list {
+      flex: 1;
+      overflow-y: auto;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .group-section {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      margin-bottom: 4px;
+    }
+    .group-header {
+      width: 100%;
+      background: transparent;
+      border: none;
+      color: var(--text-sub);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 8px;
+      border-radius: 7px;
+      cursor: pointer;
+      text-align: left;
+      font-size: 12px;
+      font-weight: 600;
+      transition: background 0.15s, color 0.15s;
+    }
+    .group-header:hover {
+      background: rgba(255, 255, 255, 0.06);
+      color: #fff;
+    }
+    .group-chevron {
+      display: inline-block;
+      width: 12px;
+      font-size: 10px;
+      text-align: center;
+      transition: transform 0.15s;
+      flex-shrink: 0;
+    }
+    .group-section.collapsed .group-chevron {
+      transform: rotate(-90deg);
+    }
+    .group-icon {
+      font-size: 12px;
+      flex-shrink: 0;
+    }
+    .group-name {
+      flex: 1;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      color: var(--text-main);
+    }
+    .group-count {
+      font-size: 10.5px;
+      font-weight: 500;
+      color: var(--text-sub);
+      background: rgba(255, 255, 255, 0.08);
+      padding: 1px 6px;
+      border-radius: 10px;
+      flex-shrink: 0;
+    }
+    .group-items {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      padding-left: 8px;
+      margin-left: 9px;
+      border-left: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .group-section.collapsed .group-items {
+      display: none;
+    }
+    .conv-item {
+      display: block;
+      text-decoration: none;
+      padding: 8px 10px;
+      border-radius: 8px;
+      transition: background 0.15s;
+      border: 1px solid transparent;
+      color: inherit;
+    }
+    .conv-item:hover {
+      background: rgba(255, 255, 255, 0.06);
+    }
+    .conv-item.active {
+      background: var(--bg-active);
+      border-color: var(--border);
+    }
+    .conv-title {
+      font-size: 13px;
+      font-weight: 500;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      color: #fff;
+    }
+    .conv-meta {
+      font-size: 11px;
+      color: var(--text-sub);
+      margin-top: 3px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+    }
+    .conv-meta-left {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      min-width: 0;
+      overflow: hidden;
+    }
+    .proj-pill {
+      font-size: 10px;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: rgba(168, 199, 250, 0.13);
+      color: var(--accent);
+      max-width: 115px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .empty-hint {
+      padding: 20px 12px;
+      text-align: center;
+      color: var(--text-sub);
+      font-size: 12.5px;
+    }
+    #main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+    .main-header {
+      padding: 16px 28px;
+      border-bottom: 1px solid var(--border);
+      background: var(--bg-sidebar);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+    .main-header h1 {
+      font-size: 17px;
+      color: #fff;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .sub-meta {
+      font-size: 12px;
+      color: var(--text-sub);
+      margin-top: 4px;
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .header-project-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 11px;
+      color: var(--accent);
+      background: rgba(168, 199, 250, 0.14);
+      border: 1px solid rgba(168, 199, 250, 0.25);
+      padding: 1px 8px;
+      border-radius: 999px;
+      max-width: 240px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .header-actions {
+      display: flex;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+    .btn {
+      background: var(--bg-active);
+      color: var(--accent);
+      border: 1px solid var(--border);
+      padding: 7px 14px;
+      border-radius: 8px;
+      font-size: 13px;
+      cursor: pointer;
+      text-decoration: none;
+    }
+    .btn:hover { background: #3c4043; }
+    .chat-canvas {
+      max-width: 900px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 28px 24px 60px;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+    .turn {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .turn.user { align-items: flex-end; }
+    .turn.assistant { align-items: flex-start; }
+    .role-tag {
+      font-size: 12px;
+      color: var(--text-sub);
+      font-weight: 600;
+      padding: 0 4px;
+    }
+    .bubble {
+      max-width: 88%;
+      padding: 16px 20px;
+      border-radius: 18px;
+      line-height: 1.7;
+      font-size: 15px;
+      word-break: break-word;
+    }
+    .turn.user .bubble {
+      background: var(--bg-bubble-user);
+      color: #fff;
+      border-bottom-right-radius: 4px;
+      border: 1px solid var(--border);
+    }
+    .turn.assistant .bubble {
+      background: var(--bg-bubble-ai);
+      color: var(--text-main);
+      border-bottom-left-radius: 4px;
+      border: 1px solid var(--border);
+    }
+    .bubble p { margin: 0 0 10px 0; }
+    .bubble p:last-child { margin-bottom: 0; }
+    .bubble h1, .bubble h2, .bubble h3, .bubble h4, .bubble h5, .bubble h6 {
+      margin: 14px 0 8px;
+      color: var(--accent);
+      line-height: 1.4;
+    }
+    .bubble h1 { font-size: 19px; }
+    .bubble h2 { font-size: 17px; }
+    .bubble h3 { font-size: 15.5px; }
+    .bubble h4, .bubble h5, .bubble h6 { font-size: 14.5px; }
+    .bubble .table-wrap { overflow-x: auto; margin: 10px 0; }
+    .bubble table { border-collapse: collapse; width: 100%; font-size: 13.5px; }
+    .bubble th, .bubble td { border: 1px solid var(--border); padding: 6px 10px; text-align: left; }
+    .bubble th { background: var(--code-bg); font-weight: 600; color: #fff; }
+    .bubble ul, .bubble ol { margin: 8px 0 10px 22px; }
+    .bubble li { margin: 4px 0; }
+    .bubble blockquote {
+      border-left: 3px solid var(--accent);
+      padding-left: 12px;
+      margin: 8px 0;
+      color: var(--text-sub);
+    }
+    .bubble code {
+      background: var(--code-bg);
+      padding: 2px 6px;
+      border-radius: 5px;
+      font-family: Consolas, Monaco, monospace;
+      font-size: 13.5px;
+    }
+    .bubble pre {
+      background: var(--code-bg);
+      padding: 14px;
+      border-radius: 8px;
+      overflow-x: auto;
+      margin: 10px 0;
+      border: 1px solid #2b2d31;
+    }
+    .bubble pre code {
+      background: transparent;
+      padding: 0;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+    .bubble a { color: var(--accent); }
+    .bubble hr {
+      border: 0;
+      border-top: 1px solid var(--border);
+      margin: 14px 0;
+    }
+    @media (max-width: 820px) {
+      body { flex-direction: column; }
+      #sidebar { width: 100%; height: auto; position: static; max-height: 360px; }
+      .main-header { flex-wrap: wrap; padding: 14px 16px; }
+      .header-actions { flex-wrap: wrap; }
+      .bubble { max-width: 96%; }
+    }
+  </style>
+</head>
+<body data-conv-id="033fd873-f233-4d82-aa7f-80ba80a4f8c6" data-base-prefix="./" data-turn-count="9" data-update-time="2026-12-20 09:52" data-meta-ver="0bc5a358" data-is-index="0">
+  <aside id="sidebar">
+    <div class="sidebar-header">
+      <h2><a class="home-link" href="../index.html">Antigravity 对话分享</a></h2>
+      <div class="sync-badge" id="syncBadge">同步状态加载中...</div>
+      <div class="sidebar-tools">
+        <input type="search" id="convSearch" class="sidebar-search" placeholder="搜索对话标题或项目..." aria-label="搜索对话标题或项目" autocomplete="off">
+        <div class="view-bar">
+          <div class="view-tabs" role="tablist" aria-label="分类视图">
+            <button type="button" class="view-tab active" id="viewProjectBtn" data-view="project">按项目</button>
+            <button type="button" class="view-tab" id="viewTimeBtn" data-view="time">按时间</button>
+          </div>
+          <button type="button" class="mini-btn" id="toggleAllBtn" title="展开或折叠全部项目分组">全部折叠</button>
+        </div>
+      </div>
+    </div>
+    <nav class="conv-list" id="convList" aria-label="Conversations">
+      <noscript><div style="padding:12px;color:#c4c7c5;font-size:12px;">请启用 JavaScript 查看全部历史对话列表，或直接访问对应对话链接。</div></noscript>
+    </nav>
+  </aside>
+  <main id="main">
+    <header class="main-header">
+      <div style="min-width:0;">
+        <h1 title="已过期">已过期</h1>
+        <div class="sub-meta"><span class="header-project-badge" title="独立对话">独立对话</span><span>会话 ID: 033fd873-f233-4d82-aa7f-80ba80a4f8c6 | 轮次: 9 | 更新于: 2026-12-20 09:52</span></div>
+      </div>
+      <div class="header-actions">
+        <a class="btn" id="downloadMdBtn" href="./033fd873-f233-4d82-aa7f-80ba80a4f8c6.md" download="已过期-033fd873.md" onclick="return downloadMarkdown(event, './033fd873-f233-4d82-aa7f-80ba80a4f8c6.md', '已过期-033fd873.md')">⬇️ 下载 Markdown (.md)</a>
+        <button class="btn" id="copyBtn" type="button" onclick="copyCanonicalUrl('./033fd873-f233-4d82-aa7f-80ba80a4f8c6.html', 'copyBtn', '已复制直链')">复制对话直链</button>
+      </div>
+    </header>
+    <section class="chat-canvas" aria-label="Conversation Content">
+      <article class="turn user" data-role="user"><div class="role-tag">User</div><div class="bubble"><p>先读取 @C:\Users\&lt;USER&gt;\Desktop\gemini\CONTEXT_OpenBrowser_Gemini.md 获取完整卡（缺失或不可读停手），勿复述历史。</p>
+<ol>
+<li>仅“无”免核盘；须单一可达绝对根（含宿主），否则停依赖动作问根、禁退当前目录。一次只读核断点与待测项免请示；实质影响铁律/前提/验收才停，无害变化记实。</li>
+<li>守【铁律】、禁碰【排雷墓碑】。仅解析槽位后：留空走已授权【默认下一步】；指令定任务，实况核前提，外部材料作待核假设（先核源码/实盘，无则标[未核验]，引用/含糊转授不授权，混贴先拆确认）；仅实况且默认仍适用才继续。</li>
+<li>不可逆删改或改共享规则/脚本先确认（只读直推）；完工按判据自检。</li>
+</ol>
+<hr>
+<p>【本轮新需求/实况/外部材料（留空走默认）】：我发现cockpit现在确实用不了了，你可以结合一下报错这个对话的context。我想了想确实切换账号现在只能手动了。但是我不想丢弃额度计量这个东西，因为首先我不清楚每个账号的额度情况，其次antigravity本身的额度计量不怎么实时准确，所以cockpit的额度这一块我希望能够吸收过来。可以借助gpt和opus的帮助</p>
+</div></article>
+<article class="turn assistant" data-role="assistant"><div class="role-tag">Antigravity Assistant</div><div class="bubble"><p>已完成本机实盘核查（锁定 Cockpit <code>v1.6.3</code> 55 分钟续期报错与 Antigravity 本地额度缓存滞后根因），现已串行派发第 1 轮 Claude Opus 5.5（<code>op-033f-1</code>）评审架构合规性与离线推演边界，待其返回后再串行接入 GPT-6.3-Astra 审数据契约与落盘细节。</p>
+<p>[Open the Swarm UI](sidecar://swarm/swarm_board/?auto_open=false)</p>
+</div></article>
+<article class="turn assistant" data-role="assistant"><div class="role-tag">Antigravity Assistant</div><div class="bubble"><p>已串行派发第 2 轮 GPT-6.3-Astra（<code>xhigh</code>）盲审，专门核查数据契约、Windows 权限/原子读写与 <code>check_l2_quota.py</code> 迁移边界，等待回执完成后汇总方案。</p>
+</div></article>
+<article class="turn assistant" data-role="assistant"><div class="role-tag">Antigravity Assistant</div><div class="bubble"><p>已结合 <code>CONTEXT_Antigravity报错排查.md</code>（含 <code>94bc58a8</code> 排障结论）完成今早本机实盘核查，并串行通过 <strong>Claude Opus 5.5</strong>（架构合规与离线推演）与 <strong>GPT-6.3-Astra</strong>（数据契约、Windows 权限与迁移边界）两轮独立盲审。<strong>本轮为纯只读核查与方案设计，未改动任何工作区、插件、规则或状态卡文件。</strong></p>
+<hr>
+<h3>一、今早实盘核查结论（全部为本机实测）</h3>
+<ol>
+<li><strong>Cockpit <code>v1.6.3</code> 确实仍未修好 55 分钟续期报错</strong></li>
+</ol>
+<ul>
+<li><code>08:04:48</code> Cockpit 重授 OAuth 取得新 <code>refresh_token</code>（此前另有 <code>08:02:02</code>、<code>08:03:48</code> 两次）；<code>08:25:44</code> 执行切号（日志明确 <code>cockpit=1.6.3</code>, <code>desktop=2.42.0</code>, <code>refresh_requested=false</code>，即直接沿用了已签发的 1 小时短期卡）。</li>
+<li>到 <strong><code>08:59:57</code></strong>（距 <code>08:04:48</code> 恰好 <strong>55 分 09 秒</strong>），<code>language_server.log</code> 再次准点报 <code>oauth2: &quot;unauthorized_client&quot; &quot;Unauthorized&quot;</code>；直到 <strong><code>09:00:43–09:00:45</code></strong> 你在 Antigravity 内手动原生登录（<code>g1-pro-tier</code>）后才恢复。</li>
+<li>同时，Cockpit 后台仍在每约 10 分钟用 4 个账号的 OAuth 令牌轮刷谷歌接口（<code>08:30:37</code>、<code>08:40:47</code>、<code>08:50:57</code>、<code>09:01:07</code>），既修不好切号又继续暴露在风控面下。</li>
+</ul>
+<ol>
+<li><strong>找到了“Antigravity 自带额度不实时准确”的真正原因</strong></li>
+</ol>
+<ul>
+<li>Antigravity 本地引擎自带官方查询接口 <code>RetrieveUserQuotaSummary</code>，但软件默认读法（包括已装插件 <code>agy-capsule</code> v1.11.1）传的是空请求 <code>{}</code>，<strong>拿到的是陈旧的本地缓存</strong>。</li>
+<li>今早 <code>09:10</code> 实测同一时刻对比：</li>
+<li>传 <code>{}</code>（缓存）：<code>gemini-5h = 57.27%</code>、<code>gemini-weekly = 88.84%</code></li>
+<li>传 <code>{&quot;forceRefresh&quot;: true}</code>（让软件用自己的合法登录态强制刷新）：<code>gemini-5h = 47.92%</code>、<code>gemini-weekly = 86.51%</code></li>
+<li>仅 <code>gemini-5h</code> 一个桶就<strong>滞后了 9.35 个百分点</strong>（<code>gemini-weekly</code> 滞后 2.34 个百分点）。而它返回的 4 个桶和精确到秒的重置时间，<strong>与 Cockpit 数据完全同源</strong>。</li>
+</ul>
+<hr>
+<h3>二、核心矛盾与否决方案</h3>
+<ul>
+<li><strong>核心矛盾</strong>：想在“不登录某个账号”的前提下实时查它最新余额，技术上只能把 4 个号的 OAuth 长期令牌抠出来脱离官方客户端在后台代调谷歌接口——这既触碰谷歌 12/01 合规红线与封号风险，也正是 Cockpit 这次失效的同源机制。</li>
+<li><strong>明确否决</strong>：自建脚本存 4 个号 OAuth 令牌定时查谷歌（风控代价不可接受，绝不做）。</li>
+</ul>
+<hr>
+<h3>三、推荐方案：零风控「本机实时账本 + 离线重置推演」</h3>
+<p>用通俗的话讲，就是把原本“后台偷偷拿钥匙查所有号”改成“<strong>当前正在干活的号实时精准记账 + 没登录的 3 个号按重置时钟本地推演</strong>”：</p>
+<ol>
+<li><strong>当前在线的 1 个号（实时、零额外风控）</strong></li>
+</ol>
+<ul>
+<li>由 Antigravity 官方机制托管的轻量侧边栏模块，走官方本地接口（<code>RetrieveUserQuotaSummary</code> + <code>GetUserStatus</code>）按事件触发受控 <code>{&quot;forceRefresh&quot;: true}</code>（带冷却 <code>≥90s</code>、每小时硬上限 <code>≤40 次</code>、403/429 自动退避 15 分钟）。</li>
+<li><strong>附带收益</strong>：强制刷新会顺手把 <code>language_server</code> 本地缓存也刷成最新，相当于顺便“治好了” <code>agy-capsule</code> 和 Antigravity 自带界面的 9% 滞后。</li>
+<li><strong>防漏记</strong>：侧边栏加一颗<strong>「切号前刷新快照」</strong>按钮，避免刚跑完一大轮重任务就直接退出，导致最后一次消耗没来得及写进账本。</li>
+</ul>
+<ol>
+<li><strong>其余 3 个离线号（零网络探测、独立窗口推演）</strong></li>
+</ol>
+<ul>
+<li>放着不用的号只要没在别处登录，额度只会不变或到期回满。因此完全不联网探测，直接按 <strong>5h 桶</strong>与 <strong>Weekly 周桶</strong>各自独立的重置时间推演：</li>
+<li>展示有效余量 <code>min(5h, weekly)</code>，绝不会在 5h 回满而周额只剩 1% 时误显示“100%”。</li>
+<li>过了重置时间（带 <code>±3 分钟</code> 时钟容差）后标为 <strong><code>推演已重置 · 待登录核实</code></strong>（标注仅供参考，绝不据此自动选号）；<code>3p-5h = 100%</code> 且无重置时间代表未使用，保持原值不参与推演。</li>
+</ul>
+<ol>
+<li><strong>冷启动一次导入 + 彻底退场 Cockpit</strong></li>
+</ol>
+<ul>
+<li>关掉 Cockpit 前，仅用一次只读命令（<code>cockpit-cli-bundled.exe --json account list/quota</code>，<strong>绝不碰任何令牌文件</strong>）把 4 个号当前余量和重置时间作为初始基线导入，并同时建立旧 ID 到新标识的映射以衔接现有 <code>l2_breaker.json</code> 熔断记录；导入核对后即可退出/停用 Cockpit。</li>
+</ul>
+<ol>
+<li><strong>双端展示 + 审稿门禁脱钩</strong></li>
+</ol>
+<ul>
+<li><strong>日本 VPS 总控台</strong>（<code>console_web.py</code> + <code>console_ui.html</code>，<strong>只读</strong>账本，绝不以管理员身份写普通用户目录）：4 个单间卡片（<code>sp</code>/<code>ylc</code>/<code>loren</code>/<code>old-alt</code>）直接显示 Gemini/Claude 的 5h 与周额进度条、倒计时和「当前在线」标识，并新增第 4 页签「账号额度总览」，把“看余额 → 挑号 → 开对应独立单间 → 手动登录”串成一条线。</li>
+<li><strong>Antigravity 右侧边栏</strong>：保留干活时的实时视窗与「切号前刷新快照」按钮。</li>
+<li><strong><code>check_l2_quota.py</code></strong>：迁移为优先读本机新账本（该脚本及插件属于共享层，动工前会先按规程做 <code>blast-radius</code> 只读影响面评估）。</li>
+</ul>
+<hr>
+<h3>四、Opus 5.5 与 GPT-6.3-Astra 各自抓出的关键防坑点（已全部吸收）</h3>
+<ul>
+<li><strong>Opus 5.5（架构/合规/推演）</strong>：</li>
+</ul>
+<ol>
+<li><code>forceRefresh</code> 属未文档化字段，若后续版本静默忽略会伪装成“最新数据” → 加连续多轮数值不变的 <code>stale_suspect</code> 疑似陈旧标记与 <code>≤40/h</code> 硬上限。</li>
+<li>多开 Antigravity 窗口可能导致多采集器撞车 → 调前核 <code>lastForcedAt ≥ 90s</code> 并加互斥保护。</li>
+<li>切号前最后一大轮重任务容易漏记 → 加「切号前刷新快照」按钮。</li>
+<li>5h 与 Weekly 独立重置、<code>3p-5h=100%</code> 空重置时间、多机共用偏乐观 → 逐桶推演取 <code>min</code>、加 <code>±3m</code> 时钟容差、推演值标为仅供参考。</li>
+<li>身份键不该裸用无盐邮箱哈希 → 改本机保护密钥做 HMAC-SHA256 映射。</li>
+</ol>
+<ul>
+<li>*注*：Opus 建议“导入后顺手删 Cockpit 缓存目录”，本方案仅做只读导入、不擅自删除任何 Cockpit 文件（删除须你另行确认）。</li>
+<li><strong>GPT-6.3-Astra（数据契约/Windows 权限/迁移）</strong>：</li>
+</ul>
+<ol>
+<li><strong>防断熔断</strong>：退役 Cockpit 的 <code>antigravity_&lt;32hex&gt;</code> ID 时，须把旧 ID 与旧 <code>agy_&lt;fp10&gt;</code> 一并关联到新规范 ID，迁移期间保留最严格未过期 <code>l2_breaker.json</code> 记录。</li>
+<li><strong>防错把旧号当新号</strong>：账本必须<strong>分账号记录</strong>观测时间、来源、会话代际、<code>stale_suspect</code> 与各桶可空 <code>reset_time</code>；未知 <code>reset_time</code> 绝不触发 <code>≤6h</code> 保留线豁免；<code>stale_min=30</code> 仅约束活跃号真实观测，不误伤离线推演号。</li>
+<li><strong>防 Windows 权限与文件占用踩坑</strong>：管理员身份运行的 <code>日本VPS总控台</code> 绝不能先创建 <code>quota-ledger/</code> 目录或锁文件（否则普通用户侧边栏会被 NTFS 权限挡在门外）；Python 读取须“读字节立刻关句柄”，Node 写入走同目录唯一临时文件 + 落盘刷新 + 带退避重试原子替换；跨进程锁改用 Windows 命名互斥体（避免崩溃后残留死锁文件）。</li>
+<li><strong>防切号瞬间串账</strong>：手动退出重登期间，刷新前后都校验一次 <code>GetUserStatus</code>，前后账号不一致即丢弃本次快照，宁可不记也不把 B 号余额记到 A 号头上。</li>
+</ol>
+<ul>
+<li><strong>诚实标注的 3 项待核实技术点（动工前实测锁定）</strong>：<code>app_storage.json</code> 与 <code>GetUserStatus</code> 在手动切号瞬间的更新先后顺序、Sidecar 端可用的权威“回合结束”通知方式（优先事件驱动而非空闲轮询）、以及 <code>forceRefresh</code> 长期稳定性。</li>
+</ul>
+<hr>
+<h3>五、动工前请你拍板的 3 个选择 + 2 个边界追问</h3>
+<p><strong>请确认：</strong></p>
+<ol>
+<li><strong>采集器放哪？</strong></li>
+</ol>
+<ul>
+<li><strong>A（推荐）</strong>：直接集成进你自己的 <code>antigravity-archive-manager</code> 插件侧边栏，新增一个独立「额度」页签（不用改 <code>plugin.json</code>，免手动装新插件，省约 40–50 MB 内存）。</li>
+<li><strong>B</strong>：新建独立极简插件 <code>antigravity-quota-ledger</code>（职责完全解耦，但需你在插件管理器手动启用一次）。</li>
+</ul>
+<ol>
+<li><strong>WorkBuddy 怎么算？</strong></li>
+</ol>
+<ul>
+<li>实盘看到 Cockpit 里除了 4 个 Antigravity 号外，还有 <strong>WorkBuddy 账户</strong>（<code>workbuddy_accounts</code> 有 3 项，日志当前活跃 <code>ylc</code>；Codex 为 0 个）。本次是<strong>只吸收 Antigravity 4 号</strong>，还是你还需要单独保留 Cockpit 查 WorkBuddy？</li>
+</ul>
+<ol>
+<li><strong>授权范围</strong>：确认上述选型后，我先对共享层做只读 <code>blast-radius</code> 影响面评估，再按「采集器 → 总控台 UI → <code>check_l2_quota.py</code> 迁移」分步落地并实测。</li>
+</ol>
+<p><strong>两个关键边界追问：</strong></p>
+<ol>
+<li>你在宿舍电脑或其他设备上，<strong>会不会也登录这 4 个 Google 账号跑 Antigravity</strong>？（如果会，离线推演会偏乐观，我们须把离线数字降级标注为“本机最后记录”，切号后以首刷实测为准。）</li>
+<li>顺带提醒 <code>CONTEXT_OpenBrowser_Gemini.md</code> 里的旧断点：本机当前有一个 <code>pythonw.exe</code>（PID <code>7400</code>，今早 <code>07:51:11</code> 启动；未核其命令行是否确为总控台），<code>ylc</code>/<code>old-alt</code> 两个单间目前是否已经重登完毕？</li>
+</ol>
+</div></article>
+<article class="turn user" data-role="user"><div class="role-tag">User</div><div class="bubble"><p>我只在宿舍电脑登录的，然后只需要查看antigravity的额度就行了，我本来看capsule也有这样的功能，不过他的是antigravity的显示，所以不是实时的。我觉得你的方案还可以，不过后端可以交给gpt，前端交给opus，然后我们进行验收，进行方案的总览。你觉得呢，就选择方案A把，然后VPS总控台上也能看到</p>
+</div></article>
+<article class="turn assistant" data-role="assistant"><div class="role-tag">Antigravity Assistant</div><div class="bubble"><p>你的思路和分工方向<strong>完全合理</strong>——而且因为你<strong>只在宿舍这台电脑登录</strong>、<strong>只看 Antigravity 4 个号</strong>，离线推演模型最大的“跨机漂移”隐患直接归零，方案精准度会非常高。</p>
+<p>先直率回答“你觉得呢”并同步两处关键工程修正，然后给出<strong>只读影响面（<code>blast-radius</code> L4）报告、完整方案总览与 5 槽开工规格书</strong>；你回一句确认，我就立刻按此顺序开工。</p>
+<hr>
+<h3>一、关于「GPT 写后端 + Opus 写前端 + 我们验收」的评估与 2 点关键修正</h3>
+<ul>
+<li><strong>非常匹配强项</strong>：后端核心是状态机、Windows 文件原子替换/跨进程锁、HMAC 映射和 <code>check_l2_quota.py</code> 兼容迁移，交给 <strong>GPT-6.3-Astra（<code>xhigh</code>）</strong> 最稳；前端要兼顾两套独立视觉体系（Sidecar 宿主题自适应 + 总控台静谧双色风），交给 <strong>Claude Opus 5.5</strong> 的 UI 细节与可访问性掌控力最好（且你当前账号 Opus 周额将在 <code>10:00</code> 重置，不浪费额度）。</li>
+<li><strong>必须加上的 2 个工程防撞护栏</strong>：</li>
+</ul>
+<ol>
+<li><strong>先冻结统一接口契约，绝不让前后端各写各的字段</strong>：下面第 3 节锁死账本结构与全部 HTTP 接口，GPT 与 Opus 严格对齐同一契约。</li>
+<li><strong>隔离写盘 + 主控统一接线（受本机安全规则约束）</strong>：本机 <code>codex-delegate</code> 安全脚本硬性禁止 GPT 直接挂载写 <code>~/.gemini/config/</code>（插件目录）和 <code>Desktop/</code>（<code>check_l2_quota.py</code>）。因此 <strong>GPT 在隔离工位 <code>scratch/quota-backend-build/</code> 完成全部后端模块和单测</strong>，<strong>Opus 负责前端新文件与界面改动</strong>，最后由<strong>我（主控）</strong>逐行核对 diff、只改几行胶水代码合入真实目录并亲自复跑全套测试验收（满足 Actor ≠ Judge）。</li>
+</ol>
+<hr>
+<h3>二、只读影响面评估报告（<code>blast-radius</code> L4 实测）</h3>
+<p>动工前已按规程对所有受保护共享层完成 L4 实盘探针核查，发现并规避了 <strong>4 个隐藏破坏面</strong>：</p>
+<div class="table-wrap"><table><thead><tr><th style="text-align:left">检查项</th><th style="text-align:left">实盘状态与 L4 证据</th><th style="text-align:left">发现的隐患与规避设计</th></tr></thead><tbody><tr><td style="text-align:left"><strong>1. <code>antigravity-archive-manager</code> 行数棘轮</strong></td><td style="text-align:left">实测基线全绿（<code>test_store.mjs</code> <strong>49/49</strong>、<code>ratchet.test.mjs</code> <strong>5/5</strong>、<code>v21_regression.test.mjs</code> <strong>8/8</strong>）</td><td style="text-align:left">现有文件余量极紧：<code>main.mjs</code> 仅剩 <strong>10 行</strong>（295/305）、<code>web/app.js</code> 仅剩 <strong>9 行</strong>（836/845）、<code>web/index.html</code> 剩 <strong>13 行</strong>、<code>styles.css</code> 剩 <strong>14 行</strong>。<strong>对策</strong>：全部新代码放入新目录 <code>quota/*.mjs</code> 及新前端文件 <code>web/quota_ui.js</code>、<code>web/quota.css</code>（单文件 ≤600 行），旧文件仅加 2–4 行接线，<strong>不放宽一行棘轮、不改 <code>plugin.json</code></strong>。</td></tr><tr><td style="text-align:left"><strong>2. <code>check_l2_quota.py</code> 调用面与现状</strong></td><td style="text-align:left">全盘搜索定位 5 处引用（<code>guard_pretool.py</code>、<code>cross-model-reviewer.md</code>、<code>codex-delegate/SKILL.md</code>、<code>cross-model-l2-protocol.md</code>、<code>test_guard_pretool.py</code>）；<code>check_arch_health.py</code> <strong>PASS</strong></td><td style="text-align:left">实测你刚刚退出 <code>cockpit-tools.exe</code> 后，<code>cockpit-cli-bundled.exe</code> 已立刻报 <strong><code>rc=1</code>（<code>UNKNOWN_FAIL_OPEN</code>）</strong>——验证了必须脱钩 Cockpit！<strong>对策</strong>：保持全部原有命令行参数与 JSON 字段 100% 兼容，数据源改为「本机新账本优先 + Cockpit CLI 可选兜底」，并保留旧 <code>antigravity_&lt;32hex&gt;</code> / <code>agy_&lt;fp10&gt;</code> 别名以延续现有 <code>l2_breaker.json</code> 熔断记录。</td></tr><tr><td style="text-align:left"><strong>3. 离线基线导入（不需再开 Cockpit）</strong></td><td style="text-align:left">实测只读临时拷贝 <code>~/.cockpit_tools/{antigravity_accounts,platform-quota-history-v1}.sqlite</code> 成功读出全部 4 个账号及最新 <code>remaining</code>/<code>reset_at</code></td><td style="text-align:left">即使 Cockpit 彻底关闭也能安全完成一次性冷启动导入，<strong>绝不读取 Cockpit 任何 OAuth 令牌文件</strong>，绝不锁原库。</td></tr><tr><td style="text-align:left"><strong>4. <code>日本VPS总控台</code> 权限边界与自检</strong></td><td style="text-align:left"><code>console_web.py --selftest</code> <strong>PASS</strong>（已确认零密钥泄露与回环鉴权）</td><td style="text-align:left">总控台以<strong>管理员</strong>运行（为控 <code>mihomo_jp_tun</code>），而插件以<strong>普通用户</strong>运行。<strong>对策</strong>：总控台新增的 <code>quota_reader.py</code> 强制 <strong>100% 只读</strong>，绝不创建 <code>quota-ledger/</code> 目录、锁文件或临时文件；目录与写锁仅由普通用户侧初始化，杜绝 NTFS 权限反锁。</td></tr></tbody></table></div>
+<hr>
+<h3>三、方案总览（架构与冻结契约）</h3>
+<pre><code>flowchart LR
+    LS[&quot;Antigravity 本地引擎&lt;br/&gt;RetrieveUserQuotaSummary(forceRefresh:true)&lt;br/&gt;+ GetUserStatus&quot;] --&gt;|&quot;官方环境变量鉴权&quot;| COL[&quot;archive-manager Sidecar&lt;br/&gt;新模块 quota/*.mjs (普通用户唯一写手)&quot;]
+    CP[(&quot;Cockpit 离线 SQLite&lt;br/&gt;一次性只读冷启动基线&quot;)] -.-&gt;|&quot;仅导额度, 零碰Token&quot;| COL
+    COL --&gt;|&quot;SQLite OS写锁 + 原子替换&quot;| LEDGER[(&quot;~/.gemini/antigravity/sidecar_data/&lt;br/&gt;quota-ledger/ledger.json + hmac.key&quot;)]
+    LEDGER --&gt;|&quot;只读&quot;| PANE[&quot;Antigravity 右侧边栏&lt;br/&gt;新页签「账号额度」+ 切号前刷新快照&quot;]
+    LEDGER --&gt;|&quot;管理员只读&quot;| VPS[&quot;日本VPS总控台 console_web.py&lt;br/&gt;4单间卡片额度条 + 第4页签「账号额度」&quot;]
+    LEDGER --&gt;|&quot;只读主源&quot;| L2[&quot;check_l2_quota.py&lt;br/&gt;L2 复审门禁脱钩 Cockpit&quot;]</code></pre>
+<ul>
+<li><strong>核心机制（已吸收上轮 Opus + GPT 双审全部红线）</strong>：</li>
+</ul>
+<ol>
+<li><strong>身份脱敏</strong>：本机普通用户目录下独立生成 32 字节 <code>hmac.key</code>，账号主键为 <code>acct_&lt;HMAC-SHA256(key, email.lower())[:16]&gt;</code>，<code>ledger.json</code> 与前端配置<strong>零明文邮箱、零 Token</strong>；支持 4 个房间（<code>sp</code> / <code>ylc</code> / <code>loren</code> / <code>old-alt</code>）绑定与旧 ID 别名关联。</li>
+<li><strong>受控实时刷新</strong>：Sidecar 在启动、手动点击、切号重登、以及对话库活跃落盘（防抖 + 尾触发）时调用 <code>{&quot;forceRefresh&quot;: true}</code>，硬控 <strong>冷却 <code>≥90s</code>（手动 <code>≥15s</code>）、每小时 <code>≤40 次</code>、403/429 自动退避 15 分钟</strong>；刷新前后两次校验 <code>GetUserStatus</code>，若切号瞬间账号变更则直接丢弃快照防串账；连续多轮数值不变自动打 <code>stale_suspect</code> 疑似失效标记。</li>
+<li><strong>跨进程锁与 Windows 原子写</strong>：用 Node 24 原生 <code>node:sqlite</code> + Python 3.12 原生 <code>sqlite3</code> 共享 <code>ledger.lock.sqlite</code>（<code>BEGIN IMMEDIATE</code> OS 级文件锁，崩溃由系统自动释放、零第三方依赖），配合同目录唯一 <code>.tmp</code> + <code>fsync</code> + 抖动重试替换；Python 只读端“读完字节立刻关闭句柄”防共享冲突。</li>
+<li><strong>独立窗口离线推演</strong>：按 <code>gemini-5h</code>、<code>gemini-weekly</code>、<code>3p-5h</code>、<code>3p-weekly</code> 四桶独立推演，有效余量取 <code>min(5h, weekly)</code>，过重置时间加 <code>±3 分钟</code> 容差标为「推演已重置 · 待登录核实」，<code>3p-5h=100%</code> 空重置时间保持 <code>100%</code> 不误判，未知 <code>reset_time</code> 绝不触发 <code>≤6h</code> 保留线豁免。</li>
+<li><strong>前端规范（已检索本地 <code>Modern Web Guidance</code>）</strong>：原生 <code>&lt;progress&gt;</code> 语义进度条、<code>focusgroup=&quot;tablist nomemory&quot;</code> + <code>hidden=&quot;until-found&quot;</code> 页签导航、本地化剩余时间倒计时、<code>role=&quot;status&quot;</code> 无打扰状态播报、严格继承宿主浅深色变量（禁在 <code>:root</code> 覆写宿主色）。</li>
+</ol>
+<hr>
+<h3>四、分工与紧凑 5 槽规格书（<code>codex-delegate -Mode build</code> 授权确认）</h3>
+<h4>工位 1：GPT-6.3-Astra（后端主力，<code>codex-delegate -Mode build -SpecConfirmed</code>）</h4>
+<ol>
+<li><strong>目标与交付文件</strong>：在隔离工位构建全部零依赖后端模块与单元测试：</li>
+</ol>
+<ul>
+<li><code>quota/ledger_store.mjs</code>（HMAC 密钥、SQLite OS 写锁、Windows 原子替换重试、Schema v1 校验与独立窗口推演）</li>
+<li><code>quota/collector.mjs</code>（bracketed <code>GetUserStatus</code> + 受控 <code>forceRefresh: true</code> 调度器、<code>stale_suspect</code>、对话变动防抖监听）</li>
+<li><code>quota/routes.mjs</code>（暴露 <code>/api/quota/state</code>、<code>/api/quota/refresh</code>、<code>/api/quota/bind-room</code>、<code>/api/quota/seed-cockpit</code>）</li>
+<li><code>quota/seed_from_cockpit.mjs</code>（只读拷贝 Cockpit 离线 SQLite 导入基线，绝不碰 Token）</li>
+<li><code>quota_reader.py</code>（给 <code>console_web.py</code> 用的 100% 只读 Python 读取与推演模块）</li>
+<li><code>check_l2_quota.py</code>（升级版：新账本主源 + Cockpit 可选兜底 + <code>l2_breaker.json</code> 兼容）</li>
+<li>配套 Node 24 测试套 <code>tests/quota.test.mjs</code> 与 Python 测试套 <code>test_quota_backend.py</code></li>
+</ul>
+<ol>
+<li><strong>隔离目录</strong>：<code>C:\Users\&lt;USER&gt;\.gemini\antigravity\scratch\quota-backend-build\</code>（完全避开受保护目录）。</li>
+<li><strong>硬契约与禁区</strong>：零外部 npm/pip 依赖；零明文邮箱/Token；严禁任何后台 OAuth 轮询；<code>quota_reader.py</code> 禁建目录/锁/临时文件；所有文件严格 UTF-8 无 BOM；每个 <code>.mjs</code> ≤600 行。</li>
+<li><strong>必跑本机测试命令</strong>：</li>
+</ol>
+<ul>
+<li><code>ELECTRON_RUN_AS_NODE=1 Antigravity.exe tests/quota.test.mjs</code>（覆盖原子写竞争、切号前后账号漂移丢弃、40/h 限频与 429 退避、独立 5h/weekly 推演与 ±3m 容差、离线 SQLite 模拟导入）</li>
+<li><code>python3.12.exe test_quota_backend.py</code>（覆盖只读容缺、Admin 只读无写副作用、<code>check_l2_quota.py</code> 全模式输出兼容与旧 breaker 别名续承）</li>
+</ul>
+<ol>
+<li><strong>验收判据</strong>：两套测试 100% 通过、0 BOM、0 泄露扫描告警，主控逐文件核验后合入真实目录。</li>
+</ol>
+<h4>工位 2：Claude Opus 5.5（前端主力，<code>swarm</code> 单工位，严格基于冻结契约）</h4>
+<ul>
+<li><strong>交付 1（Antigravity Sidecar）</strong>：新建 <code>web/quota_ui.js</code>（≤600 行）+ <code>web/quota.css</code>（严格复用 <code>--am-*</code> 宿主题变量），呈现当前在线号 4 桶实时进度条 + 「切号前刷新快照」按钮 + 4 号离线推演卡片 + 房间绑定与一键导入基线按钮（主控仅在 <code>index.html</code>/<code>app.js</code>/<code>main.mjs</code> 加 2–4 行胶水接线，零破棘轮）。</li>
+<li><strong>交付 2（日本 VPS 总控台）</strong>：基于冻结 <code>/api/overview</code> 的 <code>quota</code> 字段升级 <code>console_ui.html</code>（复用 <code>ai-radar</code> 静谧双色变量），在「首页」4 个单间卡片上增加紧凑 Gemini/Claude 额度条与「在线/参考推荐」徽标，并新增第 4 页签「账号额度」展示完整 4 号 × 4 桶矩阵、重置倒计时与一键打开对应 Chrome 单间。</li>
+</ul>
+<h4>工位 3：主控（我，总装集成与独立验收）</h4>
+<ul>
+<li>审阅并合入全部代码 → 跑通 <code>archive-manager</code> 全套原有测试（49 + 5 + 8）+ 新配额测试 + <code>console_web.py --selftest</code> + <code>check_arch_health.py</code> + <code>check_l2_quota.py</code> 实测 → 执行一次离线 Cockpit 基线导入 → 引导你关开一次 <code>archive-manager</code> 插件与重启总控台做真窗 L5 验收。</li>
+</ul>
+<hr>
+<p><strong>如果对这份总览和 5 槽规格书没有异议，请回复「确认开工」（或指出想调整的细节），我立刻按顺序启动 GPT 后端代工 → Opus 前端实现 → 总装验收。</strong></p>
+</div></article>
+<article class="turn user" data-role="user"><div class="role-tag">User</div><div class="bubble"><p>确认开工把</p>
+</div></article>
+<article class="turn user" data-role="user"><div class="role-tag">User</div><div class="bubble"><p>@[c:\Users\&lt;USER&gt;\Desktop\gemini\AI跨会话无损接力与脱水元协议.md]</p>
+</div></article>
+<article class="turn assistant" data-role="assistant"><div class="role-tag">Antigravity Assistant</div><div class="bubble"><p>【轨迹自检】档位：绿灯本地 | 业务轮次：2轮（末轮检出dupConf=1，疑撤销「确认开工把」同位） | 业务锚点：首轮：“我发现cockpit现在确实用不了” → 末轮：“我只在宿舍电脑登录的，然后只需” | 实盘核验：已核工作根与旧卡(非git仓，已定向核3产物与5套L4基线) | 状态：完整</p>
+<p>已更新状态卡：<code>CONTEXT_OpenBrowser_Gemini.md</code>（默认推荐新开纯净窗粘贴下方 <code>1A</code> 唤醒词继续）。</p>
+<ul>
+<li><code>## 1</code>：0 变更（5 条铁律原序保留，基线签名一致）。</li>
+<li><code>## 2</code>：合并 12-06–12-16 早期 3 条已完成里程碑为 1 条，新增 12-20 方案 A 定案（<code>s2</code> 由 8 压至 7）。</li>
+<li><code>## 3</code>：刷新断点至 12-20 方案 A 待确认开工（记入 <code>dupConf=1</code> 保护、冻结契约、GPT/Opus 分工与 L4 基线）。</li>
+<li><code>Lint</code>：<code>LINT=PASS | lines=20/35 s1=5/8(OK) s2=7/8 s3=366/450 ph=0 | 5546B sha=924B9A154DC3</code>；<code>⚠️ 跨卡联动提醒</code>：Cockpit <code>v1.6.3</code> 55m 复现与停用实况待按需同步至 <code>CONTEXT_Antigravity报错排查.md</code>（本轮仅写主卡）。</li>
+</ul>
+<h2>3. 当前进度与下一步</h2>
+<ul>
+<li><strong>当前断点</strong>：<code>[仅方案未实施]</code> 12-20 方案 A（<code>archive-manager</code> 新增 <code>quota/</code>+<code>web/quota_ui.js</code>/<code>quota.css</code> 保棘轮不改 <code>plugin.json</code>、总控台只读 <code>quota_reader.py</code>+卡片/第 4 页签、<code>check_l2_quota.py</code> 迁移+离线 SQLite 导基线）5 槽规格与 L4 核验完成、零改码；末轮 <code>dupConf=1</code>（疑撤销「确认开工把」）暂按待确认封存。旧项：<code>ylc</code>/<code>old-alt</code> 重登与 <code>pythonw</code> PID <code>7400</code> <code>[未核验]</code>。</li>
+<li><strong>默认下一步</strong>：待用户确认开工（授 <code>-SpecConfirmed</code> 及共享层改动）后，按冻结契约（HMAC+SQLite 锁+<code>≤40/h</code> 限频+切号校验+±3m 独立推演）由 GPT-6.3-Astra 在 <code>scratch\quota-backend-build\</code> 写后端单测、Opus 5.5 写两套前端、主控总装合入并导入基线。</li>
+<li><strong>外部验证判据</strong>：<code>[已验证基线]</code> <code>archive-manager</code> 三套（49/5/8）、<code>console_web --selftest</code>、<code>check_arch_health.py</code> 全绿；<code>[待测]</code> 新增 Node/Py 单测、全套零破棘轮、<code>check_l2_quota.py</code> 脱 Cockpit 实测与真窗 L5 验收。</li>
+</ul>
+<pre><code>先读取 @C:\Users\&lt;USER&gt;\Desktop\gemini\CONTEXT_OpenBrowser_Gemini.md 获取完整卡（缺失或不可读停手），勿复述历史。
+1. 仅“无”免核盘；须单一可达绝对根（含宿主），否则停依赖动作问根、禁退当前目录。一次只读核断点与待测项免请示；实质影响铁律/前提/验收才停，无害变化记实。
+2. 守【铁律】、禁碰【排雷墓碑】。仅解析槽位后：留空走已授权【默认下一步】；指令定任务，实况核前提，外部材料作待核假设（先核源码/实盘，无则标[未核验]，引用/含糊转授不授权，混贴先拆确认）；仅实况且默认仍适用才继续。
+3. 不可逆删改或改共享规则/脚本先确认（只读直推）；完工按判据自检。
+---
+【本轮新需求/实况/外部材料（留空走默认）】：</code></pre>
+</div></article>
+
+    </section>
+  </main>
+  <script>
+    (function() {
+      var src = '../sidebar.js';
+      if (window.location.protocol !== 'file:') {
+        src += (src.indexOf('?') >= 0 ? '&' : '?') + '_t=' + Date.now();
+      }
+      var s = document.createElement('script');
+      s.src = src;
+      document.body.appendChild(s);
+    })();
+  </script>
+  <script>
+    function triggerBlobDownload(blob, filename) {
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      a.style.display = 'none';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(function() { URL.revokeObjectURL(url); }, 1500);
+    }
+    function downloadMarkdown(e, relPath, filename) {
+      if (window.location.protocol === 'file:' || !window.fetch || !window.Blob) {
+        return true;
+      }
+      if (e) e.preventDefault();
+      var btn = document.getElementById('downloadMdBtn');
+      var orig = btn ? (btn.getAttribute('data-orig') || btn.innerText) : '';
+      if (btn) {
+        btn.setAttribute('data-orig', orig);
+        btn.innerText = '正在下载...';
+      }
+      var targetUrl = relPath;
+      try { targetUrl = new URL(relPath, window.location.href).href; } catch (err) {}
+      fetch(targetUrl, { cache: 'no-cache' })
+        .then(function(resp) {
+          if (!resp.ok) throw new Error('HTTP ' + resp.status);
+          return resp.text();
+        })
+        .then(function(text) {
+          var blob = new Blob([text], { type: 'text/markdown;charset=utf-8' });
+          triggerBlobDownload(blob, filename);
+          if (btn) {
+            btn.innerText = '已下载 .md';
+            setTimeout(function() { btn.innerText = orig; }, 2000);
+          }
+        })
+        .catch(function() {
+          if (btn) btn.innerText = orig;
+          var a = document.createElement('a');
+          a.href = targetUrl;
+          a.download = filename;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+        });
+      return false;
+    }
+    function fallbackCopy(text, onDone) {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.focus();
+      ta.select();
+      try {
+        if (document.execCommand('copy')) { onDone(); }
+      } catch (e) {}
+      document.body.removeChild(ta);
+    }
+    function copyCanonicalUrl(relPath, btnId, doneLabel) {
+      var btn = document.getElementById(btnId);
+      if (!btn) return;
+      var orig = btn.getAttribute('data-orig') || btn.innerText;
+      btn.setAttribute('data-orig', orig);
+      var targetUrl = window.location.href;
+      try {
+        targetUrl = new URL(relPath, window.location.href).href;
+      } catch (e) {}
+      var onDone = function() {
+        btn.innerText = doneLabel;
+        setTimeout(function() { btn.innerText = orig; }, 2000);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(targetUrl).then(onDone, function() { fallbackCopy(targetUrl, onDone); });
+      } else {
+        fallbackCopy(targetUrl, onDone);
+      }
+    }
+  </script>
+</body>
+</html>

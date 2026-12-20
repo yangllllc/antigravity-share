@@ -1,0 +1,665 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex">
+  <title>Resume Interrupted Remote Connection Task - Antigravity Share</title>
+  <style>
+    :root {
+      --bg-main: #131314;
+      --bg-sidebar: #1e1f20;
+      --bg-active: #2b2c2f;
+      --bg-bubble-user: #2b2c2f;
+      --bg-bubble-ai: #1e1f20;
+      --text-main: #e3e3e3;
+      --text-sub: #c4c7c5;
+      --accent: #a8c7fa;
+      --border: #3c4043;
+      --code-bg: #0d0e11;
+      --badge-green: #34d399;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Microsoft YaHei", sans-serif;
+      background-color: var(--bg-main);
+      color: var(--text-main);
+      display: flex;
+      min-height: 100vh;
+    }
+    #sidebar {
+      width: 320px;
+      background: var(--bg-sidebar);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      flex-shrink: 0;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+    }
+    .sidebar-header {
+      padding: 16px 14px 12px;
+      border-bottom: 1px solid var(--border);
+    }
+    .sidebar-header h2 {
+      font-size: 16px;
+      color: var(--accent);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .sidebar-header a.home-link {
+      text-decoration: none;
+      color: inherit;
+    }
+    .sync-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      color: var(--badge-green);
+      background: rgba(52, 211, 153, 0.1);
+      padding: 3px 8px;
+      border-radius: 12px;
+      margin-top: 8px;
+    }
+    .sidebar-tools {
+      margin-top: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .sidebar-search {
+      width: 100%;
+      background: var(--bg-main);
+      color: var(--text-main);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 12.5px;
+      outline: none;
+    }
+    .sidebar-search:focus {
+      border-color: var(--accent);
+    }
+    .sidebar-search::placeholder {
+      color: #8e918f;
+    }
+    .view-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .view-tabs {
+      display: inline-flex;
+      background: var(--bg-main);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 2px;
+      gap: 2px;
+    }
+    .view-tab {
+      background: transparent;
+      color: var(--text-sub);
+      border: none;
+      border-radius: 6px;
+      padding: 4px 10px;
+      font-size: 11.5px;
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s;
+    }
+    .view-tab:hover {
+      color: #fff;
+    }
+    .view-tab.active {
+      background: var(--bg-active);
+      color: var(--accent);
+      font-weight: 600;
+    }
+    .mini-btn {
+      background: transparent;
+      color: var(--text-sub);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 4px 8px;
+      font-size: 11px;
+      cursor: pointer;
+    }
+    .mini-btn:hover {
+      background: rgba(255, 255, 255, 0.06);
+      color: #fff;
+    }
+    .conv-list {
+      flex: 1;
+      overflow-y: auto;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .group-section {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      margin-bottom: 4px;
+    }
+    .group-header {
+      width: 100%;
+      background: transparent;
+      border: none;
+      color: var(--text-sub);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 8px;
+      border-radius: 7px;
+      cursor: pointer;
+      text-align: left;
+      font-size: 12px;
+      font-weight: 600;
+      transition: background 0.15s, color 0.15s;
+    }
+    .group-header:hover {
+      background: rgba(255, 255, 255, 0.06);
+      color: #fff;
+    }
+    .group-chevron {
+      display: inline-block;
+      width: 12px;
+      font-size: 10px;
+      text-align: center;
+      transition: transform 0.15s;
+      flex-shrink: 0;
+    }
+    .group-section.collapsed .group-chevron {
+      transform: rotate(-90deg);
+    }
+    .group-icon {
+      font-size: 12px;
+      flex-shrink: 0;
+    }
+    .group-name {
+      flex: 1;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      color: var(--text-main);
+    }
+    .group-count {
+      font-size: 10.5px;
+      font-weight: 500;
+      color: var(--text-sub);
+      background: rgba(255, 255, 255, 0.08);
+      padding: 1px 6px;
+      border-radius: 10px;
+      flex-shrink: 0;
+    }
+    .group-items {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      padding-left: 8px;
+      margin-left: 9px;
+      border-left: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .group-section.collapsed .group-items {
+      display: none;
+    }
+    .conv-item {
+      display: block;
+      text-decoration: none;
+      padding: 8px 10px;
+      border-radius: 8px;
+      transition: background 0.15s;
+      border: 1px solid transparent;
+      color: inherit;
+    }
+    .conv-item:hover {
+      background: rgba(255, 255, 255, 0.06);
+    }
+    .conv-item.active {
+      background: var(--bg-active);
+      border-color: var(--border);
+    }
+    .conv-title {
+      font-size: 13px;
+      font-weight: 500;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      color: #fff;
+    }
+    .conv-meta {
+      font-size: 11px;
+      color: var(--text-sub);
+      margin-top: 3px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+    }
+    .conv-meta-left {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      min-width: 0;
+      overflow: hidden;
+    }
+    .proj-pill {
+      font-size: 10px;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: rgba(168, 199, 250, 0.13);
+      color: var(--accent);
+      max-width: 115px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .empty-hint {
+      padding: 20px 12px;
+      text-align: center;
+      color: var(--text-sub);
+      font-size: 12.5px;
+    }
+    #main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+    .main-header {
+      padding: 16px 28px;
+      border-bottom: 1px solid var(--border);
+      background: var(--bg-sidebar);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+    .main-header h1 {
+      font-size: 17px;
+      color: #fff;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .sub-meta {
+      font-size: 12px;
+      color: var(--text-sub);
+      margin-top: 4px;
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .header-project-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 11px;
+      color: var(--accent);
+      background: rgba(168, 199, 250, 0.14);
+      border: 1px solid rgba(168, 199, 250, 0.25);
+      padding: 1px 8px;
+      border-radius: 999px;
+      max-width: 240px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .header-actions {
+      display: flex;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+    .btn {
+      background: var(--bg-active);
+      color: var(--accent);
+      border: 1px solid var(--border);
+      padding: 7px 14px;
+      border-radius: 8px;
+      font-size: 13px;
+      cursor: pointer;
+      text-decoration: none;
+    }
+    .btn:hover { background: #3c4043; }
+    .chat-canvas {
+      max-width: 900px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 28px 24px 60px;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+    .turn {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .turn.user { align-items: flex-end; }
+    .turn.assistant { align-items: flex-start; }
+    .role-tag {
+      font-size: 12px;
+      color: var(--text-sub);
+      font-weight: 600;
+      padding: 0 4px;
+    }
+    .bubble {
+      max-width: 88%;
+      padding: 16px 20px;
+      border-radius: 18px;
+      line-height: 1.7;
+      font-size: 15px;
+      word-break: break-word;
+    }
+    .turn.user .bubble {
+      background: var(--bg-bubble-user);
+      color: #fff;
+      border-bottom-right-radius: 4px;
+      border: 1px solid var(--border);
+    }
+    .turn.assistant .bubble {
+      background: var(--bg-bubble-ai);
+      color: var(--text-main);
+      border-bottom-left-radius: 4px;
+      border: 1px solid var(--border);
+    }
+    .bubble p { margin: 0 0 10px 0; }
+    .bubble p:last-child { margin-bottom: 0; }
+    .bubble h1, .bubble h2, .bubble h3, .bubble h4, .bubble h5, .bubble h6 {
+      margin: 14px 0 8px;
+      color: var(--accent);
+      line-height: 1.4;
+    }
+    .bubble h1 { font-size: 19px; }
+    .bubble h2 { font-size: 17px; }
+    .bubble h3 { font-size: 15.5px; }
+    .bubble h4, .bubble h5, .bubble h6 { font-size: 14.5px; }
+    .bubble .table-wrap { overflow-x: auto; margin: 10px 0; }
+    .bubble table { border-collapse: collapse; width: 100%; font-size: 13.5px; }
+    .bubble th, .bubble td { border: 1px solid var(--border); padding: 6px 10px; text-align: left; }
+    .bubble th { background: var(--code-bg); font-weight: 600; color: #fff; }
+    .bubble ul, .bubble ol { margin: 8px 0 10px 22px; }
+    .bubble li { margin: 4px 0; }
+    .bubble blockquote {
+      border-left: 3px solid var(--accent);
+      padding-left: 12px;
+      margin: 8px 0;
+      color: var(--text-sub);
+    }
+    .bubble code {
+      background: var(--code-bg);
+      padding: 2px 6px;
+      border-radius: 5px;
+      font-family: Consolas, Monaco, monospace;
+      font-size: 13.5px;
+    }
+    .bubble pre {
+      background: var(--code-bg);
+      padding: 14px;
+      border-radius: 8px;
+      overflow-x: auto;
+      margin: 10px 0;
+      border: 1px solid #2b2d31;
+    }
+    .bubble pre code {
+      background: transparent;
+      padding: 0;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+    .bubble a { color: var(--accent); }
+    .bubble hr {
+      border: 0;
+      border-top: 1px solid var(--border);
+      margin: 14px 0;
+    }
+    @media (max-width: 820px) {
+      body { flex-direction: column; }
+      #sidebar { width: 100%; height: auto; position: static; max-height: 360px; }
+      .main-header { flex-wrap: wrap; padding: 14px 16px; }
+      .header-actions { flex-wrap: wrap; }
+      .bubble { max-width: 96%; }
+    }
+  </style>
+</head>
+<body data-conv-id="99b7fc09-994a-4910-8852-7a1be6d04e43" data-base-prefix="./" data-turn-count="4" data-update-time="2026-12-20 09:43" data-meta-ver="526db2c0" data-is-index="0">
+  <aside id="sidebar">
+    <div class="sidebar-header">
+      <h2><a class="home-link" href="../index.html">Antigravity 对话分享</a></h2>
+      <div class="sync-badge" id="syncBadge">同步状态加载中...</div>
+      <div class="sidebar-tools">
+        <input type="search" id="convSearch" class="sidebar-search" placeholder="搜索对话标题或项目..." aria-label="搜索对话标题或项目" autocomplete="off">
+        <div class="view-bar">
+          <div class="view-tabs" role="tablist" aria-label="分类视图">
+            <button type="button" class="view-tab active" id="viewProjectBtn" data-view="project">按项目</button>
+            <button type="button" class="view-tab" id="viewTimeBtn" data-view="time">按时间</button>
+          </div>
+          <button type="button" class="mini-btn" id="toggleAllBtn" title="展开或折叠全部项目分组">全部折叠</button>
+        </div>
+      </div>
+    </div>
+    <nav class="conv-list" id="convList" aria-label="Conversations">
+      <noscript><div style="padding:12px;color:#c4c7c5;font-size:12px;">请启用 JavaScript 查看全部历史对话列表，或直接访问对应对话链接。</div></noscript>
+    </nav>
+  </aside>
+  <main id="main">
+    <header class="main-header">
+      <div style="min-width:0;">
+        <h1 title="Resume Interrupted Remote Connection Task">Resume Interrupted Remote Connection Task</h1>
+        <div class="sub-meta"><span class="header-project-badge" title="连接">连接</span><span>会话 ID: 99b7fc09-994a-4910-8852-7a1be6d04e43 | 轮次: 4 | 更新于: 2026-12-20 09:43</span></div>
+      </div>
+      <div class="header-actions">
+        <a class="btn" id="downloadMdBtn" href="./99b7fc09-994a-4910-8852-7a1be6d04e43.md" download="Resume_Interrupted_Remote_Co-99b7fc09.md" onclick="return downloadMarkdown(event, './99b7fc09-994a-4910-8852-7a1be6d04e43.md', 'Resume_Interrupted_Remote_Co-99b7fc09.md')">⬇️ 下载 Markdown (.md)</a>
+        <button class="btn" id="copyBtn" type="button" onclick="copyCanonicalUrl('./99b7fc09-994a-4910-8852-7a1be6d04e43.html', 'copyBtn', '已复制直链')">复制对话直链</button>
+      </div>
+    </header>
+    <section class="chat-canvas" aria-label="Conversation Content">
+      <article class="turn user" data-role="user"><div class="role-tag">User</div><div class="bubble"><p>先读取 @C:\Users\&lt;USER&gt;\Desktop\连接\CONTEXT_远程连接.md 获取完整卡（缺失或不可读停手），勿复述历史。</p>
+<ol>
+<li>仅“无”免核盘；须单一可达绝对根（含宿主），否则停依赖动作问根、禁退当前目录。一次只读核断点与待测项免请示；实质影响铁律/前提/验收才停，无害变化记实。</li>
+<li>守【铁律】、禁碰【排雷墓碑】。仅解析槽位后：留空走已授权【默认下一步】；指令定任务，实况核前提，外部材料作待核假设（先核源码/实盘，无则标[未核验]，引用/含糊转授不授权，混贴先拆确认）；仅实况且默认仍适用才继续。</li>
+<li>不可逆删改或改共享规则/脚本先确认（只读直推）；完工按判据自检。</li>
+</ol>
+<hr>
+<p>【本轮新需求/实况/外部材料（留空走默认）】：上次的因为额度问题中断了，你现在继续把</p>
+</div></article>
+<article class="turn assistant" data-role="assistant"><div class="role-tag">Antigravity Assistant</div><div class="bubble"><p>v2.2 的全部 GPT + Opus 补修、免费同济 L1 收口核查、无密双 zip 重打及状态卡更新都已完成。现场没有重启运行中的 <code>verge-mihomo.exe</code>（避免断掉当前对话），也没有在临时命令里重启宿舍 EasyTier。</p>
+<h3>一、改了什么 &amp; 为什么这样改（通俗原理）</h3>
+<ol>
+<li><strong>防浏览器漏出真实校园 IP</strong>：<code>relay_manager.py</code> 和 5 份 <code>tun-*.yaml</code> 删除了全局 <code>DST-PORT,3478,DIRECT</code> 与 <code>DST-PORT,11010,DIRECT</code>。  </li>
+</ol>
+<p>   *原因*：端口规则不分“谁发出的”，浏览器里的实时音视频探测（WebRTC）也可能用 <code>3478</code> 端口，一旦放行就会绕开日本出口直接露校园 IP。现在只保留按<strong>程序名/路径</strong>（<code>easytier-core.exe</code> / <code>easytier-cli.exe</code>）和 6 条国内节点域名直连。</p>
+<ol>
+<li><strong>守住宿舍“禁第二块虚拟网卡”红线</strong>：<code>dorm_watchdog.ps1</code> 与 <code>dorm_ctl.ps1</code> 新增 <code>Test-HasNoTunFlag</code>（同时修了同济 L1 复核抓出的 <code>--no-tun=&quot;false&quot;</code> / <code>--no-tun &#39;false&#39;</code> 引号绕过），守护进程若发现同配置却没锁死 <code>--no-tun</code> 的异常实例会立刻记录并清掉。</li>
+<li><strong>管理端口与 QUIC 开关加固</strong>：</li>
+</ol>
+<ul>
+<li><code>dorm_ctl.ps1</code>、<code>dorm_firewall_harden.ps1</code> 与工位状态脚本检查 <code>15888</code> 管理口时，<strong>只认 <code>127.0.0.1</code> 且必须归属 <code>easytier-core</code> 进程</strong>（排除 IPv6、暴露到局域网、被别人占坑或没启动）。</li>
+<li><code>dorm_ctl.ps1</code> 的 <code>quic-on</code>/<code>quic-off</code> 改为按 <code>[flags]</code> 节精确修改（兼容 <code>[flags] # 注释</code>、保留 Windows 换行），写完立刻自检，失败自动还原。</li>
+<li><code>dorm_ctl.ps1 status</code> 末尾新增宿舍 RustDesk <code>21118</code> 监听检查，未启时直接提醒。</li>
+</ul>
+<ol>
+<li><strong>无线防抖不再“假成功”</strong>：<code>dorm_firewall_harden.ps1</code> 和 <code>lab_setup.ps1</code> 改用匹配的参数名关闭 <code>*PacketCoalescing</code>（数据包合并），并在写完后<strong>重新读一遍确认</strong>。</li>
+<li><strong>工位密钥文件锁更严 + Wi-Fi 守护防误踢</strong>：</li>
+</ol>
+<ul>
+<li><code>lab_setup.ps1</code> 写 <code>lab_config.toml</code> 前，改用 <code>.NET</code> 清空全部旧显式权限并仅放行 <code>SYSTEM</code> 与 <code>Administrators</code> 完全控制，回读确认通过后才写入密钥（工位保持无开机密码不变）。</li>
+<li>内嵌 <code>wifi_guard.ps1</code> 重写了状态判断：<code>netsh</code> 报错但网卡和 IP 正常时<strong>绝不误重启</strong>；IPv4 只认正式生效的 <code>Preferred</code> 地址；切换故障类型时清零旧计数；<strong>先把冷却时间写盘再动手重启网卡</strong>，并按秒轮询等网卡就绪（上限 15 秒，计划任务超时放宽到 2 分钟）。</li>
+</ul>
+<ol>
+<li><strong>重打无密双 zip 并更新主卡</strong>：已重建 <code>发给工位电脑-远程一键安装包.zip</code> 与 <code>发给工位电脑-全离线免下载包.zip</code>，更新 <code>CONTEXT_远程连接.md</code>。</li>
+</ol>
+<hr>
+<h3>二、核验结果（区分实测与未验证）</h3>
+<ul>
+<li><strong>实测通过</strong>：</li>
+<li><code>relay_manager.py</code> <code>py_compile</code> 通过；5 份 <code>tun-*.yaml</code> 均无全局 <code>3478/11010</code>、UTF-8 无 BOM、含 <code>find-process-mode: strict</code>、<code>verge-mihomo -t</code> 全部 <code>EXIT=0</code>；<code>127.0.0.1:17893</code> 出口实测为 <code>23.159.40.201</code>。（顺记：校验 <code>tun-direct.yaml</code> 时 <code>mihomo</code> 顺手报了一行既有废弃提示 <code>global-client-fingerprint</code>，不影响本次 <code>EXIT=0</code>。）</li>
+<li>4 个 <code>.ps1</code> 主脚本、内嵌 <code>wifi_guard.ps1</code> 及 <code>$statusBat</code> 中 3 条 PowerShell 片段 AST 全部 <strong>0 错误</strong>。</li>
+<li>离线单测：<code>Test-HasNoTunFlag</code> 10/10、<code>Set-TomlFlagsBool</code> 5/5、<code>wifi_guard</code> 状态机 6/6 全过；临时 ACL 测试验证 <code>PurgeAccessRules</code> 后仅剩 <code>SYSTEM</code> + <code>Administrators</code> 两条规则（测试文件已清理）。</li>
+<li>宿舍现场（12-20 07:49 重启后 <code>dorm_watchdog</code> 已自动拉起）：<code>dorm_ctl.ps1 -Action status</code> 实测 <code>easytier-core</code> PID <code>17732</code> 带完整 v2.2 参数、<code>127.0.0.1:15888</code> 与 <code>127.0.0.1:22118</code> 仅回环监听、<code>lab-desktop</code> P2P <strong>3.74ms / 0.0% 丢包</strong>、零多余虚卡。</li>
+<li>双 zip 内 <code>lab_setup.ps1</code> SHA256 与磁盘一致（<code>e8fee0d3a7bb...</code>），零密钥/网络名明文。</li>
+<li><strong>未验证（需你实操生效）</strong>：</li>
+<li><code>verge-mihomo</code> 尚未重启，去 <code>3478/11010</code> 新规则尚未加载到内存。</li>
+<li>宿舍 <code>WLAN</code> 的 <code>*PacketCoalescing</code> 当前仍为<code>已启用</code>，宿舍 RustDesk 仍无服务且 <code>stop-service=&#39;Y&#39;</code>（<code>21118</code> 未监听）。</li>
+<li>工位电脑尚未运行新版 zip，网易 UU 远程尚未试装测试。</li>
+</ul>
+<blockquote>同济 L1 收口核查说明：复核有效抓出 <code>--no-tun=&quot;false&quot;</code> 引号绕过（已修并补测）；关于“删除全局 <code>3478/11010</code>”及“ACL 清除 Deny 规则”的告警分别与 Opus WebRTC 防漏红线及 <code>.NET</code> 官方语义不符，已独立驳回。</blockquote>
+<hr>
+<h3>三、极简生效清单（按顺序操作）</h3>
+<ol>
+<li><strong>物理在宿舍笔记本前</strong>，重启一次日本 VPS 总控台（切一下模式或关掉重开），加载去掉 <code>3478/11010</code> 的新规则；重启后用浏览器或命令行确认 <code>17893</code> 出口仍是 <code>23.159.40.201</code>。</li>
+<li>右键/双击运行 <code>5-宿舍-防火墙安全加固-需管理员.bat</code>，确认输出中 AX200 <code>*PacketCoalescing</code> 回读为<code>已禁用</code>，然后断开重连一次 Wi-Fi（或下次重启）使其完全生效。</li>
+<li><strong>去工位前</strong>，打开宿舍 RustDesk，在设置/界面点<strong>【启动服务】</strong>（确认不再是 <code>stop-service=&#39;Y&#39;</code>），可双击 <code>3-宿舍-状态与延迟诊断.bat</code> 一眼看 <code>21118</code> 是否变绿。</li>
+<li>把新版 zip 发到工位解压，管理员运行 <code>工位-一键部署远程.bat</code>（历史配置直接回车即可升级）；工位 RustDesk 连宿舍时，顶栏选<strong>【良好画质】+【H.265】+【原始尺寸 / 1:1】</strong>，体验快滑清晰度。</li>
+<li><strong>试装网易 UU 远程前</strong>，在 PowerShell 跑一次 <code>Get-NetAdapter | Select Name,InterfaceDescription,Status</code> 留底；<strong>装完后再跑一次对比</strong>——若多出任何 TUN/TAP/虚拟网卡立即卸载（严守宿舍单 TUN 红线），同时关掉 UU 自带的虚拟屏幕。</li>
+</ol>
+<hr>
+<h3>两个边界追问</h3>
+<ol>
+<li>你在宿舍电脑上<strong>装完/启动</strong> RustDesk 服务后，之前遇到的 <code>stop-service=&#39;Y&#39;</code> 是一直手动退出导致，还是你想让 <code>1-宿舍-启动远程通道.bat</code> 在顺手检测到宿舍 RustDesk 停着时只提示还是自动帮你把服务拉起来？</li>
+<li>假期离校前，要不要在工位和宿舍测试一次手机热点下的连接表现（因为目前双端都关了 IPv6，若离校双方都是对称 NAT 会退回公共中转节点）？</li>
+</ol>
+</div></article>
+<article class="turn user" data-role="user"><div class="role-tag">User</div><div class="bubble"><p>是我手动退出的。我觉得可以，让 1-宿舍-启动远程通道.bat 在顺手检测到宿舍 RustDesk 停着时只提示还是自动帮你把服务拉起来把。Name          InterfaceDescription                     Status</p>
+<p>----          --------------------                     ------</p>
+<p>以太网        Realtek PCIe GbE Family Controller       Disconnected</p>
+<p>以太网 2      Array Networks VPN Adapter               Not Present</p>
+<p>蓝牙网络连接  Bluetooth Device (Personal Area Network) Disconnected</p>
+<p>mihomo_jp_tun Meta Tunnel                              Up</p>
+<p>本地连接      Array Networks TAP-Windows Adapter       Disconnected</p>
+<p>WLAN          Intel(R) Wi-Fi 6 AX200 160MHz            Up</p>
+</div></article>
+<article class="turn assistant" data-role="assistant"><div class="role-tag">Antigravity Assistant</div><div class="bubble"><p>已经帮你改好了，也把你贴的网卡基线核对留档了。</p>
+<h3>一、你贴的网卡基线与宿舍现场核对</h3>
+<ul>
+<li><strong>6 张网卡即为装网易 UU 前的干净基线</strong>：实机确认系统尚未安装网易 UU 远程/GameViewer，目前唯一处于 <code>Up</code> 状态的虚拟网卡只有 <code>mihomo_jp_tun</code>（符合单 TUN 红线）。等你装完 UU 后再跑一次 <code>Get-NetAdapter</code> 对比，多出任何新的 TUN/TAP/虚拟网卡就立刻卸掉。</li>
+<li><strong>两项宿舍优化已顺手确认生效</strong>：</li>
+<li>宿舍 <code>WLAN</code> 的“数据包合并”(<code>*PacketCoalescing</code>) 实测已是<strong><code>已禁用</code></strong>；</li>
+<li>宿舍 <code>RustDesk</code> 系统服务已为 <strong><code>Running</code>（开机自动）</strong>，正在监听 <strong><code>21118</code></strong> 端口，<code>RustDesk2.toml</code> 里的 <code>stop-service = &#39;Y&#39;</code> 也已经没有了。</li>
+</ul>
+<h3>二、<code>1-宿舍-启动远程通道.bat</code> 的新行为（原理很直白）</h3>
+<p>已在 <code>dorm_ctl.ps1</code> 中加上自动检测与拉起宿舍 RustDesk 服务的逻辑，分两种情况走：</p>
+<ol>
+<li><strong>RustDesk 服务正常运行 + <code>21118</code> 正在监听</strong>：走快路径，<strong>不弹任何管理员窗口（零 UAC）</strong>，直接打印绿字放行。</li>
+<li><strong>你手动退出过 RustDesk（服务停了/被卸载，或 <code>21118</code> 没监听）</strong>：自动弹出 <strong>1 次</strong>管理员 UAC 确认框；你点【是】后，它会自动清掉配置里的 <code>stop-service = &#39;Y&#39;</code>（不碰其他配置）、需要时重新执行 <code>--install-service</code> 注册服务、设为自动启动并拉起服务（全程 Base64 编码传参，避免中文路径转义出错）。如果你点【取消】，也不会影响 EasyTier 隧道正常运行。</li>
+</ol>
+<p>另外，<code>3-宿舍-状态与延迟诊断.bat</code> 现在也会同时显示 <code>RustDesk</code> 服务状态和 <code>21118</code> 监听状态。</p>
+<h3>三、核验情况（区分实测与未实测）</h3>
+<ul>
+<li><strong>实测通过</strong>：</li>
+<li><code>dorm_ctl.ps1</code> 与内嵌提权脚本 AST 语法检查 <strong>0 错误</strong>；</li>
+<li>已确认本机 <code>C:\Program Files\RustDesk\librustdesk.dll</code> 确含 <code>--install-service</code> 与 <code>--service</code> 标志；</li>
+<li>离线单测 <code>Remove-RustDeskStopFlag</code> 通过（精准删 <code>stop-service = &#39;Y&#39;</code>、保留 CRLF 和白名单/直连选项、重复执行幂等）；</li>
+<li>实机执行 <code>dorm_ctl.ps1 -Action start</code>：走快路径<strong>零 UAC 弹窗</strong>，未重启 EasyTier（PID 保持 <code>17732</code>），<code>127.0.0.1:15888</code> 仅回环监听、<code>lab-desktop</code> P2P <strong>6.55ms / 0.0% 丢包</strong>、零多余虚卡、<code>RustDesk</code> 服务 <code>Running</code> 且 <code>21118</code> 监听正常。</li>
+<li><strong>未实测</strong>：因避免打断你当前正在运行的 RustDesk 服务，<strong>“停服后自动弹 UAC 拉起”</strong>的分支还没有实机触发过；下次你手动退出 RustDesk 后双击 <code>1-宿舍-启动远程通道.bat</code> 时可顺手验证一次。</li>
+</ul>
+<p>状态卡 <code>CONTEXT_远程连接.md</code> 已同步更新。接下来你只需要：① 在宿舍物理端重启一次日本 VPS 总控台加载去 <code>3478/11010</code> 的新规则；② 工位用新版 zip 升级并选<code>良好画质 + H.265 + 原始尺寸(1:1)</code>；③ 试装网易 UU 后再跑一次 <code>Get-NetAdapter</code> 和这 6 张网卡对比就行。</p>
+</div></article>
+
+    </section>
+  </main>
+  <script>
+    (function() {
+      var src = '../sidebar.js';
+      if (window.location.protocol !== 'file:') {
+        src += (src.indexOf('?') >= 0 ? '&' : '?') + '_t=' + Date.now();
+      }
+      var s = document.createElement('script');
+      s.src = src;
+      document.body.appendChild(s);
+    })();
+  </script>
+  <script>
+    function triggerBlobDownload(blob, filename) {
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      a.style.display = 'none';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(function() { URL.revokeObjectURL(url); }, 1500);
+    }
+    function downloadMarkdown(e, relPath, filename) {
+      if (window.location.protocol === 'file:' || !window.fetch || !window.Blob) {
+        return true;
+      }
+      if (e) e.preventDefault();
+      var btn = document.getElementById('downloadMdBtn');
+      var orig = btn ? (btn.getAttribute('data-orig') || btn.innerText) : '';
+      if (btn) {
+        btn.setAttribute('data-orig', orig);
+        btn.innerText = '正在下载...';
+      }
+      var targetUrl = relPath;
+      try { targetUrl = new URL(relPath, window.location.href).href; } catch (err) {}
+      fetch(targetUrl, { cache: 'no-cache' })
+        .then(function(resp) {
+          if (!resp.ok) throw new Error('HTTP ' + resp.status);
+          return resp.text();
+        })
+        .then(function(text) {
+          var blob = new Blob([text], { type: 'text/markdown;charset=utf-8' });
+          triggerBlobDownload(blob, filename);
+          if (btn) {
+            btn.innerText = '已下载 .md';
+            setTimeout(function() { btn.innerText = orig; }, 2000);
+          }
+        })
+        .catch(function() {
+          if (btn) btn.innerText = orig;
+          var a = document.createElement('a');
+          a.href = targetUrl;
+          a.download = filename;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+        });
+      return false;
+    }
+    function fallbackCopy(text, onDone) {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.focus();
+      ta.select();
+      try {
+        if (document.execCommand('copy')) { onDone(); }
+      } catch (e) {}
+      document.body.removeChild(ta);
+    }
+    function copyCanonicalUrl(relPath, btnId, doneLabel) {
+      var btn = document.getElementById(btnId);
+      if (!btn) return;
+      var orig = btn.getAttribute('data-orig') || btn.innerText;
+      btn.setAttribute('data-orig', orig);
+      var targetUrl = window.location.href;
+      try {
+        targetUrl = new URL(relPath, window.location.href).href;
+      } catch (e) {}
+      var onDone = function() {
+        btn.innerText = doneLabel;
+        setTimeout(function() { btn.innerText = orig; }, 2000);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(targetUrl).then(onDone, function() { fallbackCopy(targetUrl, onDone); });
+      } else {
+        fallbackCopy(targetUrl, onDone);
+      }
+    }
+  </script>
+</body>
+</html>

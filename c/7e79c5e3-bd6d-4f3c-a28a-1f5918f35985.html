@@ -1,0 +1,760 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex">
+  <title>已过期 - Antigravity Share</title>
+  <style>
+    :root {
+      --bg-main: #131314;
+      --bg-sidebar: #1e1f20;
+      --bg-active: #2b2c2f;
+      --bg-bubble-user: #2b2c2f;
+      --bg-bubble-ai: #1e1f20;
+      --text-main: #e3e3e3;
+      --text-sub: #c4c7c5;
+      --accent: #a8c7fa;
+      --border: #3c4043;
+      --code-bg: #0d0e11;
+      --badge-green: #34d399;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Microsoft YaHei", sans-serif;
+      background-color: var(--bg-main);
+      color: var(--text-main);
+      display: flex;
+      min-height: 100vh;
+    }
+    #sidebar {
+      width: 320px;
+      background: var(--bg-sidebar);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      flex-shrink: 0;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+    }
+    .sidebar-header {
+      padding: 16px 14px 12px;
+      border-bottom: 1px solid var(--border);
+    }
+    .sidebar-header h2 {
+      font-size: 16px;
+      color: var(--accent);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .sidebar-header a.home-link {
+      text-decoration: none;
+      color: inherit;
+    }
+    .sync-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      color: var(--badge-green);
+      background: rgba(52, 211, 153, 0.1);
+      padding: 3px 8px;
+      border-radius: 12px;
+      margin-top: 8px;
+    }
+    .sidebar-tools {
+      margin-top: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .sidebar-search {
+      width: 100%;
+      background: var(--bg-main);
+      color: var(--text-main);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 12.5px;
+      outline: none;
+    }
+    .sidebar-search:focus {
+      border-color: var(--accent);
+    }
+    .sidebar-search::placeholder {
+      color: #8e918f;
+    }
+    .view-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .view-tabs {
+      display: inline-flex;
+      background: var(--bg-main);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 2px;
+      gap: 2px;
+    }
+    .view-tab {
+      background: transparent;
+      color: var(--text-sub);
+      border: none;
+      border-radius: 6px;
+      padding: 4px 10px;
+      font-size: 11.5px;
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s;
+    }
+    .view-tab:hover {
+      color: #fff;
+    }
+    .view-tab.active {
+      background: var(--bg-active);
+      color: var(--accent);
+      font-weight: 600;
+    }
+    .mini-btn {
+      background: transparent;
+      color: var(--text-sub);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 4px 8px;
+      font-size: 11px;
+      cursor: pointer;
+    }
+    .mini-btn:hover {
+      background: rgba(255, 255, 255, 0.06);
+      color: #fff;
+    }
+    .conv-list {
+      flex: 1;
+      overflow-y: auto;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .group-section {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      margin-bottom: 4px;
+    }
+    .group-header {
+      width: 100%;
+      background: transparent;
+      border: none;
+      color: var(--text-sub);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 8px;
+      border-radius: 7px;
+      cursor: pointer;
+      text-align: left;
+      font-size: 12px;
+      font-weight: 600;
+      transition: background 0.15s, color 0.15s;
+    }
+    .group-header:hover {
+      background: rgba(255, 255, 255, 0.06);
+      color: #fff;
+    }
+    .group-chevron {
+      display: inline-block;
+      width: 12px;
+      font-size: 10px;
+      text-align: center;
+      transition: transform 0.15s;
+      flex-shrink: 0;
+    }
+    .group-section.collapsed .group-chevron {
+      transform: rotate(-90deg);
+    }
+    .group-icon {
+      font-size: 12px;
+      flex-shrink: 0;
+    }
+    .group-name {
+      flex: 1;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      color: var(--text-main);
+    }
+    .group-count {
+      font-size: 10.5px;
+      font-weight: 500;
+      color: var(--text-sub);
+      background: rgba(255, 255, 255, 0.08);
+      padding: 1px 6px;
+      border-radius: 10px;
+      flex-shrink: 0;
+    }
+    .group-items {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      padding-left: 8px;
+      margin-left: 9px;
+      border-left: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .group-section.collapsed .group-items {
+      display: none;
+    }
+    .conv-item {
+      display: block;
+      text-decoration: none;
+      padding: 8px 10px;
+      border-radius: 8px;
+      transition: background 0.15s;
+      border: 1px solid transparent;
+      color: inherit;
+    }
+    .conv-item:hover {
+      background: rgba(255, 255, 255, 0.06);
+    }
+    .conv-item.active {
+      background: var(--bg-active);
+      border-color: var(--border);
+    }
+    .conv-title {
+      font-size: 13px;
+      font-weight: 500;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      color: #fff;
+    }
+    .conv-meta {
+      font-size: 11px;
+      color: var(--text-sub);
+      margin-top: 3px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+    }
+    .conv-meta-left {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      min-width: 0;
+      overflow: hidden;
+    }
+    .proj-pill {
+      font-size: 10px;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: rgba(168, 199, 250, 0.13);
+      color: var(--accent);
+      max-width: 115px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .empty-hint {
+      padding: 20px 12px;
+      text-align: center;
+      color: var(--text-sub);
+      font-size: 12.5px;
+    }
+    #main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+    .main-header {
+      padding: 16px 28px;
+      border-bottom: 1px solid var(--border);
+      background: var(--bg-sidebar);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+    .main-header h1 {
+      font-size: 17px;
+      color: #fff;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .sub-meta {
+      font-size: 12px;
+      color: var(--text-sub);
+      margin-top: 4px;
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .header-project-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 11px;
+      color: var(--accent);
+      background: rgba(168, 199, 250, 0.14);
+      border: 1px solid rgba(168, 199, 250, 0.25);
+      padding: 1px 8px;
+      border-radius: 999px;
+      max-width: 240px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .header-actions {
+      display: flex;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+    .btn {
+      background: var(--bg-active);
+      color: var(--accent);
+      border: 1px solid var(--border);
+      padding: 7px 14px;
+      border-radius: 8px;
+      font-size: 13px;
+      cursor: pointer;
+      text-decoration: none;
+    }
+    .btn:hover { background: #3c4043; }
+    .chat-canvas {
+      max-width: 900px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 28px 24px 60px;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+    .turn {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .turn.user { align-items: flex-end; }
+    .turn.assistant { align-items: flex-start; }
+    .role-tag {
+      font-size: 12px;
+      color: var(--text-sub);
+      font-weight: 600;
+      padding: 0 4px;
+    }
+    .bubble {
+      max-width: 88%;
+      padding: 16px 20px;
+      border-radius: 18px;
+      line-height: 1.7;
+      font-size: 15px;
+      word-break: break-word;
+    }
+    .turn.user .bubble {
+      background: var(--bg-bubble-user);
+      color: #fff;
+      border-bottom-right-radius: 4px;
+      border: 1px solid var(--border);
+    }
+    .turn.assistant .bubble {
+      background: var(--bg-bubble-ai);
+      color: var(--text-main);
+      border-bottom-left-radius: 4px;
+      border: 1px solid var(--border);
+    }
+    .bubble p { margin: 0 0 10px 0; }
+    .bubble p:last-child { margin-bottom: 0; }
+    .bubble h1, .bubble h2, .bubble h3, .bubble h4, .bubble h5, .bubble h6 {
+      margin: 14px 0 8px;
+      color: var(--accent);
+      line-height: 1.4;
+    }
+    .bubble h1 { font-size: 19px; }
+    .bubble h2 { font-size: 17px; }
+    .bubble h3 { font-size: 15.5px; }
+    .bubble h4, .bubble h5, .bubble h6 { font-size: 14.5px; }
+    .bubble .table-wrap { overflow-x: auto; margin: 10px 0; }
+    .bubble table { border-collapse: collapse; width: 100%; font-size: 13.5px; }
+    .bubble th, .bubble td { border: 1px solid var(--border); padding: 6px 10px; text-align: left; }
+    .bubble th { background: var(--code-bg); font-weight: 600; color: #fff; }
+    .bubble ul, .bubble ol { margin: 8px 0 10px 22px; }
+    .bubble li { margin: 4px 0; }
+    .bubble blockquote {
+      border-left: 3px solid var(--accent);
+      padding-left: 12px;
+      margin: 8px 0;
+      color: var(--text-sub);
+    }
+    .bubble code {
+      background: var(--code-bg);
+      padding: 2px 6px;
+      border-radius: 5px;
+      font-family: Consolas, Monaco, monospace;
+      font-size: 13.5px;
+    }
+    .bubble pre {
+      background: var(--code-bg);
+      padding: 14px;
+      border-radius: 8px;
+      overflow-x: auto;
+      margin: 10px 0;
+      border: 1px solid #2b2d31;
+    }
+    .bubble pre code {
+      background: transparent;
+      padding: 0;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+    .bubble a { color: var(--accent); }
+    .bubble hr {
+      border: 0;
+      border-top: 1px solid var(--border);
+      margin: 14px 0;
+    }
+    @media (max-width: 820px) {
+      body { flex-direction: column; }
+      #sidebar { width: 100%; height: auto; position: static; max-height: 360px; }
+      .main-header { flex-wrap: wrap; padding: 14px 16px; }
+      .header-actions { flex-wrap: wrap; }
+      .bubble { max-width: 96%; }
+    }
+  </style>
+</head>
+<body data-conv-id="7e79c5e3-bd6d-4f3c-a28a-1f5918f35985" data-base-prefix="./" data-turn-count="8" data-update-time="2026-12-19 14:43" data-meta-ver="44e3b255" data-is-index="0">
+  <aside id="sidebar">
+    <div class="sidebar-header">
+      <h2><a class="home-link" href="../index.html">Antigravity 对话分享</a></h2>
+      <div class="sync-badge" id="syncBadge">同步状态加载中...</div>
+      <div class="sidebar-tools">
+        <input type="search" id="convSearch" class="sidebar-search" placeholder="搜索对话标题或项目..." aria-label="搜索对话标题或项目" autocomplete="off">
+        <div class="view-bar">
+          <div class="view-tabs" role="tablist" aria-label="分类视图">
+            <button type="button" class="view-tab active" id="viewProjectBtn" data-view="project">按项目</button>
+            <button type="button" class="view-tab" id="viewTimeBtn" data-view="time">按时间</button>
+          </div>
+          <button type="button" class="mini-btn" id="toggleAllBtn" title="展开或折叠全部项目分组">全部折叠</button>
+        </div>
+      </div>
+    </div>
+    <nav class="conv-list" id="convList" aria-label="Conversations">
+      <noscript><div style="padding:12px;color:#c4c7c5;font-size:12px;">请启用 JavaScript 查看全部历史对话列表，或直接访问对应对话链接。</div></noscript>
+    </nav>
+  </aside>
+  <main id="main">
+    <header class="main-header">
+      <div style="min-width:0;">
+        <h1 title="已过期">已过期</h1>
+        <div class="sub-meta"><span class="header-project-badge" title="mcp">mcp</span><span>会话 ID: 7e79c5e3-bd6d-4f3c-a28a-1f5918f35985 | 轮次: 8 | 更新于: 2026-12-19 14:43</span></div>
+      </div>
+      <div class="header-actions">
+        <a class="btn" id="downloadMdBtn" href="./7e79c5e3-bd6d-4f3c-a28a-1f5918f35985.md" download="已过期-7e79c5e3.md" onclick="return downloadMarkdown(event, './7e79c5e3-bd6d-4f3c-a28a-1f5918f35985.md', '已过期-7e79c5e3.md')">⬇️ 下载 Markdown (.md)</a>
+        <button class="btn" id="copyBtn" type="button" onclick="copyCanonicalUrl('./7e79c5e3-bd6d-4f3c-a28a-1f5918f35985.html', 'copyBtn', '已复制直链')">复制对话直链</button>
+      </div>
+    </header>
+    <section class="chat-canvas" aria-label="Conversation Content">
+      <article class="turn user" data-role="user"><div class="role-tag">User</div><div class="bubble"><p>先读取 @C:\Users\&lt;USER&gt;\Desktop\mcp\CONTEXT_agent_arch.md 获取完整卡（缺失或不可读停手），勿复述历史。</p>
+<ol>
+<li>仅“无”免核盘；须单一可达绝对根（含宿主），否则停依赖动作问根、禁退当前目录。一次只读核断点与待测项免请示；实质影响铁律/前提/验收才停，无害变化记实。</li>
+<li>守【铁律】、禁碰【排雷墓碑】。仅解析槽位后：留空走已授权【默认下一步】；指令定任务，实况核前提，外部材料作待核假设（先核源码/实盘，无则标[未核验]，引用/含糊转授不授权，混贴先拆确认）；仅实况且默认仍适用才继续。</li>
+<li>不可逆删改或改共享规则/脚本先确认（只读直推）；完工按判据自检。</li>
+</ol>
+<hr>
+<p>【本轮新需求/实况/外部材料（留空走默认）】：我试了下sonnet，用还是不错的，能节省gemini的额度，但是它本身并不够用，连一个具体的任务都还没跑完就已经耗尽claude的额度了。说明这个方法是不太行吗还是什么原因，然后我们想想该怎么变得更好把</p>
+</div></article>
+<article class="turn assistant" data-role="assistant"><div class="role-tag">Antigravity Assistant</div><div class="bubble"><p>已读取 <code>CONTEXT_agent_arch.md</code>，并只读核盘了你刚才试跑 Sonnet 的完整会话日志（[465a655e](conversation://465a655e-8203-4a1a-b852-de00c53c49d8)、[de37df76](conversation://de37df76-4771-4f18-86a4-efedf550005f)）、近 7 天全机 167 场会话账本，以及你 4 个 Pro 账号的 Cockpit 实时配额。</p>
+<p>先给一句总判断：<strong>不是 Sonnet 能力不行，而是「拿 Claude 这个天生偏浅的外购小油箱，去硬扛 <code>Orchestrator</code> 跨厂交棒 + 26 万超长对话 + 36 步原地空转等 Codex」——上一轮（[8e6f12b4](conversation://8e6f12b4-ce74-4330-83cc-f0003be147d8)）我们确实高估了 <code>3p</code> 池深度，而且实测抓出了高达约 63% 的“隐形漏油”白烧掉了。</strong></p>
+<hr>
+<h3>一、先看实测账本：刚才那 51 分钟到底怎么把 Claude 打空的？</h3>
+<p><strong>实时配额实况</strong>（12/19 14:20 via <code>check_l2_quota.py</code>，<strong>实测</strong>）：</p>
+<ul>
+<li>你刚才跑的当前号（<code>antigravity_bd7947..</code>）：<strong><code>3p-5h = 0%</code></strong>（17:50 重置），<strong><code>3p-weekly = 7%</code></strong>（明天 12:27 重置），连带把同池的 <strong>Opus 红队也锁死了</strong>（<code>opus: BLOCKED</code>）。</li>
+<li>但更值得注意你全部 <strong>4 个 Pro 账号</strong>的格局：</li>
+<li><code>gemini-weekly</code> 全线告急：<strong><code>6% / 4% / 9% / 4%</code></strong>（明天上午重置），而 <code>gemini-5h</code> 都还剩 <code>74%–100%</code> —— 说明你<strong>真正缺的是每周 Gemini 总额度，而不是 5h 短期突发</strong>；</li>
+<li>另外 3 个号的 <code>3p-weekly</code> 仍然闲置过半：<strong><code>60% / 72% / 52%</code></strong>。</li>
+</ul>
+<p><strong>为什么仅跑了 [465a655e](conversation://465a655e-8203-4a1a-b852-de00c53c49d8)（Wildsleep 音景 App，12:33–13:24）+ [de37df76](conversation://de37df76-4771-4f18-86a4-efedf550005f)（3 步）就把 3p 池打穿？</strong> 逐行解剖 [465a655e](conversation://465a655e-8203-4a1a-b852-de00c53c49d8) 里 Sonnet 跑的 64 步，暴露了 <strong>4 层叠加根因</strong>：</p>
+<div class="table-wrap"><table><thead><tr><th style="text-align:left">消耗来源（<code>465a655e</code> Sonnet 64 步逐行实测）</th><th style="text-align:center">步数占比</th><th style="text-align:center">未缓存输入（冷读）</th><th style="text-align:center">缓存读取</th><th style="text-align:center">输出</th><th style="text-align:center">等价消耗占比 <code>[推断]</code>*</th></tr></thead><tbody><tr><td style="text-align:left"><strong>① 跨厂冷交棒（仅 3 步：<code>L23 / L68 / L192</code>）</strong></td><td style="text-align:center">4.7%</td><td style="text-align:center"><strong>505,017（72.2%）</strong></td><td style="text-align:center">10,879</td><td style="text-align:center">6,012</td><td style="text-align:center"><strong>~31.1%</strong></td></tr><tr><td style="text-align:left"><strong>② 原地空转蹲守 Codex（<code>schedule</code>+<code>manage_task</code> 等 36 步）</strong></td><td style="text-align:center"><strong>56.2%</strong></td><td style="text-align:center">65,222（9.3%）</td><td style="text-align:center"><strong>5,776,165（55.8%）</strong></td><td style="text-align:center">4,275</td><td style="text-align:center"><strong>~31.9%</strong></td></tr><tr><td style="text-align:left"><strong>③ 真正写代码/跑命令干活（25 步）</strong></td><td style="text-align:center">39.1%</td><td style="text-align:center">128,929（18.4%）</td><td style="text-align:center">4,557,838（44.1%）</td><td style="text-align:center">34,582</td><td style="text-align:center"><strong>~37.0%</strong></td></tr><tr><td style="text-align:left"><strong>合计（51 分钟）</strong></td><td style="text-align:center">100%</td><td style="text-align:center"><strong>699,168</strong></td><td style="text-align:center"><strong>10,344,882</strong></td><td style="text-align:center">44,869</td><td style="text-align:center">100%</td></tr></tbody></table></div>
+<p>*\*注：Antigravity 未公开内部 3p 扣额精确公式，上表右侧占比按 Anthropic 标准权重（冷写 <code>1.25×</code>、缓存读 <code>0.1×</code>、输出 <code>5×</code>）折算，标为 <code>[推断]</code>；其余步数与 token 全为日志 <code>[实测]</code>。*</p>
+<p>用大白话讲透这 <strong>4 个底层原理</strong>：</p>
+<ol>
+<li><strong>先天池深差异（外购精粮 vs 自家产粮）</strong>：Gemini 跑在 Google 自家 TPU 上，Pro 给的池子厚；Claude 是 Google 花真金白银向 Anthropic 外购的算力，<code>3p-5h</code> 和 <code>3p-weekly</code> 天生只是“配菜小油箱”。这 51 分钟 Sonnet 吃掉的总量（含 [de37df76](conversation://de37df76-4771-4f18-86a4-efedf550005f) 共 <code>82.4 万</code> 冷输入 + <code>1,061 万</code> 缓存读），已经抵得上你平时跑 <strong>30–40 场 Opus 单轮盲审</strong> 的体量——<strong>所以全局拿 <code>Orchestrator (Neon + Sonnet High)</code> 扛百步重工程，这条路已被实测证伪</strong>。</li>
+<li><strong>跨厂来回交棒 = 每次换人把整本病历重新复印一遍（白烧 ~31%）</strong>：</li>
+</ol>
+<ul>
+<li>同一个模型连续干活时，前面聊过的几十万字留在它机房的“短期记忆缓存”里，下一步只要极低代价就能复用。但 <code>Neon</code> 在 Google 机房、<code>Sonnet</code> 在 Anthropic 机房，<strong>两家缓存完全不互通</strong>。</li>
+<li>在 <code>Orchestrator</code> 里你每次回消息，系统先切回 <code>Neon</code> 规划、再交棒给 <code>Sonnet</code> 执行；只要中间隔了几分钟，Claude 短期缓存一过期，Sonnet 接棒瞬间缓存直接清零。比如压垮额度的 <code>L192</code>，<strong>单步直接把 <code>259,768</code> 字当全新冷输入（<code>0%</code> 命中）硬灌进 Claude</strong>，当场打空。</li>
+<li>更亏的是<strong>双向互伤</strong>：切回 Neon 时也打穿了 Neon 两次 <code>0%</code> 缓存（<code>8.9 万</code> 和 <code>20.0 万</code>），占掉 Neon 自己冷输入的 <strong>59.9%</strong>。</li>
+</ul>
+<ol>
+<li><strong>让昂贵的 Sonnet 扛着 20 万字大包袱，原地定闹钟等 Codex（白烧 ~32%）</strong>：</li>
+</ol>
+<ul>
+<li>你在这场里派了多次本地 Codex（<code>codex-delegate</code>）干重活，结果 Sonnet 64 步里有 <strong>36 步</strong> 啥正事没干，全是在“起床 <code>manage_task</code> 看一眼 Codex 完没完 → 没完 → 再设 <code>schedule</code> 睡回去”。每看一眼，都要把 <strong>10 万–23 万字</strong> 整段历史再往 Anthropic 服务器送一遍！（而且连 Neon 接管后也同样空转了 18 步，全场 <strong>54/124 步 = 43.5%</strong> 都在空转等任务。）</li>
+</ul>
+<ol>
+<li><strong>真正的全机头号烧额元凶：97.3% 锁死 <code>Neon XHigh</code> + 单对话滚到 30–50 万字不换窗</strong>：</li>
+</ol>
+<ul>
+<li>拉了你近 7 天全机 <strong>167 场会话（5,059 步）</strong>的实测数据：</li>
+<li><strong><code>gemini-4-neon-xhigh</code> 占了 97.3% 的步数（4,920 步）和 97.8% 的输出（1,079 万）</strong>，<code>Gemini Helium</code> 为 <code>0</code> 步；</li>
+<li>峰值上下文 <strong><code>&gt;= 200k</code> 的 73 场超长会话</strong>（Top 10 峰值全在 <code>319k–510k</code>），直接吞掉了全机 <strong>95.1% 的缓存读取和 82.5% 的输出</strong>！</li>
+<li>通俗点说：相当于开着一辆装满半吨砖头的重卡去买菜。换发动机（换 Sonnet）解决不了根本问题，反而因为油箱更小死得更快；真正要改的是<strong>“按任务给车卸砖 + 轻重任务分车型 + 别把小油箱用来跨厂传球”</strong>。</li>
+</ul>
+<hr>
+<h3>二、怎么变得更好？给你一套“四个油箱各干各的活”的升级打法</h3>
+<p>核心原则只有一条：<strong>让大油箱扛长线、小油箱做短平快纯单跑、本地 Codex 吃大块编码、阶段收口不滚雪球。</strong></p>
+<h4>改进 1：Sonnet 别退场，但彻底改用法——从“Orchestrator 混跑”改成「纯 Sonnet 独立短任务」</h4>
+<ul>
+<li><strong>放弃</strong>：全局 <code>Orchestrator (Neon + Sonnet 5.5 High)</code>（跨厂互伤缓存 + 扛不住百步重活）。</li>
+<li><strong>改法</strong>：利用你另外 3 个号白白躺着过期的 <code>52%–72%</code> 的 <code>3p-weekly</code>（留 15%–20% 给 Opus 红队），专门把 <strong>30–80k 上下文、10–25 步内能一口气干完的中小型独立任务</strong>（比如写一个独立脚本、修局部 bug、写组件、改文档、写单测），<strong>直接新开纯净窗，单选 <code>Claude Sonnet 5.5</code>（中/高思考档），不进 Orchestrator、不挂 Codex 轮询</strong>。</li>
+<li><strong>为什么这样省 3 倍以上</strong>：零跨厂冷启（砍掉那 31% 浪费）+ 零等 Codex 空转（砍掉那 32%）+ 上下文压在 <code>20k–80k</code> 而非 <code>170k–260k</code>（单步体积再缩 3 倍）。</li>
+</ul>
+<h4>改进 2：Gemini 主力池真正降耗的“两把大刀”（直击 4 个号 <code>gemini-weekly</code> 仅剩 4%–9% 的根因）</h4>
+<ol>
+<li><strong>第一刀（立竿见影，零切换成本）：单会话到 <code>~120k–150k</code> 或跨大阶段就用你的接力协议换新窗</strong></li>
+</ol>
+<ul>
+<li>像 <code>Wildsleep</code> 这种“审架构 → 搭底座 → 推翻重做声学方案”三阶段大活，每完结一个阶段就把结论写进 <code>CONTEXT_*.md</code> 开新窗（你已有现成的 <code>handoff_probe.ps1</code>）。</li>
+<li>把后面 60 步的单步上下文从 <code>250k–318k</code> 拉回 <code>30k–60k</code>，<strong>不管用哪个模型，缓存读取和扣额都能直接砍半以上</strong>。</li>
+</ul>
+<ol>
+<li><strong>第二刀（不再 97% 全程 <code>Neon XHigh</code> 大炮打蚊子）：分级降档 + 实测 <code>Gemini Helium</code></strong></li>
+</ol>
+<ul>
+<li>官方最新文档已明确 <code>Gemini Helium</code> 定位就是高频编码与执行（512K 上下文，和 Neon 同属 Gemini 1P 池、不动 Claude 3p）。</li>
+<li>推荐测试两条温和降档线（二选一或并用）：</li>
+<li><strong>A. 日常默认把 <code>Neon</code> 从 <code>XHigh</code> 降到 <code>High</code>（或 <code>Medium</code>）</strong>，只在硬核架构、物理/数学推导、诡异 bug 时手动拉到 <code>XHigh</code>（注意：同一对话内不要来回切思考档位，切换会击穿 Gemini 前缀缓存）；</li>
+<li><strong>B. 日常开发试跑 <code>Orchestrator (Neon High + Gemini Helium High)</code>，轻杂活直接开纯 <code>Gemini Helium (High)</code></strong>。</li>
+<li><strong>诚实标注 <code>[未验证]</code> 风险</strong>：① <code>Helium</code> 相比 <code>Neon XHigh</code> 在 <code>gemini-weekly</code> 里到底省几倍，官方未公布倍率，需实测；② 同厂 <code>Neon ↔ Helium</code> 在 Orchestrator 交棒时，因底层模型不同，<strong>大概率也会各自独立算缓存 <code>[推断]</code></strong>——所以同样要配合“不滚 200k+ 雪球、少来回折返”，否则交棒损耗仍在。</li>
+</ul>
+<h4>改进 3：把“用昂贵主模型蹲守 Codex 空转”的 43% 步数砍掉</h4>
+<ul>
+<li>像 <code>Wildsleep</code> 这种 80% 代码已经外包给 <code>codex-delegate</code> 的重型开发，你其实有两个更省钱的姿势：</li>
+</ul>
+<ol>
+<li><strong>重编码阶段直接切去 Codex CLI / 桌面端主跑</strong>（Antigravity 只负责最前头定规格书 + 最后收口验收），完全免去中间 54 步“起床看一眼 Codex 完没完”的双重税；</li>
+<li><strong>留在 Antigravity 里派 <code>codex-delegate</code> 时</strong>：不要让 <code>Sonnet</code> 当监工，且后续可顺手优化一下 <code>codex-delegate</code> 的等待姿势（比如首检只设 1 次长 timer，杜绝 [465a655e](conversation://465a655e-8203-4a1a-b852-de00c53c49d8) <code>L31–L41</code> 那种 16 秒内连发 6 步 <code>schedule</code>/<code>manage_task</code> 的碎步空转——你日志里这段明显异常）。</li>
+</ol>
+<hr>
+<h3>三、明天（12/20 周额重置后）可证伪的最小实测方案</h3>
+<p>正好你的 4 个账号 <code>gemini-weekly</code> 和 <code>3p-weekly</code> 大多在 <strong>明天（12/20 上午 08:00–12:30）重置</strong>，此时基线最干净、最容易测出真数字，<strong>暂不改任何全局规则</strong>，直接做两个小实验：</p>
+<ol>
+<li><strong>测 <code>Gemini Helium</code> 真实省额倍率</strong>：挑一个明天的新号（<code>gemini-weekly=100%</code>），用纯 <code>Gemini Helium (High)</code> 连续跑 1 场 20–30 步的常规工程任务（比如清淤/脚本改动），记录跑前/跑后 <code>check_l2_quota.py</code> 的 <code>gemini-5h</code>/<code>gemini-weekly</code> 掉血百分点，再对比同等步数的 <code>Neon High</code> 和 <code>Neon XHigh</code> —— 立刻就能算出真倍率。</li>
+<li><strong>测“纯短窗 Sonnet”真实续航</strong>：在 <code>3p-weekly</code> 充裕的号上，<strong>不开 Orchestrator</strong>、单选 <code>Claude Sonnet 5.5</code>（建议先试 <code>Medium</code> 或 <code>High</code>），一口气跑完一个 <code>&lt;80k</code> 上下文、20 步以内的独立中小型任务，看 <code>3p-5h</code> / <code>3p-weekly</code> 实际掉多少（目标：单任务 <code>3p-5h</code> 消耗 <code>&lt;30%</code>、命中率 <code>&gt;93%</code>、不挤占 Opus 15% 红队底仓）。</li>
+</ol>
+<hr>
+<h3>想先跟你确认两个边界，定完我再同步更新总卡</h3>
+<ol>
+<li><strong>体验取舍</strong>：对于像 <code>Wildsleep</code> 这种大工程，你更愿意<strong>“Antigravity 规划完 → 重编码切去 Codex 桌面端/CLI 直接干，做完回 Antigravity”</strong>（最省 Gemini 额度，但多切一次窗口），还是<strong>“全程留在 Antigravity 里，靠阶段切窗（150k 换窗）+ <code>Helium</code> / <code>Neon High</code> 降档 + 压掉 Codex 轮询空转”</strong>（零切软件摩擦）？</li>
+<li><strong>总卡与明天实测</strong>：要不要我现在就把刚才证伪的结论（停用全局 <code>Orchestrator (Neon + Sonnet)</code>，改“纯短窗 Sonnet 分流 + 150k 阶段切窗 + 明天重置后实测 <code>Helium</code> 与 <code>Neon High</code> 倍率”）回写进 <code>CONTEXT_agent_arch.md</code>，并顺手查一下 <code>465a655e</code> <code>L31–L41</code> 为什么连续触发 <code>schedule</code>/<code>manage_task</code> 空转？</li>
+</ol>
+</div></article>
+<article class="turn user" data-role="user"><div class="role-tag">User</div><div class="bubble"><p>我说过了我不喜欢切换模型，我就喜欢一直用一个通用的，看了你的回答，我先试一试neon+Helium把。然后这个接力协议我每次都有使用，但是像你说的每做完一个阶段就直接停止然后开新窗的这个要控制阶段的大小，不然每次都这样会很麻烦的。然后你说的空转确实是个问题，如果是大规模的话我希望你能直接生成提示词告诉我，然后我交给gpt，然后再转交给你。这样我是能接受的。主要是效果，如果你能知道gpt做了什么，只要我把他的回复发给你，然后你可以知道他的想法什么的就可以接受，相比于你发给gpt。</p>
+</div></article>
+<article class="turn assistant" data-role="assistant"><div class="role-tag">Antigravity Assistant</div><div class="bubble"><p>这套组合把你最看重的<strong>“不手动切模型、不频繁碎切窗、大活保证效果又砍空转”</strong>三件事刚好对齐了。下面按原理讲清为什么这套能跑通，以及三件事各自的落地边界。</p>
+<hr>
+<h3>一、为什么“大规模由我出工单 → 你转交 GPT → 贴回回执”效果不打折，甚至比我后台派更好？</h3>
+<p>先打消你对“你能不能知道 GPT 干了什么、怎么想的”的顾虑——用大白话拆底层机制：</p>
+<ul>
+<li><strong>其实我以前在后台自动调无头 Codex（<code>invoke_codex_worker.ps1</code>）时，也看不到 GPT 脑子里的中间思考过程</strong>；我验收靠的一直就是两样东西：<strong>① GPT 写的文字总结</strong> + <strong>② 我直接在你硬盘上看 <code>git diff</code> / 关键文件 / 跑测试</strong>。</li>
+<li><strong>你手工转交到 Codex 桌面端/CLI 再贴回给我，信息量非但没少，反而更强</strong>：</li>
+</ul>
+<ol>
+<li><strong>代码改动就在本地硬盘上</strong>：GPT 改完文件后，我同样能直接看 <code>git diff</code>、抽读关键改动和复跑验收命令，<strong>不会盲信文字</strong>；</li>
+<li><strong>只要我在工单末尾写死「5 槽决策回执」，你原样贴回来，我就能完整拿到 GPT 的真实想法</strong>（不只知道改了哪几行，还知道它<strong>为什么这么设计、放弃了什么备选、顺手修了什么隐含坑、哪些边界没测</strong>）；</li>
+<li><strong>顺手解决了两个后台无头派工的硬伤</strong>（刚核盘 [465a655e](conversation://465a655e-8203-4a1a-b852-de00c53c49d8) <code>L26–L41</code> 实测确认）：</li>
+</ol>
+<ul>
+<li>后台大 <code>build</code> 跑 10–15 分钟，按现有 <code>360s + 240s</code> 查岗规则，连跑几轮必然产生 <strong>30–50 步</strong>大上下文空转（外加 Sonnet 在 <code>L31–L41</code> 自己犯迷糊 25 秒连刷 7 步 <code>schedule</code>/<code>manage_task</code>）；手工转交期间 Antigravity 彻底休眠，<strong>0 步空转</strong>；</li>
+<li>无头派工每次都是失忆的一次性工位且卡 <code>900s</code> 硬顶，被迫把一个大模块硬拆成 4–5 轮冷启；你在 Codex 桌面端跑，<strong>GPT 可以保留上下文一气呵成修完测绿</strong>，遇到小歧义还能当场问你。</li>
+</ul>
+<h4>以后遇到大规模重活，我的标准分工界线（自动 vs 手工转交）</h4>
+<ul>
+<li><strong>继续自动无头跑 <code>codex-delegate</code>（不麻烦你复制）</strong>：单次 3–5 分钟内能结束的轻量任务——例如单次 <code>visual</code> 看图校对、短 <code>solve</code> 数学复算、单文件/小范围只读排查。</li>
+<li><strong>改由我出工单 + 你手工转交 GPT（省大头空转）</strong>：预计 <strong>&gt;6 分钟、涉及多文件搭架/连续编译调试、或要拆多轮 <code>build</code></strong> 的大规模施工（例如 <code>Wildsleep</code> 搭整个工程 + 音频引擎、大模块重构）。</li>
+<li><strong>工单自带的「5 槽回执模板」</strong>（我每次自动附在工单末尾，你零手写、跑完直接把 GPT 回复整段复制给我即可）：</li>
+</ul>
+<ol>
+<li><strong>变更清单与定位</strong>：改/增/删了哪些文件（附 <code>git status --short</code> 或核心符号）；</li>
+<li><strong>关键决策与取舍（同步想法）</strong>：为什么选这个实现、排除了哪些方案、有没有发现并修正原规格里的坑；</li>
+<li><strong>实测验证结果</strong>：实际跑了哪些命令/测试、通过率与关键输出（区分实测与未测）；</li>
+<li><strong>遗留风险与未决项</strong>：还没覆盖的边界或需要我接手处理的点；</li>
+<li><strong>下一步交接一句话</strong>：当前是否可直接进下一阶段。</li>
+</ol>
+<hr>
+<h3>二、<code>Orchestrator (Neon + Helium)</code> 通用默认：设置建议与唯一待验点</h3>
+<p>你在 <code>Settings &gt; Models &gt; Orchestrator Settings</code> 里固定成一套通用默认，以后日常<strong>不再手动切换模型</strong>（Claude <code>3p</code> 池干脆纯粹留给 Opus 红队，不折腾手动切 Sonnet）：</p>
+<div class="table-wrap"><table><thead><tr><th style="text-align:left">设置项</th><th style="text-align:left">建议试跑档位</th><th style="text-align:left">取舍说明</th></tr></thead><tbody><tr><td style="text-align:left"><strong>Orchestrator (Planner)</strong></td><td style="text-align:left"><strong>推荐先试 <code>Gemini Neon (High)</code></strong>&lt;br&gt;（若极看重复杂架构极限深度，也可先设 <code>Neon Extra</code>）</td><td style="text-align:left">近 7 天你 <code>97.3%</code> 锁死 <code>Neon Extra</code>，连普通规划都在烧顶档；在 Orchestrator 里你每发一句话都要过一次 Planner，降一档到 <code>High</code> 对 <code>gemini-weekly</code> 减压最直接，<strong>唯一代价</strong>是极难推导/顶会审稿级任务深度略低于 <code>Extra</code>。</td></tr><tr><td style="text-align:left"><strong>Executor</strong></td><td style="text-align:left"><strong><code>Gemini Helium (High)</code></strong></td><td style="text-align:left">负责占你 86% 步数的读文件、改代码、跑命令；和 Neon 同属 Gemini 1P 池，不碰 Claude <code>3p</code> 池。</td></tr></tbody></table></div>
+<p><strong>必须提前摊明的 <code>[未验证]</code> 风险点</strong>：</p>
+<ul>
+<li><code>Neon</code> 和 <code>Helium</code> 虽然同属 Google 1P 池，但底层仍是两个不同模型，<strong>交棒时缓存是否也会重算（冷输入）目前 <code>[未验证]</code></strong>，以及 <code>Helium</code> 相比 <code>Neon XHigh</code> 的真实省额倍率也 <strong><code>[未验证]</code></strong>。</li>
+<li><strong>验证法（零额外麻烦）</strong>：明天（12/20 上午 4 个号周额全部重置后）你直接照常开 <code>Orchestrator (Neon + Helium)</code> 干 1–2 天活；到时候我跑一次 <code>diagnose.py</code> 拉日志，直接看两项硬指标就能裁决：</li>
+</ul>
+<ol>
+<li><code>Neon ↔ Helium</code> 交棒时的 <code>cache_read</code> 命中率是不是掉到 <code>0%</code>；</li>
+<li>同等步数下 <code>gemini-weekly</code> 的掉血速度比以前纯 <code>Neon XHigh</code> 降了多少。</li>
+</ol>
+<hr>
+<h3>三、接力换窗的“阶段大小”控制（做到不碎、不烦）</h3>
+<p>你平时已经在用接力协议，不需要改成“每做一个小步就换窗”——真正把 4 个号 <code>gemini-weekly</code> 烧穿的是滚到 <code>200k–510k</code> 的超长马拉松。只要卡住两条粗粒度红线，<strong>一场 2–3 小时的大工程全程最多换 1–2 次窗</strong>：</p>
+<ol>
+<li><strong>大里程碑完结 + 对话已明显变长</strong>：比如完成一整个大块（如“整体方案定稿 + GPT 大规模施工回执验收通过”），且连续聊了约 <strong>40–60 分钟 / 感觉上下文过半（~150k–200k）</strong> 再换窗；常规小步连推不打断。</li>
+<li><strong>方向大转弯 / 推翻旧设计</strong>：像 <code>Wildsleep</code> 那样“试听后决定推翻前 6 段声景重做”，旧对话里的十几万字已经变成过时噪音，此时换窗<strong>既砍额度又防旧方案污染新设计</strong>。</li>
+</ol>
+<hr>
+<h3>下一步确认（两处轻量固化，0 新增规则、0 新增 Skill）</h3>
+<p>你拍板后，我再按流程动手落实：</p>
+<ol>
+<li><strong>是否授权更新 <code>CONTEXT_agent_arch.md</code></strong>：记实证伪全局 <code>Orchestrator (Neon + Sonnet)</code>，把当前试跑路线更新为 <code>Orchestrator (Neon + Helium)</code> + 粗粒度里程碑换窗 + 大规模手工转交 GPT（Planner 你先选 <code>Neon High</code> 还是 <code>Neon Extra</code>？）；</li>
+<li><strong>是否授权在现有 <code>codex-delegate/SKILL.md</code> 末尾原位扩写约 8–10 行</strong>（不动 4 份常驻规则、不加新 Skill、不改脚本；改前我先只读走 <code>blast-radius</code>）：把“大规模施工改出手工交接工单 + 强制 5 槽决策回执 + 主控实盘 <code>diff</code> 验收”写进去，保证以后<strong>任何新窗口</strong>遇到大活都会自动按这套给你吐工单，不用你每次重新交代。</li>
+</ol>
+</div></article>
+<article class="turn user" data-role="user"><div class="role-tag">User</div><div class="bubble"><p>可以的，你直接全部落盘把</p>
+</div></article>
+<article class="turn assistant" data-role="assistant"><div class="role-tag">Antigravity Assistant</div><div class="bubble"><p>已完成两处落盘与全套门禁验绿（0 新增常驻规则、0 新增 Skill、0 改动脚本代码）：</p>
+<h3>一、落盘内容</h3>
+<ol>
+<li><code>SKILL.md</code>：保持 YAML frontmatter 与第 1–3 节不动；将原第 55 行 GUI 场景并入新增第 5 节「大规模施工与 GUI 场景：手工转交 Codex 桌面端（零空转模式）」，明确 <code>&gt;6min</code> / 多文件连续调试 / 需多轮 <code>build</code> 改出带 <strong>5 槽决策回执</strong>的自包含交接工单，并由主控经 <code>git diff</code> 与复跑测试核实实盘。</li>
+<li><code>CONTEXT_agent_arch.md</code>：<code>## 1</code> 一字未改；更新页眉来源含 <code>7e79c5e3</code>；替换 <code>## 2</code> 第 18 行记录 <code>Neon+Sonnet</code> 证伪根因及 <code>Neon+Helium</code> + 150–200k 换窗 + 大工单转交定型（压缩至 ≤250 语义字符消除 Lint 警告）；原地覆写 <code>## 3</code> 进度与判据。</li>
+</ol>
+<h3>二、Blast Radius L4 影响面简报</h3>
+<ul>
+<li><strong>核心前提</strong>：改动不触发 <code>PreToolUse</code> Hook Rule A/B 拦截、不破坏 <code>codex-delegate</code> frontmatter/回归契约、不触碰 <code>CONTEXT_agent_arch.md</code> <code>## 1</code> 铁律与 <code>always_on</code> 预算。</li>
+<li><strong>证明级别</strong>：<strong>L4</strong>（已实测命令验证）——前置只读确认 <code>codex-delegate/SKILL.md</code> 不在 <code>guard_pretool.py</code> 受控名单与 <code>local-overlay.json</code> 内；外部引用仅 <code>test_codex_worker.ps1</code> 与 <code>CONTEXT_agent_arch.md</code>。</li>
+</ul>
+<h3>三、实测验证结果（全部退出码 0）</h3>
+<div class="table-wrap"><table><thead><tr><th style="text-align:left">校验项</th><th style="text-align:left">实测输出</th></tr></thead><tbody><tr><td style="text-align:left"><code>test_codex_worker.ps1</code></td><td style="text-align:left"><code>SUMMARY: PASSED=37, FAILED=0</code>（frontmatter <code>desc=157/240</code>、无 <code>triggers</code>、name 匹配）</td></tr><tr><td style="text-align:left"><code>check_arch_health.py</code></td><td style="text-align:left"><code>[PASS]</code>（`always_on rules: 4 files</td></tr><tr><td style="text-align:left"><code>sync_overlay.py --check</code></td><td style="text-align:left"><code>ALL OVERLAY CHECKS PASSED (0 drifts).</code></td></tr><tr><td style="text-align:left"><code>handoff_probe.ps1 -Mode Lint</code></td><td style="text-align:left">`LINT=PASS</td></tr><tr><td style="text-align:left"><code>guard_pretool.py</code> SHA-256</td><td style="text-align:left"><code>1c666771c87b070c8e64b4f48b2a763aabc8e778f2903fed7fd3ac6817440c0d</code>（未变）</td></tr></tbody></table></div>
+<p>明天（12/20）周额重置后，你直接按唯一通用默认 <code>Orchestrator (Neon High/Extra + Helium High)</code> 试跑 1–2 天即可，届时再跑 <code>diagnose.py</code> 复核交棒缓存命中率与 <code>gemini-weekly</code> 掉速。</p>
+</div></article>
+<article class="turn user" data-role="user"><div class="role-tag">User</div><div class="bubble"><p>@[c:\Users\&lt;USER&gt;\Desktop\gemini\AI跨会话无损接力与脱水元协议.md]</p>
+</div></article>
+<article class="turn assistant" data-role="assistant"><div class="role-tag">Antigravity Assistant</div><div class="bubble"><p>【轨迹自检】档位：绿灯本地 | 业务轮次：3轮 | 业务锚点：首轮：“我试了下sonnet，用还是不” → 末轮：“可以的，你直接全部落盘把” | 实盘核验：已核工作根与旧卡(非git定向核产物) | 状态：完整</p>
+<p>已落盘唯一主卡：<code>CONTEXT_agent_arch.md</code>（本轮中途已更新、经回读核验与磁盘全文完全一致且无新增业务变更，免重写封口；推荐新开纯净窗贴下方 <code>1A</code>；<code>sha=50CA1AAE5387</code>）。</p>
+<ul>
+<li><strong><code>## 1</code></strong>：零改动（<code>s1=8/8(OK)</code>）。</li>
+<li><strong><code>## 2</code></strong>：原位替换第 18 行，记实 <code>Orchestrator (Neon+Sonnet)</code> 实测证伪根因（<code>3p</code> 池浅 + 跨厂交棒冷启 + 蹲守 Codex 空转）与转轨定型（<code>Orchestrator (Neon+Helium)</code> + 150–200k 换窗 + 大工单 5 槽回执手工转交 Codex）。</li>
+<li><strong><code>## 3</code></strong>：原地覆写纳入 <code>codex-delegate</code> 大工单转交已落盘验绿、<code>12/20</code> 周额重置后 <code>Neon+Helium</code> 试跑与判据，完整保留 <code>[P0-A]</code>、<code>12/20</code> 双周对齐、<code>背景.md</code> 与 <code>2027-01-01</code> Codex 回退待办。</li>
+<li><strong><code>Lint</code> 与跨卡</strong>：<code>LINT=PASS | lines=23/35 s1=8/8(OK) s2=7/8 s3=272/450 ph=0 | 7238B</code>；<code>⚠️ 跨卡联动提醒</code>：本轮同步更新了 <code>codex-delegate/SKILL.md</code> 第 5 节（<code>test_codex_worker</code> 37/37 绿、<code>check_arch_health</code> <code>[PASS]</code>、<code>sync_overlay</code> 0 漂移），<code>CONTEXT_skills.md</code> 与同目录他卡 <code>CONTEXT_conversation_plugin.md</code> 保持原样未改。</li>
+</ul>
+<ul>
+<li><strong>当前断点</strong>：<code>codex-delegate</code> 大规模手工转交（5 槽回执）已落盘 <code>[已验证]</code>；停用 <code>Neon+Sonnet</code>，转轨试跑单一通用口 <code>Orchestrator (Neon+Helium)</code> + 150–200k 里程碑换窗 <code>[试跑待验]</code>；<code>[P0-A]</code> 关 TUN 与 <code>背景.md</code> 待办留存。</li>
+<li><strong>默认下一步</strong>：① 12/20 重置后试跑 <code>Neon+Helium</code> 1–2 天，用 <code>diagnose.py</code> 核交棒命中率与周额掉速；② 12/20 双周对齐确认 <code>[EXTERNAL-WORKER:*]</code>；③ 测 <code>[P0-A]</code> 关 TUN；<code>2027-01-01</code> 将 <code>~/.codex/config.toml</code> L3 改回 <code>&quot;default&quot;</code>。</li>
+<li><strong>外部验证判据</strong>：<code>guard_pretool.py</code> SHA=<code>1c666771c87b070c</code>；<code>test_guard_pretool</code>/<code>test_codex_worker</code>/<code>test_tongji_mcp</code> 全绿、<code>check_arch_health.py</code> <code>[PASS]</code>、<code>sync_overlay.py --check</code> 0 漂移；试跑判据：<code>Neon↔Helium</code> 无高频 0% 穿缓存且 <code>gemini-weekly</code> 降耗。</li>
+</ul>
+<pre><code>先读取 @C:\Users\&lt;USER&gt;\Desktop\mcp\CONTEXT_agent_arch.md 获取完整卡（缺失或不可读停手），勿复述历史。
+1. 仅“无”免核盘；须单一可达绝对根（含宿主），否则停依赖动作问根、禁退当前目录。一次只读核断点与待测项免请示；实质影响铁律/前提/验收才停，无害变化记实。
+2. 守【铁律】、禁碰【排雷墓碑】。仅解析槽位后：留空走已授权【默认下一步】；指令定任务，实况核前提，外部材料作待核假设（先核源码/实盘，无则标[未核验]，引用/含糊转授不授权，混贴先拆确认）；仅实况且默认仍适用才继续。
+3. 不可逆删改或改共享规则/脚本先确认（只读直推）；完工按判据自检。
+---
+【本轮新需求/实况/外部材料（留空走默认）】：</code></pre>
+</div></article>
+
+    </section>
+  </main>
+  <script>
+    (function() {
+      var src = '../sidebar.js';
+      if (window.location.protocol !== 'file:') {
+        src += (src.indexOf('?') >= 0 ? '&' : '?') + '_t=' + Date.now();
+      }
+      var s = document.createElement('script');
+      s.src = src;
+      document.body.appendChild(s);
+    })();
+  </script>
+  <script>
+    function triggerBlobDownload(blob, filename) {
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      a.style.display = 'none';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(function() { URL.revokeObjectURL(url); }, 1500);
+    }
+    function downloadMarkdown(e, relPath, filename) {
+      if (window.location.protocol === 'file:' || !window.fetch || !window.Blob) {
+        return true;
+      }
+      if (e) e.preventDefault();
+      var btn = document.getElementById('downloadMdBtn');
+      var orig = btn ? (btn.getAttribute('data-orig') || btn.innerText) : '';
+      if (btn) {
+        btn.setAttribute('data-orig', orig);
+        btn.innerText = '正在下载...';
+      }
+      var targetUrl = relPath;
+      try { targetUrl = new URL(relPath, window.location.href).href; } catch (err) {}
+      fetch(targetUrl, { cache: 'no-cache' })
+        .then(function(resp) {
+          if (!resp.ok) throw new Error('HTTP ' + resp.status);
+          return resp.text();
+        })
+        .then(function(text) {
+          var blob = new Blob([text], { type: 'text/markdown;charset=utf-8' });
+          triggerBlobDownload(blob, filename);
+          if (btn) {
+            btn.innerText = '已下载 .md';
+            setTimeout(function() { btn.innerText = orig; }, 2000);
+          }
+        })
+        .catch(function() {
+          if (btn) btn.innerText = orig;
+          var a = document.createElement('a');
+          a.href = targetUrl;
+          a.download = filename;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+        });
+      return false;
+    }
+    function fallbackCopy(text, onDone) {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.focus();
+      ta.select();
+      try {
+        if (document.execCommand('copy')) { onDone(); }
+      } catch (e) {}
+      document.body.removeChild(ta);
+    }
+    function copyCanonicalUrl(relPath, btnId, doneLabel) {
+      var btn = document.getElementById(btnId);
+      if (!btn) return;
+      var orig = btn.getAttribute('data-orig') || btn.innerText;
+      btn.setAttribute('data-orig', orig);
+      var targetUrl = window.location.href;
+      try {
+        targetUrl = new URL(relPath, window.location.href).href;
+      } catch (e) {}
+      var onDone = function() {
+        btn.innerText = doneLabel;
+        setTimeout(function() { btn.innerText = orig; }, 2000);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(targetUrl).then(onDone, function() { fallbackCopy(targetUrl, onDone); });
+      } else {
+        fallbackCopy(targetUrl, onDone);
+      }
+    }
+  </script>
+</body>
+</html>

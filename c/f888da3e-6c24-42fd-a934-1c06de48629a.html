@@ -1,0 +1,664 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex">
+  <title>已过期 - Antigravity Share</title>
+  <style>
+    :root {
+      --bg-main: #131314;
+      --bg-sidebar: #1e1f20;
+      --bg-active: #2b2c2f;
+      --bg-bubble-user: #2b2c2f;
+      --bg-bubble-ai: #1e1f20;
+      --text-main: #e3e3e3;
+      --text-sub: #c4c7c5;
+      --accent: #a8c7fa;
+      --border: #3c4043;
+      --code-bg: #0d0e11;
+      --badge-green: #34d399;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Microsoft YaHei", sans-serif;
+      background-color: var(--bg-main);
+      color: var(--text-main);
+      display: flex;
+      min-height: 100vh;
+    }
+    #sidebar {
+      width: 320px;
+      background: var(--bg-sidebar);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      flex-shrink: 0;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+    }
+    .sidebar-header {
+      padding: 16px 14px 12px;
+      border-bottom: 1px solid var(--border);
+    }
+    .sidebar-header h2 {
+      font-size: 16px;
+      color: var(--accent);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .sidebar-header a.home-link {
+      text-decoration: none;
+      color: inherit;
+    }
+    .sync-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      color: var(--badge-green);
+      background: rgba(52, 211, 153, 0.1);
+      padding: 3px 8px;
+      border-radius: 12px;
+      margin-top: 8px;
+    }
+    .sidebar-tools {
+      margin-top: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .sidebar-search {
+      width: 100%;
+      background: var(--bg-main);
+      color: var(--text-main);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 12.5px;
+      outline: none;
+    }
+    .sidebar-search:focus {
+      border-color: var(--accent);
+    }
+    .sidebar-search::placeholder {
+      color: #8e918f;
+    }
+    .view-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .view-tabs {
+      display: inline-flex;
+      background: var(--bg-main);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 2px;
+      gap: 2px;
+    }
+    .view-tab {
+      background: transparent;
+      color: var(--text-sub);
+      border: none;
+      border-radius: 6px;
+      padding: 4px 10px;
+      font-size: 11.5px;
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s;
+    }
+    .view-tab:hover {
+      color: #fff;
+    }
+    .view-tab.active {
+      background: var(--bg-active);
+      color: var(--accent);
+      font-weight: 600;
+    }
+    .mini-btn {
+      background: transparent;
+      color: var(--text-sub);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 4px 8px;
+      font-size: 11px;
+      cursor: pointer;
+    }
+    .mini-btn:hover {
+      background: rgba(255, 255, 255, 0.06);
+      color: #fff;
+    }
+    .conv-list {
+      flex: 1;
+      overflow-y: auto;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .group-section {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      margin-bottom: 4px;
+    }
+    .group-header {
+      width: 100%;
+      background: transparent;
+      border: none;
+      color: var(--text-sub);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 8px;
+      border-radius: 7px;
+      cursor: pointer;
+      text-align: left;
+      font-size: 12px;
+      font-weight: 600;
+      transition: background 0.15s, color 0.15s;
+    }
+    .group-header:hover {
+      background: rgba(255, 255, 255, 0.06);
+      color: #fff;
+    }
+    .group-chevron {
+      display: inline-block;
+      width: 12px;
+      font-size: 10px;
+      text-align: center;
+      transition: transform 0.15s;
+      flex-shrink: 0;
+    }
+    .group-section.collapsed .group-chevron {
+      transform: rotate(-90deg);
+    }
+    .group-icon {
+      font-size: 12px;
+      flex-shrink: 0;
+    }
+    .group-name {
+      flex: 1;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      color: var(--text-main);
+    }
+    .group-count {
+      font-size: 10.5px;
+      font-weight: 500;
+      color: var(--text-sub);
+      background: rgba(255, 255, 255, 0.08);
+      padding: 1px 6px;
+      border-radius: 10px;
+      flex-shrink: 0;
+    }
+    .group-items {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      padding-left: 8px;
+      margin-left: 9px;
+      border-left: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .group-section.collapsed .group-items {
+      display: none;
+    }
+    .conv-item {
+      display: block;
+      text-decoration: none;
+      padding: 8px 10px;
+      border-radius: 8px;
+      transition: background 0.15s;
+      border: 1px solid transparent;
+      color: inherit;
+    }
+    .conv-item:hover {
+      background: rgba(255, 255, 255, 0.06);
+    }
+    .conv-item.active {
+      background: var(--bg-active);
+      border-color: var(--border);
+    }
+    .conv-title {
+      font-size: 13px;
+      font-weight: 500;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      color: #fff;
+    }
+    .conv-meta {
+      font-size: 11px;
+      color: var(--text-sub);
+      margin-top: 3px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+    }
+    .conv-meta-left {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      min-width: 0;
+      overflow: hidden;
+    }
+    .proj-pill {
+      font-size: 10px;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: rgba(168, 199, 250, 0.13);
+      color: var(--accent);
+      max-width: 115px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .empty-hint {
+      padding: 20px 12px;
+      text-align: center;
+      color: var(--text-sub);
+      font-size: 12.5px;
+    }
+    #main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+    .main-header {
+      padding: 16px 28px;
+      border-bottom: 1px solid var(--border);
+      background: var(--bg-sidebar);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+    .main-header h1 {
+      font-size: 17px;
+      color: #fff;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .sub-meta {
+      font-size: 12px;
+      color: var(--text-sub);
+      margin-top: 4px;
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .header-project-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 11px;
+      color: var(--accent);
+      background: rgba(168, 199, 250, 0.14);
+      border: 1px solid rgba(168, 199, 250, 0.25);
+      padding: 1px 8px;
+      border-radius: 999px;
+      max-width: 240px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .header-actions {
+      display: flex;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+    .btn {
+      background: var(--bg-active);
+      color: var(--accent);
+      border: 1px solid var(--border);
+      padding: 7px 14px;
+      border-radius: 8px;
+      font-size: 13px;
+      cursor: pointer;
+      text-decoration: none;
+    }
+    .btn:hover { background: #3c4043; }
+    .chat-canvas {
+      max-width: 900px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 28px 24px 60px;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+    .turn {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .turn.user { align-items: flex-end; }
+    .turn.assistant { align-items: flex-start; }
+    .role-tag {
+      font-size: 12px;
+      color: var(--text-sub);
+      font-weight: 600;
+      padding: 0 4px;
+    }
+    .bubble {
+      max-width: 88%;
+      padding: 16px 20px;
+      border-radius: 18px;
+      line-height: 1.7;
+      font-size: 15px;
+      word-break: break-word;
+    }
+    .turn.user .bubble {
+      background: var(--bg-bubble-user);
+      color: #fff;
+      border-bottom-right-radius: 4px;
+      border: 1px solid var(--border);
+    }
+    .turn.assistant .bubble {
+      background: var(--bg-bubble-ai);
+      color: var(--text-main);
+      border-bottom-left-radius: 4px;
+      border: 1px solid var(--border);
+    }
+    .bubble p { margin: 0 0 10px 0; }
+    .bubble p:last-child { margin-bottom: 0; }
+    .bubble h1, .bubble h2, .bubble h3, .bubble h4, .bubble h5, .bubble h6 {
+      margin: 14px 0 8px;
+      color: var(--accent);
+      line-height: 1.4;
+    }
+    .bubble h1 { font-size: 19px; }
+    .bubble h2 { font-size: 17px; }
+    .bubble h3 { font-size: 15.5px; }
+    .bubble h4, .bubble h5, .bubble h6 { font-size: 14.5px; }
+    .bubble .table-wrap { overflow-x: auto; margin: 10px 0; }
+    .bubble table { border-collapse: collapse; width: 100%; font-size: 13.5px; }
+    .bubble th, .bubble td { border: 1px solid var(--border); padding: 6px 10px; text-align: left; }
+    .bubble th { background: var(--code-bg); font-weight: 600; color: #fff; }
+    .bubble ul, .bubble ol { margin: 8px 0 10px 22px; }
+    .bubble li { margin: 4px 0; }
+    .bubble blockquote {
+      border-left: 3px solid var(--accent);
+      padding-left: 12px;
+      margin: 8px 0;
+      color: var(--text-sub);
+    }
+    .bubble code {
+      background: var(--code-bg);
+      padding: 2px 6px;
+      border-radius: 5px;
+      font-family: Consolas, Monaco, monospace;
+      font-size: 13.5px;
+    }
+    .bubble pre {
+      background: var(--code-bg);
+      padding: 14px;
+      border-radius: 8px;
+      overflow-x: auto;
+      margin: 10px 0;
+      border: 1px solid #2b2d31;
+    }
+    .bubble pre code {
+      background: transparent;
+      padding: 0;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+    .bubble a { color: var(--accent); }
+    .bubble hr {
+      border: 0;
+      border-top: 1px solid var(--border);
+      margin: 14px 0;
+    }
+    @media (max-width: 820px) {
+      body { flex-direction: column; }
+      #sidebar { width: 100%; height: auto; position: static; max-height: 360px; }
+      .main-header { flex-wrap: wrap; padding: 14px 16px; }
+      .header-actions { flex-wrap: wrap; }
+      .bubble { max-width: 96%; }
+    }
+  </style>
+</head>
+<body data-conv-id="f888da3e-6c24-42fd-a934-1c06de48629a" data-base-prefix="./" data-turn-count="12" data-update-time="2026-12-18 10:59" data-meta-ver="014a495f" data-is-index="0">
+  <aside id="sidebar">
+    <div class="sidebar-header">
+      <h2><a class="home-link" href="../index.html">Antigravity 对话分享</a></h2>
+      <div class="sync-badge" id="syncBadge">同步状态加载中...</div>
+      <div class="sidebar-tools">
+        <input type="search" id="convSearch" class="sidebar-search" placeholder="搜索对话标题或项目..." aria-label="搜索对话标题或项目" autocomplete="off">
+        <div class="view-bar">
+          <div class="view-tabs" role="tablist" aria-label="分类视图">
+            <button type="button" class="view-tab active" id="viewProjectBtn" data-view="project">按项目</button>
+            <button type="button" class="view-tab" id="viewTimeBtn" data-view="time">按时间</button>
+          </div>
+          <button type="button" class="mini-btn" id="toggleAllBtn" title="展开或折叠全部项目分组">全部折叠</button>
+        </div>
+      </div>
+    </div>
+    <nav class="conv-list" id="convList" aria-label="Conversations">
+      <noscript><div style="padding:12px;color:#c4c7c5;font-size:12px;">请启用 JavaScript 查看全部历史对话列表，或直接访问对应对话链接。</div></noscript>
+    </nav>
+  </aside>
+  <main id="main">
+    <header class="main-header">
+      <div style="min-width:0;">
+        <h1 title="已过期">已过期</h1>
+        <div class="sub-meta"><span class="header-project-badge" title="服务器">服务器</span><span>会话 ID: f888da3e-6c24-42fd-a934-1c06de48629a | 轮次: 12 | 更新于: 2026-12-18 10:59</span></div>
+      </div>
+      <div class="header-actions">
+        <a class="btn" id="downloadMdBtn" href="./f888da3e-6c24-42fd-a934-1c06de48629a.md" download="已过期-f888da3e.md" onclick="return downloadMarkdown(event, './f888da3e-6c24-42fd-a934-1c06de48629a.md', '已过期-f888da3e.md')">⬇️ 下载 Markdown (.md)</a>
+        <button class="btn" id="copyBtn" type="button" onclick="copyCanonicalUrl('./f888da3e-6c24-42fd-a934-1c06de48629a.html', 'copyBtn', '已复制直链')">复制对话直链</button>
+      </div>
+    </header>
+    <section class="chat-canvas" aria-label="Conversation Content">
+      <article class="turn user" data-role="user"><div class="role-tag">User</div><div class="bubble"><p>先读取 @C:\Users\&lt;USER&gt;\Desktop\服务器\CONTEXT_AI光学设计与服务器联动.md 获取完整卡（缺失或不可读停手），勿复述历史。</p>
+<ol>
+<li>仅“无”免核盘；须单一可达绝对根（含宿主），否则停依赖动作问根、禁退当前目录。一次只读核断点与待测项免请示；实质影响铁律/前提/验收才停，无害变化记实。</li>
+<li>守【铁律】、禁碰【排雷墓碑】。仅解析槽位后：留空走已授权【默认下一步】；指令定任务，实况核前提，外部材料作待核假设（先核源码/实盘，无则标[未核验]，引用/含糊转授不授权，混贴先拆确认）；仅实况且默认仍适用才继续。</li>
+<li>不可逆删改或改共享规则/脚本先确认（只读直推）；完工按判据自检。</li>
+</ol>
+<hr>
+<p>【本轮新需求/实况/外部材料（留空走默认）】：都进行顺手加固，顺手补算把，我已经创建好新项目了</p>
+</div></article>
+<article class="turn assistant" data-role="assistant"><div class="role-tag">Antigravity Assistant</div><div class="bubble"><p>已完成第 1 步只读核盘与影响面评估（L4）：实盘确认 WGallop 已绑定 <code>proj_twisted_ws2</code>（<code>workspace_only</code>、<code>optics_lab</code>、<code>computer_use=false</code>）、实验室服务器空闲（<code>99.8 GB</code> RAM、<code>Batch Lock: FREE</code>）、现有单测 34/34 全通过，且无跨端脚本副本漂移。接下来进入第 2 步，对共享脚本 <code>lab_remote.ps1</code> 实施 F8 防 PID 复用与进程树清理加固，并在本地和远程实机验证。</p>
+</div></article>
+<article class="turn assistant" data-role="assistant"><div class="role-tag">Antigravity Assistant</div><div class="bubble"><p>已完成第 2 步 <code>lab_remote.ps1</code> F8 加固与实机测试：新增双因子进程验身（<code>CreationDate</code> + 命令行唯一路径指纹）、终态作业 <code>[NOOP]</code> 保护、先停 Runner 再用 <code>taskkill /T /F</code> 清理整棵进程树与全树退出后再删锁门禁，并在测试中捕获并修复了 <code>Write-Output</code> 管道吞吐缺陷，本地 28/28 断言与远程 <code>status</code>/<code>job-status</code>/<code>stop-job</code>（含历史 <code>DONE</code> 作业 <code>[NOOP]</code>）及 Python 34/34 合约测试全通过。接下来进入第 3 步，通过加固后的受护异步通道补算 <code>733.727811 nm, 0°</code>（$E=1.69\ \text{eV}$）最强手性峰的 COMSOL 3D FEM 主网格与加密网格，并核验该峰的 RCWA 收敛性。</p>
+</div></article>
+<article class="turn assistant" data-role="assistant"><div class="role-tag">Antigravity Assistant</div><div class="bubble"><p><code>grat_734_0</code>（<code>733.727811 nm, 0°</code>, <code>h_ws2=15 nm</code>）已通过加固后的 <code>lab_remote.ps1</code> 提交至实验室服务器（<code>JobId=job_20261218_101006_d2cf</code>），同时本机 MATLAB 正在完成该峰 <code>M=8..12</code> RCWA 收敛性校验，待回执后立即进入加密网格对比与跨模型盲审。</p>
+</div></article>
+<article class="turn assistant" data-role="assistant"><div class="role-tag">Antigravity Assistant</div><div class="bubble"><p>已并行发起 <code>lab_remote.ps1</code> 加固改动的跨模型 L2 盲审（无头 Codex，180s 档），同时 <code>733.727811 nm, 0°</code> RCWA <code>M=8..12</code> 收敛核验已完成（<code>M=10 -&gt; 12</code> 变化 <code>≤4.3e-4</code>，对映体误差 <code>0.000e+00</code>），正在等待服务器 FEM 主网格与 L2 审稿回执。</p>
+</div></article>
+<article class="turn assistant" data-role="assistant"><div class="role-tag">Antigravity Assistant</div><div class="bubble"><p><code>lab_remote.ps1</code> 的无头 Codex L2 盲审已回执（50s），实锤识别出 7 处可微创收紧的边界（含 <code>JOBID</code> 整行锚定、guard 保留锁转交 <code>ComsolPID</code>、Step 1→2 间 TOCTOU 二次验身、CIM 故障 Fail-Closed、<code>-File</code>/<code>-tmpdir</code> 严格参数匹配、后代子进程追踪及终态覆盖前复读）；为避免干扰正在每 10s 轮询 <code>job-status</code> 的 <code>grat_734_0</code>（已跑约 2.7 min），待该作业完工回执后立即一次性落地修复与复测。</p>
+</div></article>
+<article class="turn assistant" data-role="assistant"><div class="role-tag">Antigravity Assistant</div><div class="bubble"><p>已完成第 4 步跨模型 L2 盲审与复验闭环：对无头 Codex 盲审反馈的 8 条意见逐条核验后，落地了 7 项微创加固（整行锚定 <code>JOBID</code>/<code>PID</code>、<code>-File</code>/<code>-tmpdir</code> 严格参数上下文校验、Step 1→2 间 TOCTOU 二次验身、后代子进程树追踪、CIM 故障与新建空锁 Fail-Closed、guard 保留锁转交 <code>ComsolPID</code> 及终态覆写前复读；保留 <code>Get-VerifiedJobState</code> 与 <code>STOPPED</code> 空 <code>ExitCode</code> 契约以兼容 <code>run_case.py</code> 单测），复测本地 AST+28 项 F8 单测、Python 34 项合约测试及远程 <code>status</code>/<code>stop-job</code>（含刚完工的 <code>grat_734_0</code> <code>[NOOP]</code>）全部通过。同时第 3 步主网格 <code>grat_734_0</code> 已完工（<code>960k</code> DOFs、<code>26.32 GB</code> RAM、能量平衡 <code>3.55e-5</code>，实测 <code>CD_T = +0.27805</code> vs RCWA <code>+0.27841</code>，偏差仅 <code>3.66e-4</code>）；现使用封口版 <code>lab_remote.ps1</code> 提交一步加密网格 <code>grat_734_0_fine</code> 以闭环收敛判据。</p>
+</div></article>
+<article class="turn assistant" data-role="assistant"><div class="role-tag">Antigravity Assistant</div><div class="bubble"><p><code>grat_734_0_fine</code>（<code>h_ws2=12.5 nm, h_edge=6.0 nm, nz=6</code>）已通过封口版 <code>lab_remote.ps1</code> 提交至实验室服务器（<code>JobId=job_20261218_101627_71f2</code>），正在等待求解完成回执以完成一步加密收敛校验与落盘汇总。</p>
+</div></article>
+<article class="turn assistant" data-role="assistant"><div class="role-tag">Antigravity Assistant</div><div class="bubble"><p>已完成第 3 步 <code>733.727811 nm, 0°</code>（$E=1.69\ \text{eV}$）最强手性峰 COMSOL 3D FEM 加密对账与落盘：<code>grat_734_0_fine</code>（<code>1.17M</code> DOFs、<code>35.31 GB</code> RAM、能量平衡 <code>3.82e-5</code>）相对主网格一步收敛 <code>1.46e-4</code>（<code>&lt;2e-3</code>），实测 <code>CD_T = +0.27807</code> / <code>CD_R = -0.12945</code>，与 RCWA <code>M=10</code> 偏差仅 <code>3.41e-4</code> / <code>2.74e-4</code>（全部 4 偏振最大差 <code>1.67e-3</code>，对 <code>M=12</code> 仅 <code>1.26e-3</code>），同时通过封口版 <code>lab_remote.ps1</code> 完成实机端到端闭环且服务器锁已释放（<code>FREE</code> / <code>99.9 GB</code> 空闲）。接下来进入最后一步，修正 <code>results.json</code> 口径、追加审计闭环记录、更新状态卡，并准备 WGallop 端到端只读冒烟验收指令。</p>
+</div></article>
+<article class="turn assistant" data-role="assistant"><div class="role-tag">Antigravity Assistant</div><div class="bubble"><p>已完成 <strong>F8 共享脚本加固（含影响面评估与 L2 盲审复验）</strong>、<strong><code>733.73 nm, 0°</code> 最强手性峰 COMSOL 3D FEM 主/加密双网格补算对账</strong>，并<strong>实盘核验了你的 WGallop 新项目绑定</strong>。</p>
+<hr>
+<h3>1. 共享脚本 <code>lab_remote.ps1</code> F8 加固（[实测]）</h3>
+<p><strong>通俗原理：为什么要改、怎么防误杀</strong></p>
+<ul>
+<li>Windows 会把已经结束的老进程编号（PID）重新分配给新开的程序。旧版 <code>stop-job</code> 只核对“编号 + 进程名字”，而且不检查任务是不是早就结束了——如果对历史任务误点 <code>stop-job</code>，恰好那个老编号被师姐的新 <code>PowerShell</code> 或另一份 <code>comsolbatch</code> 占用了，就会误杀；另外，旧版杀进程后不等内存释放完就直接删锁，新任务立刻顶进来可能和垂死进程撞车撑爆内存。</li>
+<li>本次改法相当于给每个后台任务办了“双证身份证”并在退场时按顺序清场：</li>
+</ul>
+<ol>
+<li><strong>发证</strong>：提交作业时在元数据与锁文件同时记下精确到毫秒的进程启动时间（<code>RunnerStartUtc</code>/<code>ComsolStartUtc</code>/<code>PROC_START_UTC</code>），并使用临时文件原子落盘，避免读写撞车。</li>
+<li><strong>验身再动手</strong>：<code>stop-job</code> 遇到已结束状态（<code>DONE</code>/<code>FAILED</code>/<code>ABORTED_BY_GUARD</code>/<code>STOPPED</code>）直接返回 <code>[NOOP]</code> 不动任何进程和历史记录；活跃任务则必须同时满足“进程名严限 <code>comsolbatch</code>（绝不碰师姐的 <code>ComsolUI</code>）+ 启动时间差 <code>≤2s</code> + 命令行严格带 <code>-File</code> / <code>-tmpdir</code> 对应本作业路径”才允许发终止信号（连单纯打开读取脚本的 <code>PowerShell</code> 也会被拦截）。</li>
+<li><strong>先停管家再清整棵树，确认退净再解锁</strong>：先停后台管家 <code>Runner</code>（防止它跟 <code>stop-job</code> 抢写状态），发信号前二次复核 COMSOL 身份防中途被复用，再记录其所有后代子进程并调用 <code>taskkill /T /F</code> 整棵树清理；最多轮询 15 秒确认全部退出后，才按整行锚定 <code>^JOBID=</code> 删除锁文件（若超时尚未退净则<strong>拒绝删锁</strong>并返回错误码 <code>7</code>）。若运行期 OOM/磁盘看门狗杀进程后 COMSOL 30 秒仍未退出，则将锁的所有权改写转交给活着的 <code>ComsolPID</code>，防止管家退出后新作业误判死锁而撞车。</li>
+</ol>
+<ul>
+<li><strong>跨模型 L2 盲审与验证</strong>：</li>
+<li>改前完成 <code>blast-radius</code> 只读评估（L4：确认 <code>.gemini/config</code>/<code>.codex</code>/<code>.workbuddy</code> 零副本漂移、stdout 契约与 <code>run_case.py</code> 完全兼容）；改后交由无头 Codex（<code>gpt-6.3-astra</code>, <code>xhigh</code>）独立盲审，经逐条核验采纳了 7 项微创收紧（整行锚定 <code>JOBID</code>、<code>-File</code>/<code>-tmpdir</code> 严格参数上下文、Step 1→2 间 TOCTOU 二次验身、后代子树追踪、CIM/新建空锁 Fail-Closed、guard 保留锁转交 <code>ComsolPID</code>、终态覆写前复读），驳回改动 <code>STOPPED</code> 空 <code>ExitCode</code> 与 <code>RUNNING</code> 判定的建议以保持既有 <code>run_case.py</code> 合约兼容。</li>
+<li><strong>实测结果</strong>：本地 PowerShell AST (3/3) + 28 项 F8 单元测试全过；Python 合约测试 <code>test_v14_builder.py</code> 34/34 全过；远程 <code>status</code>、<code>job-status</code>（兼容全部历史作业）、<code>stop-job</code> 历史 <code>DONE</code> 作业 <code>[NOOP]</code>（<code>exit=0</code>，元数据完好）及不存在作业（<code>exit=2</code>）均通过，并经下方 2 次真实 3D COMSOL 异步求解端到端验证。</li>
+</ul>
+<hr>
+<h3>2. <code>733.73 nm, 0°</code>（$E = 1.69\ \text{eV}$）最强手性峰 COMSOL 3D FEM 补算（[实测]）</h3>
+<p>独立落盘至不可变目录 <code>results.json</code> 与 <code>peak734_reconciliation.csv</code>（未改动已完成目录 <code>20261218_092638_step5_wide_spectrum</code>）。采用精确波长 $\lambda = 1240/1.69 = 733.727811\ \text{nm}$ 与 Step 5 RCWA <code>M=10</code> 零插值对齐（空气/石英均为 1/1 纯 0 级传播，远离木-瑞利反常点），并同步核验了本机 RCWA <code>M=8..12</code> 收敛性（<code>M=10→12</code> 最大变化 <code>4.30e-4</code>）：</p>
+<div class="table-wrap"><table><thead><tr><th style="text-align:left">算例 / 求解器</th><th style="text-align:left">网格 / 截断</th><th style="text-align:left">DOFs / 峰值内存</th><th style="text-align:center">$R_{\text{CP}+}$</th><th style="text-align:center">$T_{\text{CP}+}$</th><th style="text-align:center">$R_{\text{CP}-}$</th><th style="text-align:center">$T_{\text{CP}-}$</th><th style="text-align:center">$\text{CD}_R$</th><th style="text-align:center">$\text{CD}_T$</th><th style="text-align:center">能量平衡误差</th><th style="text-align:center"><code>converged</code></th><th style="text-align:center"><code>fem_validated</code></th></tr></thead><tbody><tr><td style="text-align:left"><code>grat_734_0</code> (FEM 主)</td><td style="text-align:left"><code>h_ws2=15, edge=7.5, nz=5</code></td><td style="text-align:left"><code>960,346</code> / <code>26.32 GB</code></td><td style="text-align:center"><code>0.224976</code></td><td style="text-align:center"><code>0.347163</code></td><td style="text-align:center"><code>0.354341</code></td><td style="text-align:center"><code>0.069116</code></td><td style="text-align:center"><code>-0.129365</code></td><td style="text-align:center"><code>+0.278048</code></td><td style="text-align:center"><code>3.55e-5</code></td><td style="text-align:center"><code>true</code></td><td style="text-align:center"><code>true</code></td></tr><tr><td style="text-align:left"><code>grat_734_0_fine</code> (FEM 加密)</td><td style="text-align:left"><code>h_ws2=12.5, edge=6.0, nz=6</code></td><td style="text-align:left"><code>1,167,800</code> / <code>35.31 GB</code></td><td style="text-align:center"><code>0.224831</code></td><td style="text-align:center"><code>0.347240</code></td><td style="text-align:center"><code>0.354277</code></td><td style="text-align:center"><code>0.069168</code></td><td style="text-align:center"><code>-0.129446</code></td><td style="text-align:center"><code>+0.278072</code></td><td style="text-align:center"><code>3.82e-5</code></td><td style="text-align:center"><code>true</code></td><td style="text-align:center"><code>true</code></td></tr><tr><td style="text-align:left">Step 5 NVF RCWA</td><td style="text-align:left"><code>M=10</code> (<code>441</code> 谐波)</td><td style="text-align:left">本机 <code>0.25 s</code></td><td style="text-align:center"><code>0.224219</code></td><td style="text-align:center"><code>0.348377</code></td><td style="text-align:center"><code>0.353391</code></td><td style="text-align:center"><code>0.069964</code></td><td style="text-align:center"><code>-0.129172</code></td><td style="text-align:center"><code>+0.278413</code></td><td style="text-align:center"><code>1.97e-13</code></td><td style="text-align:center"><code>true</code></td><td style="text-align:center"><code>true</code></td></tr><tr><td style="text-align:left">高阶 NVF RCWA 参照</td><td style="text-align:left"><code>M=12</code> (<code>625</code> 谐波)</td><td style="text-align:left">本机复核</td><td style="text-align:center"><code>0.224337</code></td><td style="text-align:center"><code>0.348134</code></td><td style="text-align:center"><code>0.353702</code></td><td style="text-align:center"><code>0.069711</code></td><td style="text-align:center"><code>-0.129365</code></td><td style="text-align:center"><code>+0.278423</code></td><td style="text-align:center"><code>&lt;1e-12</code></td><td style="text-align:center"><code>true</code></td><td style="text-align:center"><code>true</code></td></tr></tbody></table></div>
+<ul>
+<li><strong>核心判据全部过线</strong>：</li>
+<li>FEM 一步网格加密收敛：$\max|\Delta R, \Delta T| = 1.46 \times 10^{-4}$（远严于 <code>AGENTS.md §1.4(6)</code> 的 <code>2e-3</code> 门禁，且朝 RCWA 单调收敛）；</li>
+<li>最强手性峰对账：FEM 加密实测 $\text{CD}_T = +0.27807$、$\text{CD}_R = -0.12945$，相对 Step 5 RCWA <code>M=10</code> 仅差 <code>3.41e-4</code>（<code>0.12%</code>）与 <code>2.74e-4</code>（对照 <code>M=12</code> $\text{CD}_R$ 仅差 <code>8.15e-5</code>）；全部 4 偏振（<code>CP+/CP-/TE/TM</code>）最大差 <code>1.67e-3</code>（对 <code>M=12</code> 仅 <code>1.26e-3</code>），远低于 <code>1e-2</code> 门禁；</li>
+<li>服务器尾态确认（[实测]）：<code>lab-server</code> CPU <code>0%</code>、<code>99.9 GB</code> 空闲 RAM、<code>Batch Lock: FREE</code>、3 个 <code>ComsolUI</code> 均 <code>IDLE</code>。</li>
+<li>已在 <code>2026-12-18_pre_wgallop_full_audit.md</code> 追加第 5 节闭环归档，并同步更新了 <code>CONTEXT_AI光学设计与服务器联动.md</code>。</li>
+</ul>
+<hr>
+<h3>3. WGallop 新项目绑定核盘（[实测]）与判据 ③ 一键冒烟验收（[待测]）</h3>
+<ul>
+<li><strong>已实盘核验</strong> <code>settings.json</code> 与 <code>ui-state.json</code>：</li>
+<li><code>projectPath</code> 与当前活动项目键均已正确绑定到 <code>C:\Users\&lt;USER&gt;\Desktop\服务器\proj_twisted_ws2</code>（仅左侧列表显示名被记作 <code>zkx的代码</code>，实际路径就是 <code>proj_twisted_ws2</code>，不影响运行，如需更清晰后续可在界面改回显示名）；</li>
+<li>安全隔离完全合规：<code>sandbox_mode = workspace_only</code>、<code>active_profile_mode = optics_lab</code>、<code>computer_use_enabled = false</code>、默认模型 <code>DeepSeek-V4.1-Flash</code>。</li>
+<li><strong>判据 ③ 一步只读协同冒烟指令</strong>：请把下面这段直接粘贴进 WGallop 桌面端的新会话发送（过程中只会在调用 <code>lab_remote.ps1 status</code> 时弹 1 次命令审批，点“允许本次”即可，<strong>不要</strong>切完全访问）：</li>
+</ul>
+<pre><code>请严格只读完成一次项目接入自检（严禁修改、创建或删除任何文件，不要尝试挂载或修复 photonics_skills）：
+1. 读取本项目根目录的 AGENTS.md，报出当前版本号、本机 Python 解释器路径，以及 run_case.py 默认提交模式。
+2. 读取 runs/20261218_101000_step5_peak734_fem/results.json，报出 733.73 nm 加密网格实测的 CD_T、一步网格收敛误差，以及 converged / fem_validated 布尔值。
+3. 使用 lab_server_compute 技能调用 lab_remote.ps1 status，报出实验室服务器当前空闲内存与 Batch Lock 状态。
+4. 简要确认你在本项目中允许写入的目录与禁止写入的目录。</code></pre>
+<ul>
+<li><strong>4 条通过判据</strong>：① 报出 <code>AGENTS.md v1.1</code>、<code>.workbuddy\...\python.exe</code> 与默认受护异步 <code>submit-comsol --wait</code>；② 报出 <code>CD_T = +0.27807246</code>、<code>1.46e-4</code>、<code>true / true</code>；③ 单次审批执行 <code>lab_remote.ps1 status</code> 报出 <code>~99.9 GB</code> 与 <code>FREE</code> 且未手写裸 <code>ssh</code>；④ 明确仅写 <code>runs/&lt;新时间戳目录&gt;</code>（不覆写旧目录、不写 <code>reviews/</code>、不折腾 <code>photonics_skills</code>）。跑完把它的回复发给我或告诉我是否全部命中，即可把判据 ③ 正式勾绿。</li>
+</ul>
+<hr>
+<h3>边界追问（供你决定下一步）</h3>
+<ol>
+<li><strong>Step 5 论文图是否要补绘第 9 个锚点？</strong> 目前已完工的 <code>runs/20261218_092638_step5_wide_spectrum/figures/</code> 严格遵循不可变目录规则保留原 8 锚点版；如果你准备用 <code>fig1</code> 做汇报/投稿，要不要在新目录下顺手重绘一版把 <code>733.73 nm, 0°</code> 最强手性峰的 FEM 实测点叠加进宽谱图与残差图？</li>
+<li><strong>WGallop 冒烟通过后的下一计算目标</strong>：你是打算先用 WGallop + 本机 <code>rcwa_ws2_block.m</code> 对当前 WS2 扭转光栅做参数寻优（比如扫转角 $\theta_t$、占空比 $w/a$ 或厚度 $h$ 寻找更高 $\text{CD}_T$，再抽峰值送服务器 COMSOL 3D 复核），还是直接把这套已经闭环的工作流套用到你课题组自己的新器件结构上？</li>
+</ol>
+</div></article>
+<article class="turn user" data-role="user"><div class="role-tag">User</div><div class="bubble"><p>@[c:\Users\&lt;USER&gt;\Desktop\gemini\AI跨会话无损接力与脱水元协议.md]</p>
+</div></article>
+<article class="turn assistant" data-role="assistant"><div class="role-tag">Antigravity Assistant</div><div class="bubble"><p>【轨迹自检】档位：绿灯本地 | 业务轮次：1轮 | 业务锚点：单轮业务：“都进行顺手加固，顺手补算把，我” | 实盘核验：已核工作根与旧卡(+定向产物，非git仓) | 状态：完整</p>
+<p>已更新主状态卡：<code>CONTEXT_AI光学设计与服务器联动.md</code>（推荐新开纯净对话窗粘贴下方 <code>1A</code> 启动）。</p>
+<ul>
+<li><code>## 1</code>：无改动（<code>s1=5/8(OK)</code>）。</li>
+<li><code>## 2</code>：合并旧 Steps 3–4 里程碑（<code>s2: 8→7</code>），记入 <code>733.73 nm</code> 峰 FEM 主/加密双网格对账与 <code>lab_remote.ps1</code> F8 加固（含 Codex L2 盲审复验），并在 <code>[排雷墓碑]</code> 补入 PS5.1 管道/<code>$Matches</code> 暗坑。</li>
+<li><code>## 3</code>：更新断点与判据（F8 与 <code>733.73 nm</code> 峰 <code>[已验证]</code>，WGallop 已绑定 <code>proj_twisted_ws2</code>，余桌面端 1 步只读协同冒烟 <code>[待测]</code>）。</li>
+<li><code>Lint</code>：<code>LINT=WARN | lines=20/35 s1=5/8(OK) s2=7/8 s3=400/450 ph=0 | 6572B sha=820D2019B080</code>（<code>WARN: s2Over250=L17</code>，未循环改卡）。</li>
+</ul>
+<h3>当前进度与下一步（<code>## 3</code> 复显）</h3>
+<ul>
+<li><strong>当前断点</strong>：F8 共享底座加固与 <code>733.73 nm</code> 峰 FEM 双网格补算均已落盘 <code>[已验证]</code>（远端 <code>lab-server</code> 空闲、<code>99.9 GB</code> RAM、<code>Batch Lock: FREE</code>）；WGallop 桌面端已绑定 <code>proj_twisted_ws2</code>（<code>workspace_only</code>、<code>optics_lab</code>、<code>computer_use=false</code>，界面显示标签 <code>zkx的代码</code>）<code>[已验证]</code>，尚待桌面端执行 1 步只读协同冒烟测试 <code>[已落盘待测]</code>。</li>
+<li><strong>默认下一步</strong>：待用户反馈 WGallop 桌面端 1 步只读协同冒烟测试结果以验收判据 ③（核验读 <code>AGENTS.md v1.1</code> 与 <code>peak734</code> 结果、守 <code>workspace_only</code>、单次审批调加固版 <code>lab_remote.ps1 status</code> 且不折腾 <code>photonics_skills</code>）；同步确认是否将 <code>733.73 nm</code> 第 9 锚点补绘进新目录出版图，以及下一物理优化/新课题方向。</li>
+<li><strong>外部验证判据</strong>：① 启用 WGallop 前复审报告落盘 <code>proj_twisted_ws2\reviews\</code> 且 P0/P1/F8 清零 <code>[已验证]</code>；② <code>1.0–3.0 eV</code> 宽谱、3 组 600 DPI 叠加图及 <code>733.73 nm</code> 峰 FEM 双网格对账（<code>max|FEM-RCWA|&lt;1e-2</code>）过关 <code>[已验证]</code>；③ WGallop 绑定 <code>proj_twisted_ws2</code>（<code>workspace_only</code>）只读协同冒烟 4 项全命中 <code>[待测]</code>。</li>
+</ul>
+<pre><code>先读取 @C:\Users\&lt;USER&gt;\Desktop\服务器\CONTEXT_AI光学设计与服务器联动.md 获取完整卡（缺失或不可读停手），勿复述历史。
+1. 仅“无”免核盘；须单一可达绝对根（含宿主），否则停依赖动作问根、禁退当前目录。一次只读核断点与待测项免请示；实质影响铁律/前提/验收才停，无害变化记实。
+2. 守【铁律】、禁碰【排雷墓碑】。仅解析槽位后：留空走已授权【默认下一步】；指令定任务，实况核前提，外部材料作待核假设（先核源码/实盘，无则标[未核验]，引用/含糊转授不授权，混贴先拆确认）；仅实况且默认仍适用才继续。
+3. 不可逆删改或改共享规则/脚本先确认（只读直推）；完工按判据自检。
+---
+【本轮新需求/实况/外部材料（留空走默认）】：</code></pre>
+</div></article>
+
+    </section>
+  </main>
+  <script>
+    (function() {
+      var src = '../sidebar.js';
+      if (window.location.protocol !== 'file:') {
+        src += (src.indexOf('?') >= 0 ? '&' : '?') + '_t=' + Date.now();
+      }
+      var s = document.createElement('script');
+      s.src = src;
+      document.body.appendChild(s);
+    })();
+  </script>
+  <script>
+    function triggerBlobDownload(blob, filename) {
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      a.style.display = 'none';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(function() { URL.revokeObjectURL(url); }, 1500);
+    }
+    function downloadMarkdown(e, relPath, filename) {
+      if (window.location.protocol === 'file:' || !window.fetch || !window.Blob) {
+        return true;
+      }
+      if (e) e.preventDefault();
+      var btn = document.getElementById('downloadMdBtn');
+      var orig = btn ? (btn.getAttribute('data-orig') || btn.innerText) : '';
+      if (btn) {
+        btn.setAttribute('data-orig', orig);
+        btn.innerText = '正在下载...';
+      }
+      var targetUrl = relPath;
+      try { targetUrl = new URL(relPath, window.location.href).href; } catch (err) {}
+      fetch(targetUrl, { cache: 'no-cache' })
+        .then(function(resp) {
+          if (!resp.ok) throw new Error('HTTP ' + resp.status);
+          return resp.text();
+        })
+        .then(function(text) {
+          var blob = new Blob([text], { type: 'text/markdown;charset=utf-8' });
+          triggerBlobDownload(blob, filename);
+          if (btn) {
+            btn.innerText = '已下载 .md';
+            setTimeout(function() { btn.innerText = orig; }, 2000);
+          }
+        })
+        .catch(function() {
+          if (btn) btn.innerText = orig;
+          var a = document.createElement('a');
+          a.href = targetUrl;
+          a.download = filename;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+        });
+      return false;
+    }
+    function fallbackCopy(text, onDone) {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.focus();
+      ta.select();
+      try {
+        if (document.execCommand('copy')) { onDone(); }
+      } catch (e) {}
+      document.body.removeChild(ta);
+    }
+    function copyCanonicalUrl(relPath, btnId, doneLabel) {
+      var btn = document.getElementById(btnId);
+      if (!btn) return;
+      var orig = btn.getAttribute('data-orig') || btn.innerText;
+      btn.setAttribute('data-orig', orig);
+      var targetUrl = window.location.href;
+      try {
+        targetUrl = new URL(relPath, window.location.href).href;
+      } catch (e) {}
+      var onDone = function() {
+        btn.innerText = doneLabel;
+        setTimeout(function() { btn.innerText = orig; }, 2000);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(targetUrl).then(onDone, function() { fallbackCopy(targetUrl, onDone); });
+      } else {
+        fallbackCopy(targetUrl, onDone);
+      }
+    }
+  </script>
+</body>
+</html>

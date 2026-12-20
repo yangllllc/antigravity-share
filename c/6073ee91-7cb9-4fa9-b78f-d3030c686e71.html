@@ -1,0 +1,714 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex">
+  <title>关于模型 - Antigravity Share</title>
+  <style>
+    :root {
+      --bg-main: #131314;
+      --bg-sidebar: #1e1f20;
+      --bg-active: #2b2c2f;
+      --bg-bubble-user: #2b2c2f;
+      --bg-bubble-ai: #1e1f20;
+      --text-main: #e3e3e3;
+      --text-sub: #c4c7c5;
+      --accent: #a8c7fa;
+      --border: #3c4043;
+      --code-bg: #0d0e11;
+      --badge-green: #34d399;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Microsoft YaHei", sans-serif;
+      background-color: var(--bg-main);
+      color: var(--text-main);
+      display: flex;
+      min-height: 100vh;
+    }
+    #sidebar {
+      width: 320px;
+      background: var(--bg-sidebar);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      flex-shrink: 0;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+    }
+    .sidebar-header {
+      padding: 16px 14px 12px;
+      border-bottom: 1px solid var(--border);
+    }
+    .sidebar-header h2 {
+      font-size: 16px;
+      color: var(--accent);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .sidebar-header a.home-link {
+      text-decoration: none;
+      color: inherit;
+    }
+    .sync-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      color: var(--badge-green);
+      background: rgba(52, 211, 153, 0.1);
+      padding: 3px 8px;
+      border-radius: 12px;
+      margin-top: 8px;
+    }
+    .sidebar-tools {
+      margin-top: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .sidebar-search {
+      width: 100%;
+      background: var(--bg-main);
+      color: var(--text-main);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 12.5px;
+      outline: none;
+    }
+    .sidebar-search:focus {
+      border-color: var(--accent);
+    }
+    .sidebar-search::placeholder {
+      color: #8e918f;
+    }
+    .view-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .view-tabs {
+      display: inline-flex;
+      background: var(--bg-main);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 2px;
+      gap: 2px;
+    }
+    .view-tab {
+      background: transparent;
+      color: var(--text-sub);
+      border: none;
+      border-radius: 6px;
+      padding: 4px 10px;
+      font-size: 11.5px;
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s;
+    }
+    .view-tab:hover {
+      color: #fff;
+    }
+    .view-tab.active {
+      background: var(--bg-active);
+      color: var(--accent);
+      font-weight: 600;
+    }
+    .mini-btn {
+      background: transparent;
+      color: var(--text-sub);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 4px 8px;
+      font-size: 11px;
+      cursor: pointer;
+    }
+    .mini-btn:hover {
+      background: rgba(255, 255, 255, 0.06);
+      color: #fff;
+    }
+    .conv-list {
+      flex: 1;
+      overflow-y: auto;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .group-section {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      margin-bottom: 4px;
+    }
+    .group-header {
+      width: 100%;
+      background: transparent;
+      border: none;
+      color: var(--text-sub);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 8px;
+      border-radius: 7px;
+      cursor: pointer;
+      text-align: left;
+      font-size: 12px;
+      font-weight: 600;
+      transition: background 0.15s, color 0.15s;
+    }
+    .group-header:hover {
+      background: rgba(255, 255, 255, 0.06);
+      color: #fff;
+    }
+    .group-chevron {
+      display: inline-block;
+      width: 12px;
+      font-size: 10px;
+      text-align: center;
+      transition: transform 0.15s;
+      flex-shrink: 0;
+    }
+    .group-section.collapsed .group-chevron {
+      transform: rotate(-90deg);
+    }
+    .group-icon {
+      font-size: 12px;
+      flex-shrink: 0;
+    }
+    .group-name {
+      flex: 1;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      color: var(--text-main);
+    }
+    .group-count {
+      font-size: 10.5px;
+      font-weight: 500;
+      color: var(--text-sub);
+      background: rgba(255, 255, 255, 0.08);
+      padding: 1px 6px;
+      border-radius: 10px;
+      flex-shrink: 0;
+    }
+    .group-items {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      padding-left: 8px;
+      margin-left: 9px;
+      border-left: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .group-section.collapsed .group-items {
+      display: none;
+    }
+    .conv-item {
+      display: block;
+      text-decoration: none;
+      padding: 8px 10px;
+      border-radius: 8px;
+      transition: background 0.15s;
+      border: 1px solid transparent;
+      color: inherit;
+    }
+    .conv-item:hover {
+      background: rgba(255, 255, 255, 0.06);
+    }
+    .conv-item.active {
+      background: var(--bg-active);
+      border-color: var(--border);
+    }
+    .conv-title {
+      font-size: 13px;
+      font-weight: 500;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      color: #fff;
+    }
+    .conv-meta {
+      font-size: 11px;
+      color: var(--text-sub);
+      margin-top: 3px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+    }
+    .conv-meta-left {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      min-width: 0;
+      overflow: hidden;
+    }
+    .proj-pill {
+      font-size: 10px;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: rgba(168, 199, 250, 0.13);
+      color: var(--accent);
+      max-width: 115px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .empty-hint {
+      padding: 20px 12px;
+      text-align: center;
+      color: var(--text-sub);
+      font-size: 12.5px;
+    }
+    #main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+    .main-header {
+      padding: 16px 28px;
+      border-bottom: 1px solid var(--border);
+      background: var(--bg-sidebar);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+    .main-header h1 {
+      font-size: 17px;
+      color: #fff;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .sub-meta {
+      font-size: 12px;
+      color: var(--text-sub);
+      margin-top: 4px;
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .header-project-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 11px;
+      color: var(--accent);
+      background: rgba(168, 199, 250, 0.14);
+      border: 1px solid rgba(168, 199, 250, 0.25);
+      padding: 1px 8px;
+      border-radius: 999px;
+      max-width: 240px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .header-actions {
+      display: flex;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+    .btn {
+      background: var(--bg-active);
+      color: var(--accent);
+      border: 1px solid var(--border);
+      padding: 7px 14px;
+      border-radius: 8px;
+      font-size: 13px;
+      cursor: pointer;
+      text-decoration: none;
+    }
+    .btn:hover { background: #3c4043; }
+    .chat-canvas {
+      max-width: 900px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 28px 24px 60px;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+    .turn {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .turn.user { align-items: flex-end; }
+    .turn.assistant { align-items: flex-start; }
+    .role-tag {
+      font-size: 12px;
+      color: var(--text-sub);
+      font-weight: 600;
+      padding: 0 4px;
+    }
+    .bubble {
+      max-width: 88%;
+      padding: 16px 20px;
+      border-radius: 18px;
+      line-height: 1.7;
+      font-size: 15px;
+      word-break: break-word;
+    }
+    .turn.user .bubble {
+      background: var(--bg-bubble-user);
+      color: #fff;
+      border-bottom-right-radius: 4px;
+      border: 1px solid var(--border);
+    }
+    .turn.assistant .bubble {
+      background: var(--bg-bubble-ai);
+      color: var(--text-main);
+      border-bottom-left-radius: 4px;
+      border: 1px solid var(--border);
+    }
+    .bubble p { margin: 0 0 10px 0; }
+    .bubble p:last-child { margin-bottom: 0; }
+    .bubble h1, .bubble h2, .bubble h3, .bubble h4, .bubble h5, .bubble h6 {
+      margin: 14px 0 8px;
+      color: var(--accent);
+      line-height: 1.4;
+    }
+    .bubble h1 { font-size: 19px; }
+    .bubble h2 { font-size: 17px; }
+    .bubble h3 { font-size: 15.5px; }
+    .bubble h4, .bubble h5, .bubble h6 { font-size: 14.5px; }
+    .bubble .table-wrap { overflow-x: auto; margin: 10px 0; }
+    .bubble table { border-collapse: collapse; width: 100%; font-size: 13.5px; }
+    .bubble th, .bubble td { border: 1px solid var(--border); padding: 6px 10px; text-align: left; }
+    .bubble th { background: var(--code-bg); font-weight: 600; color: #fff; }
+    .bubble ul, .bubble ol { margin: 8px 0 10px 22px; }
+    .bubble li { margin: 4px 0; }
+    .bubble blockquote {
+      border-left: 3px solid var(--accent);
+      padding-left: 12px;
+      margin: 8px 0;
+      color: var(--text-sub);
+    }
+    .bubble code {
+      background: var(--code-bg);
+      padding: 2px 6px;
+      border-radius: 5px;
+      font-family: Consolas, Monaco, monospace;
+      font-size: 13.5px;
+    }
+    .bubble pre {
+      background: var(--code-bg);
+      padding: 14px;
+      border-radius: 8px;
+      overflow-x: auto;
+      margin: 10px 0;
+      border: 1px solid #2b2d31;
+    }
+    .bubble pre code {
+      background: transparent;
+      padding: 0;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+    .bubble a { color: var(--accent); }
+    .bubble hr {
+      border: 0;
+      border-top: 1px solid var(--border);
+      margin: 14px 0;
+    }
+    @media (max-width: 820px) {
+      body { flex-direction: column; }
+      #sidebar { width: 100%; height: auto; position: static; max-height: 360px; }
+      .main-header { flex-wrap: wrap; padding: 14px 16px; }
+      .header-actions { flex-wrap: wrap; }
+      .bubble { max-width: 96%; }
+    }
+  </style>
+</head>
+<body data-conv-id="6073ee91-7cb9-4fa9-b78f-d3030c686e71" data-base-prefix="./" data-turn-count="6" data-update-time="2026-12-20 10:55" data-meta-ver="585ea0e6" data-is-index="0">
+  <aside id="sidebar">
+    <div class="sidebar-header">
+      <h2><a class="home-link" href="../index.html">Antigravity 对话分享</a></h2>
+      <div class="sync-badge" id="syncBadge">同步状态加载中...</div>
+      <div class="sidebar-tools">
+        <input type="search" id="convSearch" class="sidebar-search" placeholder="搜索对话标题或项目..." aria-label="搜索对话标题或项目" autocomplete="off">
+        <div class="view-bar">
+          <div class="view-tabs" role="tablist" aria-label="分类视图">
+            <button type="button" class="view-tab active" id="viewProjectBtn" data-view="project">按项目</button>
+            <button type="button" class="view-tab" id="viewTimeBtn" data-view="time">按时间</button>
+          </div>
+          <button type="button" class="mini-btn" id="toggleAllBtn" title="展开或折叠全部项目分组">全部折叠</button>
+        </div>
+      </div>
+    </div>
+    <nav class="conv-list" id="convList" aria-label="Conversations">
+      <noscript><div style="padding:12px;color:#c4c7c5;font-size:12px;">请启用 JavaScript 查看全部历史对话列表，或直接访问对应对话链接。</div></noscript>
+    </nav>
+  </aside>
+  <main id="main">
+    <header class="main-header">
+      <div style="min-width:0;">
+        <h1 title="关于模型">关于模型</h1>
+        <div class="sub-meta"><span class="header-project-badge" title="mcp">mcp</span><span>会话 ID: 6073ee91-7cb9-4fa9-b78f-d3030c686e71 | 轮次: 6 | 更新于: 2026-12-20 10:55</span></div>
+      </div>
+      <div class="header-actions">
+        <a class="btn" id="downloadMdBtn" href="./6073ee91-7cb9-4fa9-b78f-d3030c686e71.md" download="关于模型-6073ee91.md" onclick="return downloadMarkdown(event, './6073ee91-7cb9-4fa9-b78f-d3030c686e71.md', '关于模型-6073ee91.md')">⬇️ 下载 Markdown (.md)</a>
+        <button class="btn" id="copyBtn" type="button" onclick="copyCanonicalUrl('./6073ee91-7cb9-4fa9-b78f-d3030c686e71.html', 'copyBtn', '已复制直链')">复制对话直链</button>
+      </div>
+    </header>
+    <section class="chat-canvas" aria-label="Conversation Content">
+      <article class="turn user" data-role="user"><div class="role-tag">User</div><div class="bubble"><p>先读取 @C:\Users\&lt;USER&gt;\Desktop\mcp\CONTEXT_agent_arch.md 获取完整卡（缺失或不可读停手），勿复述历史。</p>
+<ol>
+<li>仅“无”免核盘；须单一可达绝对根（含宿主），否则停依赖动作问根、禁退当前目录。一次只读核断点与待测项免请示；实质影响铁律/前提/验收才停，无害变化记实。</li>
+<li>守【铁律】、禁碰【排雷墓碑】。仅解析槽位后：留空走已授权【默认下一步】；指令定任务，实况核前提，外部材料作待核假设（先核源码/实盘，无则标[未核验]，引用/含糊转授不授权，混贴先拆确认）；仅实况且默认仍适用才继续。</li>
+<li>不可逆删改或改共享规则/脚本先确认（只读直推）；完工按判据自检。</li>
+</ol>
+<hr>
+<p>【本轮新需求/实况/外部材料（留空走默认）】：怎么样呢，我昨天使用了一天的orchestrator，是neon加Helium，你觉得效果如何，而且最近的gpt后端加opus前端加我们统筹兼顾的模式怎么样。还有什么改进的空间嘛，红队的话也是需要的，不过相比前后端模式还是没那么好。</p>
+</div></article>
+<article class="turn assistant" data-role="assistant"><div class="role-tag">Antigravity Assistant</div><div class="bubble"><p>已只读核盘 <code>CONTEXT_agent_arch.md</code>，并拉取了昨天至今天（<code>12-19 14:20</code>–<code>12-20 09:54</code>）全部 <strong>11 场 <code>Orchestrator (Neon+Helium)</code> 会话（486 步）</strong>、同期 <strong>49 场纯 <code>Neon XHigh</code>（2,391 步）</strong>、近 7 天 Codex/Opus 遥测以及本机 Cockpit 历史额度库做了逐行实测。</p>
+<p>先用一句话点明核心结论：<strong><code>Neon+Helium</code> 的执行质量过关，但因为“Helium 短时缓存特性 + 慢任务放错阶段 + 没压住 200k 换窗”，一半的冷输入都漏在了切换和等待上；而「GPT 后端 + Opus 前端 + 我们统筹」大方向是对的（把外购额度从“防错保险丝”升级成了“主力生产力”），但 Opus 前端目前缺“防烧池护栏”，且红队需要瘦身改定位，不能按老节奏叠加在三方生产流后面。</strong></p>
+<hr>
+<h3>一、昨天试跑 <code>Orchestrator (Neon + Helium)</code> 到底怎么样？（实测复盘）</h3>
+<h4>1. 执行质量：✅ 过关（没降智、没拖后腿）<code>[实测]</code></h4>
+<ul>
+<li>11 场共 486 步里，<code>Helium (High)</code> 吃掉了 <strong><code>45.7%</code>（222 步、430 次工具调用）</strong>，工具报错率约 <strong><code>4.0%</code>（17/430）</strong>，和 <code>Neon (XHigh)</code> 自身的 <strong><code>4.6%</code>（22/478）</strong>基本持平，全程只触发 <strong>5 次</strong> <code>[plan review]</code> 回退。</li>
+<li>说明只要 Neon 把规划写清，Helium 动手改文件、跑命令、填论文/改脚本完全稳得住，且彻底没有 Sonnet 那种打空 <code>3p</code> 池锁死 Opus 的副作用。</li>
+</ul>
+<h4>2. 缓存与耗额：⚠️ 抓出一条隐形大漏油（比想象中更清晰）<code>[实测]</code></h4>
+<p>把 11 场 <code>Neon+Helium</code> 与同期 49 场纯 <code>Neon XHigh</code> 放一起对比，结果非常直白：</p>
+<div class="table-wrap"><table><thead><tr><th style="text-align:left">指标（12/17–12/20 实测）</th><th style="text-align:center"><code>Orchestrator (Neon+Helium)</code>（11 场 / 486 步）</th><th style="text-align:center">纯 <code>Neon XHigh</code>（49 场 / 2,391 步）</th></tr></thead><tbody><tr><td style="text-align:left">整体估算缓存命中率</td><td style="text-align:center"><strong><code>87.33%</code></strong></td><td style="text-align:center"><strong><code>93.25%</code></strong></td></tr><tr><td style="text-align:left">单步平均冷输入（<code>uncached_in/step</code>）</td><td style="text-align:center"><strong><code>20,826 tok</code></strong>（高出 <strong>1.67×</strong>）</td><td style="text-align:center"><strong><code>12,481 tok</code></strong></td></tr><tr><td style="text-align:left">模型切换步吃掉的冷输入占比</td><td style="text-align:center"><strong>42 步（占步数 <code>8.6%</code>）吞了 <code>50.0%</code>（<code>5.06M/10.12M</code>）</strong></td><td style="text-align:center"><code>0%</code></td></tr><tr><td style="text-align:left"><code>≥200k</code> 超长上下文步数占比</td><td style="text-align:center"><strong><code>31.1%</code>（151/486 步；7/11 场破 200k，最高 <code>379k</code>）</strong></td><td style="text-align:center"><code>40.5%</code></td></tr></tbody></table></div>
+<p><strong>为什么切换步会吞掉整整一半冷输入？</strong> 逐秒排查时间戳后，挖出了一个以前没发现的底层机制：</p>
+<ul>
+<li><strong>通俗讲</strong>：<strong>Neon 像带硬盘草稿本的教授</strong>（歇 2–5 分钟回来记忆命中率还有 <strong><code>90.1%</code></strong>，歇 15 分钟以上还有 <strong><code>63.5%</code></strong>）；而 <strong>Helium 像纯靠大脑短时记忆的快手</strong>——只要连续干活（每步间隔 <code>&lt;30s</code>），缓存命中率高达 <strong><code>96.2%</code>（174/174 零失手）</strong>；但只要<strong>停顿超过 1–2 分钟</strong>，它脑子里的整本上下文就会被服务器清零重读！</li>
+<li><strong>实测证据（Helium 重复调用 211 次按间隔分桶）</strong>：</li>
+<li><code>&lt;30s</code>：均值 <strong><code>96.2%</code></strong>（<code>0/174</code> 归零）</li>
+<li><code>30–120s</code>：均值 <strong><code>80.1%</code></strong>（<code>3/19</code> 归零，最短停 <strong><code>79s</code></strong> 就清零）</li>
+<li><code>2–5min</code>：均值 <strong><code>28.2%</code></strong>（<code>6/11</code> 归零）</li>
+<li><code>&gt;5min</code>：<strong><code>7/7</code> 全归零</strong></li>
+<li>这直接造成了今天早上（<code>08:26–09:19</code>，53 分钟，<code>d6</code> 号刚重置）<strong>3 种白白烧额的画面</strong>：</li>
+</ul>
+<ol>
+<li><strong>在 Helium 阶段等 Codex / Opus 慢任务</strong>：比如 [dd0f792f](conversation://dd0f792f-5967-4bb3-be5b-c692b0257ced) 里 Helium 等了 2 次 Codex <code>solve</code>（每次 4–5 分钟），<strong>3 次唤醒查状态全撞 <code>0%</code> 缓存</strong>，在 <code>200k–275k</code> 长度上光“醒来看一眼进度”就白烧了 <strong><code>681k</code> 冷输入</strong>；[a1487ba8](conversation://a1487ba8-9915-492a-9377-fd9deb4895fc) 和 [d0b05307](conversation://d0b05307-7490-42ed-a605-fe4dd03a0276) 里 Helium 等 Opus 审稿 <code>104–108s</code> 也当场击穿缓存。</li>
+<li><strong>跨轮对话碎片切换</strong>：只要你发一条新消息、Neon 思考后再交回 Helium，<strong><code>9/10</code> 次都是 <code>0%</code> 冷启动</strong>（均值 <code>0.6%</code>）；像 [a3d6b3b7](conversation://a3d6b3b7-e4b4-4b57-ac83-a42a8c651e50)（购物，19 步切 6 次）和 [d328f6b3](conversation://d328f6b3-945a-4155-91f9-985c602b4bd6)（PokeCatch，Helium 总共只跑 6 步却切了 3 次），约 <strong><code>70%</code></strong> 的冷输入全交了“过路费”。</li>
+<li><strong>长窗叠加高并发</strong>：<code>08:26–09:19</code> 仅 53 分钟内你同时推进了 7 场（累计 246 步，多场涨到 <code>285k–379k</code>），<code>antigravity_d6</code> 的 <code>gemini-5h</code> 从 <strong><code>100% → 30%</code></strong>，<strong><code>gemini-weekly</code> 从 <code>100% → 82%</code>（一小时不到掉 18% 周额）</strong><code>[实测]</code>。</li>
+</ol>
+<ul>
+<li><strong>诚实标注 <code>[未验证]</code></strong>：因为这 53 分钟是 Neon 与 Helium 混跑且夹杂大量 0% 穿缓存，<strong>Helium 单 token 相对 Neon 到底便宜几倍</strong>目前仍是 <code>[未验证]</code>（尚未做纯 Helium vs 纯 Neon 同步数的干净单变量对照）。</li>
+</ul>
+<hr>
+<h3>二、「GPT 后端 + Opus 前端 + 我们统筹兼顾」模式怎么样？</h3>
+<p><strong>总体评价：这套分工打在三个模型的绝对强项上，而且经济账远优于“只拿它们当红队”。</strong> 但落地前有 <strong>1 个已经冒烟的高危隐患</strong> 必须马上封口。</p>
+<h4>1. 为什么这套模式明显更强？（结构优势）</h4>
+<ul>
+<li><strong>能力正交 + 额度卸载</strong>：</li>
+<li><strong>GPT (<code>gpt-6.3-astra xhigh</code>) 写后端</strong>：状态机、文件锁、单测矩阵最稳（近 7 天 <code>worker:build</code> <strong><code>6/6</code> 零报错</strong> <code>[实测]</code>，<code>CONTEXT_ai_radar.md</code> v60 和 <code>CONTEXT_旷野助眠App.md</code> Lull 80/80 测绿已验证），吃独立 Codex 额度；</li>
+<li><strong>Opus (<code>claude-opus-5-5-high</code>) 写前端</strong>：审美克制、CSS 主题体系和交互细节最好，吃原本闲置过半的独立 <strong><code>3p</code> 池</strong>（昨天 4 个号里有 3 个号 <code>3p-weekly</code> 闲置 <code>52%–72%</code> <code>[实测]</code>），顺便把最容易来回返工磨样式的 token 从 Gemini 主池剥离出去；</li>
+<li><strong>我们（Gemini / Orchestrator）统筹与验收</strong>：最擅长懂你的口语需求、控 <code>CONTEXT</code> 与共享层 <code>blast-radius</code>、冻结统一接口契约、做胶水总装和跑本机真测试，天然满足 <strong>“写代码的人 ≠ 验收的人”</strong>。</li>
+<li><strong>为什么体感完胜“纯红队”</strong>：红队是<strong>减损型（保险丝）</strong>，花 1–4 分钟给已经 85 分的成品找 5 分边角坑，边际体感偏弱；前后端分工是<strong>增产型（主力引擎）</strong>，直接用外购独立池把最重、最耗手艺的 0→90 分干完，收益密度差一个量级。</li>
+</ul>
+<h4>2. 必须立刻警惕的 2 个隐形大坑（重点！）</h4>
+<ol>
+<li><strong>坑一（最高危）：Opus 前端如果走 <code>swarm</code> 调工具写盘，极易重演“一仗打空 3p 池”！</strong> <code>[实测 + 推断]</code></li>
+</ol>
+<ul>
+<li>看今天早上 <code>09:13–09:15</code> 的真账本：<code>d6</code> 号仅仅跑了 <strong>3 次零工具单轮 Opus 审稿</strong>，<code>3p-5h</code> 就从 <strong><code>100% → 62%</code></strong>（单次约 <strong>12.7%</strong>），<code>3p-weekly</code> 从 <strong><code>52% → 33%</code></strong>（单次约 <strong>6.3%</strong>）<code>[实测]</code>。</li>
+<li>再结合前 30 天实盘规律（<code>MEM-GOV-005</code>）：一旦允许 <code>swarm</code> 里的 Opus 自己调用 <code>read_file</code>/<code>edit_file</code> 多步干活，它此前 <strong>18 场吃掉了全月 <code>86.6%</code> 的 Opus 额度且包揽全部 5 次废单</strong>，而且 <code>swarm</code> 默认 <code>workspace=&quot;inherit&quot;</code> 没有 <code>codex-delegate</code> 那套受保护目录硬围栏。</li>
+<li>今早 [033fd873](conversation://033fd873-f233-4d82-aa7f-80ba80a4f8c6) 给额度看板定的工位 2 正是用 <code>swarm</code> Opus 写两套前端——如果不限制它的读盘步数或改通道，<strong>很可能写完两套前端顺手把一整个号的 3p-5h 烧穿</strong>。</li>
+</ul>
+<ol>
+<li><strong>坑二：无头 GPT 后端超时空转 + 前后端联调真空</strong> <code>[实测]</code></li>
+</ol>
+<ul>
+<li>近 7 天 <code>worker:build</code> 成功耗时中位数已达 <strong><code>11.6 分钟</code>（P50=697s，最长 14.1 分钟）</strong>，近 3 天出现 <strong>7 次 Codex 被强杀、39 次 <code>manage_task</code> 唤醒</strong> <code>[实测]</code>——重后端继续走后台无头 CLI 既慢又拖着主窗空转；</li>
+<li>GPT 和 Opus 各自交货后，最常见的翻车不是语法错，而是 <strong>CSS 变量打架、空值/异常态 UI 没接上、真实浏览器布局错位</strong>，光靠纯文本读代码很难看出来。</li>
+</ul>
+<hr>
+<h3>三、红队为什么显得不如前后端模式？该怎么重新定位？</h3>
+<p>实测数据一眼看出症结：近 3 天 62 场会话里，触发了 <strong><code>21</code> 次 Opus 审稿 + <code>24</code> 次 Codex 审稿，其中 <code>13</code> 场跑了双 L2 审稿（<code>dual_l2=13</code>）</strong>，<code>redteam</code> 单次中位数耗时 <strong><code>3.6 分钟</code>（214s）</strong> <code>[实测]</code>。</p>
+<ul>
+<li>问题不在“红队没用”，而在<strong>把红队当成了“不管什么交付、末尾都叠一两层”的普发仪式</strong>——尤其在“GPT 写后端 + Opus 写前端 + Gemini 验收”的项目里，<strong>生产流程本身就已经是三模型异构了</strong>，末尾再叠双 L2 文本红队，自然觉得又慢、又费额度、抓到的毛病又不如直接重做痛快。</li>
+</ul>
+<p><strong>正确的演进不是取消红队，而是“前移 + 瘦身 + 守死不可替代战场”</strong>：</p>
+<ol>
+<li><strong>工程类（用了前后端模式）</strong>：把唯一一次轻量红队（<code>30–60s</code>）<strong>前移到“架构与接口契约冻结前”</strong>（抓错一个字段设计比写完返工省 10 倍时间）；写完常规功能后，直接靠 <strong>主控看 diff + 跑真实单测 + 前端截图验收</strong> 闭环，<strong>不再额外叠纯文本红队</strong>。</li>
+<li><strong>砍掉惯性双 L2</strong>：非你明确点名，严格守“同一交付物至多 1 个终审方”，把省下来的 <code>3p</code> 额度全留给 <strong>Opus 前端生产</strong>。</li>
+<li><strong>保留红队最不可替代的 3 个硬战场</strong>：① <strong>物理/光学公式推导与正式论文段落</strong>（无法拆前后端、也无法靠单测穷举隐藏负号和量纲错误）；② <strong>共享安全层</strong>（Hook、防火墙/代理、防泄露导出、数据库迁移）；③ <strong>要照着实操搭的光路/硬件方案</strong>。</li>
+</ol>
+<hr>
+<h3>四、4 条立即可落地的具体改进方案（含放弃方案说明）</h3>
+<div class="table-wrap"><table><thead><tr><th style="text-align:left">改进维度</th><th style="text-align:left">具体改法（可执行粒度）</th><th style="text-align:left">解决的实测痛点</th></tr></thead><tbody><tr><td style="text-align:left"><strong>1. 给 <code>Neon+Helium</code> 堵住缓存漏油</strong></td><td style="text-align:left">① <strong>慢等待（<code>codex-delegate</code> / <code>swarm</code> / &gt;60s 长命令）一律留在 Neon 阶段发起和等待</strong>，拿齐结果再一次性交给 Helium 连续冲刺本地改测；&lt;br&gt;② <strong>规划一次写透、消灭碎切换</strong>：≤2–3 步小改或纯问答不切 Helium，每次交棒尽量让 Helium 连续跑 10–30 步（吃满 <code>96.2%</code> 命中）；&lt;br&gt;③ <strong>严守 <code>150–200k</code> 换窗线</strong>（今天 7/11 场涨破 <code>200k</code> 放大了冷启代价）。</td><td style="text-align:left">砍掉 50% 切换冷输入与 <code>dd0f792f</code> 式 275k 唤醒归零</td></tr><tr><td style="text-align:left"><strong>2. 给 Opus 前端补上“防烧池双轨”</strong></td><td style="text-align:left">① <strong>中小前端（1–2 个新文件，如 Sidecar 页签）</strong>：走 <code>swarm</code> 但采用 <strong>“打包喂料 + 限步/单轮出码”</strong>——由主控先把宿主题 CSS 变量、冻结 API 契约和目标锚点一次性摘全塞给 Opus，<strong>禁止 Opus 自己反复调 <code>read_file</code> 探盘</strong>，直接单轮输出完整文件（或写到 <code>scratch/</code> 由主控合入）；&lt;br&gt;② <strong>大型前端 / 需多轮看效果调样式</strong>：<strong>不走 <code>swarm</code></strong>，由主控出冻结契约工单，你直接开一个 <strong>独立短窗选 <code>Claude Opus 5.5</code> 主对话</strong> 连改几轮（吃满 Claude 原生 95%+ 缓存、不穿 Neon 缓存），改完切回主控验收。</td><td style="text-align:left">避开 <code>swarm</code> Opus 多工具烧 86.6% 额与 5 废单的坑</td></tr><tr><td style="text-align:left"><strong>3. GPT 后端严格执行 <code>&gt;6 分钟</code> 分流</strong></td><td style="text-align:left">5 分钟内的局部 <code>solve</code>/<code>visual</code>/<code>investigate</code> 继续自动无头 CLI（但由 Neon 等）；凡预计 <strong>&gt;6 分钟的多文件 <code>build</code></strong>（当前 P50 已 11.6 分钟），果断执行 <code>codex-delegate/SKILL.md</code> 第 5 节，出 <strong>带 5 槽回执的交接工单</strong> 贴进 Codex 桌面端，零空转、不断线。</td><td style="text-align:left">消灭近 3 天 7 次超时强杀与 39 次唤醒空转</td></tr><tr><td style="text-align:left"><strong>4. 补齐前后端合拢的“真画面验收”</strong></td><td style="text-align:left">GPT 后端跑完单测 + Opus 前端合入后，主控必须把 <strong>“接口联调自检 + 前端实渲校验”</strong>（本机浏览器/Codex <code>visual</code> 看真实截图，或 <code>mwg</code> 规则扫样式）作为标准收尾，专门拦截前后端各写各的导致的错位与空态漏处理。</td><td style="text-align:left">补上前后端分工唯一的“联调真空”短板</td></tr></tbody></table></div>
+<p><strong>考虑过但暂不采用的方案（及放弃原因）</strong>：</p>
+<ul>
+<li><strong>放弃“立刻退回全场纯 <code>Neon XHigh</code>”</strong>：虽然今天 <code>Neon+Helium</code> 缓存命中跌了 6 个百分点，但一半损耗是“Helium 蹲等慢任务 + 碎切 + 300k 长窗”人为引起的，且 Helium 连续执行质量很稳；还没测出 Helium 真实配额折算倍率前直接退回太早。</li>
+<li><strong>放弃“立刻给 Opus 新写一套独立脚本/新 Skill”</strong>：遵循反盲目加轮子铁律，先拿今天正在推进的额度看板实战跑通“打包喂料单轮出码 / 短窗直切 Opus”，真的遇到重复摩擦再固化，不提前堆配置。</li>
+</ul>
+<hr>
+<h3>两个直指边界的追问（定完我们就知道要不要动配置）</h3>
+<ol>
+<li><strong>体验红线确认</strong>：对于<strong>大前端或需要多轮肉眼调样式</strong>的页面，你愿不愿意接受 <strong>“我写好冻结契约工单 → 你另开一个短窗选 <code>Opus 5.5</code> 直接改（就像把大后端贴进 Codex 桌面端一样）”</strong>，还是你更希望哪怕大前端也尽量留在当前窗口里由我靠 <code>swarm</code> 单轮喂料出码、自己绝不切窗口？</li>
+<li><strong>要不要顺手补一个 5 分钟的干净对照实验</strong>：今天 4 个号里只要挑一个刚重置或余量干净的号，记录跑前/跑后额度，对比 <strong>“20 步纯 <code>Helium High</code> 连续本地干活” vs “20 步纯 <code>Neon XHigh</code>”</strong>，就能彻底算出 Helium 到底省几倍额度（决定 <code>Orchestrator (Neon+Helium)</code> 是永久转正还是只在长施工窗用）——你这两天方便顺手测一笔吗？还是先按上面第 1 节的三条节律直接再跑两天看体感？</li>
+</ol>
+</div></article>
+<article class="turn user" data-role="user"><div class="role-tag">User</div><div class="bubble"><p>干净对照实验就算了，我还不想浪费额度。其他的我都同意，我觉得都不错，可以落地的</p>
+</div></article>
+<article class="turn assistant" data-role="assistant"><div class="role-tag">Antigravity Assistant</div><div class="bubble"><p>正在运行全套本地确定性检查（<code>check_arch_health.py</code>、<code>sync_overlay.py --check</code>、<code>test_codex_worker.ps1</code>、<code>test_guard_pretool.py --skip-perf</code>、Hook SHA 校验与 <code>check_l2_quota.py</code>），完成后即准备 Codex L2 盲审。</p>
+</div></article>
+<article class="turn assistant" data-role="assistant"><div class="role-tag">Antigravity Assistant</div><div class="bubble"><p>已启动 <strong>Codex (<code>gpt-6.3-astra xhigh</code>)</strong> L2 盲审（首检 240s / 硬顶 480s），等待回执后独立核验并更新总控状态卡。</p>
+</div></article>
+<article class="turn assistant" data-role="assistant"><div class="role-tag">Antigravity Assistant</div><div class="bubble"><p>已按你确认的方向完成全部 4 项工作流护栏落盘（<strong>未新增 Skill、未改任何脚本/Hook 代码、未动 <code>local-overlay.json</code> 托管技能，也未执行干净倍率对照实验</strong>），并通过了 <strong>Codex (<code>gpt-6.3-astra xhigh</code>) L2 盲审</strong>与全套本地确定性检查。</p>
+<h3>一、已落盘的 4 个文件与核心改动</h3>
+<ol>
+<li><strong><code>cross-model-reviewer.md</code></strong>（<code>7,473 B</code> / <code>32 行</code>）</li>
+</ol>
+<ul>
+<li>顶栏与 §1/§2：明确<strong>禁惯性双 L2</strong>以留 <code>3p</code> 额度给 Opus 前端生产；常规三方异构工程（已完成 diff/单测/真画面联调闭环）免叠后置纯文本 L2，轻量 L2 优先前移至<strong>接口契约冻结前</strong>；<strong>物理/光学推导、正式论文、安全共享层、实操光路及用户点名</strong>仍守后置盲审。</li>
+<li>§4：把手册阅读触发扩至“命中 L2 派审<strong>或拟启动三方前后端协同/Opus 前端派工时</strong>”，并新增 <strong><code>Orchestrator (Neon+Helium)</code> 缓防失血</strong> 与 <strong>Opus 前端防烧池双轨</strong> 两条常驻护栏。</li>
+</ul>
+<ol>
+<li><strong><code>cross-model-l2-protocol.md</code></strong>（<code>56 / 70 行</code>）</li>
+</ol>
+<ul>
+<li>新增 <strong>§5 三方前后端生产流与 Orchestrator 派工防烧池细则</strong>（显式独立于 §2 零工具 L2 盲审）：</li>
+<li>契约先行与红队前移；</li>
+<li>Opus 前端双轨（中小 1–2 新文件打包喂料走 <code>swarm</code> 单轮纯文本内联吐码、禁探盘禁写盘，由 Helium 一次性落盘跑测；大型/多轮调样式出冻结契约工单转独立短窗直用 <code>Opus 5.5</code>）；派前查 <code>check_l2_quota.py</code>，遇 <code>BLOCKED</code>/<code>LOW_RESERVE</code> 禁自动改派审稿通道；</li>
+<li>GPT 后端守 <code>&gt;6 分钟</code> 桌面端分流 + 合拢后必跑真画面联调校验；</li>
+<li><code>Orchestrator (Neon+Helium)</code> 将 <code>swarm</code>/规划/手工转交留 Neon 阶段、Helium 连续执行本地改测、守 <code>150–200k</code> 换窗。</li>
+</ul>
+<ol>
+<li><strong><code>SKILL.md</code></strong>（YAML frontmatter 未动，<code>description=157/240</code>）</li>
+</ol>
+<ul>
+<li>§3 补充 Helium 执行期避免串行穿插多段慢速无头 Codex 等待（并发合包或置回合末收口）；</li>
+<li>§5 括注 <code>worker:build</code> 实测中位数已达 11.6 分钟，重构建一律直走桌面端手工交接；并补齐三方协同时主控合拢后的前端真画面/截图联调验收要求。</li>
+</ul>
+<ol>
+<li><strong><code>CONTEXT_agent_arch.md</code></strong>（<code>24 / 35</code> 非空行，<code>## 1</code> 铁律零改动）</li>
+</ol>
+<ul>
+<li>记录 12/20 实测根因、4 项护栏落盘及取消干净对照实验的决定，更新断点与验证判据，保留 <code>[P0-A]</code> 关 TUN、<code>12/20</code> 双周对齐、<code>背景.md</code> 与 <code>2027-01-01</code> Codex 回退待办。</li>
+</ul>
+<h3>二、Codex L2 盲审结果（37s，零工具单轮）</h3>
+<p>Codex 检出 <strong>5 处真实契约/歧义点</strong>，已全部核实并一次性修补：</p>
+<ol>
+<li>对齐 <code>cross-model-reviewer.md</code> L19 与手册 §5 的例外清单，把 <code>数理论文</code> 改为完整的 <strong>物理/光学推导、正式论文、安全共享层、实操光路及用户点名</strong>（防含物理推导的光学应用误豁免）；</li>
+<li>移除手册 §5 中允许 Opus 写 <code>scratch/</code> 的表述，改为<strong>单轮纯文本内联吐完整代码，交由 Helium 落盘与跑测</strong>，并注明 §5 独立于 §2 零工具 L2 盲审；</li>
+<li>补上“拟启动三方前后端协同/Opus 前端派工时也须先读手册”，防跳过后置 L2 时漏读 §5 护栏；</li>
+<li>明确 Opus 生产遇 <code>check_l2_quota.py</code> 的 <code>BLOCKED</code>/<code>LOW_RESERVE</code> 时<strong>不自动改派审稿通道</strong>（改为提示切号、等重置或经同意由 Helium/Codex 代工）；</li>
+<li>区分前置与后置确定性检查：前移至契约冻结前的 L2 先核契约一致性，实现单测在合拢后跑绿。</li>
+</ol>
+<h3>三、实测验证输出</h3>
+<ul>
+<li><strong>最终 <code>check_arch_health.py</code></strong>：<code>[PASS]</code> — <code>always_on</code> 四文件 <strong><code>18,627 / 20,000 B</code></strong>（<code>116 行</code>），<code>cross-model-l2-protocol.md</code> <strong><code>56 / 70 行</code></strong>，frontmatter <code>checked=17 max_desc=157/240 issues=0</code>，<code>CONTEXT_agent_arch.md=24/35</code>。</li>
+<li><strong><code>sync_overlay.py --check</code></strong>：<code>ALL OVERLAY CHECKS PASSED (0 drifts).</code></li>
+<li><strong><code>test_codex_worker.ps1</code></strong>：<code>PASSED=37, FAILED=0</code>（首轮全绿；其后 L2 修补未再触碰 <code>codex-delegate/SKILL.md</code> 及脚本）。</li>
+<li><strong><code>test_guard_pretool.py --skip-perf</code></strong>：<code>140/140</code> 全绿，<code>guard_pretool.py</code> SHA-256 前 16 位保持 <code>1C666771C87B070C</code>。</li>
+<li>已清理本次 <code>scratch\l2_review_arch_*</code> 临时审稿文件。</li>
+</ul>
+<blockquote>注：<code>check_arch_health.py</code> 同时提示 <code>dream_reviews_due_within_14d</code> 中 <code>MEM-CLI-006(2026-12-18)</code> 与 <code>MEM-NET-010(2026-12-20)</code> 已到期，下次做 <code>/dream</code> 或 <code>12/20</code> 双周对齐时可顺手复核。</blockquote>
+</div></article>
+
+    </section>
+  </main>
+  <script>
+    (function() {
+      var src = '../sidebar.js';
+      if (window.location.protocol !== 'file:') {
+        src += (src.indexOf('?') >= 0 ? '&' : '?') + '_t=' + Date.now();
+      }
+      var s = document.createElement('script');
+      s.src = src;
+      document.body.appendChild(s);
+    })();
+  </script>
+  <script>
+    function triggerBlobDownload(blob, filename) {
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      a.style.display = 'none';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(function() { URL.revokeObjectURL(url); }, 1500);
+    }
+    function downloadMarkdown(e, relPath, filename) {
+      if (window.location.protocol === 'file:' || !window.fetch || !window.Blob) {
+        return true;
+      }
+      if (e) e.preventDefault();
+      var btn = document.getElementById('downloadMdBtn');
+      var orig = btn ? (btn.getAttribute('data-orig') || btn.innerText) : '';
+      if (btn) {
+        btn.setAttribute('data-orig', orig);
+        btn.innerText = '正在下载...';
+      }
+      var targetUrl = relPath;
+      try { targetUrl = new URL(relPath, window.location.href).href; } catch (err) {}
+      fetch(targetUrl, { cache: 'no-cache' })
+        .then(function(resp) {
+          if (!resp.ok) throw new Error('HTTP ' + resp.status);
+          return resp.text();
+        })
+        .then(function(text) {
+          var blob = new Blob([text], { type: 'text/markdown;charset=utf-8' });
+          triggerBlobDownload(blob, filename);
+          if (btn) {
+            btn.innerText = '已下载 .md';
+            setTimeout(function() { btn.innerText = orig; }, 2000);
+          }
+        })
+        .catch(function() {
+          if (btn) btn.innerText = orig;
+          var a = document.createElement('a');
+          a.href = targetUrl;
+          a.download = filename;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+        });
+      return false;
+    }
+    function fallbackCopy(text, onDone) {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.focus();
+      ta.select();
+      try {
+        if (document.execCommand('copy')) { onDone(); }
+      } catch (e) {}
+      document.body.removeChild(ta);
+    }
+    function copyCanonicalUrl(relPath, btnId, doneLabel) {
+      var btn = document.getElementById(btnId);
+      if (!btn) return;
+      var orig = btn.getAttribute('data-orig') || btn.innerText;
+      btn.setAttribute('data-orig', orig);
+      var targetUrl = window.location.href;
+      try {
+        targetUrl = new URL(relPath, window.location.href).href;
+      } catch (e) {}
+      var onDone = function() {
+        btn.innerText = doneLabel;
+        setTimeout(function() { btn.innerText = orig; }, 2000);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(targetUrl).then(onDone, function() { fallbackCopy(targetUrl, onDone); });
+      } else {
+        fallbackCopy(targetUrl, onDone);
+      }
+    }
+  </script>
+</body>
+</html>

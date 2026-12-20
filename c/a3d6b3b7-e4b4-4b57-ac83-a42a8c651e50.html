@@ -1,0 +1,861 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex">
+  <title>购物 - Antigravity Share</title>
+  <style>
+    :root {
+      --bg-main: #131314;
+      --bg-sidebar: #1e1f20;
+      --bg-active: #2b2c2f;
+      --bg-bubble-user: #2b2c2f;
+      --bg-bubble-ai: #1e1f20;
+      --text-main: #e3e3e3;
+      --text-sub: #c4c7c5;
+      --accent: #a8c7fa;
+      --border: #3c4043;
+      --code-bg: #0d0e11;
+      --badge-green: #34d399;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Microsoft YaHei", sans-serif;
+      background-color: var(--bg-main);
+      color: var(--text-main);
+      display: flex;
+      min-height: 100vh;
+    }
+    #sidebar {
+      width: 320px;
+      background: var(--bg-sidebar);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      flex-shrink: 0;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+    }
+    .sidebar-header {
+      padding: 16px 14px 12px;
+      border-bottom: 1px solid var(--border);
+    }
+    .sidebar-header h2 {
+      font-size: 16px;
+      color: var(--accent);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .sidebar-header a.home-link {
+      text-decoration: none;
+      color: inherit;
+    }
+    .sync-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      color: var(--badge-green);
+      background: rgba(52, 211, 153, 0.1);
+      padding: 3px 8px;
+      border-radius: 12px;
+      margin-top: 8px;
+    }
+    .sidebar-tools {
+      margin-top: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .sidebar-search {
+      width: 100%;
+      background: var(--bg-main);
+      color: var(--text-main);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 12.5px;
+      outline: none;
+    }
+    .sidebar-search:focus {
+      border-color: var(--accent);
+    }
+    .sidebar-search::placeholder {
+      color: #8e918f;
+    }
+    .view-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .view-tabs {
+      display: inline-flex;
+      background: var(--bg-main);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 2px;
+      gap: 2px;
+    }
+    .view-tab {
+      background: transparent;
+      color: var(--text-sub);
+      border: none;
+      border-radius: 6px;
+      padding: 4px 10px;
+      font-size: 11.5px;
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s;
+    }
+    .view-tab:hover {
+      color: #fff;
+    }
+    .view-tab.active {
+      background: var(--bg-active);
+      color: var(--accent);
+      font-weight: 600;
+    }
+    .mini-btn {
+      background: transparent;
+      color: var(--text-sub);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 4px 8px;
+      font-size: 11px;
+      cursor: pointer;
+    }
+    .mini-btn:hover {
+      background: rgba(255, 255, 255, 0.06);
+      color: #fff;
+    }
+    .conv-list {
+      flex: 1;
+      overflow-y: auto;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .group-section {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      margin-bottom: 4px;
+    }
+    .group-header {
+      width: 100%;
+      background: transparent;
+      border: none;
+      color: var(--text-sub);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 8px;
+      border-radius: 7px;
+      cursor: pointer;
+      text-align: left;
+      font-size: 12px;
+      font-weight: 600;
+      transition: background 0.15s, color 0.15s;
+    }
+    .group-header:hover {
+      background: rgba(255, 255, 255, 0.06);
+      color: #fff;
+    }
+    .group-chevron {
+      display: inline-block;
+      width: 12px;
+      font-size: 10px;
+      text-align: center;
+      transition: transform 0.15s;
+      flex-shrink: 0;
+    }
+    .group-section.collapsed .group-chevron {
+      transform: rotate(-90deg);
+    }
+    .group-icon {
+      font-size: 12px;
+      flex-shrink: 0;
+    }
+    .group-name {
+      flex: 1;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      color: var(--text-main);
+    }
+    .group-count {
+      font-size: 10.5px;
+      font-weight: 500;
+      color: var(--text-sub);
+      background: rgba(255, 255, 255, 0.08);
+      padding: 1px 6px;
+      border-radius: 10px;
+      flex-shrink: 0;
+    }
+    .group-items {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      padding-left: 8px;
+      margin-left: 9px;
+      border-left: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .group-section.collapsed .group-items {
+      display: none;
+    }
+    .conv-item {
+      display: block;
+      text-decoration: none;
+      padding: 8px 10px;
+      border-radius: 8px;
+      transition: background 0.15s;
+      border: 1px solid transparent;
+      color: inherit;
+    }
+    .conv-item:hover {
+      background: rgba(255, 255, 255, 0.06);
+    }
+    .conv-item.active {
+      background: var(--bg-active);
+      border-color: var(--border);
+    }
+    .conv-title {
+      font-size: 13px;
+      font-weight: 500;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      color: #fff;
+    }
+    .conv-meta {
+      font-size: 11px;
+      color: var(--text-sub);
+      margin-top: 3px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+    }
+    .conv-meta-left {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      min-width: 0;
+      overflow: hidden;
+    }
+    .proj-pill {
+      font-size: 10px;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: rgba(168, 199, 250, 0.13);
+      color: var(--accent);
+      max-width: 115px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .empty-hint {
+      padding: 20px 12px;
+      text-align: center;
+      color: var(--text-sub);
+      font-size: 12.5px;
+    }
+    #main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+    .main-header {
+      padding: 16px 28px;
+      border-bottom: 1px solid var(--border);
+      background: var(--bg-sidebar);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+    .main-header h1 {
+      font-size: 17px;
+      color: #fff;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .sub-meta {
+      font-size: 12px;
+      color: var(--text-sub);
+      margin-top: 4px;
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .header-project-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 11px;
+      color: var(--accent);
+      background: rgba(168, 199, 250, 0.14);
+      border: 1px solid rgba(168, 199, 250, 0.25);
+      padding: 1px 8px;
+      border-radius: 999px;
+      max-width: 240px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .header-actions {
+      display: flex;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+    .btn {
+      background: var(--bg-active);
+      color: var(--accent);
+      border: 1px solid var(--border);
+      padding: 7px 14px;
+      border-radius: 8px;
+      font-size: 13px;
+      cursor: pointer;
+      text-decoration: none;
+    }
+    .btn:hover { background: #3c4043; }
+    .chat-canvas {
+      max-width: 900px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 28px 24px 60px;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+    .turn {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .turn.user { align-items: flex-end; }
+    .turn.assistant { align-items: flex-start; }
+    .role-tag {
+      font-size: 12px;
+      color: var(--text-sub);
+      font-weight: 600;
+      padding: 0 4px;
+    }
+    .bubble {
+      max-width: 88%;
+      padding: 16px 20px;
+      border-radius: 18px;
+      line-height: 1.7;
+      font-size: 15px;
+      word-break: break-word;
+    }
+    .turn.user .bubble {
+      background: var(--bg-bubble-user);
+      color: #fff;
+      border-bottom-right-radius: 4px;
+      border: 1px solid var(--border);
+    }
+    .turn.assistant .bubble {
+      background: var(--bg-bubble-ai);
+      color: var(--text-main);
+      border-bottom-left-radius: 4px;
+      border: 1px solid var(--border);
+    }
+    .bubble p { margin: 0 0 10px 0; }
+    .bubble p:last-child { margin-bottom: 0; }
+    .bubble h1, .bubble h2, .bubble h3, .bubble h4, .bubble h5, .bubble h6 {
+      margin: 14px 0 8px;
+      color: var(--accent);
+      line-height: 1.4;
+    }
+    .bubble h1 { font-size: 19px; }
+    .bubble h2 { font-size: 17px; }
+    .bubble h3 { font-size: 15.5px; }
+    .bubble h4, .bubble h5, .bubble h6 { font-size: 14.5px; }
+    .bubble .table-wrap { overflow-x: auto; margin: 10px 0; }
+    .bubble table { border-collapse: collapse; width: 100%; font-size: 13.5px; }
+    .bubble th, .bubble td { border: 1px solid var(--border); padding: 6px 10px; text-align: left; }
+    .bubble th { background: var(--code-bg); font-weight: 600; color: #fff; }
+    .bubble ul, .bubble ol { margin: 8px 0 10px 22px; }
+    .bubble li { margin: 4px 0; }
+    .bubble blockquote {
+      border-left: 3px solid var(--accent);
+      padding-left: 12px;
+      margin: 8px 0;
+      color: var(--text-sub);
+    }
+    .bubble code {
+      background: var(--code-bg);
+      padding: 2px 6px;
+      border-radius: 5px;
+      font-family: Consolas, Monaco, monospace;
+      font-size: 13.5px;
+    }
+    .bubble pre {
+      background: var(--code-bg);
+      padding: 14px;
+      border-radius: 8px;
+      overflow-x: auto;
+      margin: 10px 0;
+      border: 1px solid #2b2d31;
+    }
+    .bubble pre code {
+      background: transparent;
+      padding: 0;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+    .bubble a { color: var(--accent); }
+    .bubble hr {
+      border: 0;
+      border-top: 1px solid var(--border);
+      margin: 14px 0;
+    }
+    @media (max-width: 820px) {
+      body { flex-direction: column; }
+      #sidebar { width: 100%; height: auto; position: static; max-height: 360px; }
+      .main-header { flex-wrap: wrap; padding: 14px 16px; }
+      .header-actions { flex-wrap: wrap; }
+      .bubble { max-width: 96%; }
+    }
+  </style>
+</head>
+<body data-conv-id="a3d6b3b7-e4b4-4b57-ac83-a42a8c651e50" data-base-prefix="./" data-turn-count="12" data-update-time="2026-12-20 09:19" data-meta-ver="f0836ba1" data-is-index="0">
+  <aside id="sidebar">
+    <div class="sidebar-header">
+      <h2><a class="home-link" href="../index.html">Antigravity 对话分享</a></h2>
+      <div class="sync-badge" id="syncBadge">同步状态加载中...</div>
+      <div class="sidebar-tools">
+        <input type="search" id="convSearch" class="sidebar-search" placeholder="搜索对话标题或项目..." aria-label="搜索对话标题或项目" autocomplete="off">
+        <div class="view-bar">
+          <div class="view-tabs" role="tablist" aria-label="分类视图">
+            <button type="button" class="view-tab active" id="viewProjectBtn" data-view="project">按项目</button>
+            <button type="button" class="view-tab" id="viewTimeBtn" data-view="time">按时间</button>
+          </div>
+          <button type="button" class="mini-btn" id="toggleAllBtn" title="展开或折叠全部项目分组">全部折叠</button>
+        </div>
+      </div>
+    </div>
+    <nav class="conv-list" id="convList" aria-label="Conversations">
+      <noscript><div style="padding:12px;color:#c4c7c5;font-size:12px;">请启用 JavaScript 查看全部历史对话列表，或直接访问对应对话链接。</div></noscript>
+    </nav>
+  </aside>
+  <main id="main">
+    <header class="main-header">
+      <div style="min-width:0;">
+        <h1 title="购物">购物</h1>
+        <div class="sub-meta"><span class="header-project-badge" title="独立对话">独立对话</span><span>会话 ID: a3d6b3b7-e4b4-4b57-ac83-a42a8c651e50 | 轮次: 12 | 更新于: 2026-12-20 09:19</span></div>
+      </div>
+      <div class="header-actions">
+        <a class="btn" id="downloadMdBtn" href="./a3d6b3b7-e4b4-4b57-ac83-a42a8c651e50.md" download="购物-a3d6b3b7.md" onclick="return downloadMarkdown(event, './a3d6b3b7-e4b4-4b57-ac83-a42a8c651e50.md', '购物-a3d6b3b7.md')">⬇️ 下载 Markdown (.md)</a>
+        <button class="btn" id="copyBtn" type="button" onclick="copyCanonicalUrl('./a3d6b3b7-e4b4-4b57-ac83-a42a8c651e50.html', 'copyBtn', '已复制直链')">复制对话直链</button>
+      </div>
+    </header>
+    <section class="chat-canvas" aria-label="Conversation Content">
+      <article class="turn user" data-role="user"><div class="role-tag">User</div><div class="bubble"><p>先读取 @C:\Users\&lt;USER&gt;\Desktop\gemini\日常生活\CONTEXT_上海冬季衣物与日用品选购.md 获取完整卡（缺失或不可读停手），勿复述历史。</p>
+<ol>
+<li>仅“无”免核盘；须单一可达绝对根（含宿主），否则停依赖动作问根、禁退当前目录。一次只读核断点与待测项免请示；实质影响铁律/前提/验收才停，无害变化记实。</li>
+<li>守【铁律】、禁碰【排雷墓碑】。仅解析槽位后：留空走已授权【默认下一步】；指令定任务，实况核前提，外部材料作待核假设（先核源码/实盘，无则标[未核验]，引用/含糊转授不授权，混贴先拆确认）；仅实况且默认仍适用才继续。</li>
+<li>不可逆删改或改共享规则/脚本先确认（只读直推）；完工按判据自检。</li>
+</ol>
+<hr>
+<p>【本轮新需求/实况/外部材料（留空走默认）】：我想再买几双袜子，但是我不想买那么贵的羊毛袜，我该怎么选择呢，性价比一直很关键</p>
+</div></article>
+<article class="turn assistant" data-role="assistant"><div class="role-tag">Antigravity Assistant</div><div class="bubble"><h3>一句话看核心矛盾</h3>
+<p>去掉高价高含毛羊毛后，平价冬袜会落入<strong>「防臭（零涤纶）— 湿后不冷（非纯棉）— 低单价」的不可能三角</strong>：羊毛贵是因为它同时做到吸湿抑臭且湿了依然保暖；想省钱又不踩脚臭/冻脚坑，正途不是买“含 5% 羊毛 + 70% 涤纶”的伪羊毛袜，而是<strong>把羊毛预算转移到耐用的羊毛毡鞋垫上，袜子按天气做“2 双羊毛主力 + 4–5 双平价轮换”的分层配置</strong>。</p>
+<hr>
+<h3>动手前先核一个关键前提</h3>
+<p>你手头已买的 2 双挪客 50% 羊毛袜和后续羊毛毡鞋垫是联动的：<strong>建议先拿挪客袜配两双偏松冬鞋上脚试出余量</strong>，再决定新袜厚度。若挪客袜叠加预留鞋垫空间后脚背已经刚好，补买的平价袜就只能选<strong>“脚底毛圈 + 脚背平纹”的中厚款</strong>，切忌买全袜超厚毛圈把鞋撑紧（紧鞋压迫血管反而更冻脚）。</p>
+<hr>
+<h3>三条高性价比路线对比（严守「零涤纶、中筒不勒小腿」底线）</h3>
+<div class="table-wrap"><table><thead><tr><th style="text-align:left">路线</th><th style="text-align:left">典型成分公式（必须看水洗标）</th><th style="text-align:left">参考单价</th><th style="text-align:left">优势</th><th style="text-align:left">代价与失效边界</th><th style="text-align:left">适合场景</th></tr></thead><tbody><tr><td style="text-align:left"><strong>A. 精梳棉“脚底毛圈”中筒袜</strong>（最稳防臭+最省钱）</td><td style="text-align:left"><strong>精梳棉 75%–85% + 锦纶（尼龙）12%–22% + 氨纶 2%–5%</strong>；涤纶 = 0%</td><td style="text-align:left"><strong>¥7–12 / 双</strong>（常见 3–5 双装 ¥30–50）</td><td style="text-align:left">亲肤不闷；锦纶补耐磨防破跟，无涤纶不易滋生酸臭菌；价格打穿</td><td style="text-align:left">① 吸大汗后导热变快，久坐易发凉（<strong>需靠羊毛毡鞋垫托底隔冷吸湿</strong>）；② 上海阴雨天厚毛圈干得慢（约 2 天），需多备两双周转</td><td style="text-align:left">日常 5–12℃、配合羊毛毡鞋垫的绝大多数通勤/教室久坐日</td></tr><tr><td style="text-align:left"><strong>B. 平价“中含毛量”绵羊毛混纺袜</strong>（砍品牌溢价）</td><td style="text-align:left"><strong>国产绵羊毛/澳毛 30%–45% + 精梳棉/锦纶 50%–65% + 氨纶 2%–5%</strong>；涤纶 = 0%，整双含毛</td><td style="text-align:left"><strong>¥13–18 / 双</strong>（比 ¥27.5 降约 35%–50%）</td><td style="text-align:left">保留高含毛袜约七八成的抗湿冷与抑臭能力，加棉/锦纶反而更耐机洗、不易缩水破洞</td><td style="text-align:left"><strong>电商虚标重灾区</strong>：¥15 左右标“羊毛袜”的常拿腈纶/涤纶冒充，<strong>到手必须做抽丝燃烧验真</strong></td><td style="text-align:left">预算能放到 ¥15/双上下、汗量大且穿棉袜仍觉脚冷时</td></tr><tr><td style="text-align:left"><strong>C. 零涤纶“棉 + 腈纶”保暖毛圈袜</strong>（折中干爽）</td><td style="text-align:left"><strong>棉 40%–55% + 腈纶 20%–35% + 锦纶 15%–25% + 氨纶 2%–5%</strong>；涤纶 = 0%</td><td style="text-align:left"><strong>¥10–16 / 双</strong></td><td style="text-align:left">腈纶（人造羊毛）蓬松锁温、比纯棉干得快，微汗久坐时冰冷感弱于纯棉</td><td style="text-align:left">① 腈纶几乎不吸湿（回潮率约 2%），脚汗大时脚底会略滑腻；② 易起球，防臭弱于 A/B，须日洗；③ 常见“发热/德绒袜”多混入高比例涤纶，极易踩雷</td><td style="text-align:left">嫌纯棉阴雨天太难干、且自己脚汗只是轻中度时</td></tr></tbody></table></div>
+<blockquote><strong>放弃的方案与原因</strong>：</blockquote>
+<blockquote>- <strong>100% 纯棉袜</strong>：无弹性易滑入鞋底堆脚尖，且脚后跟极快磨穿，必须有 15%–20% 锦纶做骨架。</blockquote>
+<blockquote>- <strong>竹纤维/莫代尔冬袜</strong>：湿态强度差、不耐磨且冬天偏凉。</blockquote>
+<blockquote>- <strong>“抗菌/银离子/7天防臭”溢价袜</strong>：多为后整理化学涂层，洗十几次衰减；若底座含涤纶一样发臭，不值得多花钱。</blockquote>
+<blockquote>- <strong>含毛 &lt; 25% 或“仅脚底局部羊毛”款</strong>：剩余多为涤纶或化纤，防臭与保暖被底座拖垮，性价比不如路线 A。</blockquote>
+<hr>
+<h3>直接照抄的挑款防踩雷清单 &amp; 到手验真标准</h3>
+<ol>
+<li><strong>详情页 4 条一票否决</strong>：</li>
+</ol>
+<ul>
+<li><strong>不写成分百分比</strong>（只写“新疆长绒棉/德绒发热/澳洲羊毛”）→ 直接划走。</li>
+<li><strong>含聚酯纤维（涤纶）&gt; 5%</strong> → 汗脚直接淘汰（涤纶亲油不亲水，是皮脂发酵脚臭的头号温床）。</li>
+<li><strong>平纹薄袜</strong> → 冬季脚底缺乏空气隔热层，一定要选 <strong>脚底毛圈加厚 + 脚背平纹</strong>（脚底暖、脚背透湿不闷，且比全毛圈好塞进鞋、干得更快；单双参考克重约 55–75 g，四季薄袜多在 35–45 g）。</li>
+<li><strong>紧勒长筒（筒高 &gt; 22 cm 勒小腿肚）</strong> → 仍选 <strong>15–18 cm 宽罗口中筒</strong>，刚好压住秋裤脚配束脚带。</li>
+</ul>
+<ol>
+<li><strong>最省钱的配置策略</strong>：</li>
+</ol>
+<ul>
+<li><strong>现有 2 双挪客 50% 羊毛袜</strong>：专留给阴雨、低温（&lt; 5℃）或骑车出大汗后需长时间静坐的日子。</li>
+<li><strong>新补 4–5 双路线 A（¥40–60 搞定）</strong>（或 2 双路线 B + 3 双路线 A）覆盖常规日，再把省下的钱给两双冬鞋配齐<strong>纯绵羊毛压缩毡鞋垫</strong>（耐用品，一整冬通用，直接替棉袜兜住鞋底隔冷和吸潮短板）。</li>
+</ul>
+<ol>
+<li><strong>到手可证伪验真（外部判据）</strong>：</li>
+</ol>
+<ul>
+<li><strong>查缝标</strong>：核对实物水洗标是否与页面成分一致（确认无隐形涤纶）。</li>
+<li><strong>燃烧验真（仅选路线 B 时必做）</strong>：从袜内毛圈挑一小撮浮毛打火机点一下——真羊毛有明显烧头发味、离火自熄、灰烬一捏即碎成粉末；若冒黑烟有塑料味且结黑硬球，即虚标化纤，直接退货。</li>
+<li><strong>实穿与干燥判据</strong>：配偏松冬鞋（并预留鞋垫余量）脚趾能舒展不压脚背；整日穿完脱鞋无刺鼻酸臭；阳台无直晒阴干 24–36 小时内可透干。</li>
+</ul>
+<hr>
+<h3>两个需要你定边界的小问题（方便进一步帮你收口，本轮暂未改写状态卡）</h3>
+<ol>
+<li><strong>挪客那 2 双羊毛袜试穿了吗？</strong> 它们穿进两双偏松冬鞋后脚背还剩多少余量，以及穿满一天脱鞋的汗湿/气味表现如何？（决定新袜该选多厚，以及你脚汗强度能否接受路线 A 的纯棉毛圈。）</li>
+<li><strong>你心里这次补袜的单双预算上限和数量大概是多少</strong>（比如严格压在 ¥10/双以内买 4–5 双，还是接受 ¥15/双淘平价羊毛）？另外上海阴天你平时阳台晾厚袜大概要几天能干？（决定选纯棉还是优先好干的混纺。）</li>
+</ol>
+</div></article>
+<article class="turn user" data-role="user"><div class="role-tag">User</div><div class="bubble"><p>我穿过了羊毛袜，刚刚好到鞋顶把，我觉得加羊毛毡还真不够。不过我可以用普通的袜子和羊毛毡一起啊，然后穿羊毛袜就把羊毛毡拿出来晾一会儿。¥10/双以内，买三四双。一般也是一天就干的，因为有洗衣机脱水，还是比较快的，再加上我本身就还有袜子</p>
+</div></article>
+<article class="turn assistant" data-role="assistant"><div class="role-tag">Antigravity Assistant</div><div class="bubble"><p>这个轮换思路非常实用——<strong>「平价棉袜 + 羊毛毡」和「挪客羊毛袜（抽出羊毛毡通风晾干）」错峰搭配</strong>，既不会把鞋撑紧压迫血管，还顺便解决了鞋垫的日常除湿散热问题；加上你有洗衣机脱水、一天就能干透，之前担心的“纯棉难干”短板也基本不存在了。</p>
+<hr>
+<h3>核心修正：新袜别买厚毛圈，改选「中薄平纹」</h3>
+<p>既然挪客羊毛袜进鞋已经<strong>刚好顶到鞋顶</strong>，说明厚毛圈已经吃满了鞋背余量。所以这次补买的 3–4 双袜子<strong>不要再选上一轮说的脚底厚毛圈款</strong>，否则叠加羊毛毡后还是会顶脚背。</p>
+<p>改选 <strong>中薄平纹织法</strong>（单双约 38–50 g），这样才能为鞋垫稳稳腾出约 2–3 mm 的空间。</p>
+<hr>
+<h3>≤ ¥10/双（3–4 双，总计 ¥25–40）选品规范</h3>
+<ol>
+<li><strong>成分锁死零涤纶精梳棉</strong></li>
+</ol>
+<ul>
+<li>认准详情页/水洗标百分比：<strong>精梳棉 75%–85% + 锦纶（尼龙）12%–22% + 氨纶 2%–5%</strong>。</li>
+<li><strong>聚酯纤维（涤纶）必须 = 0%</strong>（即便大牌基础款也常混入涤纶降本，下单前务必看清具体比例）。</li>
+</ul>
+<ol>
+<li><strong>明确避坑</strong></li>
+</ol>
+<ul>
+<li>¥10/双以内<strong>不要碰任何标“羊毛 / 德绒 / 发热”的袜子</strong>，这个价位高概率是涤纶或低质腈纶虚标，汗脚必闷臭。</li>
+</ul>
+<ol>
+<li><strong>版型 3 要素</strong></li>
+</ol>
+<ul>
+<li><strong>中薄平纹</strong>（腾鞋内空间、好干）</li>
+<li><strong>中筒 15–18 cm 宽罗口</strong>（刚好压住秋裤脚，不勒小腿肚）</li>
+<li><strong>无骨缝头</strong>（防止叠加鞋垫后脚趾上方硌到接缝）</li>
+</ul>
+<ol>
+<li><strong>搜索关键词参考</strong></li>
+</ol>
+<ul>
+<li>直接搜：<code>精梳棉 中筒袜 男 纯棉 无涤纶 锦纶 无骨</code></li>
+<li>可优先在诸暨源头厂店或京东京造、网易严选、迪卡侬、优衣库等品牌的纯棉基础 3–5 双装里筛（具体 SKU 现价未逐一核验，最终均以详情页成分表零涤纶为准）。</li>
+</ul>
+<hr>
+<h3>与羊毛毡鞋垫联动的 2 个实战细节</h3>
+<ul>
+<li><strong>如果走「保留原垫 + 叠放」路线</strong>：羊毛毡<strong>只买 3 mm</strong>（别买 5–6 mm），并且要选<strong>高密度硬挺压实毛毡</strong>，避免天天抽插时前掌卷边起皱硌脚。</li>
+<li><strong>先看原装鞋垫能不能无损抽出</strong>：如果两双冬鞋的原装鞋垫本来就有 4–5 mm 厚且可抽出，直接买 <strong>5 mm 同厚纯羊毛毡替换原垫</strong>更省事——不用每天拿进拿出，穿挪客厚羊毛袜那天脚底也能踩在羊毛毡上更暖。</li>
+</ul>
+<hr>
+<h3>到手外部验证判据</h3>
+<ul>
+<li><strong>看水洗标</strong>：实物确认零涤纶，棉 75%–85% + 锦纶 + 氨纶。</li>
+<li><strong>上脚余量</strong>：平价棉袜 + 3 mm 羊毛毡进鞋后，脚趾能自由弯曲、脚背无明显压迫感。</li>
+<li><strong>鞋垫验真</strong>：从羊毛毡边缘挑一小撮毛燃烧，有烧头发味、离火自熄、灰一捏即碎（无黑硬球）。</li>
+</ul>
+<hr>
+<h3>两个待确认的小问题（方便下一步定鞋垫厚度）</h3>
+<ol>
+<li>这两双偏松冬鞋的<strong>原装鞋垫能否无损抽出</strong>？（能抽出且本身偏厚，优先走 5 mm 替换原垫；粘死不可抽，就定 3 mm 高密度叠放。）</li>
+<li>挪客羊毛袜穿满一整天的<strong>脚汗、气味和久坐保暖体感</strong>怎么样？</li>
+</ol>
+<blockquote>已将本轮挪客袜试穿余量及 ≤ ¥10/双平价补袜方案同步更新至 <code>CONTEXT_上海冬季衣物与日用品选购.md</code>。</blockquote>
+</div></article>
+<article class="turn user" data-role="user"><div class="role-tag">User</div><div class="bubble"><p>原装鞋垫可以无损抽出。都很好，吸收脚汗是非常快的，我的脚一直保持干燥的状态，且没有一点气味</p>
+</div></article>
+<article class="turn assistant" data-role="assistant"><div class="role-tag">Antigravity Assistant</div><div class="bubble"><p>这两个实测结果直接把整套方案<strong>升级到了最省事、最保暖的版本</strong>：</p>
+<ol>
+<li><strong>挪客 50% 羊毛袜正式验收通过</strong>——吸汗快、全程干燥零异味，说明零涤纶绵羊毛非常适配你的脚汗体质。顺带省钱省力：<strong>这两双羊毛袜不用穿一次洗一次</strong>，晚上脱下来通风晾干轮换，每双穿 2–3 次再洗一次即可（既防缩水起球，又直接把两双的周转率拉高了 2–3 倍）。</li>
+<li><strong>原装鞋垫可无损抽出 → 升级为最优的「等厚替换原垫」方案</strong>——不用再折腾 3 mm 叠放和天天插拔防卷边了。直接换成等厚纯羊毛毡后，<strong>穿挪客厚羊毛袜那天也能直接踩羊毛毡</strong>（双羊毛隔冷吸潮更强），鞋内总厚度基本不变，只需每隔几天或周末抽出来通风吹干即可。</li>
+</ol>
+<hr>
+<h3>直接照着买的落地清单</h3>
+<h4>① 纯绵羊毛压缩毡鞋垫（先买 1 双验收，满意再补第 2 双）</h4>
+<ul>
+<li><strong>先量厚度再拍</strong>：抽出原装鞋垫按平，量<strong>前掌/脚心厚度</strong>（可用 1 元硬币做参照，厚约 1.85 mm）：</li>
+<li>原垫 3.5–5 mm → 选 <strong>5 mm</strong>（常规最常见）</li>
+<li>原垫 ≤ 3 mm → 选 <strong>3–4 mm</strong></li>
+<li>原垫 ≥ 6 mm → 选 <strong>6 mm</strong></li>
+<li><strong>选材底线</strong>：<strong>90%–100% 纯绵羊毛高密度压实毡</strong>（挺括不易搓掉絮，优先锁边款），<strong>底面严禁带铝箔 / 锡纸 / 塑料膜</strong>（汗脚水汽排不下去反而反潮）。合理参考价位约 <strong>¥15–25/双</strong>，避开 ¥5–8 的化纤假羊毛毡。</li>
+<li><strong>裁剪与磨合技巧</strong>：宁买大一码，把抽出来的<strong>原装鞋垫扣在羊毛毡上描边裁剪</strong>（严丝合缝不窜动）。新垫刚上脚先配<strong>平价棉袜穿 2–3 天把毛毡压实</strong>（会自然回缩约 1 mm），之后换穿挪客厚羊毛袜就不会顶脚背。</li>
+</ul>
+<h4>② 3–4 双平价补袜（≤ ¥10/双，总计 ¥25–40）</h4>
+<ul>
+<li><strong>成分死守</strong>：<strong>精梳棉 75%–85% + 锦纶（尼龙）12%–22% + 氨纶 2%–5%</strong>，<strong>聚酯纤维（涤纶）必须 = 0%</strong>；¥10 内严禁碰任何标“羊毛 / 德绒 / 发热”的袜子。</li>
+<li><strong>厚度微调</strong>：改走等厚替换后，鞋内配平价棉袜空间会略宽裕，因此 <strong>中薄平纹（40–50 g）</strong> 或 <strong>轻薄底毛圈（50–60 g）</strong> 都可以放心选（避开 80 g+ 超厚全毛圈即可），版型维持 <strong>15–18 cm 宽罗口中筒 + 无骨缝头</strong>。</li>
+</ul>
+<hr>
+<h3>到手外部验证判据</h3>
+<ul>
+<li><strong>羊毛毡验真</strong>：从边缘挑一小撮毛燃烧，有烧头发味、离火自熄、灰一捏即碎（无黑硬球）；配棉袜踩实 2–3 天后换穿挪客厚袜，脚趾可自由弯曲不压脚背。</li>
+<li><strong>平价棉袜验真</strong>：实物水洗标确认零涤纶，穿满一天无明显酸臭。</li>
+</ul>
+<hr>
+<h3>一个待确认的小问题</h3>
+<p>抽出来的那两双鞋原装鞋垫，<strong>前掌厚度大概几毫米？两双鞋的鞋垫形状和厚薄差不多吗？</strong>（如果厚薄不同，买的时候就可以分开选对应厚度，或先挑合脚的那双剪裁试穿。）</p>
+<blockquote>已将挪客袜验收结果及「等厚替换纯羊毛毡 + 3–4 双平价零涤纶精梳棉袜」方案同步更新至 <code>CONTEXT_上海冬季衣物与日用品选购.md</code>。</blockquote>
+</div></article>
+<article class="turn user" data-role="user"><div class="role-tag">User</div><div class="bubble"><p>我买了32六双的袜子，他是80的棉，18的锦纶，2.5的氨纶怎么样。叫做珊珊FIRS的品牌</p>
+</div></article>
+<article class="turn assistant" data-role="assistant"><div class="role-tag">Antigravity Assistant</div><div class="bubble"><p><strong>账面配比和性价比都非常对路</strong>（折合 <strong>¥5.3/双</strong>）。只要到手实物和详情页一致，用来配纯羊毛毡鞋垫、跟 2 双挪客羊毛袜轮换完全划算——<strong>现在不用急着退，重点在到货拆封前把关验货</strong>。</p>
+<hr>
+<h3>逐项拆解（含两个必查细节）</h3>
+<ol>
+<li><strong>成分配方正中红心，但留个心眼</strong></li>
+</ol>
+<ul>
+<li>约 80% 棉 + 18% 锦纶 + 2% 左右氨纶、<strong>零涤纶</strong>，正好踩中我们定的防臭耐磨公式。</li>
+<li>不过顺手提醒一个小矛盾：<code>80 + 18 + 2.5 = 100.5%</code>，大概率是你看快了（比如 79.5% 棉），或者商家详情页写糙了——<strong>最终一定要看实物纸卡 / 水洗标上的百分比</strong>。</li>
+</ul>
+<ol>
+<li><strong>品牌实情（是“杉杉 FIRS”，不是“珊珊”）</strong></li>
+</ol>
+<ul>
+<li>杉杉是老牌男装，但在 ¥5–6/双的低价袜子/内衣类目，基本都是<strong>品牌授权贴牌代工</strong>（按行业常规，推断多出自诸暨等源头袜业产区，本轮未查具体授权店工商信息）。</li>
+<li>好处是走量款确实能把零涤纶基础平纹棉袜做到 ¥5.3/双；风险是<strong>品控取决于具体授权店</strong>：低价贴牌店偶尔会出现“页面写锦纶、到手水洗标变聚酯纤维”，或者用的是普通低支棉，洗十来次容易起球变薄（但 ¥5.3/双穿稳一整个冬天其实也值回票价）。</li>
+</ul>
+<hr>
+<h3>到货 3 步无损验货（先别剪吊牌、别急着全洗）</h3>
+<ol>
+<li><strong>核对纸卡 / 水洗标（一票否决）</strong></li>
+</ol>
+<ul>
+<li>确认实物确实不含<strong>聚酯纤维（涤纶）</strong>；如果写了含涤纶，直接走七天无理由退货。</li>
+</ul>
+<ol>
+<li><strong>摸厚度、缝头并量筒高</strong></li>
+</ol>
+<ul>
+<li>看是否薄到透光（理想状态是中薄平纹，正好配等厚羊毛毡）；</li>
+<li>摸脚趾接缝有没有硬骨硌脚；</li>
+<li>拉开看筒高能否稳稳压过秋裤脚（建议 ≥ 15 cm），且罗口不勒小腿。</li>
+</ul>
+<ol>
+<li><strong>实穿与机洗复核</strong></li>
+</ol>
+<ul>
+<li>前两步过关再留用：先穿 1 双配冬鞋过一整天看脚汗和气味，并正常机洗一次看缩水和松垮程度。</li>
+</ul>
+<hr>
+<h3>一个待核对的小问题</h3>
+<p>这单订单页面上写的是<strong>中筒还是短筒</strong>？有没有标单双克重，或者注明“精梳棉 / 无骨缝头”？（如果其实是偏短的低帮款，冬天可能压不住秋裤脚，提前瞄一眼订单详情心里有底。）</p>
+<blockquote>已将杉杉 FIRS 6 双 ¥32 待验货信息及「等厚替换纯羊毛毡」进度同步至 <code>CONTEXT_上海冬季衣物与日用品选购.md</code>。</blockquote>
+</div></article>
+<article class="turn user" data-role="user"><div class="role-tag">User</div><div class="bubble"><p>是中筒的，在标题和图片中标注了精梳棉，但是实际材料写的是棉。那么羊毛毡该怎么买呢</p>
+</div></article>
+<article class="turn assistant" data-role="assistant"><div class="role-tag">Antigravity Assistant</div><div class="bubble"><h3>一、先说杉杉袜子：详情页写“精梳棉”、材料栏写“棉”正常吗？</h3>
+<p><strong>正常，不是货不对板。</strong></p>
+<p>按国内纺织品标签国标（<code>GB/T 29862</code>），正式成分表/水洗标里<strong>必须用标准纤维学名“棉”</strong>，不允许写成“精梳棉”“新疆长绒棉”这类工艺或产地描述；标题写“精梳棉”、成分栏写“棉”反而是合规写法。中筒也刚好满足压秋裤脚的要求，到货后重点核对<strong>实物水洗标确实零涤纶（聚酯纤维）</strong>、表面顺滑少浮毛即可。</p>
+<hr>
+<h3>二、纯羊毛毡鞋垫怎么买（防踩雷实操指南）</h3>
+<p>先给原则：你的两双鞋原垫能无损抽出，走<strong>「等厚替换原垫」</strong>最省心；挑的时候记住<strong>“三不买”</strong>——<strong>不买 ¥10 以内超低价、不买带铝箔/塑料/发泡底的、不买表面毛茸茸的长毛羊羔毛款</strong>，直奔 <strong>90%–100% 纯绵羊毛高密度双面纯毛毡</strong>。</p>
+<h4>第 1 步：下单前先量原装鞋垫（花 1 分钟，防买厚买歪）</h4>
+<ol>
+<li><strong>量厚度（决定买几 mm）</strong>：把原装鞋垫抽出来按平，量<strong>前掌/脚心</strong>厚度（没尺子可用 1 元硬币叠着比，1 枚约 1.85 mm）。纯羊毛毡穿 2–3 天会自然踩实回缩 <strong>1–1.5 mm</strong>，所以略买厚一点点正好：</li>
+</ol>
+<ul>
+<li>原垫约 3 mm → 买 <strong>4–5 mm</strong></li>
+<li>原垫约 4–5 mm → 买 <strong>5–6 mm</strong>（多数冬鞋选 <strong>5 mm</strong> 最稳）</li>
+<li>原垫 ≥ 6 mm → 买 <strong>6 mm</strong>（不建议盲冲 ≥ 8 mm，前掌太厚发硬不好弯脚）</li>
+</ul>
+<ol>
+<li><strong>选“自己剪”还是“买成品锁边”</strong>（这里顺手修正上一轮我没拆清的一个矛盾——<strong>锁边款千万不能剪</strong>，一剪锁边线就会全散！所以二选一）：</li>
+</ol>
+<ul>
+<li><strong>方案 A（更推荐）：不锁边高密度可裁剪纯毛毡</strong>。买大 1–2 码，把原垫扣在上面用笔画轮廓，拿大剪刀直接剪。真正高密度压实的纯毛毡靠羊毛鳞片抱合，<strong>剪完不散边</strong>，跟你的鞋底 100% 严丝合缝，而且<strong>剪下来的边角料刚好用来点火验真</strong>。</li>
+<li><strong>方案 B（图省事）：成品锁边纯羊毛毡</strong>。别按平时穿 42/43 码盲拍，一定要量出<strong>原装鞋垫的实际长度（mm）</strong>去对照店铺内长尺码表，且确认鞋头胖瘦接近，到手不剪直接塞。</li>
+</ul>
+<h4>第 2 步：去哪搜、搜什么词、什么价位才像真货</h4>
+<ul>
+<li><strong>重点产区</strong>：<strong>河北南宫</strong>（国内核心羊毛毡产区，很多源头厂直接卖纯毛毡裁片）或 <strong>内蒙古 / 新疆 / 宁夏</strong> 源头店铺。</li>
+<li><strong>直接复制的搜索词</strong>：</li>
+<li>方案 A（自裁剪）：<code>南宫 纯羊毛毡鞋垫 5mm 高密度 无底 可裁剪</code> 或 <code>细白羊毛毡 鞋垫 100%绵羊毛 5mm</code>（如果看到工业标号 <code>T112</code>，它指细白纯羊毛毡；下单前顺口问客服一句“<strong>能轻松对折弯折吗？别发硬邦邦的工业垫片</strong>”——鞋垫要中高密度、挺括但能弯脚的，大约 0.25–0.32 g/cm³，太硬的 0.44 工业板材会硌脚）。</li>
+<li>方案 B（免裁剪）：<code>内蒙古 纯羊毛毡鞋垫 100%绵羊毛 锁边 无铝箔 5mm</code></li>
+<li><strong>颜色与价格防坑（市场经验参考，具体以实时页面为准）</strong>：</li>
+<li><strong>颜色</strong>：首选 <strong>本白 / 米白（自然微黄）</strong> 或 <strong>原色浅灰 / 驼灰</strong>；避开惨白发荧光（化纤或强漂白）和低价深黑（容易藏杂毛和再生化纤）。</li>
+<li><strong>合理价位</strong>：5 mm 真 100% 绵羊毛毡，南宫素面裁片一般在 <strong>¥12–20 / 双</strong>，带包装/锁边的多在 <strong>¥18–30 / 双</strong>。<strong>¥5–9 / 双</strong>号称“纯羊毛毡”的，大概率是涤纶针刺毡，汗脚必闷臭。</li>
+<li><strong>下单策略</strong>：<strong>先只买 1 双（挑带运费险的店）</strong>验真试脚，确认真毛且脚感舒服后，再按另一双鞋的厚度补第 2 双。</li>
+</ul>
+<h4>第 3 步：4 条详情页一票否决（看到直接划走）</h4>
+<ol>
+<li>背面贴了<strong>铝箔 / 锡纸 / 塑料防滑膜 / EVA 发泡层</strong>（把汗脚水汽堵在鞋底，久坐反潮发冷）。</li>
+<li>表面是<strong>长毛羊羔毛 / 羊剪绒</strong>（初始太厚顶脚背，汗脚穿几天就踩成硬毛饼，又难干又易臭）。</li>
+<li>详情页写“<strong>仿羊毛 / 羊毛混纺 / 聚酯纤维</strong>”，或问客服“是不是 100% 纯绵羊毛、支持火烧验真吗”时支支吾吾。</li>
+<li>厚度只写“加厚”不标具体几毫米（mm）。</li>
+</ol>
+<hr>
+<h3>三、到手验真与打理（外部判据）</h3>
+<ol>
+<li><strong>打火机验真（一票否决）</strong>：从边角挑一小撮浮毛（选方案 A 直接剪一小条边角废料）点燃——<strong>纯羊毛</strong>燃烧慢、离火自熄、有明显<strong>烧头发的焦臭味</strong>，灰烬一捏就碎成粉末；如果遇火卷缩、冒黑烟有塑料味、捏不碎结<strong>黑硬球</strong>，说明混了化纤，直接退货。</li>
+<li><strong>揉搓看密度</strong>：大拇指用力搓几下表面、轻扯边缘，只掉零星浮毛属正常；若成片起毛球或一扯就撕裂分层，说明密度太低，穿两周就会搓烂，也退。</li>
+<li><strong>磨合顺序</strong>：替换原垫后，先配<strong>新买的杉杉平价棉袜穿 2–3 天</strong>把毛毡踩实回缩约 1 mm，之后再换穿挪客厚羊毛袜确认脚趾能自由舒展、不压脚背。</li>
+<li><strong>日常打理</strong>：<strong>绝对不要机洗或热水泡</strong>（纯羊毛毡遇热水揉搓会剧烈缩水变硬）。平时每隔三五天抽出来阳台吹吹风就能去湿气；真脏了用冷水湿布轻擦、毛巾吸干水后平铺阴干。</li>
+</ol>
+<hr>
+<h3>两个小问题帮你最后定参数（本轮未改状态卡，等你量完再一起记录）</h3>
+<ol>
+<li>两双冬鞋抽出来的原装鞋垫，<strong>前掌大概几毫米？后跟是不是比前掌明显厚一截（比如带硬托/足弓弧度的运动鞋垫）</strong>？（纯毛毡是整张平板等厚的，如果某双鞋原垫后跟特别厚，替换后脚感会略平硬一点，提前量一下好心里有数。）</li>
+<li>你更倾向<strong>自己照原垫描边剪（方案 A，贴合度最好且好烧边角料验真）</strong>，还是<strong>按实测厘米数买成品锁边（方案 B，省得动剪刀）</strong>？</li>
+</ol>
+</div></article>
+<article class="turn user" data-role="user"><div class="role-tag">User</div><div class="bubble"><p>我看到一个有面层纯羊毛和底层半羊毛半聚酯纤维的。还有一些是没有具体写材料的。这种关键词还是不好找真正想买的</p>
+</div></article>
+<article class="turn assistant" data-role="assistant"><div class="role-tag">Antigravity Assistant</div><div class="bubble"><p>确实，电商的“鞋垫”类目是重灾区——因为平台不强制标纤维成分，90% 标“羊毛毡”的其实是涤纶针刺无纺布，靠堆长关键词反而容易被搜索引擎塞满广告。</p>
+<p>先直接评价你刚看到的那款，再给你两个<strong>绕开搜索垃圾池</strong>的实操办法（顺便纠偏我上一轮的一个隐患）。</p>
+<hr>
+<h3>一、你看到的那款「面层纯羊毛 + 底层 50% 羊毛 / 50% 聚酯纤维」能买吗？</h3>
+<p><strong>先说结论：它比那些“啥材料都不写”的店老实得多，属于「有条件可买的 B+ 级性价比折中方案」——关键只看两层之间有没有胶膜。</strong></p>
+<p>为什么鞋垫底层混聚酯纤维，<strong>不像袜子含涤纶那么致命</strong>？</p>
+<ul>
+<li><strong>物理机制不同</strong>：袜子含涤纶是直接贴着皮肤裹住汗液皮脂，必发酵发臭；鞋垫如果<strong>接触脚底的面层是够厚的 100% 纯羊毛</strong>，汗液首先被纯羊毛吸走缓冲，底层混一半聚酯纤维主要是为了防扯烂、防在鞋底打滑，同时压低成本。</li>
+<li><strong>真正会踩雷的唯一红线是“粘合工艺”</strong>：</li>
+<li><strong>可买</strong>：两层是<strong>纯物理针刺压合（无胶）</strong>，总厚 4–6 mm，且面层纯羊毛不是薄薄一层纸（至少占到一半左右），加上价格在 ¥15–25/双，日常抽出来晾干完全够用，比铝箔/泡沫/纯化纤强出几个档次。</li>
+<li><strong>立刻叉掉</strong>：两层是用<strong>热熔胶膜 / 胶水贴合</strong>的（胶膜相当于在鞋垫中间夹了层塑料袋，汗气下不去、久坐必反潮），或者面层纯羊毛只有 1 mm 薄皮（踩一周就塌）。</li>
+</ul>
+<p><strong>你可以直接问那家客服一句</strong>：“请问面层和底层是<strong>无胶针刺一体</strong>还是<strong>用胶粘的</strong>？总厚度和纯羊毛面层各几毫米？” 只要回答无胶针刺且面层不薄，价格合适就能先买 1 双试水。</p>
+<hr>
+<h3>二、想买 100% 纯羊毛毡，为什么搜不到？换词 + 换筛法</h3>
+<blockquote><strong>先纠偏我上一轮的一个风险</strong>：上一轮提过工业 <code>T112</code> 细白羊毛毡，我刚核查了一下，很多五金工业店的工业毛毡（密封/抛光用）密度太高，<strong>踩上去像垫了三合板一样死硬硌脚</strong>，且容易混入纺织下脚料再生毛，<strong>普通买家直接去搜工业毛毡反而容易踩硬板砖坑，这条建议收回，别去五金工业店买。</strong></blockquote>
+<p>真正能绕开化纤 SEO 垃圾池的搜法只有两条：</p>
+<h4>1. 把关键词从「毛毡」换成「擀毡」（瞬间清净 80%）</h4>
+<p>化纤针刺布没人敢叫“擀毡”，因为<strong>擀毡</strong>特指用热水和物理揉压让天然羊毛鳞片自己抱团的传统工艺。</p>
+<ul>
+<li><strong>直接搜短词</strong>：<code>内蒙古 手工擀毡 鞋垫</code> 或 <code>新疆 纯羊毛 擀毡鞋垫</code></li>
+<li><strong>配合 3 个硬过滤条件</strong>：</li>
+</ul>
+<ol>
+<li><strong>价格区间筛 ¥20–45</strong>（低于 ¥15 标“手工擀毡”的几乎都是假货）。</li>
+<li><strong>看发货地</strong>：优先<strong>内蒙古（锡林郭勒/呼伦贝尔/赤峰等）</strong>或<strong>新疆（伊犁/阿勒泰等）</strong>的农牧民/合作社店铺。</li>
+<li><strong>看实拍</strong>：优先详情页或主图有<strong>牧民洗毛、弹毛、泼水搓擀过程实拍</strong>的店，别买全是精修网图的店。</li>
+</ol>
+<ul>
+<li><strong>提前打预防针</strong>：真手工擀毡自带一点天然羊毛脂味（羊膻味，晾几天会淡）、厚薄可能有 ±1 mm 手工误差，但吸汗保暖和踩实贴合度是天花板。</li>
+</ul>
+<h4>2. 用“客服两连问”当筛子（10 秒淘汰 90% 假货）</h4>
+<p>不管在淘宝、京东还是拼多多，<strong>凡是详情页不敢写纤维百分比的，别猜，直接复制这两句发客服</strong>（聊天记录还能做售后凭证）：</p>
+<blockquote>1. 请问这款<strong>整双</strong>是 100% 纯绵羊毛吗？含不含聚酯纤维/化纤？中间或背面有没有贴胶膜/防滑膜？</blockquote>
+<blockquote>2. 收到后我剪一小缕毛<strong>打火机火烧验真</strong>，如果烧出塑料硬球包退吗？</blockquote>
+<ul>
+<li><strong>实操判据</strong>：卖化纤的客服通常会开始绕弯子（“亲，含一点定型纤维更耐穿”“不支持破坏性测试”）；真 100% 纯羊毛的卖家基本都会爽快答应“支持火烧，有硬球包退”。</li>
+</ul>
+<hr>
+<h3>下一步怎么省事定下来？</h3>
+<ol>
+<li>你刚才看中的那款<strong>「面层纯羊毛 + 底层半羊毛半聚酯纤维」卖多少钱、标了几毫米厚</strong>？如果不嫌麻烦，可以直接把它的价格、厚度和客服对“是否无胶针刺”的回复发给我，我直接帮你拍板值不值。</li>
+<li>另外两双鞋抽出来的<strong>原装鞋垫厚度（mm）</strong>顺手量一下，定下厚度后选哪条路线都能一次买准。</li>
+</ol>
+</div></article>
+
+    </section>
+  </main>
+  <script>
+    (function() {
+      var src = '../sidebar.js';
+      if (window.location.protocol !== 'file:') {
+        src += (src.indexOf('?') >= 0 ? '&' : '?') + '_t=' + Date.now();
+      }
+      var s = document.createElement('script');
+      s.src = src;
+      document.body.appendChild(s);
+    })();
+  </script>
+  <script>
+    function triggerBlobDownload(blob, filename) {
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      a.style.display = 'none';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(function() { URL.revokeObjectURL(url); }, 1500);
+    }
+    function downloadMarkdown(e, relPath, filename) {
+      if (window.location.protocol === 'file:' || !window.fetch || !window.Blob) {
+        return true;
+      }
+      if (e) e.preventDefault();
+      var btn = document.getElementById('downloadMdBtn');
+      var orig = btn ? (btn.getAttribute('data-orig') || btn.innerText) : '';
+      if (btn) {
+        btn.setAttribute('data-orig', orig);
+        btn.innerText = '正在下载...';
+      }
+      var targetUrl = relPath;
+      try { targetUrl = new URL(relPath, window.location.href).href; } catch (err) {}
+      fetch(targetUrl, { cache: 'no-cache' })
+        .then(function(resp) {
+          if (!resp.ok) throw new Error('HTTP ' + resp.status);
+          return resp.text();
+        })
+        .then(function(text) {
+          var blob = new Blob([text], { type: 'text/markdown;charset=utf-8' });
+          triggerBlobDownload(blob, filename);
+          if (btn) {
+            btn.innerText = '已下载 .md';
+            setTimeout(function() { btn.innerText = orig; }, 2000);
+          }
+        })
+        .catch(function() {
+          if (btn) btn.innerText = orig;
+          var a = document.createElement('a');
+          a.href = targetUrl;
+          a.download = filename;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+        });
+      return false;
+    }
+    function fallbackCopy(text, onDone) {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.focus();
+      ta.select();
+      try {
+        if (document.execCommand('copy')) { onDone(); }
+      } catch (e) {}
+      document.body.removeChild(ta);
+    }
+    function copyCanonicalUrl(relPath, btnId, doneLabel) {
+      var btn = document.getElementById(btnId);
+      if (!btn) return;
+      var orig = btn.getAttribute('data-orig') || btn.innerText;
+      btn.setAttribute('data-orig', orig);
+      var targetUrl = window.location.href;
+      try {
+        targetUrl = new URL(relPath, window.location.href).href;
+      } catch (e) {}
+      var onDone = function() {
+        btn.innerText = doneLabel;
+        setTimeout(function() { btn.innerText = orig; }, 2000);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(targetUrl).then(onDone, function() { fallbackCopy(targetUrl, onDone); });
+      } else {
+        fallbackCopy(targetUrl, onDone);
+      }
+    }
+  </script>
+</body>
+</html>

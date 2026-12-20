@@ -1,0 +1,1339 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex">
+  <title>已过期 - Antigravity Share</title>
+  <style>
+    :root {
+      --bg-main: #131314;
+      --bg-sidebar: #1e1f20;
+      --bg-active: #2b2c2f;
+      --bg-bubble-user: #2b2c2f;
+      --bg-bubble-ai: #1e1f20;
+      --text-main: #e3e3e3;
+      --text-sub: #c4c7c5;
+      --accent: #a8c7fa;
+      --border: #3c4043;
+      --code-bg: #0d0e11;
+      --badge-green: #34d399;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Microsoft YaHei", sans-serif;
+      background-color: var(--bg-main);
+      color: var(--text-main);
+      display: flex;
+      min-height: 100vh;
+    }
+    #sidebar {
+      width: 320px;
+      background: var(--bg-sidebar);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      flex-shrink: 0;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+    }
+    .sidebar-header {
+      padding: 16px 14px 12px;
+      border-bottom: 1px solid var(--border);
+    }
+    .sidebar-header h2 {
+      font-size: 16px;
+      color: var(--accent);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .sidebar-header a.home-link {
+      text-decoration: none;
+      color: inherit;
+    }
+    .sync-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      color: var(--badge-green);
+      background: rgba(52, 211, 153, 0.1);
+      padding: 3px 8px;
+      border-radius: 12px;
+      margin-top: 8px;
+    }
+    .sidebar-tools {
+      margin-top: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .sidebar-search {
+      width: 100%;
+      background: var(--bg-main);
+      color: var(--text-main);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 12.5px;
+      outline: none;
+    }
+    .sidebar-search:focus {
+      border-color: var(--accent);
+    }
+    .sidebar-search::placeholder {
+      color: #8e918f;
+    }
+    .view-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .view-tabs {
+      display: inline-flex;
+      background: var(--bg-main);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 2px;
+      gap: 2px;
+    }
+    .view-tab {
+      background: transparent;
+      color: var(--text-sub);
+      border: none;
+      border-radius: 6px;
+      padding: 4px 10px;
+      font-size: 11.5px;
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s;
+    }
+    .view-tab:hover {
+      color: #fff;
+    }
+    .view-tab.active {
+      background: var(--bg-active);
+      color: var(--accent);
+      font-weight: 600;
+    }
+    .mini-btn {
+      background: transparent;
+      color: var(--text-sub);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 4px 8px;
+      font-size: 11px;
+      cursor: pointer;
+    }
+    .mini-btn:hover {
+      background: rgba(255, 255, 255, 0.06);
+      color: #fff;
+    }
+    .conv-list {
+      flex: 1;
+      overflow-y: auto;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .group-section {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      margin-bottom: 4px;
+    }
+    .group-header {
+      width: 100%;
+      background: transparent;
+      border: none;
+      color: var(--text-sub);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 8px;
+      border-radius: 7px;
+      cursor: pointer;
+      text-align: left;
+      font-size: 12px;
+      font-weight: 600;
+      transition: background 0.15s, color 0.15s;
+    }
+    .group-header:hover {
+      background: rgba(255, 255, 255, 0.06);
+      color: #fff;
+    }
+    .group-chevron {
+      display: inline-block;
+      width: 12px;
+      font-size: 10px;
+      text-align: center;
+      transition: transform 0.15s;
+      flex-shrink: 0;
+    }
+    .group-section.collapsed .group-chevron {
+      transform: rotate(-90deg);
+    }
+    .group-icon {
+      font-size: 12px;
+      flex-shrink: 0;
+    }
+    .group-name {
+      flex: 1;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      color: var(--text-main);
+    }
+    .group-count {
+      font-size: 10.5px;
+      font-weight: 500;
+      color: var(--text-sub);
+      background: rgba(255, 255, 255, 0.08);
+      padding: 1px 6px;
+      border-radius: 10px;
+      flex-shrink: 0;
+    }
+    .group-items {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      padding-left: 8px;
+      margin-left: 9px;
+      border-left: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .group-section.collapsed .group-items {
+      display: none;
+    }
+    .conv-item {
+      display: block;
+      text-decoration: none;
+      padding: 8px 10px;
+      border-radius: 8px;
+      transition: background 0.15s;
+      border: 1px solid transparent;
+      color: inherit;
+    }
+    .conv-item:hover {
+      background: rgba(255, 255, 255, 0.06);
+    }
+    .conv-item.active {
+      background: var(--bg-active);
+      border-color: var(--border);
+    }
+    .conv-title {
+      font-size: 13px;
+      font-weight: 500;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      color: #fff;
+    }
+    .conv-meta {
+      font-size: 11px;
+      color: var(--text-sub);
+      margin-top: 3px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+    }
+    .conv-meta-left {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      min-width: 0;
+      overflow: hidden;
+    }
+    .proj-pill {
+      font-size: 10px;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: rgba(168, 199, 250, 0.13);
+      color: var(--accent);
+      max-width: 115px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .empty-hint {
+      padding: 20px 12px;
+      text-align: center;
+      color: var(--text-sub);
+      font-size: 12.5px;
+    }
+    #main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+    .main-header {
+      padding: 16px 28px;
+      border-bottom: 1px solid var(--border);
+      background: var(--bg-sidebar);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+    .main-header h1 {
+      font-size: 17px;
+      color: #fff;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .sub-meta {
+      font-size: 12px;
+      color: var(--text-sub);
+      margin-top: 4px;
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .header-project-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 11px;
+      color: var(--accent);
+      background: rgba(168, 199, 250, 0.14);
+      border: 1px solid rgba(168, 199, 250, 0.25);
+      padding: 1px 8px;
+      border-radius: 999px;
+      max-width: 240px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .header-actions {
+      display: flex;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+    .btn {
+      background: var(--bg-active);
+      color: var(--accent);
+      border: 1px solid var(--border);
+      padding: 7px 14px;
+      border-radius: 8px;
+      font-size: 13px;
+      cursor: pointer;
+      text-decoration: none;
+    }
+    .btn:hover { background: #3c4043; }
+    .chat-canvas {
+      max-width: 900px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 28px 24px 60px;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+    .turn {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .turn.user { align-items: flex-end; }
+    .turn.assistant { align-items: flex-start; }
+    .role-tag {
+      font-size: 12px;
+      color: var(--text-sub);
+      font-weight: 600;
+      padding: 0 4px;
+    }
+    .bubble {
+      max-width: 88%;
+      padding: 16px 20px;
+      border-radius: 18px;
+      line-height: 1.7;
+      font-size: 15px;
+      word-break: break-word;
+    }
+    .turn.user .bubble {
+      background: var(--bg-bubble-user);
+      color: #fff;
+      border-bottom-right-radius: 4px;
+      border: 1px solid var(--border);
+    }
+    .turn.assistant .bubble {
+      background: var(--bg-bubble-ai);
+      color: var(--text-main);
+      border-bottom-left-radius: 4px;
+      border: 1px solid var(--border);
+    }
+    .bubble p { margin: 0 0 10px 0; }
+    .bubble p:last-child { margin-bottom: 0; }
+    .bubble h1, .bubble h2, .bubble h3, .bubble h4, .bubble h5, .bubble h6 {
+      margin: 14px 0 8px;
+      color: var(--accent);
+      line-height: 1.4;
+    }
+    .bubble h1 { font-size: 19px; }
+    .bubble h2 { font-size: 17px; }
+    .bubble h3 { font-size: 15.5px; }
+    .bubble h4, .bubble h5, .bubble h6 { font-size: 14.5px; }
+    .bubble .table-wrap { overflow-x: auto; margin: 10px 0; }
+    .bubble table { border-collapse: collapse; width: 100%; font-size: 13.5px; }
+    .bubble th, .bubble td { border: 1px solid var(--border); padding: 6px 10px; text-align: left; }
+    .bubble th { background: var(--code-bg); font-weight: 600; color: #fff; }
+    .bubble ul, .bubble ol { margin: 8px 0 10px 22px; }
+    .bubble li { margin: 4px 0; }
+    .bubble blockquote {
+      border-left: 3px solid var(--accent);
+      padding-left: 12px;
+      margin: 8px 0;
+      color: var(--text-sub);
+    }
+    .bubble code {
+      background: var(--code-bg);
+      padding: 2px 6px;
+      border-radius: 5px;
+      font-family: Consolas, Monaco, monospace;
+      font-size: 13.5px;
+    }
+    .bubble pre {
+      background: var(--code-bg);
+      padding: 14px;
+      border-radius: 8px;
+      overflow-x: auto;
+      margin: 10px 0;
+      border: 1px solid #2b2d31;
+    }
+    .bubble pre code {
+      background: transparent;
+      padding: 0;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+    .bubble a { color: var(--accent); }
+    .bubble hr {
+      border: 0;
+      border-top: 1px solid var(--border);
+      margin: 14px 0;
+    }
+    @media (max-width: 820px) {
+      body { flex-direction: column; }
+      #sidebar { width: 100%; height: auto; position: static; max-height: 360px; }
+      .main-header { flex-wrap: wrap; padding: 14px 16px; }
+      .header-actions { flex-wrap: wrap; }
+      .bubble { max-width: 96%; }
+    }
+  </style>
+</head>
+<body data-conv-id="9fdd33f0-f6a8-4ce7-92cf-de7b6bcfe5f0" data-base-prefix="./" data-turn-count="34" data-update-time="2026-12-17 19:25" data-meta-ver="014a495f" data-is-index="0">
+  <aside id="sidebar">
+    <div class="sidebar-header">
+      <h2><a class="home-link" href="../index.html">Antigravity 对话分享</a></h2>
+      <div class="sync-badge" id="syncBadge">同步状态加载中...</div>
+      <div class="sidebar-tools">
+        <input type="search" id="convSearch" class="sidebar-search" placeholder="搜索对话标题或项目..." aria-label="搜索对话标题或项目" autocomplete="off">
+        <div class="view-bar">
+          <div class="view-tabs" role="tablist" aria-label="分类视图">
+            <button type="button" class="view-tab active" id="viewProjectBtn" data-view="project">按项目</button>
+            <button type="button" class="view-tab" id="viewTimeBtn" data-view="time">按时间</button>
+          </div>
+          <button type="button" class="mini-btn" id="toggleAllBtn" title="展开或折叠全部项目分组">全部折叠</button>
+        </div>
+      </div>
+    </div>
+    <nav class="conv-list" id="convList" aria-label="Conversations">
+      <noscript><div style="padding:12px;color:#c4c7c5;font-size:12px;">请启用 JavaScript 查看全部历史对话列表，或直接访问对应对话链接。</div></noscript>
+    </nav>
+  </aside>
+  <main id="main">
+    <header class="main-header">
+      <div style="min-width:0;">
+        <h1 title="已过期">已过期</h1>
+        <div class="sub-meta"><span class="header-project-badge" title="服务器">服务器</span><span>会话 ID: 9fdd33f0-f6a8-4ce7-92cf-de7b6bcfe5f0 | 轮次: 34 | 更新于: 2026-12-17 19:25</span></div>
+      </div>
+      <div class="header-actions">
+        <a class="btn" id="downloadMdBtn" href="./9fdd33f0-f6a8-4ce7-92cf-de7b6bcfe5f0.md" download="已过期-9fdd33f0.md" onclick="return downloadMarkdown(event, './9fdd33f0-f6a8-4ce7-92cf-de7b6bcfe5f0.md', '已过期-9fdd33f0.md')">⬇️ 下载 Markdown (.md)</a>
+        <button class="btn" id="copyBtn" type="button" onclick="copyCanonicalUrl('./9fdd33f0-f6a8-4ce7-92cf-de7b6bcfe5f0.html', 'copyBtn', '已复制直链')">复制对话直链</button>
+      </div>
+    </header>
+    <section class="chat-canvas" aria-label="Conversation Content">
+      <article class="turn user" data-role="user"><div class="role-tag">User</div><div class="bubble"><p>我的导师让我下载一个软件到服务器，这个就类似于ai的应用端WgallopAgent，像workbuddy一样的，我已经安装好了。然后需要进行ai设计光学结构，但是老师具体的也不太了解，你看看未来这个项目里的内容。因为我不知道要做什么，大概率是comsol的内容，我问了师姐关于这个的内容，但是他也不太懂，和我说要下载一个mobaxterm这样可以在我们电脑上进行链接服务器，主机在师姐的工位上。然后她发给我的东西是comsol好像可以跨机运行，发给我一些图片我都放在文件夹里了，你看一看，我不太清楚你需要什么就都放里面了。</p>
+</div></article>
+<article class="turn assistant" data-role="assistant"><div class="role-tag">Antigravity Assistant</div><div class="bubble"><p>先用一句话点破目前最大的<strong>核心矛盾</strong>：</p>
+<blockquote>你、导师和师姐目前把<strong>三件不同的事</strong>混在了一起——<strong><code>WGallop Agent</code>（光学 AI 智能体）里并不自带 COMSOL 接口</strong>；师姐发你的 <strong>COMSOL 跨机模式</strong>有极严的许可证门槛，且它解决的是“手动借算力”而不是“AI 自动设计”；而 <strong>MobaXterm</strong> 主要是连 Linux 命令行用的，但你放进来的 IP 截图显示机器是 <strong>Windows + 连着校园 Wi-Fi</strong>。</blockquote>
+<p>我把文件夹里的 4 个文件逐一核查了一遍，同时也发现你<strong>当前这台电脑</strong>也装了同版本的 <code>WGallop Agent 7.1.15</code>（位于 <code>wgallop-agent</code>），于是我直接实测查阅了它的官方手册、内置技能和主程序包。下面按“白话原理 + 实测事实 + 避坑结论”给你彻底拆解清楚。</p>
+<hr>
+<h3>一、你文件夹里的东西，到底各自是什么？（区分实测与待核实）</h3>
+<h4>1. <code>WGallopAgent-7.1.15-20261209181601.exe</code> —— 它能做什么？真的能控 COMSOL 吗？</h4>
+<ul>
+<li><strong>【实测】它是什么</strong>：由同济精密光学工程技术研究所（IPOE）/ 觅玄生态开发的<strong>光学/电磁仿真专用 AI 智能体工作台</strong>（类似你提到的 WorkBuddy，内部内置总控 + 材料、优化、评估三个 AI 角色，能自己改参数、调仿真引擎、评估指标并生成报告）。</li>
+<li><strong>【实测】它开箱自带的光学设计能力</strong>（见 <code>photonics_tasks.json</code> 与 <code>multiphysics_tasks.json</code>）：</li>
+<li><strong>微纳光学与光子学（最核心）</strong>：多层膜/多通带滤光片（TMM）、1D/2D 光栅、超表面、超透镜（Metalens）、高 Q 值 BIC/quasi-BIC、异常偏折器、分束器、非周期 DOE 分束器。底层调用自带的 RCWA 引擎或 MATLAB 的 Reticolo。</li>
+<li><strong>成像与几何光学</strong>：安装包自带离线“光学运行时”（可做双高斯镜头、反射望远镜等像质分析），并内置了驱动 <strong>Zemax OpticStudio</strong> 的接口。</li>
+<li><strong>电大尺寸电磁 &amp; 特定多物理场</strong>：内置驱动自研 <strong>WGallop</strong> 桌面软件、以及对接第三方 <strong>MEM Studio</strong> 的插件。</li>
+<li><strong>【实测】关于 COMSOL 的关键真相</strong>：我检索了软件全部内置技能、插件和主程序包（<code>app.asar</code>），<strong><code>COMSOL</code> 出现次数为 0</strong>。它<strong>没有内置开箱即用的 COMSOL 接口</strong>。</li>
+<li>*补充*：如果以后课题组真的指定要用 AI 驱动 COMSOL，并非完全无解——实测 <code>WGallop Agent</code> 支持在本地跑 Python/命令行，也带“电脑操作（AI 看屏幕替人点鼠标）”。理论上可以让 AI 写脚本调用 COMSOL 批处理（<code>comsol batch</code>），但这属于<strong>后期二次搭建</strong>，不是装完就能直接点出来的。</li>
+<li><strong>【实测】装完后绕不开的两个前置门槛</strong>：</li>
+</ul>
+<ol>
+<li><strong>机器码授权</strong>（<code>licensing.md</code>）：软件绑定单台电脑的硬件机器码，必须把机器码发给签发方换激活码才能启用核心功能。</li>
+<li><strong>大模型 API 配置</strong>（<code>llm.md</code>）：它相当于“壳子+工具箱”，需要自己填大模型接口才能思考（内置了<strong>同济大学人工智能服务平台</strong> <code>https://agi.tongji.edu.cn/v1</code> 的模板，校园网内可用）。</li>
+</ol>
+<h4>2. <code>af31b470008f14812a7e8d06e8e7839c.png</code> —— 这张黑框截图暴露了 2 个隐患</h4>
+<p>用大白话说，这个界面是 Windows 查自己<strong>网络“门牌号”（IP 地址）</strong>的地方。</p>
+<ul>
+<li><strong>【实测】图里直接能看到的事实</strong>：</li>
+</ul>
+<ol>
+<li>这台机器装的是 <strong>Windows 系统</strong>（不是 Linux 服务器）。</li>
+<li>它的网线口（以太网）显示“媒体已断开连接”，说明<strong>没插网线</strong>，当前是靠 <strong>Wi-Fi（WLAN）</strong> 连的网。</li>
+<li>当前门牌号（IPv4）是 <code>100.67.85.131</code>（子网掩码 <code>255.254.0.0</code>），属于典型的校园网无线动态地址。</li>
+</ol>
+<ul>
+<li><strong>【避坑提示】</strong>：</li>
+<li><strong>门牌号会漂移</strong>：校园 Wi-Fi 分配的动态 IP 在电脑重启或 Wi-Fi 断线重连后<strong>可能会换号</strong>，导致你之后连不上；且用 Wi-Fi 当算力主机非常容易断流，后续建议尽量插上网线。</li>
+<li><strong>【未验证】</strong>：需先确认这张截图是<strong>师姐工位那台服务器</strong>的 IP，还是师姐/你自己笔记本的 IP。</li>
+</ul>
+<h4>3. <code>12.17.md</code> 与 <code>0c33be8d3c806ecbc19bf6664d0c7c86.png</code> —— COMSOL 跨机运行 + MobaXterm 到底要不要搞？</h4>
+<ul>
+<li><strong>先讲通俗原理</strong>：</li>
+<li><strong>COMSOL Client–Server（跨机模式）</strong>就像<strong>“遥控器 + 主机箱”</strong>：服务器在后台开一个没画面的计算内核（占住 2036 这个“窗口号/端口”），你自己在笔记本上开 COMSOL 6.3 当“遥控器”画模型、看云图，真正费电脑的计算丢给服务器跑。</li>
+<li><strong>MobaXterm</strong> 是一个远程连接合集软件，最擅长连 <strong>Linux 纯命令行服务器</strong>（黑框敲指令）。</li>
+<li><strong>为什么我建议你先别急着装 MobaXterm、也别急着配 COMSOL 跨机？（推理与被放弃的方案）</strong></li>
+</ul>
+<ol>
+<li><strong>COMSOL 跨机有许可证一票否决项</strong>：<code>12.17.md</code> 明确提示，跨机模式<strong>必须使用“浮动网络许可证（FNL）”</strong>。如果课题组装的是普通单机版/学习版，这套方案根本连不通，白折腾。</li>
+<li><strong>如果你要操作的是服务器上的 <code>WGallop Agent</code>，根本不需要 MobaXterm</strong>：实测官方手册 <code>backend.md</code> 写明，<strong><code>WGallop Agent</code> 自带局域网网页遥控功能</strong>——只要在服务器设置里打开“远程连接”（默认端口 <code>4399</code>），你在自己电脑打开浏览器输入 <code>http://&lt;服务器IP&gt;:4399</code> 并填入配对密钥，就能像开网页一样直接操控服务器上的 <code>WGallop Agent</code>，<strong>既不占师姐的桌面屏幕，也不用装任何第三方远程客户端</strong>。</li>
+<li><strong>如果你真的要看服务器完整桌面（比如手动点 COMSOL）</strong>：只要确认服务器是 Windows，用常见远程桌面工具（如 RustDesk 等）远比 MobaXterm 顺手；<strong>注意避坑</strong>：Windows 自带的“远程桌面（RDP）”一旦连上去，会<strong>直接把服务器本机屏幕锁住踢人</strong>，如果师姐平时还要在这台机器上操作，千万别直接用系统自带 RDP。</li>
+</ol>
+<ul>
+<li>*(说明：我原本考虑给你写一套 MobaXterm + SSH 端口转发连 COMSOL 2036 的完整教程，但在没确认服务器是 Linux 还是 Windows、以及 COMSOL 许可证类型前，那套方案大概率走不通，所以先搁置，避免你做无用功。)*</li>
+</ul>
+<hr>
+<h3>二、未来这个项目最可能的 3 条路线（帮你先对齐方向，不替你定死）</h3>
+<p>既然导师和师姐目前也都还不确定细节，你心里可以先把未来的活分成 3 种可能：</p>
+<div class="table-wrap"><table><thead><tr><th style="text-align:left">可能路线</th><th style="text-align:left">实际做什么</th><th style="text-align:left">需要服务器装什么</th><th style="text-align:left">你的连接方式</th><th style="text-align:left">核心难点 / 代价</th></tr></thead><tbody><tr><td style="text-align:left"><strong>路线 A（最贴合已装软件）</strong>&lt;br&gt;纯用 <code>WGallop Agent</code> 做 AI 光学设计</td><td style="text-align:left">多层膜、光栅、超表面、超透镜、BIC、DOE 或 Zemax 镜头自动优化</td><td style="text-align:left"><code>WGallop Agent</code>（+ 按需配 MATLAB/Zemax/WGallop 本体）</td><td style="text-align:left">浏览器直连 <code>http://&lt;服务器IP&gt;:4399</code></td><td style="text-align:left">需激活码 + 大模型 API；需确认导师想设计的结构是否在它支持范围内</td></tr><tr><td style="text-align:left"><strong>路线 B（难度最高）</strong>&lt;br&gt;AI 自动调用 COMSOL 优化光学结构</td><td style="text-align:left">让 AI 反复改参数、自动调用 COMSOL 算电磁场/光热力并寻优</td><td style="text-align:left"><code>WGallop Agent</code> + COMSOL 6.3（含批处理/LiveLink）</td><td style="text-align:left">浏览器连 Agent + 远程桌面看结果</td><td style="text-align:left"><strong><code>WGallop Agent</code> 不原生支持 COMSOL</strong>，需额外编写 Python/命令行桥接脚本</td></tr><tr><td style="text-align:left"><strong>路线 C（常规仿真）</strong>&lt;br&gt;不用 AI，纯借服务器算力跑 COMSOL</td><td style="text-align:left">你手动建 COMSOL 模型，只是笔记本算不动，借服务器跑计算</td><td style="text-align:left">COMSOL 6.3</td><td style="text-align:left">远程桌面直接操作服务器（或满足 FNL 时用跨机连接）</td><td style="text-align:left">若无 FNL 许可证则不能用 Client–Server，只能远程桌面连上去点</td></tr></tbody></table></div>
+<hr>
+<h3>三、下一步怎么做最稳？（3 个 5 分钟摸底动作）</h3>
+<p>你现在完全不用盲目下载一堆软件，先做下面 3 件可验证的小事，就能把项目彻底定型：</p>
+<ol>
+<li><strong>去服务器前核查 4 项硬信息（验证底座）</strong></li>
+</ol>
+<ul>
+<li>看操作系统（确认是不是 Windows）+ 显卡/内存配置 + 能不能插有线网线；</li>
+<li>看桌面上<strong>已经装了哪些仿真软件</strong>（有没有 COMSOL 6.3？MATLAB？WGallop 本体？Zemax？）；</li>
+<li>如果有 COMSOL，打开 <code>文件 → 帮助 → 关于 COMSOL</code> 或试着在开始菜单找一下 <code>COMSOL Multiphysics Server 6.3</code>，看许可证是不是 FNL（浮动网络版）。</li>
+</ul>
+<ol>
+<li><strong>验证 <code>WGallop Agent</code> 最小闭环</strong></li>
+</ol>
+<ul>
+<li>打开服务器上的 <code>WGallop Agent</code>，检查两处：<strong>授权管理</strong>（是否已激活）和<strong>模型配置</strong>（是否已填好同济校内平台或其他 API）。如果都通，随便点一个自带的“多层膜”示例跑 1 分钟，确认工具链本身没问题。</li>
+</ul>
+<ol>
+<li><strong>带具体选项找导师收敛需求</strong>（比问“老师我该干嘛”高效得多）</li>
+</ol>
+<p>   &gt; 可以直接这样反馈：“老师，我把 <code>WGallop Agent</code> 装好并摸了一遍它的底层能力：它<strong>原生自带多层膜、光栅、超表面、超透镜、DOE 和 Zemax 镜头</strong>的 AI 自动设计，但<strong>本身没有内置 COMSOL 接口</strong>。咱们这个课题是先拿它做自带的微纳光学/膜系设计，还是必须跟咱们现有的 COMSOL 模型打通？”</p>
+<hr>
+<h3>两个关键问题想先向你核实（直接影响下一步操作）</h3>
+<ol>
+<li><strong>关于你本机的安装状态</strong>：我刚才看到<strong>你当前这台电脑</strong>里也装好了 <code>WGallop Agent 7.1.15</code>——你是本地和服务器都装了一遍吗？<strong>提醒</strong>：它的激活码是按单台电脑的硬件机器码绑定的，如果课题组只有 1 个激活名额，<strong>千万先留给算力更强的服务器</strong>，别提前在自己笔记本上激活消耗掉。</li>
+<li><strong>关于师姐工位那台主机的使用方式</strong>：那台“服务器”平时<strong>师姐自己还要不要在屏幕前日常办公</strong>，还是只是一台放在她工位旁、专门给组里人远程跑计算的公用主机？（这直接决定我们后面给你选“网页端连接”、“不踢人的远程桌面”还是其他方案。）</li>
+</ol>
+</div></article>
+<article class="turn user" data-role="user"><div class="role-tag">User</div><div class="bubble"><p>那我该怎么操作呢，将这个WGallop安装到算力更强的服务器，就是我师姐工位上的主机，我还是没有动，那就是不在我的笔记本上激活对吧。他平时也会日常办公，然后和本科生分别远程操控使用comsol。大模型API的话就使用同济本身免费的额度。</p>
+</div></article>
+<article class="turn assistant" data-role="assistant"><div class="role-tag">Antigravity Assistant</div><div class="bubble"><p>完全正确：<strong>千万不要在你自己的笔记本上点激活！</strong></p>
+<p>授权码绑定的是单台电脑的硬件机器码（<code>licensing.md</code>），你笔记本上装好了但没点激活就不会消耗名额；等服务器那边彻底配通后，你笔记本上的程序直接卸载腾空间就行。</p>
+<p>而且你刚补充的场景非常关键——<strong>“师姐平时要坐在这台电脑前日常办公，同时本科生在远程跑 COMSOL”</strong>。这个场景下，<strong><code>WGallop Agent</code> 自带的“网页远程连接”是绝配</strong>：</p>
+<blockquote><strong>通俗原理</strong>：<code>WGallop Agent</code> 在师姐电脑上启动后，只要把主窗口点右上角 <code>×</code> 关掉，它就会像微信一样缩进右下角托盘里默默在后台干活，并开一个内部小网页（默认 4399 端口）。你在自己笔记本上打开浏览器输地址和密码连过去，<strong>全程不碰师姐的鼠标键盘、不锁屏踢人、也不弹窗打扰她办公</strong>，完全不需要装 MobaXterm。</blockquote>
+<p>下面是你可以直接照着做的<strong>全流程操作手册</strong>（已对照官方手册与共享主机避坑点逐条核对）。</p>
+<hr>
+<h3>一、去师姐工位前，先带上这 3 样东西</h3>
+<ol>
+<li>U 盘拷好安装包：<code>WGallopAgent-7.1.15-20261209181601.exe</code>（约 467 MB）。</li>
+<li>你在<strong>同济大学人工智能服务平台</strong>（<code>agi.tongji.edu.cn</code>）提前生成好的个人 <strong>API Key</strong>。</li>
+<li>激活码签发方（导师或软件提供人）的联系方式（现场把服务器机器码发过去换激活码）。</li>
+</ol>
+<hr>
+<h3>二、在师姐主机上的 6 步实操（约 10 分钟）</h3>
+<h4>第 1 步：看一眼 C 盘空间 + 给你建一个独立文件夹</h4>
+<ul>
+<li><strong>【避坑】</strong>：软件安装占约 1.1 GB，<strong>第一次启动还会自动在数据目录展开内置 Python 和光学运行时（再吃 ~3.8 GB），总共需要预留 5 GB 以上空间</strong>（见 <code>install.md</code>），默认全放在 C 盘。</li>
+<li><strong>怎么做</strong>：</li>
+<li>如果师姐主机 <strong>C 盘剩 &gt;30 GB</strong>：直接按默认装就行。</li>
+<li>如果 <strong>C 盘已经泛红</strong>：先在 D 盘新建 <code>D:\wgallop_data</code>，在 Windows 搜索栏打开「编辑账户的环境变量」，新建一个用户变量 <code>WGALLOP_HOME</code>，值填 <code>D:\wgallop_data</code>（<strong>务必在第一次启动软件前设好</strong>），安装路径也选 D 盘。</li>
+<li>无论装哪，都在 D 盘单独建一个你的工作目录（例如 <code>D:\AI_Optics_Work\</code>），以后只在这里做项目，和师姐的办公文件物理分开。</li>
+</ul>
+<h4>第 2 步：安装并用“服务器机器码”激活</h4>
+<ol>
+<li>双击安装包，安装方式选默认<strong>“仅为当前用户安装”</strong>（不需要管理员密码，不影响系统全局设置）。</li>
+<li>安装后从开始菜单打开 <code>WGallop Agent</code>，首次启动会停在激活界面：复制<strong>这台主机的机器码</strong>发给签发方，拿到激活码后粘贴激活。</li>
+<li>激活后软件会在后台离线解压光学运行时，可点右上角齿轮 → <strong>设置 → 光学运行时</strong> 确认状态变成“就绪”（解压期间可以直接做下面第 3～5 步，不用干等）。</li>
+</ol>
+<h4>第 3 步：填入同济免费大模型 API</h4>
+<ol>
+<li>右上角齿轮打开 <strong>设置 → 模型配置 → 添加服务商</strong>，直接选内置的<strong>「同济大学人工智能服务平台」</strong>模板（会自动填好地址 <code>https://agi.tongji.edu.cn/v1</code>，见 <code>llm.md</code>）。</li>
+<li>粘贴你的个人 API Key → 点<strong>「获取模型列表」</strong> → 只开启 2～3 个常用主力模型（如 DeepSeek / Kimi 系列，列表更清爽），看到服务商旁亮<strong>绿点</strong>即配置成功。</li>
+<li><strong>两条必看提醒</strong>：</li>
+</ol>
+<ul>
+<li><strong>必须校园网直连</strong>：如果师姐主机开着代理/梯子软件，连 <code>agi.tongji.edu.cn</code> 会直接报 <code>403</code>，务必让该域名走直连。</li>
+<li><strong>免费额度与隐私</strong>：同济免费积分按你的学号每周二重置，平时很富余；但 Key 存在这台共用主机上，如果别人在主屏幕上点开软件聊天也会花你的额度，提前跟师姐说一声即可；同时不要把未发表的涉密论文或师姐办公文件放进工作区喂给校内接口。</li>
+</ul>
+<h4>第 4 步：给共用主机上“不扰民安全锁”（最重要！）</h4>
+<p>既然师姐日常要在屏幕前办公，这 3 项设置一定要在主屏幕上确认好：</p>
+<ol>
+<li><strong>保持「电脑操作」为关闭状态</strong>（<code>设置 → 后端与连接</code> 里有此开关）：这个功能是让 AI 接管主机鼠标键盘点屏幕的，一旦打开会直接和师姐抢鼠标！</li>
+<li><strong>默认权限锁死在「仅工作区」</strong>（<code>设置 → 沙箱与执行权限</code>）：Windows 下「仅工作区」会启用系统级沙箱隔离（<code>sandbox_permissions.md</code>），把 AI 的读写活动关在你的 <code>D:\AI_Optics_Work\</code> 里，<strong>千万不要切到「完全访问」</strong>，防止 AI 误碰师姐的桌面或文档。</li>
+<li><strong>跟师姐交代一个习惯</strong>：她不用这个软件时，直接点窗口右上角 <code>×</code> 关掉即可（软件会自动缩到右下角托盘继续服务），<strong>不要右键托盘图标点“退出”</strong>；同时顺带确认下这台主机不会自动休眠（既然本科生平时能远程跑 COMSOL，大概率已经关了自动睡眠，如果主机休眠或关机，远程连接就会断）。</li>
+</ol>
+<h4>第 5 步：打开局域网远程连接，记下“门牌号”和“钥匙”</h4>
+<ol>
+<li>进入 <strong>设置 → 后端与连接</strong>，打开<strong>远程连接</strong>开关，并按提示<strong>重启一次 <code>WGallop Agent</code></strong>。</li>
+<li>重启后回到这一页，用手机拍下或抄下两项信息（见 <code>backend.md</code>）：</li>
+</ol>
+<ul>
+<li><strong>后端地址</strong>（形如 <code>http://100.67.85.131:4399</code>——注意一定抄真实局域网 IP，<strong>不要抄 <code>127.0.0.1</code></strong>，后者只能主机自己连自己）；</li>
+<li><strong>配对密钥</strong>（类似你进门的密码，不要外泄给无关人员）。</li>
+</ul>
+<ol>
+<li>如果期间弹出 Windows 防火墙提示框，把<strong>“专用网络”和“公用网络”</strong>都勾上并点“允许访问”。</li>
+<li>最后点右上角 <code>×</code> 把窗口关进托盘，师姐就可以正常办公了。</li>
+</ol>
+<hr>
+<h3>三、回到自己笔记本：浏览器连过去 + 验收与排障</h3>
+<ol>
+<li><strong>连接与验收（3 步验证闭环）</strong>：</li>
+</ol>
+<ul>
+<li>在自己笔记本打开 Chrome/Edge，输入刚才抄的 <code>http://&lt;服务器IP&gt;:4399</code>，填配对密钥登录；</li>
+<li>侧栏选择主机上的项目文件夹 <code>D:\AI_Optics_Work\</code>，发一句简单测试消息（如让它介绍一下当前可用光学工具）；</li>
+<li><strong>验收标准</strong>：网页正常收到同济模型的回复，且师姐主屏幕上<strong>没有任何弹窗抢焦点</strong>。</li>
+</ul>
+<ol>
+<li><strong>万一网页打不开，按这 3 步 2 分钟精准排查（不瞎猜）</strong>：</li>
+</ol>
+<ul>
+<li><strong>查 1（先看服务器是不是真开了门）</strong>：在师姐主机打开 PowerShell，运行：</li>
+</ul>
+<pre><code>     Get-NetTCPConnection -LocalPort 4399 -State Listen</code></pre>
+<p>     看 <code>LocalAddress</code> 一列：如果是 <code>127.0.0.1</code>，说明软件里的“远程连接”没生效或没重启；如果是 <code>0.0.0.0</code> 或 <code>::</code>，说明软件这边没问题。</p>
+<ul>
+<li><strong>查 2（再看你笔记本敲不敲得通）</strong>：在你自己笔记本打开 PowerShell，把 IP 换成服务器当时的 IP 运行：</li>
+</ul>
+<pre><code>     Test-NetConnection -ComputerName 100.67.85.131 -Port 4399</code></pre>
+<ul>
+<li>如果你笔记本开着代理软件（尤其是 TUN 模式），先确保校园网段 <code>100.64.0.0/10</code> 走直连再测。</li>
+<li><strong>查 3（确认是服务器 Windows 防火墙拦了，再放行）</strong>：在师姐主机<strong>右键以管理员身份打开 PowerShell</strong>，执行下面这条规则（只对校园内网段放行 <code>4399</code>，不对公网敞开）：</li>
+</ul>
+<pre><code>     New-NetFirewallRule -DisplayName &quot;WGallop Agent 4399&quot; -Direction Inbound -Protocol TCP -LocalPort 4399 -Action Allow -Profile Any -RemoteAddress 100.64.0.0/10,10.0.0.0/8</code></pre>
+<p>     *(为什么要写 <code>-Profile Any</code>：因为校园 Wi-Fi 在 Windows 里默认常被归类为“公用网络”，只放行专用网络依然会不通；同时用 <code>-RemoteAddress</code> 限制只收校园内网流量，再叠加上软件自带配对密钥做双重保护。)*</p>
+<hr>
+<h3>四、日常共用的 2 条长效避坑提醒</h3>
+<ol>
+<li><strong>Wi-Fi 门牌号会变</strong>：之前截图显示主机没插网线、连的是校园 Wi-Fi。如果工位有网口，<strong>强烈建议顺手插上网线</strong>；如果暂时只能连 Wi-Fi，以后哪天突然打不开 <code>4399</code> 网页，第一反应不是软件坏了，而是让师姐打开 <code>设置 → 后端与连接</code> 看一眼新分配的 IP。</li>
+<li><strong>和本科生 COMSOL 错峰跑大任务</strong>：以后用 AI 做大批量参数扫描/超透镜优化时非常吃 CPU 和内存，开跑前最好错开本科生集中跑 COMSOL 或师姐重度办公的时间，避免整机卡顿或内存爆掉。</li>
+</ol>
+<hr>
+<h3>顺便确认两件事，方便下一步衔接</h3>
+<ol>
+<li>你现在手里已经拿到<strong>申请 <code>WGallop Agent</code> 激活码的渠道/联系人</strong>了吗？</li>
+<li>等你去师姐工位装软件时，可以顺便瞄一眼桌面上<strong>除了 COMSOL 之外，还有没有装 MATLAB、Zemax 或 WGallop 本体</strong>——回来告诉我，我就能直接告诉你哪类光学设计任务可以立刻跑出第一个给导师看的成果。</li>
+</ol>
+</div></article>
+<article class="turn user" data-role="user"><div class="role-tag">User</div><div class="bubble"><p>我在宿舍电脑上已经都弄好了，激活码也生效了，老师等不及了就只在我们电脑上弄了。那我该怎么链接服务器呢，服务器是win10的，我们接下去该做什么，安装了matlab。Zemax没有，WGallop还没有激活</p>
+</div></article>
+<article class="turn assistant" data-role="assistant"><div class="role-tag">Antigravity Assistant</div><div class="bubble"><p>好消息——我刚刚直接从你宿舍这台电脑向师姐工位的服务器（<code>100.67.85.131</code>）做了一次只读端口实测，<strong>一下就把“怎么连服务器”彻底查清楚了</strong>！</p>
+<h3>一、实测结果：服务器到底开了哪扇门？</h3>
+<p>刚刚实测从你宿舍电脑（<code>WLAN</code> 走校园网直连，没有被本机代理拦截）探测 <code>100.67.85.131</code>：</p>
+<ul>
+<li><strong>22 端口（SSH 命令行通道）：✅ 畅通</strong>，真实握手返回 <code>SSH-2.0-OpenSSH_for_Windows_9.5</code>。</li>
+<li><strong>2036 端口（COMSOL Server 跨机端口）：❌ 当前未开启</strong>。</li>
+<li><strong>3389 端口（Windows 远程桌面）：❌ 未开放</strong>。</li>
+</ul>
+<p><strong>这一下就解释清了师姐为什么要你下 MobaXterm</strong>：</p>
+<p>师姐工位这台 Win10 主机<strong>早就开启了 Windows 自带的 SSH 后台通道（22 端口）</strong>。大家平时连进去是在<strong>后台黑框</strong>里传文件、敲命令跑计算——<strong>完全不碰师姐的鼠标键盘和屏幕，她可以安心正常办公</strong>，这比远程桌面安全得多！</p>
+<hr>
+<h3>二、你怎么连上这台 Win10 服务器？（2 种方法任选）</h3>
+<p>不管哪种方法，你只需要先找师姐（或本科生）要一下<strong>登录这台 Win10 服务器的账号和密码</strong>，以及<strong>允许你放文件的文件夹路径</strong>（别乱放到师姐桌面）。</p>
+<h4>方法 1：用 MobaXterm（推荐，左边拖文件 + 右边敲命令，最省事）</h4>
+<ol>
+<li>下载安装 <strong>MobaXterm Home Edition（免费版）</strong>，建议直接选 <strong>Portable 绿色版</strong>（解压即用）。</li>
+<li>点左上角 <strong>Session</strong> → 选 <strong>SSH</strong> → 按下面填：</li>
+</ol>
+<ul>
+<li><strong>Remote host</strong>：<code>100.67.85.131</code></li>
+<li><strong>Port</strong>：<code>22</code></li>
+<li>勾上 <strong>Specify username</strong>，填入师姐给你的 Windows 用户名</li>
+</ul>
+<ol>
+<li>点 <strong>OK</strong> 后会提示输入密码。<strong>注意</strong>：黑框里输密码时<strong>屏幕上什么都不会显示（不会出星号，光标也不动）</strong>，正常盲打完直接按回车就行。</li>
+<li>连上后，<strong>左侧栏</strong>可以直接像文件夹一样把你本地的 <code>.mph</code> / <code>.m</code> 文件拖进服务器、或把算好的结果拖回宿舍；<strong>右侧黑框</strong>用来跑命令。</li>
+</ol>
+<h4>方法 2：零安装，用你电脑自带命令行现在就能连</h4>
+<p>我刚确认你宿舍电脑已自带 <code>ssh</code> 和 <code>scp</code> 工具（位于 <code>C:\WINDOWS\System32\OpenSSH\</code>）。拿到账号后，直接打开 PowerShell 敲一行就能进：</p>
+<pre><code>ssh 用户名@100.67.85.131</code></pre>
+<p>*(小提醒：如果哪天连 <code>100.67.85.131</code> 突然超时，大概率是服务器连 Wi-Fi 换了新 IP，找师姐看一眼新 IP 换上去就行。)*</p>
+<hr>
+<h3>三、接下来该做什么？（老师等不及了，按这 3 步今天就出成果）</h3>
+<p>你现在最大的优势是：<strong>宿舍电脑的 <code>WGallop Agent</code> 已经激活生效</strong>。而且我刚才深挖了它底层目录（<code>photonics_skills</code>），确认了它<strong>自带编译好的本地光学求解库</strong>（<code>TransferMatrix</code> 薄膜传输矩阵、<code>RCWA_lib</code> 严格耦合波、<code>optim_lib</code> 优化器 + 离线光线追迹），也就是说：</p>
+<blockquote><strong>多层膜/滤光片、光栅/超表面、超透镜（Metalens）、非周期 DOE 分束器、以及常规镜头像质仿真——全都不需要 MATLAB、不需要 Zemax、不需要 COMSOL、也不需要连服务器，你宿舍电脑现在就能直接跑出完整结果和报告！</strong></blockquote>
+<p>只有这 3 类才需要外部软件：</p>
+<ul>
+<li>高 Q 值 <strong>BIC / Reticolo</strong> → 需要 <strong>MATLAB</strong>（服务器上有）；</li>
+<li>复杂 3D 任意几何 / 光热力多物理场 → 需要 <strong>COMSOL</strong>（服务器上有，但 <code>WGallop Agent</code> 默认不内置 COMSOL 插件）；</li>
+<li><strong>Zemax 联动 / WGallop 本体 RCS</strong> → 你们目前没装 Zemax / 没激活 WGallop 本体，先跳过。</li>
+</ul>
+<h4>建议立刻按这 3 步推进：</h4>
+<ol>
+<li><strong>第 1 步（今天立刻在宿舍电脑跑出 1 个 Demo 给导师看，30 分钟搞定）</strong></li>
+</ol>
+<ul>
+<li>在宿舍打开 <code>WGallop Agent</code>，配好同济免费 API（<code>设置 → 模型配置 → 添加服务商 → 同济大学人工智能服务平台</code>），新建一个干净的本地工作文件夹。</li>
+<li>先挑一个<strong>零外部依赖、出图最快</strong>的内置光学任务跑通闭环：</li>
+<li><strong>首选试水</strong>：<strong>多层膜多通带滤光片</strong>（几分钟就能出反射/透射光谱图、各层厚度和评估报告）；</li>
+<li><strong>进阶展示</strong>：<strong>超表面异常偏折器 / 分束器 / 超透镜</strong>（内置 <code>RCWA_lib</code> 自动优化 + 鲁棒性报告）。</li>
+<li><strong>目的</strong>：导师自己之前也不太清楚这个软件具体能产出什么，你拿一份真实的<strong>“自动生成的结构参数 + 光谱图 + 评估报告”</strong>发给导师，立刻就能帮导师把具体需求定下来！</li>
+</ul>
+<ol>
+<li><strong>第 2 步（找师姐/本科生要登录信息 + 摸清服务器怎么跑 COMSOL/MATLAB）</strong></li>
+</ol>
+<ul>
+<li>找师姐要到 <code>100.67.85.131</code> 的 <strong>SSH 用户名、密码和你的专属文件夹</strong>，用 MobaXterm 或 <code>ssh</code> 登上去试通。</li>
+<li>顺便问一句本科生：“你们连上服务器后，是用命令行跑 <code>comsol batch</code>，还是自己敲命令把 <code>comsol mphserver</code>（2036 端口）开起来跨机连？”（因为实测 2036 端口目前没开，问一句就能直接复用他们的成熟流程，不用自己踩坑。）</li>
+<li>登进服务器后敲一句 <code>where comsol</code> 和 <code>where matlab</code>（cmd 下），确认两个软件的命令行入口都正常。</li>
+</ul>
+<ol>
+<li><strong>第 3 步（等导师看了 Demo 定下具体光学结构后，按需把“宿舍 AI + 服务器算力”打通）</strong></li>
+</ol>
+<ul>
+<li><strong>如果导师要做的本来就是多层膜/光栅/超表面/超透镜/DOE</strong>：直接在你宿舍电脑用 <code>WGallop Agent</code> 跑设计，最后把最优结构放进服务器的 COMSOL 做一次有限元<strong>交叉验证</strong>（发论文的标准流程）即可。</li>
+<li><strong>如果导师指定必须用服务器的 COMSOL 或 MATLAB 算核心结构</strong>（比如微腔、复杂 3D 纳米结构或高 Q 值 BIC）：因为服务器已经实测 <strong>22 端口 SSH 直通</strong>，后续我们可以走<strong>“宿舍 AI 当大脑 + 服务器当算力肌肉”</strong>的打法——让宿舍里的 <code>WGallop Agent</code> 帮你写好 MATLAB <code>.m</code> 或 COMSOL 参数化脚本，通过 <code>ssh</code>/<code>scp</code> 发到师姐的 Win10 服务器后台静默跑完，再把数据拉回宿舍分析优化，完全不抢师姐的办公屏幕！</li>
+</ul>
+<hr>
+<h3>两个小问题，回复我就能带你迈出第一步</h3>
+<ol>
+<li><strong>导师目前有没有提过任何想做的具体结构方向</strong>（例如多层膜、超表面/光栅、微腔、波导、还是某个具体波段的器件）？如果有，我直接帮你把第一条喂给 <code>WGallop Agent</code> 的清晰任务指令写好，避免 AI 跑偏。</li>
+<li>你提到“WGallop 还没有激活”，是指<strong>服务器上没激活 <code>WGallop Agent</code></strong>，还是另外一款独立的 <strong>WGallop 电磁仿真桌面本体软件</strong>还没激活？</li>
+</ol>
+</div></article>
+<article class="turn user" data-role="user"><div class="role-tag">User</div><div class="bubble"><p>不过我这个电脑也已经安装了matlab和comsol，如果内存这些需求不大的话可以在本地跑也可以，当然我觉得用 MobaXterm也可以，然后是放文件的文件夹路径我也已经选择好了。我在宿舍电脑安装的原因是想通过你来帮我实现控制这个东西，他的模型我们也在使用，就是同济模型中的deepseek和kimi。然后我们有没有可以需要导入的东西比如什么skill，mcp，对话记录等等的。我的老师对ai也不太了解，所以我们大概率是自我更生，最多让这个软件的老师的学生来教我。服务器上没激活 WGallop Agent。</p>
+</div></article>
+<article class="turn assistant" data-role="assistant"><div class="role-tag">Antigravity Assistant</div><div class="bubble"><p>你把 <code>WGallop Agent</code> 装在宿舍电脑上、打算由我来配合你“管它、武装它、验收它”，<strong>这个思路非常对路</strong>——尤其是导师不太懂 AI、主要靠你自力更生的时候，把两个 AI 错位分工反而最省力。</p>
+<p>我刚刚顺手核查了三件事：<strong><code>WGallop Agent</code> 的导入机制</strong>、<strong>你宿舍电脑的真实硬件和软件底子</strong>、以及<strong>当前导入状态</strong>（实测 <code>~/.wgallop/agent-import.json</code> 目前是空的，说明你把首次弹窗直接关掉了，<strong>这个操作非常正确</strong>）。</p>
+<p>下面把你要关心的 4 件事逐一讲透：</p>
+<hr>
+<h3>一、要不要从本机其他 AI 软件导入 Skill / MCP / 对话记录？</h3>
+<p><strong>直接给结论：全部不要一键导入！</strong> 理由全是基于实测（参考 <code>agent-import.md</code>）：</p>
+<div class="table-wrap"><table><thead><tr><th style="text-align:left">类型</th><th style="text-align:center">建议</th><th style="text-align:left">原因（为什么别导）</th></tr></thead><tbody><tr><td style="text-align:left"><strong>历史对话记录</strong></td><td style="text-align:center">❌ <strong>绝对别导</strong></td><td style="text-align:left">你的其他 AI 里有个人学习笔记、系统/网络配置等私人记录，而 <code>WGallop Agent</code> 走的是<strong>同济校内接口</strong>，导入既会污染光学上下文，又有泄露个人无关数据的风险。以后若偶有某条光学对话想续聊，在输入框打 <code>/continue</code> 单挑那一条即可。</td></tr><tr><td style="text-align:left"><strong>全局规则（<code>AGENTS.md</code>）</strong></td><td style="text-align:center">❌ <strong>绝对别导</strong></td><td style="text-align:left">你其他 AI 软件里的全局规则写了很多专属指令（比如调用特定审稿脚本、本地记忆命令等），<code>WGallop Agent</code> 根本没有这些工具；硬导进去会让它每轮“犯糊涂”、白烧大量字数甚至报错。</td></tr><tr><td style="text-align:left"><strong>现有 MCP 服务</strong></td><td style="text-align:center">❌ <strong>不要导</strong></td><td style="text-align:left">一方面它的导入只自动接入网页型（HTTP）服务，本机脚本型不会自动启用；另一方面你本机现有的同济双核 MCP 本质也是调校内 DeepSeek/Kimi，而 <code>WGallop Agent</code> 已经原生连了同济 DeepSeek/Kimi，再导入纯属“自己套自己”。</td></tr><tr><td style="text-align:left"><strong>通用 Skill</strong></td><td style="text-align:center">❌ <strong>不要批量导</strong></td><td style="text-align:left"><code>WGallop Agent</code> <strong>已经自带一整套专用光学技能包</strong>（多层膜、光栅/超表面 RCWA、超透镜、DOE、Reticolo、成像光线追迹、文献与报告模板），把几十个不相关的通用技能塞进去反而会干扰它选工具。</td></tr></tbody></table></div>
+<p><strong>✅ 以后真正值得放进去的，不是“旧东西搬家”，而是由我帮你“按需量身新建”两样东西：</strong></p>
+<ol>
+<li><strong>放进你工作文件夹的专属 <code>AGENTS.md</code>（项目规则）</strong>：实测 <code>agent-import.md</code> 明确写着，<code>WGallop Agent</code> 每轮都会自动读取当前项目文件夹里的 <code>AGENTS.md</code>。以后我们可以在里面写死你这个项目的光学单位、材料库约定、不许编造仿真数据等硬规矩。</li>
+<li><strong>专属定制 Skill（等真需要时由我来写）</strong>：实测 <code>skills.md</code> 证实，只要我在外部帮你往它的技能目录写入新的 <code>SKILL.md</code> 和脚本，<strong>下一轮对话自动生效，连重启都不用</strong>。以后如果导师真要求打通 <strong>COMSOL 批处理</strong>或<strong>远程 SSH 调用师姐服务器算力</strong>，我就直接给它写一个专属技能装进去。</li>
+</ol>
+<hr>
+<h3>二、我（Antigravity）怎么帮你“控制和用好” <code>WGallop Agent</code>？</h3>
+<p>先把我们的分工边界说清楚，不花架子：</p>
+<ul>
+<li><strong>我不是去替你点它的界面按钮</strong>，而是当你的<strong>“后台总工 + 教练”</strong>：</li>
+</ul>
+<ol>
+<li><strong>开工前</strong>：帮你把模糊的光学想法翻译成 <code>WGallop Agent</code> 听得懂的规范指令与边界条件（防止同济 DeepSeek/Kimi 跑偏或瞎设参数）；</li>
+<li><strong>跑完后</strong>：直接读取你工作文件夹里它生成的 Python 代码、仿真参数和输出数据，帮你查物理漏洞（比如折射率单位写错、边界条件设反、网格太粗导致假收敛）；</li>
+<li><strong>缺能力时</strong>：帮你写新的本地 Skill / 批处理脚本，把你本机或服务器上的 <strong>MATLAB / COMSOL</strong> 桥接进来。</li>
+</ol>
+<ul>
+<li><strong><code>WGallop Agent</code> 当“一线免费算力与专业执行手”</strong>：白嫖同济免费 DeepSeek / Kimi 额度，调用它自带的 <code>RCWA_lib</code> / <code>TransferMatrix</code> / <code>optics_runtime</code> 反复跑优化、出图、出报告。</li>
+</ul>
+<hr>
+<h3>三、你宿舍电脑 vs 师姐服务器：什么时候本地跑，什么时候扔服务器？</h3>
+<p>我刚刚顺手实测了你宿舍这台电脑的配置：</p>
+<ul>
+<li><strong>CPU</strong>：AMD Ryzen 5 4600H（6 核 12 线程）</li>
+<li><strong>内存</strong>：<strong>15.4 GB</strong>（当前可用约 <strong>7.2 GB</strong>）</li>
+<li><strong>显卡</strong>：GTX 1650</li>
+<li><strong>本机软件实测</strong>：已检测到 MATLAB（位于 <code>C:\professional\matlab\bin\matlab.exe</code>）；COMSOL 未在默认 <code>Program Files</code> 和系统环境变量 <code>PATH</code> 中检测到（大概率装在你的自定义目录，后面需要命令行调用时你告诉我路径即可）。</li>
+</ul>
+<p><strong>按你 15.4 GB 内存这条物理分界线，以后干活非常好分流：</strong></p>
+<ul>
+<li><strong>✅ 直接在宿舍本地跑（最快、最省事）</strong>：</li>
+<li><code>WGallop Agent</code> 自带的<strong>多层膜、1D/2D 光栅、超表面单元扫描、超透镜、DOE 分束器、成像光线追迹</strong>；</li>
+<li><strong>MATLAB</strong> 常规计算、画图、小型脚本；</li>
+<li><strong>COMSOL 的 2D 模型</strong>，或网格较轻的小型 3D 单元结构（内存占用通常 2～6 GB 以内）。</li>
+<li><strong>🚀 用 MobaXterm / SSH 丢到师姐 Win10 服务器跑</strong>：</li>
+<li><strong>COMSOL 复杂 3D 结构 / 大阵列 / 光热力多物理场耦合</strong>（3D 网格稍密就会吃掉 16～64 GB 内存，宿舍 15.4 GB 电脑直接会卡死或报错退出）；</li>
+<li>需要挂机跑几个小时甚至过夜的大批量扫描。</li>
+</ul>
+<hr>
+<h3>四、怎么高效请教“开发这个软件的老师的学生”？（自力更生提速法）</h3>
+<p>既然有机会请教软件研发团队的同学，<strong>千万别空手问“这软件怎么用”</strong>。建议你先自己跑通一个自带小例子，见面或发消息时<strong>只精准问这 3 个高价值问题</strong>（每个都能省掉你几天弯路）：</p>
+<ol>
+<li><strong>问 COMSOL 路线</strong>：*“你们平时用 <code>WGallop Agent</code> 做设计时，有没有配套的 <strong>COMSOL 技能/插件</strong>？还是主要用自带的 RCWA/TMM 跑完优化，再手动导进 COMSOL 做验证？”*</li>
+<li><strong>问 MATLAB Reticolo 工具箱</strong>：*“我看软件内置了做高 Q 值 BIC 用的 <code>reticolo_skills</code>，但代码里依赖一个叫 <code>reticolo_allege_v9</code> 的 MATLAB 程序包（见 <code>Reticolo_simulation.md</code>）——这个包方便发我一份吗，以及 MATLAB Engine 怎么绑到它的环境里？”*</li>
+<li><strong>问现成工作流模板</strong>：*“你们有没有 1～2 份跑成功的典型光学设计案例或标准提示词，我照着跑一遍熟悉下节奏？”*</li>
+</ol>
+<hr>
+<h3>下一步立刻开干，你选一个起点：</h3>
+<p>既然你<strong>工作文件夹已经选好了</strong>，你可以把<strong>那个文件夹路径</strong>发给我（如果打算本地跑 COMSOL，顺便说一下你本机 COMSOL 装在哪），然后我们二选一立刻开始：</p>
+<ol>
+<li><strong>先跑出第一份可给导师看的结果</strong>：告诉我你想拿哪种结构试水（没指定的话，我建议拿最直观的<strong>多层膜滤光片</strong>或<strong>超表面光栅</strong>），我帮你写好项目规则 + 第一条发给 <code>WGallop Agent</code> 的任务指令，跑完我来帮你做物理检查；</li>
+<li><strong>先打通硬件/软件底座</strong>：你拿到师姐服务器的 SSH 账号密码后，我一步步带你用 MobaXterm 或命令行连上 <code>100.67.85.131</code> 并验证服务器上的 COMSOL/MATLAB 命令行。</li>
+</ol>
+</div></article>
+<article class="turn user" data-role="user"><div class="role-tag">User</div><div class="bubble"><p>师姐服务器的 SSH 账号密码，这个该怎么看，具体步骤详细的告诉我。没指定，先不着急，我等下问问老师。关于comsol的都放在服务器里。然后MobaXterm你也帮我下载好吧。你从头再审一遍，我们还有什么死角漏掉了吗？可以用gpt和opus进行审查一下验收</p>
+</div></article>
+<article class="turn assistant" data-role="assistant"><div class="role-tag">Antigravity Assistant</div><div class="bubble"><p>已完成跨模型审查协议与通道额度核验（Opus 与 Codex 均可用），并获取到 MobaXterm v26.7 官方绿色版下载地址；下一步开始下载、解压并校验数字签名。</p>
+</div></article>
+<article class="turn assistant" data-role="assistant"><div class="role-tag">Antigravity Assistant</div><div class="bubble"><p>已下载并解压官方 MobaXterm v26.7 绿色版至工作目录，且数字签名校验通过（Mobatek 官方签名有效）；下一步开始串行错位派发 GPT 与 Opus 进行死角审查。</p>
+</div></article>
+<article class="turn assistant" data-role="assistant"><div class="role-tag">Antigravity Assistant</div><div class="bubble"><p>正在先由 GPT（Codex）盲审 Win10 OpenSSH、MobaXterm 与服务器 COMSOL 执行层的技术死角，完成后再串行派发 Opus 审查总体项目架构与边界。</p>
+</div></article>
+<article class="turn assistant" data-role="assistant"><div class="role-tag">Antigravity Assistant</div><div class="bubble"><p>等待 GPT 审查返回中，完成后将立即串行启动 Opus 审查并整合最终结果。</p>
+</div></article>
+<article class="turn assistant" data-role="assistant"><div class="role-tag">Antigravity Assistant</div><div class="bubble"><p>GPT 审查已完成（定位出 Windows 下 <code>comsolbatch.exe</code> 命名、Wi-Fi 换 IP 时的 SSH 指纹安全、COMSOL <code>-np</code> 限核与断线保活等关键死角）；现串行派发 Opus 审查总体项目架构、授权/隐私边界与导师/软件团队对接策略。</p>
+</div></article>
+<article class="turn assistant" data-role="assistant"><div class="role-tag">Antigravity Assistant</div><div class="bubble"><p>等待 Opus（<code>op-9fdd-1</code>）返回架构与死角审查结果中……</p>
+<p>[Open the Swarm UI](sidecar://swarm/swarm_board/?auto_open=false)</p>
+</div></article>
+<article class="turn assistant" data-role="assistant"><div class="role-tag">Antigravity Assistant</div><div class="bubble"><p>已完成 GPT 与 Opus 两路错位盲审，正在回收临时审稿工位并清理临时审查文件，随后汇总完整交付内容。</p>
+</div></article>
+<article class="turn assistant" data-role="assistant"><div class="role-tag">Antigravity Assistant</div><div class="bubble"><p>已完成全部步骤：官方 MobaXterm v26.7 绿色版已下载并校验签名，同时已完成 GPT（负责 Win10 OpenSSH/COMSOL 执行层）与 Opus（负责总体项目架构/授权/科研边界）两路错位复核，以下为你整合最终交付清单。</p>
+<hr>
+<h3>一、MobaXterm 已下载并验真（开箱即用）</h3>
+<ul>
+<li><strong>压缩包</strong>：<code>MobaXterm_Portable_v26.7.zip</code>（24.12 MB，官网 <code>download.mobatek.net</code> 直下）</li>
+<li><strong>已解压目录</strong>：<code>MobaXterm_Portable_v26.7</code></li>
+<li><strong>启动程序</strong>：双击 <code>MobaXterm_Personal_26.7.exe</code>（已实测数字签名 <code>Valid</code>，签发方 <code>CN=Mobatek</code> 正版无误）</li>
+<li><strong>连接步骤</strong>：打开后点左上角 <code>Session</code> → <code>SSH</code> → <code>Remote host</code> 填 <code>100.67.85.131</code> → <code>Port</code> 保持 <code>22</code> → 勾上 <code>Specify username</code> 填入下面查到的用户名 → <code>OK</code> 后盲敲密码回车（输密码时屏幕不会显示星号，正常输入回车即可）。</li>
+</ul>
+<hr>
+<h3>二、师姐 Win10 服务器的 SSH 账号和密码怎么看？（详细步骤）</h3>
+<p>先讲清底层原理（白话）：<strong>Windows 10 上并没有一套单独的“SSH 专用密码”，SSH 用的就是这台 Win10 电脑上的 Windows 用户账号和登录密码。</strong> 且 Windows 为了安全<strong>永远不会把已有密码明文显示出来</strong>，所以分两种情况处理：</p>
+<h4>情况 1：最省事——先问本科生/师姐是不是已经有“公用远程账号”</h4>
+<p>既然本科生已经在远程连这台主机跑 COMSOL，大概率师姐之前已经建好了一个公用账号（或者已经在用某个固定账号）。<strong>直接问本科生/师姐要那个现成的用户名、密码和允许你放文件的文件夹路径</strong>就行。</p>
+<h4>情况 2：需要去师姐 Win10 电脑现场查用户名，或新建你的专属账号</h4>
+<ol>
+<li><strong>查真实用户名（10 秒，不要看锁屏昵称，也不要只看 <code>C:\Users\</code> 文件夹名！）</strong></li>
+</ol>
+<ul>
+<li>在师姐 Win10 电脑按 <code>Win + R</code> → 输入 <code>cmd</code> 回车，分别敲两条命令：</li>
+</ul>
+<pre><code>     whoami
+     net user</code></pre>
+<ul>
+<li><strong>怎么读结果</strong>：</li>
+<li><code>whoami</code> 会显示类似 <code>DESKTOP-XXXX\alice</code>：普通本地电脑取 <code>\</code> 后面的 <code>alice</code>；如果是学校/域控账号，则要保留完整的 <code>域名\用户名</code>。</li>
+<li><code>net user</code> 会列出这台电脑上<strong>所有真实的本地账号名</strong>（如果电脑改过名或绑过微软账号，锁屏显示名和 <code>C:\Users\</code> 文件夹名经常是旧的或截断的，以 <code>net user</code> 为准）。</li>
+</ul>
+<ol>
+<li><strong>如果不想问师姐要她的个人开机密码（最推荐做法：建独立标准账号）</strong></li>
+</ol>
+<ul>
+<li>请师姐用管理员身份打开：<strong>设置 → 账户 → 家庭和其他用户 → 将其他人添加到这台电脑 → 点击“我没有这个人的登录信息” → 点击“添加一个没有 Microsoft 账户的用户”</strong>。</li>
+<li>取一个<strong>纯英文、无空格</strong>的用户名（例如 <code>optics</code>），设好密码，保持默认的<strong>“标准用户”</strong>权限即可（这样既能 SSH 登录跑计算，又不会碰坏系统设置或看她的私密文件）。</li>
+</ul>
+<ol>
+<li><strong>Win10 SSH 登录的 4 个必避大坑</strong>：</li>
+</ol>
+<ul>
+<li><strong>坑 1（PIN 码无效）</strong>：平时开机输的几位数 <strong>Windows Hello PIN 码不能用来登录 SSH</strong>，必须用账户真正的密码；微软账号有时在 Win10 OpenSSH 下鉴权不稳定，新建本地账号最稳。</li>
+<li><strong>坑 2（新建账号若被拒，查白名单）</strong>：如果新建账号后 SSH 提示被拒绝，请师姐查看 <code>C:\ProgramData\ssh\sshd_config</code> 里有没有写死 <code>AllowUsers</code> / <code>DenyUsers</code> / <code>DenyGroups</code> 或关闭了 <code>PasswordAuthentication</code>。</li>
+<li><strong>坑 3（新建账号先跑 10 秒小测试）</strong>：用新账号连上后，务必拿一个极小的 COMSOL 模型测一次，确认这个标准账号有权限读到 COMSOL 许可证并写入工作目录和临时目录。</li>
+<li><strong>坑 4（重大安全坑：遇到指纹变化弹窗千万别乱点“是”！）</strong>：因为 <code>100.67.85.131</code> 是校园 Wi-Fi 动态 IP，哪天如果重启换给了别人的电脑，MobaXterm 会弹红/黄框警告 <strong>Host key changed（主机指纹变更）</strong>——<strong>千万别顺手点继续并输密码</strong>，否则密码会直接发给陌生人的电脑！弹窗时先找师姐核对最新 IP。</li>
+</ul>
+<hr>
+<h3>三、从头复盘：经 GPT + Opus 两路交叉验收，补齐这 8 个原本容易漏掉的死角</h3>
+<p>本次让 <strong>GPT</strong> 专审了“Win10 OpenSSH + MobaXterm + 服务器 COMSOL”底层运维，让 <strong>Opus</strong> 专审了“项目定位 + 授权/隐私 + 科研可复现性”整体架构，我逐条核验并筛掉过度设计后，保留以下 <strong>8 个高价值真实死角</strong>：</p>
+<h4>A. 服务器 COMSOL &amp; MobaXterm 实操死角（GPT 复核补充）</h4>
+<ol>
+<li><strong>Windows 下 COMSOL 的命令行名字不是 <code>comsol batch</code></strong>：</li>
+</ol>
+<ul>
+<li>网上很多 Linux 教程写 <code>comsol batch</code>，但在 <strong>Windows 10</strong> 上真实程序叫 <strong><code>comsolbatch.exe</code></strong>（无界面批处理求解）和 <strong><code>comsolmphserver.exe</code></strong>（跨机服务），通常在 <code>...\COMSOL63\Multiphysics\bin\win64\</code>，且经常<strong>没加进系统 <code>PATH</code></strong>（MATLAB 无界面命令是 <code>matlab.exe -batch &quot;...&quot;</code>）。连上 SSH 后（Windows OpenSSH 默认进 <code>cmd.exe</code>），第一件事是先找准它们的绝对路径。</li>
+</ul>
+<ol>
+<li><strong>跑 COMSOL 必须加 <code>-np</code> 限核，防卡死师姐办公</strong>：</li>
+</ol>
+<ul>
+<li>命令行启动时加上 <code>-np &lt;核数&gt;</code>（例如服务器有 16 核就限 <code>-np 8</code>），强行留一半 CPU 给师姐的办公软件和其他本科生；跑大内存 3D 模型前先和大家约好错峰时间段。</li>
+</ul>
+<ol>
+<li><strong>关掉 MobaXterm 或笔记本休眠，前台算例会直接中断</strong>：</li>
+</ol>
+<ul>
+<li>直接在 SSH 黑框里跑 5 小时的 COMSOL，宿舍 Wi-Fi 断一下或你电脑合盖休眠，计算就会直接死掉。真正要跑数小时的长任务时，先用一个 10 秒小模型测通断线保活（如通过 Windows 任务计划程序设为“不管用户是否登录都要运行”）。</li>
+</ul>
+<ol>
+<li><strong>纯英文路径铁律</strong>：</li>
+</ol>
+<ul>
+<li>你在服务器上新建的 COMSOL 文件夹、<code>.mph</code> 模型名全部用<strong>纯英文 + 下划线</strong>（禁中文、禁空格），避免 MobaXterm SFTP 编码错乱或 <code>comsolbatch.exe</code> 命令行解析失败。</li>
+</ul>
+<h4>B. 总体路线、授权、隐私与科研交付死角（Opus 复核补充）</h4>
+<ol>
+<li><strong>【最容易南辕北辙的死角】先弄清导师口中的“AI 设计光学结构”到底是哪一层</strong>：</li>
+</ol>
+<ul>
+<li>学术界说这句话有两个完全不同的方向：</li>
+<li><strong>方向 ①（AI 助手调仿真工具）</strong>：用 <code>WGallop Agent</code> 这种大模型智能体帮你自动改参数、调求解器、出报告（你现在装好的这套）；</li>
+<li><strong>方向 ②（AI 算法逆向设计）</strong>：自己训练神经网络代理模型（Surrogate）、生成模型或伴随优化算法，作为论文核心方法创新。</li>
+<li>既然老师对 AI 不太熟、又比较急，<strong>等下找老师时务必一句话问透这个分叉口</strong>，别干了两周才发现双方理解的不是一回事！</li>
+</ul>
+<ol>
+<li><strong><code>WGallop Agent</code> 激活码“锁硬件”与迁移风险</strong>：</li>
+</ol>
+<ul>
+<li>激活码绑定了你宿舍电脑的系统 <code>MachineGuid</code>，以后重装系统、换硬盘或要迁到实验室电脑都会失效。向软件团队的学生请教时，<strong>顺手问清授权归属和换机重激活政策</strong>，自己妥善保存好激活码记录，近期别轻易重装宿舍电脑系统。</li>
+</ul>
+<ol>
+<li><strong>未发表结构的保密与 IP 边界</strong>：</li>
+</ol>
+<ul>
+<li>不只别把私人聊天导进 <code>WGallop Agent</code>——未来如果导师给你的是课题组<strong>未发表的核心器件结构或专利参数</strong>，发往校内 DeepSeek/Kimi 接口（或任何云端 AI）前，先跟导师确认数据保密边界；对外排错尽量用占位参数，原始设计文件保留在本地。</li>
+</ul>
+<ol>
+<li><strong>科研可复现性 + 宿舍硬件边界 + 双 AI 防打架</strong>：</li>
+</ol>
+<ul>
+<li><strong>学术验收闭环</strong>：大模型驱动 RCWA/TMM 算出的结果具有随机性，且极依赖谐波阶数和网格精度——<strong>绝不能直接拿 AI 吐出的曲线交差或发论文</strong>。标准流程应是：<code>WGallop Agent</code> 找初值与优化 → 做<strong>收敛性检查</strong>（提高谐波阶数/加密网格验证结果不变） → <strong>扔到师姐服务器的 COMSOL 做有限元交叉验证</strong>（这正好把你“宿舍 <code>WGallop Agent</code> + 服务器 <code>COMSOL</code>”两套设备串成了论文级闭环！）。</li>
+<li><strong>宿舍机算力上限</strong>：你宿舍电脑是 15.4 GB 内存 + 4 GB 显存 GTX 1650，遇到 2D 全阵列超透镜或超大口径 DOE 仍可能爆内存，先小规模测内存再放量；同济免费额度按周二重置，密集优化前留好余量。</li>
+<li><strong>我和 <code>WGallop Agent</code> 的协同规矩</strong>：以后工作目录里只维护<strong>唯一一份 <code>AGENTS.md</code></strong> 作为共同规范，重要版本顺手备份/建本地 Git，避免两边改串。</li>
+</ul>
+<hr>
+<h3>四、等下找导师沟通时的“极简 3 句话”（2 分钟把局定下来）</h3>
+<p>等你等下去问导师时，直接带这 3 句话，沟通效率最高：</p>
+<ol>
+<li><strong>定方向</strong>：“老师，咱们的目标是<strong>用 <code>WGallop Agent</code> 这类 AI 智能体辅助调软件做结构优化</strong>，还是需要我自己写<strong>神经网络/逆向设计算法</strong>？”</li>
+<li><strong>定题目与时间点</strong>：“老师您想先拿哪种具体光学结构试水（比如多层膜、光栅/超表面、微腔还是某个特定波段器件）？我打算先用一两周复现一篇文献里的经典结构、再用服务器 COMSOL 交叉验算，跑通第一版 Demo 给您看。”</li>
+<li><strong>定保密口径</strong>：“后面咱们要设计的结构参数，有没有涉及未发表涉密内容、不能发给校内大模型接口的？”</li>
+</ol>
+<p>等你问完导师、或从师姐那边拿到 SSH 账号后随时告诉我，我们直接接着落地！</p>
+</div></article>
+<article class="turn user" data-role="user"><div class="role-tag">User</div><div class="bubble"><p>sk-20251018zgay\windows</p>
+<p>\\SK-20251018ZGAY 的用户帐户</p>
+<hr>
+<p>Administrator            DefaultAccount           Guest</p>
+<p>WDAGUtilityAccount       Windows</p>
+<p>命令成功完成。是这个吗</p>
+</div></article>
+<article class="turn user" data-role="user"><div class="role-tag">User</div><div class="bubble"><p>sk-20251018zgay\windows</p>
+<p>\\SK-20251018ZGAY 的用户帐户</p>
+<hr>
+<p>Administrator            DefaultAccount           Guest</p>
+<p>WDAGUtilityAccount       Windows</p>
+<p>命令成功完成。是这个吗，然后保存的路径是服务器里的E盘中的ylc文件夹</p>
+</div></article>
+<article class="turn assistant" data-role="assistant"><div class="role-tag">Antigravity Assistant</div><div class="bubble"><p><strong>对，就是这个！你查得非常准。</strong></p>
+<p>从输出可以直接确认：</p>
+<ul>
+<li><code>SK-20251018ZGAY</code> 是那台主机的电脑名；</li>
+<li><strong><code>Windows</code></strong> 就是唯一的日常可用本地账户（其余 <code>Administrator</code>、<code>Guest</code>、<code>DefaultAccount</code>、<code>WDAGUtilityAccount</code> 都是系统自带内置账户，默认禁用）；</li>
+<li>你的保存路径 <strong><code>E:\ylc</code></strong> 是纯英文、无空格的短路径，对 COMSOL / MATLAB 命令行和 MobaXterm 传文件都非常友好！</li>
+</ul>
+<hr>
+<h3>一、现在怎么用 MobaXterm 连上去？</h3>
+<ol>
+<li>双击打开我刚帮你解压好的 <code>MobaXterm_Personal_26.7.exe</code>。</li>
+<li>点左上角 <strong>Session</strong> → 选 <strong>SSH</strong>，按下面填：</li>
+</ol>
+<ul>
+<li><strong>Remote host</strong>：<code>100.67.85.131</code></li>
+<li><strong>Port</strong>：<code>22</code></li>
+<li>勾上 <strong>Specify username</strong>，填 <strong><code>Windows</code></strong></li>
+</ul>
+<ol>
+<li>点 <strong>OK</strong>：</li>
+</ol>
+<ul>
+<li>首次连接会弹出一次“确认主机指纹（Accept host key）”提示，点 <strong>Accept / Yes</strong>；</li>
+<li>接着提示输入密码：填入师姐/本科生给你的 <strong><code>Windows</code> 账户登录密码</strong>（注意：<strong>不是开机 PIN 码</strong>；输入时黑框里不会显示星号或光标移动，盲打完直接回车即可；如果提示记住密码，选 Yes 以后就不用每次重敲）。</li>
+<li>*(小提醒：Win10 SSH 默认禁止“空密码”登录，既然本科生平时能远程连，这个 <code>Windows</code> 账户大概率已经设好密码，直接问师姐或本科生要即可。)*</li>
+</ul>
+<hr>
+<h3>二、连上去后的 3 个关键提醒（防新手立刻卡壳）</h3>
+<ol>
+<li><strong>怎么进你的 <code>E:\ylc</code> 文件夹（Windows 命令行经典坑！）</strong></li>
+</ol>
+<ul>
+<li>连上后右边黑框默认在 <code>C:\Users\&lt;USER&gt;&gt;</code>，<strong>直接敲 <code>cd E:\ylc</code> 是切不过去的</strong>（Windows <code>cmd</code> 跨盘符必须加 <code>/d</code>）！</li>
+<li><strong>正确敲法</strong>：</li>
+</ul>
+<pre><code>     cd /d E:\ylc</code></pre>
+<ul>
+<li><strong>左边栏拖文件（SFTP）</strong>：在左侧文件树顶部的路径栏输入 <code>/E:/ylc</code> 回车，就可以直接把你宿舍电脑的文件拖进 <code>E:\ylc</code>（或把服务器算好的结果拖回宿舍）。</li>
+</ul>
+<ol>
+<li><strong>重要安全边界</strong>：因为 <code>Windows</code> 就是师姐平时办公的管理员账号，权限很大——连上后<strong>只动 <code>E:\ylc</code> 里的文件</strong>，千万别误删桌面或其他盘的文件。</li>
+<li><strong>首次连上后，顺手跑这 4 行只读命令“摸清家底”</strong>（把输出截图或复制发给我，以后我就知道服务器能开几核、COMSOL 和 MATLAB 装在哪）：</li>
+</ol>
+<pre><code>   cd /d E:\ylc
+   dir
+   where comsolbatch comsolmphserver matlab
+   echo Cores:%NUMBER_OF_PROCESSORS% &amp; systeminfo | findstr /C:&quot;物理内存&quot; /C:&quot;Physical Memory&quot;</code></pre>
+<ul>
+<li>*(如果 <code>where comsolbatch</code> 提示“用提供的模式无法找到文件”，说明 COMSOL 没加进系统 <code>PATH</code>，接着补敲一句 <code>dir /b &quot;C:\Program Files\COMSOL&quot;</code> 就能找到它的实际安装目录。)*</li>
+</ul>
+<p>等你连通把结果发给我（或者问完导师具体方向后），我们随时往下推进！</p>
+</div></article>
+<article class="turn user" data-role="user"><div class="role-tag">User</div><div class="bubble"><p>没有看到Specify username。如果师姐不知道密码怎么办，我该怎么自己检查呢</p>
+</div></article>
+<article class="turn assistant" data-role="assistant"><div class="role-tag">Antigravity Assistant</div><div class="bubble"><p>两个问题都非常实际，我分开用最简单的方法告诉你怎么处理：</p>
+<hr>
+<h3>一、MobaXterm 里没看到 <code>Specify username</code> 怎么办？</h3>
+<p>有两种可能，<strong>第二种最省事，你甚至不用找那个勾选框</strong>：</p>
+<ol>
+<li><strong>为什么可能没看到</strong>：点左上角 <strong>Session</strong> 后，必须<strong>先点最左上角的第一个 <code>SSH</code> 图标</strong>，下方才会展开 <code>Basic SSH settings</code>；<code>Specify username</code> 勾选框就在 <code>Remote host</code> 输入框的<strong>正右边</strong>（同一行、<code>Port 22</code> 左边）。</li>
+<li><strong>更省事的跳过法（不用找勾选框！）</strong>：</li>
+</ol>
+<ul>
+<li>只要在 <code>Remote host</code> 里填好 <code>100.67.85.131</code>、<code>Port</code> 是 <code>22</code>，<strong>直接点最下面的 OK</strong>。</li>
+<li>接着右侧黑框会直接弹出提示 <strong><code>login as:</code></strong> ——你在后面敲 <strong><code>Windows</code></strong> 然后按回车，效果完全一模一样！</li>
+</ul>
+<hr>
+<h3>二、如果师姐自己也不知道密码，怎么查？怎么办？</h3>
+<p>先说一个 Windows 底层事实：<strong>Windows 为了安全，永远不会把已有密码明文存下来让人“查看”</strong>（系统里只存单向加密结果），所以<strong>没有任何命令能把师姐的旧密码直接查出来</strong>。</p>
+<p>但你有 <strong>1 套只读排查 + 2 种完全不需要知道师姐密码的合规解法</strong>：</p>
+<h4>第 1 步：先问一下正在连的本科生，再在师姐电脑敲 3 行只读命令摸底</h4>
+<p>既然本科生平时已经在远程连这台机子，<strong>最直接的是先问本科生一句</strong>：“你们连 <code>100.67.85.131</code> 是输密码连的，还是配了 SSH 密钥免密连的？”</p>
+<p>如果要在师姐电脑上自己核查，<strong>在师姐电脑上按 <code>Win</code> 键搜 <code>cmd</code> → 右键“以管理员身份运行”</strong>，敲下面 3 行<strong>纯查看命令</strong>（不改任何设置）：</p>
+<pre><code>net user Windows
+findstr /v &quot;^#&quot; C:\ProgramData\ssh\sshd_config | findstr /r &quot;.&quot;
+type C:\ProgramData\ssh\administrators_authorized_keys</code></pre>
+<p>这 3 行分别帮你看清 3 个真相：</p>
+<ol>
+<li><code>net user Windows</code>：看“<strong>需要密码</strong>”和“<strong>上次设置密码</strong>”——能看出 <code>Windows</code> 这个账号到底设没设密码、是不是空密码（空密码在 Win10 SSH 里默认无法用密码登录）。</li>
+<li><code>findstr ... sshd_config</code>：看服务器 SSH 到底开了<strong>密码登录</strong>（<code>PasswordAuthentication</code>）还是<strong>钥匙免密登录</strong>（<code>PubkeyAuthentication</code>），有没有白名单限制。</li>
+<li><code>type ... administrators_authorized_keys</code>：如果屏幕打出一长串 <code>ssh-ed25519 ...</code> 或 <code>ssh-rsa ...</code>，说明<strong>本科生本来就是用“SSH 密钥免密”连的，根本没用密码！</strong></li>
+</ol>
+<h4>第 2 步：如果真的不知道（或没设）师姐开机密码，走下面 2 条路都不用密码！</h4>
+<ul>
+<li><strong>方案 A（最推荐、最丝滑）：配“SSH 密钥免密登录”</strong></li>
+<li><strong>通俗原理</strong>：在你宿舍电脑生成一把“电子钥匙”（公钥），经师姐同意后把公钥这一行字粘进服务器 <code>C:\ProgramData\ssh\administrators_authorized_keys</code> 文件里。</li>
+<li><strong>巨大好处</strong>：<strong>完全不需要知道、也不需要改动师姐的开机密码</strong>（哪怕她平时只用 PIN 码甚至空密码开机也能直接连！），而且以后你在 MobaXterm 里一点就免密秒进。</li>
+<li><strong>方案 B（更注重文件隔离）：请师姐在桌面上帮你新建一个专属本地账号（例如 <code>ylc</code>）</strong></li>
+<li>只要师姐当前已经登进电脑（平时用 PIN 码就能通过管理员确认弹窗），点：<strong>设置 → 账户 → 家庭和其他用户 → 将其他人添加到这台电脑 → 我没有这个人的登录信息 → 添加一个没有 Microsoft 账户的用户</strong>，取名 <code>ylc</code> 并自己设个新密码，完全不影响师姐原来的开机方式。</li>
+</ul>
+<blockquote><strong>⚠️ 千万别做的一件事</strong>：<strong>绝对不要去重置或修改师姐自己 <code>Windows</code> 账户的开机密码</strong>，否则可能会影响她本人的开机习惯或系统里已保存的登录凭据。</blockquote>
+<p>你把上面那 3 行只读命令在师姐电脑上的输出发给我（注意别拍到涉密信息），我一看结果就能立刻给你下一步：直接带你 2 分钟配通“免密钥匙”或用新账号连上！</p>
+</div></article>
+<article class="turn user" data-role="user"><div class="role-tag">User</div><div class="bubble"><p>我师姐用的是向日葵远程连接的</p>
+</div></article>
+<article class="turn assistant" data-role="assistant"><div class="role-tag">Antigravity Assistant</div><div class="bubble"><p>那这就彻底说通了！之前那份 <code>12.17.md</code> 大概率是师姐查资料给你参考的，她自己平时连这台主机其实就是用<strong>向日葵（远程桌面）</strong>。</p>
+<p>这样一来，<strong>向日葵</strong>和刚才下载好的 <strong>MobaXterm</strong> 其实正好互补，各有各的用场：</p>
+<div class="table-wrap"><table><thead><tr><th style="text-align:left">连接方式</th><th style="text-align:left">优点</th><th style="text-align:left">缺点 / 限制</th><th style="text-align:left">什么时候用它</th></tr></thead><tbody><tr><td style="text-align:left"><strong>向日葵</strong>（远程桌面）</td><td style="text-align:left">• 直接看到桌面、用鼠标点 COMSOL 界面&lt;br&gt;• <strong>不需要知道 Windows 开机密码</strong>（只要识别码+验证码）&lt;br&gt;• <strong>不怕校园 Wi-Fi 换 IP</strong>，校外也能连</td><td style="text-align:left">• <strong>会抢同一个屏幕和鼠标</strong>，师姐正在工位办公或本科生正在点鼠标时不能同时用</td><td style="text-align:left"><strong>师姐不在工位/错峰时</strong>，需要手动操作 COMSOL 图形界面画模型、看云图</td></tr><tr><td style="text-align:left"><strong>MobaXterm</strong>（SSH 后台，22 端口）</td><td style="text-align:left">• 纯后台传文件 + 跑计算，<strong>白天师姐正常办公时完全不抢她屏幕和鼠标</strong></td><td style="text-align:left">• 没有图形界面；首次需要密码或配一把免密钥匙；IP 变了要换新 IP</td><td style="text-align:left"><strong>白天不打扰师姐时</strong>，往 <code>E:\ylc</code> 拖文件、后台静默跑 <code>comsolbatch.exe</code> 或 MATLAB</td></tr></tbody></table></div>
+<hr>
+<h3>给你的最省事落地建议（2 步走，先易后难）</h3>
+<ol>
+<li><strong>先用向日葵立刻用起来（零门槛）</strong>：</li>
+</ol>
+<ul>
+<li>直接向师姐要这台主机的<strong>向日葵设备识别码和验证码</strong>，先连上去看一眼 <code>E:\ylc</code>、COMSOL 和 MATLAB。</li>
+<li><strong>唯一要提前说好的规矩</strong>：和师姐及本科生约好<strong>用向日葵前打声招呼</strong>（比如在群里说一句“我用一下主机 COMSOL”），避免大家互相抢鼠标。</li>
+</ul>
+<ol>
+<li><strong>后面再按需把 MobaXterm 接上当“不扰民通道”</strong>：</li>
+</ol>
+<ul>
+<li>等导师定下具体课题方向后，如果你发现白天经常和师姐/本科生撞时间，或者想让宿舍的 <code>WGallop Agent</code> 联动服务器算力——到时经师姐同意，我们直接<strong>用 SSH 免密钥匙连上刚下好的 MobaXterm</strong>（依然不需要知道师姐的开机密码），就能实现“<strong>宿舍本地画模型/AI 调参 → MobaXterm 拖到 <code>E:\ylc</code> 后台静默算（不扰民） → 拖回宿舍看结果</strong>”的黄金组合。</li>
+</ul>
+<p>你先去问导师具体做什么结构、顺便找师姐拿到向日葵连接码；两边有任何进展直接回来告诉我，我随时接着带你往下走！</p>
+</div></article>
+<article class="turn user" data-role="user"><div class="role-tag">User</div><div class="bubble"><p>但是我不想用向日葵把，还是直接用mobaxterm来吧，你告诉我怎么使用连接的具体操作，我弄到服务器上去，让宿舍的 WGallop Agent 联动服务器算力</p>
+</div></article>
+<article class="turn assistant" data-role="assistant"><div class="role-tag">Antigravity Assistant</div><div class="bubble"><p>已完成宿舍本机专用 SSH 密钥（<code>id_ed25519_lab_win10</code>）生成与本机别名（<code>lab-server</code>）配置，且未动原有其他密钥；下一步编写并复核放到服务器运行的免密配置脚本。</p>
+</div></article>
+<article class="turn assistant" data-role="assistant"><div class="role-tag">Antigravity Assistant</div><div class="bubble"><p>三步准备工作已全部完成：我已在你宿舍电脑生成了专用 SSH 密钥并配好 <code>lab-server</code> 别名，同时在工作目录生成并复核了服务器一键免密安装脚本；你现在只要把脚本拷去师姐主机跑一次，就能用 MobaXterm 免密直连，并为宿舍的 <code>WGallop Agent</code> 打通远程算力底座。</p>
+<hr>
+<h3>一、我已经在你宿舍电脑准备好的东西（实测就绪）</h3>
+<ol>
+<li><strong>宿舍端专属免密钥匙</strong>（独立命名，完全没有动你原有的其他 SSH 密钥）：</li>
+</ol>
+<ul>
+<li><strong>私钥（只留宿舍电脑，不要拷给别人）</strong>：<code>C:\Users\&lt;USER&gt;\.ssh\id_ed25519_lab_win10</code></li>
+<li><strong>本机快捷配置</strong>：已写入 <code>config</code>，以后在宿舍命令行敲 <code>ssh lab-server</code> 就等于自动带着这把钥匙连 <code>Windows@100.67.85.131</code>。</li>
+</ul>
+<ol>
+<li><strong>放到服务器运行的 2 个配套文件</strong>（里面只含公开的“公钥”，<strong>100% 安全，绝不改师姐开机密码、也不会覆盖别人原有的钥匙</strong>）：</li>
+</ol>
+<ul>
+<li><code>Run_On_Server_As_Admin.bat</code></li>
+<li><code>setup_lab_ssh_key.ps1</code></li>
+</ul>
+<hr>
+<h3>二、第 1 步：去师姐主机运行一次（30 秒，完全不需要知道她开机密码！）</h3>
+<ol>
+<li>把 <code>Run_On_Server_As_Admin.bat</code> 和 <code>setup_lab_ssh_key.ps1</code> <strong>这两个文件一起</strong>拷进 U 盘（或微信发到师姐电脑），放在同一个文件夹里（直接放进 <code>E:\ylc</code> 也行）。</li>
+<li>经师姐同意后，<strong>右键点击 <code>Run_On_Server_As_Admin.bat</code> → 选择「以管理员身份运行」</strong>（弹出系统框点“是”）。</li>
+<li>脚本会自动完成 4 件事（已规避 Win10 OpenSSH 的编码、ACL 权限和配置文件路径三大经典坑）：</li>
+</ol>
+<ul>
+<li>自动向 Win10 OpenSSH 真正读取的授权文件（默认 <code>C:\ProgramData\ssh\administrators_authorized_keys</code>）无损追加你的公钥（已有文件会先备份），并锁定严格权限；</li>
+<li>确认 <code>E:\ylc</code> 目录存在；</li>
+<li>自动查出这台主机当前的 <strong>IP 地址、真实 SSH 主机指纹、CPU 核数、内存、以及 <code>comsolbatch.exe</code> / <code>matlab.exe</code> 的完整路径</strong>；</li>
+<li>把上面所有信息打印在黑框里，并同时保存一份到 <code>E:\ylc\server_info.txt</code>。</li>
+</ul>
+<ol>
+<li>看到绿字 <code>[OK]</code> 和末尾的 <code>ALL DONE!</code> 后，<strong>用手机拍一张屏幕结果</strong>（特别是 <code>Authentic SSH Host Key Fingerprints</code> 和 <code>Detected COMSOL &amp; MATLAB Executables</code>），按回车关窗即可。</li>
+</ol>
+<hr>
+<h3>三、第 2 步：回宿舍电脑，用 MobaXterm 免密连接（具体点法）</h3>
+<ol>
+<li>双击打开 <code>MobaXterm_Personal_26.7.exe</code>。</li>
+<li>点左上角 <strong>Session</strong> → 点弹窗最左上角的 <strong>SSH</strong> 图标。</li>
+<li>在 <code>Basic SSH settings</code> 里填写：</li>
+</ol>
+<ul>
+<li><strong>Remote host</strong>：<code>100.67.85.131</code>（如果刚才脚本显示服务器 IP 变了，改填新 IP）</li>
+<li><strong>Port</strong>：<code>22</code></li>
+<li><strong>Specify username</strong>（在 <code>Remote host</code> 输入框右边）：勾选后填 <strong><code>Windows</code></strong></li>
+</ul>
+<p>     *(如果界面缩放导致没看到勾选框，不勾也没事，点 OK 后在黑框 <code>login as:</code> 处输入 <code>Windows</code> 回车一样生效。)*</p>
+<ol>
+<li><strong>最关键一步（挂载免密私钥）</strong>：</li>
+</ol>
+<ul>
+<li>点击 <code>Remote host</code> 下方的 <strong><code>Advanced SSH settings</code></strong> 标签页；</li>
+<li>勾选 <strong><code>Use private key</code></strong>；</li>
+<li>点右侧小文件图标，选中 <strong><code>C:\Users\&lt;USER&gt;\.ssh\id_ed25519_lab_win10</code></strong>（注意：选<strong>没有 <code>.pub</code> 后缀</strong>的那个文件！）。</li>
+</ul>
+<ol>
+<li>点 <strong>OK</strong>：</li>
+</ol>
+<ul>
+<li>第一次连接会弹窗确认主机指纹：对照你刚才在服务器拍的 <code>SHA256:...</code> 指纹一致后点 <strong>Accept</strong>；</li>
+<li>之后会<strong>免密直接登进服务器黑框</strong>！左侧栏顶部路径框输入 <code>/E:/ylc</code> 回车，就可以直接拖放文件；右侧黑框敲 <code>cd /d E:\ylc</code> 进入你的工作目录。</li>
+</ul>
+<p><strong>附：1 行命令验通“未来给 <code>WGallop Agent</code> 用的底层通道”</strong></p>
+<p>在宿舍电脑打开 PowerShell，运行下面这句（如果服务器 IP 换了，先告诉我改一下 <code>~/.ssh/config</code>）：</p>
+<pre><code>ssh lab-server &quot;cd /d E:\ylc &amp;&amp; type server_info.txt&quot;</code></pre>
+<p>只要<strong>不问密码、直接把 <code>server_info.txt</code> 内容打印到你宿舍屏幕上</strong>，就代表算力通道彻底打通！</p>
+<hr>
+<h3>四、第 3 步：连通后怎么让宿舍的 <code>WGallop Agent</code> 联动服务器算力？</h3>
+<p>等你跑完第 1 步并测通上面那句 <code>ssh lab-server</code> 后，把 <code>server_info.txt</code>（或照片）发给我，我直接帮你做最后一步封装：</p>
+<ul>
+<li>在你宿舍的 <code>WGallop Agent</code> 里写入一个<strong>专属的远程算力 Skill（<code>SKILL.md</code> + 封装脚本）</strong>，并焊死 3 条安全护栏：</li>
+</ul>
+<ol>
+<li><strong>目录硬锁</strong>：只允许读写服务器 <code>E:\ylc</code>，碰不到师姐任何桌面/办公文件；</li>
+<li><strong>核数硬锁</strong>：按 <code>server_info.txt</code> 实测到的总核数，给 <code>comsolbatch.exe</code> 自动加上 <code>-np &lt;总核数一半&gt;</code> 限核，绝不卡死师姐办公；</li>
+<li><strong>自动闭环</strong>：宿舍 <code>WGallop Agent</code> 负责写脚本/改参数 → 自动 <code>scp</code> 传到 <code>E:\ylc</code> → 调服务器后台跑 COMSOL / MATLAB → 自动把算好的 CSV/图拉回宿舍分析下一轮！</li>
+</ol>
+<p>  *(注：因为 <code>WGallop Agent</code> 默认“仅工作区”沙箱读取不到用户目录的 <code>.ssh</code> 钥匙，等通道测通后我们会一起在它的「沙箱与执行权限」里把这条专用远程调用命令配置好单条审批/白名单，既安全又不乱开“完全访问”。)*</p>
+<p>你先去师姐主机上右键管理员跑一下 <code>Run_On_Server_As_Admin.bat</code>，跑完回来告诉我结果（如果有任何黄字/红字直接拍照或复制发我），我们立刻验收并对接 <code>WGallop Agent</code>！</p>
+</div></article>
+<article class="turn assistant" data-role="assistant"><div class="role-tag">Antigravity Assistant</div><div class="bubble"><p>清单已全部标为完成；你把 <code>Run_On_Server_As_Admin.bat</code> 和 <code>setup_lab_ssh_key.ps1</code> 拷到师姐主机右键管理员运行完后，把结果发给我，我立刻帮你验收通道并把 <code>WGallop Agent</code> 接上服务器算力！</p>
+</div></article>
+<article class="turn user" data-role="user"><div class="role-tag">User</div><div class="bubble"><p>[OK] Appended dorm public key (UTF-8 no BOM, validated) to C:\ProgramData\ssh\administrators_authorized_keys</p>
+<p>已处理的文件: C:\ProgramData\ssh\administrators_authorized_keys</p>
+<p>已成功处理 1 个文件; 处理 0 个文件时失败</p>
+<p>[OK] Strict ACLs locked cleanly on C:\ProgramData\ssh\administrators_authorized_keys</p>
+<p>=== Lab Server Setup Summary (2026-12-17 19:10:14) ===</p>
+<p>HostName             : SK-20251018ZGAY</p>
+<p>CurrentUser          : SK-20251018ZGAY\Windows</p>
+<p>Effective AuthFiles  : __PROGRAMDATA__/ssh/administrators_authorized_keys</p>
+<p>Effective PubkeyAuth : yes</p>
+<p>KeyFile Written      : C:\ProgramData\ssh\administrators_authorized_keys</p>
+<p>sshd Service         : Running (StartType=Automatic)</p>
+<p>WorkDir E:\ylc       : EXISTS</p>
+<p>CPU                  : AMD Ryzen 9 9950X 16-Core Processor (16 cores / 32 threads)</p>
+<p>RAM                  : 125.6 GB total (96.5 GB free)</p>
+<p>--- Active IPv4 ---</p>
+<p>WLAN: 100.67.85.131/15</p>
+<p>--- Authentic SSH Host Key Fingerprints (Verify in MobaXterm!) ---</p>
+<p>ssh_host_ed25519_key.pub =&gt; 256 SHA256:A5uCdiBIvkzpCBl6RWLfa5UZRAw2c5UmLS6gDHFQZOg system@SK-20251018ZGAY (ED25519)</p>
+<p>ssh_host_ecdsa_key.pub =&gt; 256 SHA256:zxsq0dYJwFhOJtHHLOmkYdKibmprHCHaKp8ukj3zucU system@SK-20251018ZGAY (ECDSA)</p>
+<p>ssh_host_rsa_key.pub =&gt; 3072 SHA256:TyXIcclsCahcBOBd099XM5QNDQn2ovDK5StO0cec24g system@SK-20251018ZGAY (RSA)</p>
+<p>--- Detected COMSOL &amp; MATLAB Executables ---</p>
+<p>[DISK] D:\MATLAB\bin\matlab.exe</p>
+<p>[DISK] D:\MATLAB\bin\win64\MATLAB.exe</p>
+<p>[PATH] matlab =&gt; D:\matlab\bin\matlab.exe</p>
+<p>--- Active sshd_config lines ---</p>
+<p>AuthorizedKeysFile      .ssh/authorized_keys</p>
+<p>Subsystem       sftp    sftp-server.exe</p>
+<p>Match Group administrators</p>
+<p>       AuthorizedKeysFile __PROGRAMDATA__/ssh/administrators_authorized_keys</p>
+<p>[OK] Saved summary to E:\ylc\server_info.txt</p>
+</div></article>
+<article class="turn assistant" data-role="assistant"><div class="role-tag">Antigravity Assistant</div><div class="bubble"><p>免密 SSH 通道与 ED25519 主机指纹已全部核验通过，并顺带发现服务器 SSH 默认进入的是 Git Bash（<code>/usr/bin/bash</code>）而非 <code>cmd.exe</code>；下一步通过只读查询定位服务器上的 COMSOL/MATLAB 精确路径、显卡及 E 盘剩余空间。</p>
+</div></article>
+<article class="turn assistant" data-role="assistant"><div class="role-tag">Antigravity Assistant</div><div class="bubble"><p>已定位服务器完整算力与软件路径：COMSOL 实际为 <strong>6.4（<code>D:\Comsol 6.4\COMSOL64\Multiphysics\bin\win64\comsolbatch.exe</code>，命令行实测正常响应）</strong>，MATLAB R2024a 在 <code>D:\matlab</code>（经 SSH 两次无界面探测均超时，建议常规 MATLAB 留在宿舍本机运行），E 盘剩余 <strong>3.5 TB</strong>，整机 16 核 / 125.6 GB 内存；下一步为宿舍的 <code>WGallop Agent</code> 编写、校验并实测安全远程算力技能 <code>lab_server_compute</code>。</p>
+</div></article>
+<article class="turn assistant" data-role="assistant"><div class="role-tag">Antigravity Assistant</div><div class="bubble"><p><strong>全链路已经一次打通并实测验绿！</strong>而且这台服务器的真实底子非常强悍，拿来跑 COMSOL 3D 光学仿真绰绰有余。</p>
+<hr>
+<h3>一、全链路实测结果汇总（均已在宿舍本机真机跑通）</h3>
+<ol>
+<li><strong>免密通道与安全指纹（✅ 已验收）</strong>：</li>
+</ol>
+<ul>
+<li>实测将服务器现场拍出的 ED25519 指纹（<code>SHA256:A5uCdiBIvkzpCBl6RWLfa5UZRAw2c5UmLS6gDHFQZOg</code>）与网络握手指纹比对 <strong>100% 一致</strong>，已安全写入本机 <code>known_hosts</code>，实测无密码秒登。</li>
+<li><strong>顺带避掉一个隐藏坑</strong>：实测服务器 SSH 默认进的是 <strong>Git Bash（<code>/usr/bin/bash</code>）</strong>，不是 <code>cmd.exe</code>！所以以后你在 MobaXterm 右边黑框进你的目录，敲 <strong><code>cd /e/ylc</code></strong> 即可（不用敲 <code>cd /d E:\ylc</code>）。</li>
+</ul>
+<ol>
+<li><strong>服务器真实算力与软件路径（✅ 实测摸清）</strong>：</li>
+</ol>
+<ul>
+<li><strong>CPU</strong>：AMD Ryzen 9 9950X（<strong>16 物理核 / 32 线程</strong>，刚才实测空闲度接近 100%）</li>
+<li><strong>内存</strong>：<strong>125.6 GB</strong>（当前可用约 <strong>97 GB</strong>，是宿舍电脑的 8 倍！）</li>
+<li><strong>存储</strong>：E 盘剩余 <strong>3,497.6 GB（约 3.5 TB）</strong>，<code>E:\ylc</code> 目录已就绪</li>
+<li><strong>显卡</strong>：仅核显（无独立 NVIDIA 显卡，专攻大内存多核 CPU 计算）</li>
+<li><strong>COMSOL 实际版本与路径</strong>：<strong>COMSOL Multiphysics 6.4（6.4.0.293）</strong>（注意是 6.4，不是之前资料里写的 6.3），核心命令行在 <code>D:\Comsol 6.4\COMSOL64\Multiphysics\bin\win64\</code>——实测 <code>comsolbatch.exe -version</code> 远程响应正常（退出码 <code>0</code>），且自带 <code>comsolcompile.exe</code>（支持把 AI 写的 COMSOL Java 代码直接编译成无界面可求解模型！）。</li>
+<li><strong>MATLAB R2024a 说明（⚠️ 实测限制）</strong>：虽位于 <code>D:\matlab</code>，但在 Win10 SSH 无桌面会话下两次无界面启动测试（<code>-batch</code> 与 <code>-nosplash -nodesktop -wait</code>）均超时挂起（测试进程已清理干净）；建议<strong>常规 MATLAB 直接在宿舍电脑本地跑，服务器专攻重算力 COMSOL 6.4</strong>。</li>
+</ul>
+<hr>
+<h3>二、已为宿舍 <code>WGallop Agent</code> 装好并验通远程算力技能：<code>lab_server_compute</code></h3>
+<p>我直接按 <code>WGallop Agent</code> 的官方规范，把专属远程算力技能装进了你的用户技能目录（无需重启，下一轮对话自动生效）：</p>
+<ul>
+<li><strong>技能说明</strong>：<code>SKILL.md</code></li>
+<li><strong>安全封装脚本</strong>：<code>lab_remote.ps1</code></li>
+</ul>
+<p><strong>为什么不让 AI 直接裸敲 SSH，而是包成这个脚本？（3 条实测硬护栏）</strong></p>
+<ol>
+<li><strong>目录硬锁</strong>：只允许读写 <code>E:\ylc</code> 里的纯英文文件，已实测拦截 <code>../Windows</code> 越界与非法名称，绝不会误碰师姐任何办公文件；</li>
+<li><strong>不扰民限核 + 临时文件落 E 盘</strong>：调用 <code>comsolbatch.exe</code> 默认限制 <strong><code>-np 8</code></strong>（硬上限 <code>12/16</code> 核）并强制 <code>-tmpdir E:\ylc\_tmp</code>、<code>-stoptime</code> 超时保护，绝不卡死师姐办公、绝不塞爆服务器 C 盘；</li>
+<li><strong>官方规范 + 真机全绿验收</strong>：已通过 <code>WGallop Agent</code> 自带校验器 <code>skill-author.cjs validate</code>（<code>&quot;valid&quot;: true, &quot;issues&quot;: []</code>），并实测跑通了真机 <code>status</code>、<code>ls</code>、<code>upload → download</code> 往返字节 100% 校验（临时测试文件已自动清理）。</li>
+</ol>
+<hr>
+<h3>三、现在你可以立刻试这 2 个动作</h3>
+<h4>1. 在宿舍的 <code>WGallop Agent</code> 里试一句联动服务器</h4>
+<p>打开 <code>WGallop Agent</code>，在你的光学项目对话里直接发这一句：</p>
+<pre><code>/lab_server_compute 帮我查一下实验室服务器当前的负载、可用内存和 E:\ylc 里的文件</code></pre>
+<ul>
+<li>第一次执行会弹出<strong>命令审批卡</strong>（因为调用了本机 OpenSSH 密钥联网连服务器）：核对命令是指向 <code>lab_remote.ps1</code> 后点<strong>「允许」</strong>即可（确认正常后也可点「允许并加入白名单」，以后自动放行，<strong>完全不需要开危险的“完全访问”</strong>）。</li>
+</ul>
+<h4>2. 用 MobaXterm 免密登录（方便你随时手动看文件、拖 <code>.mph</code>）</h4>
+<ol>
+<li>打开 <code>MobaXterm_Personal_26.7.exe</code> → 左上角 <strong>Session</strong> → <strong>SSH</strong>；</li>
+<li><code>Remote host</code> 填 <code>100.67.85.131</code>，<code>Port</code> <code>22</code>，<code>Specify username</code> 填 <code>Windows</code>；</li>
+<li>点下方 <strong><code>Advanced SSH settings</code></strong> → 勾选 <strong><code>Use private key</code></strong> → 选中 <strong><code>C:\Users\&lt;USER&gt;\.ssh\id_ed25519_lab_win10</code></strong>（没有 <code>.pub</code> 后缀的那个）；</li>
+<li>点 <strong>OK</strong>：首次核对指纹以 <code>SHA256:A5uCdi...</code> 开头后点 <strong>Accept</strong>，即可免密进入！左边栏顶路径输 <code>/E:/ylc</code> 拖文件，右边黑框输 <code>cd /e/ylc</code> 切目录。</li>
+</ol>
+<hr>
+<p>等导师定下具体光学结构（或者你拿到第一个 <code>.mph</code> 测试模型想在服务器实跑一次 <code>run-comsol</code> 批处理 + 参数扫描）时随时叫我，我们直接跑通第一个真正的 COMSOL 6.4 光学算例！</p>
+</div></article>
+<article class="turn user" data-role="user"><div class="role-tag">User</div><div class="bubble"><p>@[c:\Users\&lt;USER&gt;\Desktop\gemini\AI跨会话无损接力与脱水元协议.md]</p>
+</div></article>
+<article class="turn assistant" data-role="assistant"><div class="role-tag">Antigravity Assistant</div><div class="bubble"><p>【轨迹自检】档位：绿灯本地 | 业务轮次：10轮 | 业务锚点：首轮：“我的导师让我下载一个软件到服务” → 末轮：“[OK] Appended d” | 实盘核验：已核工作根与无旧卡(非git仓已核定向产物) | 状态：完整</p>
+<p>已落盘主卡：<code>CONTEXT_AI光学设计与服务器联动.md</code>（推荐新开纯净对话窗直接粘贴下方 <code>1A</code> 唤醒词接力）。</p>
+<ul>
+<li><strong>新建主卡</strong>：写入 5 条共用服务器/隐私/验收铁律、5 条已验证架构与算力通道里程碑、3 条实测排雷墓碑及 3 行交接书签（非 git 目录，已核本机与服务器定向产物）。</li>
+<li><strong>Lint 摘要</strong>：<code>LINT=WARN | lines=21/35 s1=5/8(NEW) s2=8/8 s3=297/450 ph=0 | 5154B sha=D1E5DF54F8D4</code>（<code>WARN:stalePath=E:\ylc\server_info.txt,E:\ylc</code> 为远程 Win10 服务器路径，宿舍本机无 E 盘、服务器实测存在，按规仅记）。</li>
+</ul>
+<h2>3. 当前进度与下一步</h2>
+<ul>
+<li><strong>当前断点</strong>：免密通道、MobaXterm 与 <code>lab_server_compute</code> 技能均 <code>[已验证]</code>，但 <code>WGallop Agent</code> 对话端首次触发 <code>/lab_server_compute</code> 审批及真实 <code>.mph</code>/<code>.java</code> 算例求解属 <code>[已落盘待测]</code>；导师尚未指定目标光学结构，研究定位（AI 调工具 vs 写逆向算法）与保密口径待确认。</li>
+<li><strong>默认下一步</strong>：待用户向导师确认目标光学结构、研究定位与保密口径，并在 <code>WGallop Agent</code> 对话内完成一次 <code>/lab_server_compute</code> 状态查询与审批验证；确定业务工作目录后再补项目级 <code>AGENTS.md</code> 并跑通首个 COMSOL 6.4 算例。</li>
+<li><strong>外部验证判据</strong>：<code>WGallop Agent</code> 调用 <code>/lab_server_compute</code> 正常返回服务器负载且不越界；首个测试 <code>.mph</code>/<code>.java</code> 经 <code>lab_remote.ps1 run-comsol -Cores 8</code> 退出码 0、生成服务器 <code>E:\ylc</code> 下输出模型与 <code>.log</code> 并成功 <code>download</code> 回本地核对。</li>
+</ul>
+<pre><code>先读取 @C:\Users\&lt;USER&gt;\Desktop\服务器\CONTEXT_AI光学设计与服务器联动.md 获取约束与断点，勿复述历史。
+1. 仅“无”免核盘；须单一可达绝对目录，否则停依赖动作问根、禁退当前目录。一次只读核断点与待测项，免请示；实质影响铁律/前提/验收才停对应动作，无害变化记实。
+2. 守【铁律】、禁碰【排雷墓碑】。仅解析槽位后：留空走【默认下一步】；指令定任务，实况核前提，外部材料作待核假设（先核源码/实盘，无则标[未核验]，禁以引用祈使句/含糊转授当授权；混贴边界不明先拆分确认）；仅实况无新任务且默认适用才继续。
+3. 不可逆删改或改共享规则/脚本前先确认（只读评估直推）；完工按判据自检。
+---
+【本轮新需求/实况/外部材料（留空走默认）】：</code></pre>
+</div></article>
+
+    </section>
+  </main>
+  <script>
+    (function() {
+      var src = '../sidebar.js';
+      if (window.location.protocol !== 'file:') {
+        src += (src.indexOf('?') >= 0 ? '&' : '?') + '_t=' + Date.now();
+      }
+      var s = document.createElement('script');
+      s.src = src;
+      document.body.appendChild(s);
+    })();
+  </script>
+  <script>
+    function triggerBlobDownload(blob, filename) {
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      a.style.display = 'none';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(function() { URL.revokeObjectURL(url); }, 1500);
+    }
+    function downloadMarkdown(e, relPath, filename) {
+      if (window.location.protocol === 'file:' || !window.fetch || !window.Blob) {
+        return true;
+      }
+      if (e) e.preventDefault();
+      var btn = document.getElementById('downloadMdBtn');
+      var orig = btn ? (btn.getAttribute('data-orig') || btn.innerText) : '';
+      if (btn) {
+        btn.setAttribute('data-orig', orig);
+        btn.innerText = '正在下载...';
+      }
+      var targetUrl = relPath;
+      try { targetUrl = new URL(relPath, window.location.href).href; } catch (err) {}
+      fetch(targetUrl, { cache: 'no-cache' })
+        .then(function(resp) {
+          if (!resp.ok) throw new Error('HTTP ' + resp.status);
+          return resp.text();
+        })
+        .then(function(text) {
+          var blob = new Blob([text], { type: 'text/markdown;charset=utf-8' });
+          triggerBlobDownload(blob, filename);
+          if (btn) {
+            btn.innerText = '已下载 .md';
+            setTimeout(function() { btn.innerText = orig; }, 2000);
+          }
+        })
+        .catch(function() {
+          if (btn) btn.innerText = orig;
+          var a = document.createElement('a');
+          a.href = targetUrl;
+          a.download = filename;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+        });
+      return false;
+    }
+    function fallbackCopy(text, onDone) {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.focus();
+      ta.select();
+      try {
+        if (document.execCommand('copy')) { onDone(); }
+      } catch (e) {}
+      document.body.removeChild(ta);
+    }
+    function copyCanonicalUrl(relPath, btnId, doneLabel) {
+      var btn = document.getElementById(btnId);
+      if (!btn) return;
+      var orig = btn.getAttribute('data-orig') || btn.innerText;
+      btn.setAttribute('data-orig', orig);
+      var targetUrl = window.location.href;
+      try {
+        targetUrl = new URL(relPath, window.location.href).href;
+      } catch (e) {}
+      var onDone = function() {
+        btn.innerText = doneLabel;
+        setTimeout(function() { btn.innerText = orig; }, 2000);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(targetUrl).then(onDone, function() { fallbackCopy(targetUrl, onDone); });
+      } else {
+        fallbackCopy(targetUrl, onDone);
+      }
+    }
+  </script>
+</body>
+</html>

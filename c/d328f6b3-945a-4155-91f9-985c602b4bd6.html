@@ -1,0 +1,754 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex">
+  <title>PokeCatch 宠物收集与通关规划 - Antigravity Share</title>
+  <style>
+    :root {
+      --bg-main: #131314;
+      --bg-sidebar: #1e1f20;
+      --bg-active: #2b2c2f;
+      --bg-bubble-user: #2b2c2f;
+      --bg-bubble-ai: #1e1f20;
+      --text-main: #e3e3e3;
+      --text-sub: #c4c7c5;
+      --accent: #a8c7fa;
+      --border: #3c4043;
+      --code-bg: #0d0e11;
+      --badge-green: #34d399;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Microsoft YaHei", sans-serif;
+      background-color: var(--bg-main);
+      color: var(--text-main);
+      display: flex;
+      min-height: 100vh;
+    }
+    #sidebar {
+      width: 320px;
+      background: var(--bg-sidebar);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      flex-shrink: 0;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+    }
+    .sidebar-header {
+      padding: 16px 14px 12px;
+      border-bottom: 1px solid var(--border);
+    }
+    .sidebar-header h2 {
+      font-size: 16px;
+      color: var(--accent);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .sidebar-header a.home-link {
+      text-decoration: none;
+      color: inherit;
+    }
+    .sync-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      color: var(--badge-green);
+      background: rgba(52, 211, 153, 0.1);
+      padding: 3px 8px;
+      border-radius: 12px;
+      margin-top: 8px;
+    }
+    .sidebar-tools {
+      margin-top: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .sidebar-search {
+      width: 100%;
+      background: var(--bg-main);
+      color: var(--text-main);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 12.5px;
+      outline: none;
+    }
+    .sidebar-search:focus {
+      border-color: var(--accent);
+    }
+    .sidebar-search::placeholder {
+      color: #8e918f;
+    }
+    .view-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .view-tabs {
+      display: inline-flex;
+      background: var(--bg-main);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 2px;
+      gap: 2px;
+    }
+    .view-tab {
+      background: transparent;
+      color: var(--text-sub);
+      border: none;
+      border-radius: 6px;
+      padding: 4px 10px;
+      font-size: 11.5px;
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s;
+    }
+    .view-tab:hover {
+      color: #fff;
+    }
+    .view-tab.active {
+      background: var(--bg-active);
+      color: var(--accent);
+      font-weight: 600;
+    }
+    .mini-btn {
+      background: transparent;
+      color: var(--text-sub);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 4px 8px;
+      font-size: 11px;
+      cursor: pointer;
+    }
+    .mini-btn:hover {
+      background: rgba(255, 255, 255, 0.06);
+      color: #fff;
+    }
+    .conv-list {
+      flex: 1;
+      overflow-y: auto;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .group-section {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      margin-bottom: 4px;
+    }
+    .group-header {
+      width: 100%;
+      background: transparent;
+      border: none;
+      color: var(--text-sub);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 8px;
+      border-radius: 7px;
+      cursor: pointer;
+      text-align: left;
+      font-size: 12px;
+      font-weight: 600;
+      transition: background 0.15s, color 0.15s;
+    }
+    .group-header:hover {
+      background: rgba(255, 255, 255, 0.06);
+      color: #fff;
+    }
+    .group-chevron {
+      display: inline-block;
+      width: 12px;
+      font-size: 10px;
+      text-align: center;
+      transition: transform 0.15s;
+      flex-shrink: 0;
+    }
+    .group-section.collapsed .group-chevron {
+      transform: rotate(-90deg);
+    }
+    .group-icon {
+      font-size: 12px;
+      flex-shrink: 0;
+    }
+    .group-name {
+      flex: 1;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      color: var(--text-main);
+    }
+    .group-count {
+      font-size: 10.5px;
+      font-weight: 500;
+      color: var(--text-sub);
+      background: rgba(255, 255, 255, 0.08);
+      padding: 1px 6px;
+      border-radius: 10px;
+      flex-shrink: 0;
+    }
+    .group-items {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      padding-left: 8px;
+      margin-left: 9px;
+      border-left: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .group-section.collapsed .group-items {
+      display: none;
+    }
+    .conv-item {
+      display: block;
+      text-decoration: none;
+      padding: 8px 10px;
+      border-radius: 8px;
+      transition: background 0.15s;
+      border: 1px solid transparent;
+      color: inherit;
+    }
+    .conv-item:hover {
+      background: rgba(255, 255, 255, 0.06);
+    }
+    .conv-item.active {
+      background: var(--bg-active);
+      border-color: var(--border);
+    }
+    .conv-title {
+      font-size: 13px;
+      font-weight: 500;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      color: #fff;
+    }
+    .conv-meta {
+      font-size: 11px;
+      color: var(--text-sub);
+      margin-top: 3px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+    }
+    .conv-meta-left {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      min-width: 0;
+      overflow: hidden;
+    }
+    .proj-pill {
+      font-size: 10px;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: rgba(168, 199, 250, 0.13);
+      color: var(--accent);
+      max-width: 115px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .empty-hint {
+      padding: 20px 12px;
+      text-align: center;
+      color: var(--text-sub);
+      font-size: 12.5px;
+    }
+    #main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+    .main-header {
+      padding: 16px 28px;
+      border-bottom: 1px solid var(--border);
+      background: var(--bg-sidebar);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+    .main-header h1 {
+      font-size: 17px;
+      color: #fff;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .sub-meta {
+      font-size: 12px;
+      color: var(--text-sub);
+      margin-top: 4px;
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .header-project-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 11px;
+      color: var(--accent);
+      background: rgba(168, 199, 250, 0.14);
+      border: 1px solid rgba(168, 199, 250, 0.25);
+      padding: 1px 8px;
+      border-radius: 999px;
+      max-width: 240px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .header-actions {
+      display: flex;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+    .btn {
+      background: var(--bg-active);
+      color: var(--accent);
+      border: 1px solid var(--border);
+      padding: 7px 14px;
+      border-radius: 8px;
+      font-size: 13px;
+      cursor: pointer;
+      text-decoration: none;
+    }
+    .btn:hover { background: #3c4043; }
+    .chat-canvas {
+      max-width: 900px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 28px 24px 60px;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+    .turn {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .turn.user { align-items: flex-end; }
+    .turn.assistant { align-items: flex-start; }
+    .role-tag {
+      font-size: 12px;
+      color: var(--text-sub);
+      font-weight: 600;
+      padding: 0 4px;
+    }
+    .bubble {
+      max-width: 88%;
+      padding: 16px 20px;
+      border-radius: 18px;
+      line-height: 1.7;
+      font-size: 15px;
+      word-break: break-word;
+    }
+    .turn.user .bubble {
+      background: var(--bg-bubble-user);
+      color: #fff;
+      border-bottom-right-radius: 4px;
+      border: 1px solid var(--border);
+    }
+    .turn.assistant .bubble {
+      background: var(--bg-bubble-ai);
+      color: var(--text-main);
+      border-bottom-left-radius: 4px;
+      border: 1px solid var(--border);
+    }
+    .bubble p { margin: 0 0 10px 0; }
+    .bubble p:last-child { margin-bottom: 0; }
+    .bubble h1, .bubble h2, .bubble h3, .bubble h4, .bubble h5, .bubble h6 {
+      margin: 14px 0 8px;
+      color: var(--accent);
+      line-height: 1.4;
+    }
+    .bubble h1 { font-size: 19px; }
+    .bubble h2 { font-size: 17px; }
+    .bubble h3 { font-size: 15.5px; }
+    .bubble h4, .bubble h5, .bubble h6 { font-size: 14.5px; }
+    .bubble .table-wrap { overflow-x: auto; margin: 10px 0; }
+    .bubble table { border-collapse: collapse; width: 100%; font-size: 13.5px; }
+    .bubble th, .bubble td { border: 1px solid var(--border); padding: 6px 10px; text-align: left; }
+    .bubble th { background: var(--code-bg); font-weight: 600; color: #fff; }
+    .bubble ul, .bubble ol { margin: 8px 0 10px 22px; }
+    .bubble li { margin: 4px 0; }
+    .bubble blockquote {
+      border-left: 3px solid var(--accent);
+      padding-left: 12px;
+      margin: 8px 0;
+      color: var(--text-sub);
+    }
+    .bubble code {
+      background: var(--code-bg);
+      padding: 2px 6px;
+      border-radius: 5px;
+      font-family: Consolas, Monaco, monospace;
+      font-size: 13.5px;
+    }
+    .bubble pre {
+      background: var(--code-bg);
+      padding: 14px;
+      border-radius: 8px;
+      overflow-x: auto;
+      margin: 10px 0;
+      border: 1px solid #2b2d31;
+    }
+    .bubble pre code {
+      background: transparent;
+      padding: 0;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+    .bubble a { color: var(--accent); }
+    .bubble hr {
+      border: 0;
+      border-top: 1px solid var(--border);
+      margin: 14px 0;
+    }
+    @media (max-width: 820px) {
+      body { flex-direction: column; }
+      #sidebar { width: 100%; height: auto; position: static; max-height: 360px; }
+      .main-header { flex-wrap: wrap; padding: 14px 16px; }
+      .header-actions { flex-wrap: wrap; }
+      .bubble { max-width: 96%; }
+    }
+  </style>
+</head>
+<body data-conv-id="d328f6b3-945a-4155-91f9-985c602b4bd6" data-base-prefix="./" data-turn-count="5" data-update-time="2026-12-19 23:10" data-meta-ver="cb296ee7" data-is-index="0">
+  <aside id="sidebar">
+    <div class="sidebar-header">
+      <h2><a class="home-link" href="../index.html">Antigravity 对话分享</a></h2>
+      <div class="sync-badge" id="syncBadge">同步状态加载中...</div>
+      <div class="sidebar-tools">
+        <input type="search" id="convSearch" class="sidebar-search" placeholder="搜索对话标题或项目..." aria-label="搜索对话标题或项目" autocomplete="off">
+        <div class="view-bar">
+          <div class="view-tabs" role="tablist" aria-label="分类视图">
+            <button type="button" class="view-tab active" id="viewProjectBtn" data-view="project">按项目</button>
+            <button type="button" class="view-tab" id="viewTimeBtn" data-view="time">按时间</button>
+          </div>
+          <button type="button" class="mini-btn" id="toggleAllBtn" title="展开或折叠全部项目分组">全部折叠</button>
+        </div>
+      </div>
+    </div>
+    <nav class="conv-list" id="convList" aria-label="Conversations">
+      <noscript><div style="padding:12px;color:#c4c7c5;font-size:12px;">请启用 JavaScript 查看全部历史对话列表，或直接访问对应对话链接。</div></noscript>
+    </nav>
+  </aside>
+  <main id="main">
+    <header class="main-header">
+      <div style="min-width:0;">
+        <h1 title="PokeCatch 宠物收集与通关规划">PokeCatch 宠物收集与通关规划</h1>
+        <div class="sub-meta"><span class="header-project-badge" title="pock">pock</span><span>会话 ID: d328f6b3-945a-4155-91f9-985c602b4bd6 | 轮次: 5 | 更新于: 2026-12-19 23:10</span></div>
+      </div>
+      <div class="header-actions">
+        <a class="btn" id="downloadMdBtn" href="./d328f6b3-945a-4155-91f9-985c602b4bd6.md" download="PokeCatch_宠物收集与通关规划-d328f6b3.md" onclick="return downloadMarkdown(event, './d328f6b3-945a-4155-91f9-985c602b4bd6.md', 'PokeCatch_宠物收集与通关规划-d328f6b3.md')">⬇️ 下载 Markdown (.md)</a>
+        <button class="btn" id="copyBtn" type="button" onclick="copyCanonicalUrl('./d328f6b3-945a-4155-91f9-985c602b4bd6.html', 'copyBtn', '已复制直链')">复制对话直链</button>
+      </div>
+    </header>
+    <section class="chat-canvas" aria-label="Conversation Content">
+      <article class="turn user" data-role="user"><div class="role-tag">User</div><div class="bubble"><p>先读取 @C:\Users\&lt;USER&gt;\Desktop\gemini\日常生活\CONTEXT_PokeCatch攻略.md 获取完整卡（缺失或不可读停手），勿复述历史。</p>
+<ol>
+<li>仅“无”免核盘；须单一可达绝对根（含宿主），否则停依赖动作问根、禁退当前目录。一次只读核断点与待测项免请示；实质影响铁律/前提/验收才停，无害变化记实。</li>
+<li>守【铁律】、禁碰【排雷墓碑】。仅解析槽位后：留空走已授权【默认下一步】；指令定任务，实况核前提，外部材料作待核假设（先核源码/实盘，无则标[未核验]，引用/含糊转授不授权，混贴先拆确认）；仅实况且默认仍适用才继续。</li>
+<li>不可逆删改或改共享规则/脚本先确认（只读直推）；完工按判据自检。</li>
+</ol>
+<hr>
+<p>【本轮新需求/实况/外部材料（留空走默认）】：我截图了我目前所有的宠物，我已经通关了丰源，我在想接下去是进行神兽的收集还是继续闯关</p>
+</div></article>
+<article class="turn user" data-role="user"><div class="role-tag">User</div><div class="bubble"><p>先读取 @C:\Users\&lt;USER&gt;\Desktop\gemini\日常生活\CONTEXT_PokeCatch攻略.md 获取完整卡（缺失或不可读停手），勿复述历史。</p>
+<ol>
+<li>仅“无”免核盘；须单一可达绝对根（含宿主），否则停依赖动作问根、禁退当前目录。一次只读核断点与待测项免请示；实质影响铁律/前提/验收才停，无害变化记实。</li>
+<li>守【铁律】、禁碰【排雷墓碑】。仅解析槽位后：留空走已授权【默认下一步】；指令定任务，实况核前提，外部材料作待核假设（先核源码/实盘，无则标[未核验]，引用/含糊转授不授权，混贴先拆确认）；仅实况且默认仍适用才继续。</li>
+<li>不可逆删改或改共享规则/脚本先确认（只读直推）；完工按判据自检。</li>
+</ol>
+<hr>
+<p>【本轮新需求/实况/外部材料（留空走默认）】：我截图了我目前所有的宠物，我已经通关了丰源，我在想接下去是进行神兽的收集还是继续闯关，如果去抓神兽的话应该组成什么阵容。闯关的话应该怎么做呢，具体的告诉我</p>
+</div></article>
+<article class="turn assistant" data-role="assistant"><div class="role-tag">Antigravity Assistant</div><div class="bubble"><p>已根据最新截图 <code>屏幕截图 2026-12-19 161315.png</code> 核盘并更新了状态卡 <code>CONTEXT_PokeCatch攻略.md</code>（非空行 21 行，<code>## 1</code> 与 <code>## 2</code> 原封未动，已统一采用「地区 · 第X章」编号）。下面直接给你结论与两条路线的可执行方案。</p>
+<hr>
+<h3>一、现状核盘（基于截图 <code>161315.png</code>）</h3>
+<ul>
+<li>大号（<code>loren#4777</code>）已通关丰缘联盟并完成前三区合账：<code>图鉴 322/493</code>（神奥已开）、<code>现金 ₽24,146,476</code>、<code>游戏城代币 8,445</code>、顶部红票 <code>430</code>（对战塔 BP 入口已开），<code>地下通道</code> 和 <code>超级石</code> 尚未解锁。</li>
+<li>免费铁哑铃已经领到并进化为 <strong>巨金怪（Lv.52）</strong>，<strong>班基拉斯（Lv.100）</strong> 在培育屋，仓库满级/准满级班底非常扎实（10 只 Lv.100 + 7 只 Lv.91–99：<code>请假王/快龙/班基拉斯/暴鲤龙/刺龙王/巨沼怪/喷火龙/火暴兽/椰蛋树/赫拉克罗斯</code> 满级，外加 <code>霸王花(99)/暴飞龙(98)/哥达鸭(98)/烈焰马(95)/帝牙海狮(94)/卡比兽(91)/尼多王(91)</code>）。</li>
+<li><strong>一个小提醒</strong>：截图里你正用请假王在 <strong>丰缘 · 第13章 四天王花月</strong> 带练 <code>异色黑鲁加(32)/异色蚊香泳士(47)/异色暴鲤龙(54♥)/隆隆岩(51)/异色太阳伊布(47)</code>。这几只里只有<strong>异色黑鲁加</strong>（以后抓代欧奇希斯能上）和<strong>异色暴鲤龙</strong>稍有过渡价值，蚊香泳士和太阳伊布都不在终局核心池，不建议停在这里把它们全挂满 100 级。</li>
+</ul>
+<hr>
+<h3>二、核心结论：先抓神兽，还是先继续闯关？</h3>
+<ul>
+<li><strong>核心矛盾</strong>：新地区存在<strong>隔离机制</strong>（抓到的神兽带不进神奥/合众/卡洛斯开荒），但每晚一天进神奥，就<strong>永久少拿一天每日 10 趟地下通道碎片</strong>，并推迟世界首领、方块首领以及卡洛斯通关后的<strong>日常双倍次数</strong>。</li>
+<li><strong>直接建议</strong>：<strong>主线优先继续闯关（直冲神奥 → 合众 → 卡洛斯）</strong>，不要停在丰缘把前 3 区全神兽刷完。<strong>如果手痒想先抓 1–3 只过瘾</strong>，只挑“无图鉴门槛、现有满级宠就能打”的那几只快速尝鲜，然后立刻进神奥。</li>
+<li><strong>为什么不建议现在停下刷全神兽（4 条实测机制理由）</strong>：</li>
+</ul>
+<ol>
+<li><strong>隔离期带不走，但不耽误老区日常</strong>：进神奥后到打通神奥 · 第17章竹兰前，只能用神奥本土新宠推图；但老区随时能切回去，而且<strong>糖果工厂/对战塔走主池（不含隔离侧）</strong>，进神奥完全不影响你老区每天收菜。</li>
+<li><strong>越早进新地区，时间锁收益越高</strong>：</li>
+</ol>
+<ul>
+<li><strong>神奥 · 第2章（森林徽章 菜种，上限仅 Lv.22）</strong> 立刻解锁<strong>地下通道</strong>（每日 10 趟远征，与主线挂机并行；且地下 <strong>25F 起</strong>才掉把钻角犀兽进化成 <strong>超甲狂犀</strong> 的「护具」）。</li>
+<li>通关 <strong>神奥联盟</strong> 解锁每周五 <strong>世界首领阿尔宙斯</strong> + 开启 <strong>玛纳霏 20 蛋孵化计数</strong>。</li>
+<li>通关 <strong>合众联盟</strong> 解锁每日 <strong>宝可方块首领</strong> + 全游第一综合刷图圣地 <strong>合众 · 第18章 巨人洞窟</strong> + 神兽起手核心 <strong>劈斩司令</strong>。</li>
+<li>通关 <strong>卡洛斯联盟</strong> 让<strong>糖果工厂与宝可方块首领每日次数全部翻倍（1 次 → 2 次）</strong>，解禁超级进化、周二传说 Mega 和全部跨区限制。</li>
+</ul>
+<ol>
+<li><strong>「从零神兽 9 波滚雪球」只差最后两块拼图</strong>：全游最省事的全神兽起手只需 4 只普通 Lv.100（<strong>班基拉斯 + 巨金怪 + 超甲狂犀 + 劈斩司令</strong>），你已有前 2 只 + 钻角犀兽。等推完神奥拿到护具进超甲狂犀、合众抓到劈斩司令，就能以最低 <strong>80.5%</strong> 胜率一路横扫 67 只神兽，不用现在硬凑属性图鉴或低胜率硬磨超梦。</li>
+<li><strong>刷级与补图鉴倍率差距</strong>：神奥/合众/卡洛斯基础经验倍率 <code>1.35×</code>（前两区更低），六区贯通后拿着超梦和巨人洞窟/关都联盟回头补图鉴和抓神兽，速度比现在快得多。</li>
+</ol>
+<hr>
+<h3>三、路线一（主推）：继续闯关具体怎么做（神奥全程步骤）</h3>
+<h4>1）进神奥前 5 分钟收尾（老区主池立刻受益）</h4>
+<ul>
+<li>现金充足（<code>₽24,146,476</code>），8 徽章后商店只买<strong>特大经验糖果</strong>（<code>₽96,000 / 100 万经验</code>，严禁买 S 糖）：直接把 <strong>巨金怪（Lv.52 → 100）</strong> 拉满；若仓库有雷之石，顺手把老区高练 <strong>三合一磁怪进化成自爆磁怪</strong>。</li>
+<li>这两只立刻帮你把<strong>每日糖果工厂</strong>和<strong>每周对战塔</strong>往上顶（早日到 <strong>40F</strong> + 攒满 <strong>1,000 BP</strong> 换诞生之岛船票），等神奥 · 第2章开了地下通道还能直接带队下井。</li>
+<li>培育屋继续挂着别断（班基拉斯很好；下一只强烈建议放 <strong>请假王/懒人獭</strong>，全游异色推荐 #1）。</li>
+</ul>
+<h4>2）神奥开荒（神奥 · 第1章 ~ 第18章）三大必选决策</h4>
+<ul>
+<li><strong>御三家必选「草苗龟」</strong>：神奥模拟均胜率 <code>93.3%</code> 全六区最高、总经验最省，土台龟贯穿 15 章。</li>
+<li><strong>神奥 · 第1章 黑金炭坑博物馆必选「头盖化石（战槌龙）」</strong>：<strong>绝对别选盾甲化石</strong>。战槌龙既是神奥推图主力，也是后期世界首领破盾全游 #1 和焰白酋雷姆解锁战主力。</li>
+<li><strong>第一时间抓「鲤鱼王」设伙伴（+30% EXP）进化「暴鲤龙」</strong>：神奥 · 第1章 心齐湖 / 203 号道路即可抓，打满神奥 17/18 章。</li>
+</ul>
+<h4>3）神奥逐阶段路线与无天气稳过阵容</h4>
+<blockquote>以下阵容全部为无天气锁死的攻略站 <code>easy</code> 池实测模拟数据，参考 <code>pokecatch_102_chapters_walkthrough.md</code> 与 <code>pokecatch_zero_to_endgame_guide.md</code>。</blockquote>
+<div class="table-wrap"><table><thead><tr><th style="text-align:left">阶段</th><th style="text-align:center">上限</th><th style="text-align:left">推荐无天气阵容（攻略站实测胜率）</th><th style="text-align:left">关键节点 / 必做顺手操作</th></tr></thead><tbody><tr><td style="text-align:left"><strong>神奥 · 第1章 煤炭徽章（瓢太）</strong></td><td style="text-align:center">Lv.18</td><td style="text-align:left"><code>树林龟(18♥) · 大尾狸(18)</code> + 鲤鱼王/角金鱼/大岩蛇/小拳石挂件（<strong>100%</strong>）</td><td style="text-align:left">选草苗龟 + 拿<strong>头盖化石</strong>，抓鲤鱼王设伙伴</td></tr><tr><td style="text-align:left"><strong>神奥 · 第2章 森林徽章（菜种）</strong></td><td style="text-align:center">Lv.22</td><td style="text-align:left"><code>暴鲤龙(20♥) · 叉字蝠(22) · 罗丝雷朵(20) · 大钢蛇(20) · 乌鸦头头(20·夜) · 梦妖魔(20·夜)</code>（<strong>93.3%</strong>）</td><td style="text-align:left"><strong>【头号里程碑】</strong> 打完立刻开<strong>地下通道</strong>，每天派满 <strong>10 趟</strong>（每队 3 人、初始 3 槽，并行不冲突）；攒够 <strong>1,000 真碎片先买第 4 槽</strong>，冲 <strong>25F</strong> 掉「护具」进老区超甲狂犀；每日图鉴查<strong>小卡比兽</strong>看甜甜蜜树轮换抓（<strong>勿买蜜涂树</strong>）</td></tr><tr><td style="text-align:left"><strong>神奥 · 第3章 遗迹徽章（梅丽莎）</strong></td><td style="text-align:center">Lv.27</td><td style="text-align:left"><code>树林龟 · 暴鲤龙 · 大尾狸 · 大朝北鼻(天冠山+雷之石) · 乌鸦头头 · 大钢蛇</code>（<strong>86.7%</strong>）</td><td style="text-align:left">家缘市领剧情免费<strong>伊布</strong>（留冰之石进<strong>冰伊布</strong>，扛 8 章到竹兰）</td></tr><tr><td style="text-align:left"><strong>神奥 · 第4~6章（阿李/吉宪/东瓜）</strong></td><td style="text-align:center">Lv.32–42</td><td style="text-align:left">固定 <code>土台龟 · 暴鲤龙 · 乌鸦头头 · 大钢蛇</code>；第4章加叉字蝠+大尾狸(<strong>100%</strong>)，第5章上<strong>战槌龙</strong>+樱花儿(<strong>93.3%</strong>)，第6章战槌龙+巨蔓藤(<strong>93.3%</strong>)</td><td style="text-align:left"><strong>第5章 214 号道路</strong>顺抓<strong>独角犀牛</strong>、<strong>戴鲁比(夜)</strong>；大湿地顺抓<strong>呆呆兽</strong></td></tr><tr><td style="text-align:left"><strong>神奥 · 第7~10章（伙星/小菘/镇星/赤日）</strong></td><td style="text-align:center">Lv.47–62</td><td style="text-align:left">第8章起换入 <code>冰伊布 + 卡比兽 + 黑鲁加 + 海兔兽</code>；<strong>第10章毁坏的世界（赤日）</strong>：<code>土台龟 · 暴鲤龙 · 河马兽 · 钻角犀兽 · 冰伊布 · 卡比兽</code>（<strong>100%</strong>）</td><td style="text-align:left">第9章银河队基地（仅 7 场给 <code>₽9,360</code>）是短平快刷钱点</td></tr><tr><td style="text-align:left"><strong>神奥 · 第11~12章（电次/阿驯）</strong></td><td style="text-align:center">Lv.67–72</td><td style="text-align:left">第11章 <code>土台龟 · 暴鲤龙 · 自爆磁怪 · 黑鲁加 · 冰伊布 · 卡比兽</code>（<strong>86.7%</strong>）；第12章换 <code>战槌龙 + 呆壳兽</code> 替冰伊布/卡比兽（<strong>100%</strong>）</td><td style="text-align:left">第11章 222 号道路抓<strong>小磁怪</strong>+雷之石进<strong>自爆磁怪</strong></td></tr><tr><td style="text-align:left"><strong>神奥 · 第13~17章 神奥联盟</strong></td><td style="text-align:center">Lv.83–100</td><td style="text-align:left">核心班底：<code>土台龟 · 暴鲤龙 · 自爆磁怪 · 乌鸦头头 · 冰伊布 · 卡比兽</code>（阿柳上战槌龙 <strong>100%</strong>；菊野补暴雪王+哥达鸭 <strong>100%</strong>；大叶补浮潜鼬 <strong>100%</strong>；悟松用暴雪王+卡比兽 <strong>86.7%</strong>；<strong>冠军竹兰 Lv.95 上述 6 人 93.3%</strong>）</td><td style="text-align:left">若神奥隔离侧缺钱，善用首通前 <code>1.8×</code> 金币窗口；打赢竹兰瞬间全四区合账</td></tr><tr><td style="text-align:left"><strong>神奥 · 第18章 严酷山（冥王）</strong></td><td style="text-align:center">Lv.100</td><td style="text-align:left">已合账，直接上老区主力 <code>巨金怪 · 快龙 · 土台龟 · 卡比兽 · 刺龙王 · 暴鲤龙</code>（<strong>80%+</strong>）</td><td style="text-align:left">收尾后衔接周五<strong>世界首领阿尔宙斯</strong>与玛纳霏 20 蛋计数</td></tr></tbody></table></div>
+<ul>
+<li><strong>通神奥后的衔接</strong>：直接进 <strong>合众</strong>（选水水獭或暖暖猪 + 羽毛化石<strong>始祖大鸟</strong>，顺抓螺钉地鼠、驹刀小兵进<strong>劈斩司令</strong>）→ <strong>卡洛斯</strong>（选火狐狸 + 博士选杰尼龟 + 颚之化石<strong>怪颚龙</strong>）。六区贯通后正式启动 9 波全神兽滚雪球。</li>
+</ul>
+<hr>
+<h3>四、路线二（备选/顺手尝鲜）：现在抓神兽怎么选、怎么配队？</h3>
+<p><strong>通用抓神兽铁律</strong>：神兽是 Lv.100 高血量 Boss，基础捕获率只有 <code>1.2%</code>；开打前务必吃<strong>金色蔓莓果</strong>（提升到 <code>1.8%</code>，平均省 1/3 挂机时间），并保持 <strong>3× 速 + 关动画</strong>（支持离线 8 小时挂机捕获）。每抓到 1 只就是现成 Lv.100，立刻编进下一场队伍“以战养战”。</p>
+<p>下面按“零前置 → 滚雪球”分 4 档给出针对你截图仓库的配队（明确区分<strong>攻略站实测模拟</strong>与<strong>机制推断</strong>，推断阵容未单独跑你当前仓库的批量模拟）：</p>
+<h4>档位 1：最省事、无天气无图鉴限制——丰缘三神柱</h4>
+<ol>
+<li><strong>雷吉洛克</strong>（岩石，HP 15,400；<strong>沙漠遗迹</strong>带任意格斗系开门）</li>
+</ol>
+<ul>
+<li>攻略站 <code>Pg</code> 实测 0 传说 <strong>100% 胜率（6/6 存活，8.6 回合）</strong>：<code>椰蛋树 + 多刺菊石兽 + 蔓藤怪 + 霸王花 + 妙蛙花 + 美丽花</code>。</li>
+<li><strong>按你仓库上</strong>：<code>椰蛋树(100) + 霸王花(99) + 巨沼怪(100) + 美丽花(68→100) + 妙蛙花(56→100) + 蜥蜴王(53→100)</code>（懒得喂糖可直接用 <code>刺龙王(100)</code> 替未满级位）。</li>
+<li>⚠️ 雷吉洛克会 120 威力<code>蛮力</code>和<code>电磁炮</code>，<strong>禁上暴鲤龙（4× 弱电）和班基拉斯（4× 弱格斗）</strong>。</li>
+</ul>
+<ol>
+<li><strong>雷吉艾斯</strong>（冰，HP 23,662；<strong>小岛横穴</strong>选「等待」留满 120 秒开门；物攻仅 50、特防 200，极怕高物攻火/格/钢）</li>
+</ol>
+<ul>
+<li><strong>按你仓库适配</strong> <code>[机制推断，未单跑本盒模拟]</code>：<code>赫拉克罗斯(100) + 班基拉斯(100) + 巨金怪(52→100) + 怪力(88→100) + 风速狗(52→100) + 火暴兽(100) / 火伊布(8→100)</code>（参考 <code>Pg</code> 顶配用到火伊布+赫拉克罗斯+巨金怪+班基拉斯配火神兽）。</li>
+<li>⚠️ <strong>禁上喷火龙/快龙/暴飞龙</strong>，吃暴风雪/电磁炮非常痛。</li>
+</ul>
+<ol>
+<li><strong>雷吉斯奇鲁</strong>（钢，HP 16,979；<strong>古代墓穴</strong>带任意飞行系开门；双防 150，会蛮力+电磁炮）</li>
+</ol>
+<ul>
+<li><strong>按你仓库适配</strong> <code>[机制推断，未单跑本盒模拟]</code>：<code>火暴兽(100) + 喷火龙(100) + 巨沼怪(100，免疫电+地震) + 烈焰马(95→100) + 赫拉克罗斯(100，抗格斗+近身战) + 怪力(88→100) / 风速狗(52→100)</code>。</li>
+</ul>
+<h4>档位 2：无图鉴限制、游走滚雪球跳板——丰缘拉帝双神 &amp; 城都三圣兽 → 凤王</h4>
+<ol>
+<li><strong>拉帝亚斯 &amp; 拉帝欧斯</strong>（<strong>丰缘 · 第1~12章</strong>游走，每 15 分钟换章自带微风，HP 13,365；4 招全是龙+超能力）</li>
+</ol>
+<ul>
+<li>官方 0 传说仅 4 宠就达 <strong>95% / 89%</strong> 胜率；<strong>按你仓库 6 人满编</strong> <code>[机制推断]</code>：<code>班基拉斯(100，免疫超+欺诈 2×) + 巨金怪(52→100，0.25× 超/0.5× 龙) + 沙奈朵(30→100，免疫龙+抗超+月亮之力 2×) + 帝牙海狮(94→100，暴风雪 2×) + 赫拉克罗斯(100，超级角击 2×) + 波士可多拉(70→100) / 大嘴娃(67→100，钢妖抗双本)</code>。</li>
+<li><strong>核心作用</strong>：抓到它俩，就能稳刷超梦。</li>
+</ul>
+<ol>
+<li><strong>雷公</strong>（<strong>城都 · 第1~11章</strong>游走，自带雷暴，HP 14,355；3 招电 + 80 威力神速）</li>
+</ol>
+<ul>
+<li><strong>按你仓库地面免疫队</strong> <code>[机制推断]</code>：<code>巨沼怪(100) + 尼多王(91→100) + 顿甲(75→100) + 大钢蛇(64→100，抗神速) + 隆隆岩(51→100，抗神速) + 钻角犀兽(49→100，抗神速)</code>（不想练太多可用 <code>班基拉斯(100) / 请假王(100)</code> 补位）。</li>
+</ul>
+<ol>
+<li><strong>炎帝</strong>（城都游走，大晴天，HP 16,830；神圣之火 160 + 喷火 150 高爆发）</li>
+</ol>
+<ul>
+<li><strong>按你仓库适配</strong> <code>[机制推断]</code>：<code>班基拉斯(100) + 刺龙王(100，0.25× 火) + 巨沼怪(100) + 暴鲤龙(100) + 镰刀盔(42→100，0.25× 火) + 古空棘鱼(65→100，0.25× 火) / 哥达鸭(98)</code>。</li>
+</ul>
+<ol>
+<li><strong>水君</strong>（城都游走，下雨，HP 15,345；水炮 110 + 暴风雪 110）</li>
+</ol>
+<ul>
+<li><strong>按你仓库适配</strong> <code>[机制推断]</code>：<code>三合一磁怪/自爆磁怪(高练，抗冰+电 2×) + 电灯怪(67→100，抗水冰) + 电龙(67→100) + 刺龙王(100，0.25× 水) + 卡比兽(91→100) + 乐天河童(40→100，不弱冰)</code>（抓到雷公直接放 1 号位）。</li>
+</ul>
+<ol>
+<li><strong>凤王</strong>（集齐三圣兽后去 <strong>城都 · 铃铛塔</strong>，HP 40,572）</li>
+</ol>
+<ul>
+<li>攻略站 <code>Pg</code> 实测纯 0 传说 <strong>97% 胜率（5.82/6 存活）</strong>：<code>树才怪 + 隆隆岩 + 镰刀盔 + 钻角犀兽 + 沼王 + 班基拉斯</code>（也可以把刚抓的雷公/水君塞进去）。</li>
+</ul>
+<h4>档位 3：高价值但有防坑点 / 门票门槛——超梦 &amp; 代欧奇希斯</h4>
+<ul>
+<li><strong>超梦</strong>（<strong>关都 · 华蓝洞窟</strong>，无天气无图鉴，HP 19,163）</li>
+<li>⚠️ <strong>重大防坑</strong>：别直接用 <code>班基拉斯 / 黑鲁加</code> 零神兽硬刚！本游戏 AI 会自动挑克制招式，面对恶系超梦会掏出格斗系波导弹（4× 砸班基拉斯、2× 砸黑鲁加）；<code>Pg</code> 实测纯关都 0 传说队（<code>椰蛋树+暴鲤龙+卡比兽+呆壳兽+迷唇姐+宝石海星</code>）胜率只有 <strong>76%</strong>。</li>
+<li><strong>正确姿势</strong>：先抓到<strong>拉帝欧斯 + 拉帝亚斯（+ 雷公）</strong>，再组 <code>拉帝欧斯(100) + 拉帝亚斯(100) + 巨金怪(100) + 班基拉斯(100) + 椰蛋树(100)/卡比兽(100) + 雷公(100)</code>（官方同骨架仅把第 5 位换成超甲狂犀即达 <strong>100% 胜率</strong>）。</li>
+<li><strong>代欧奇希斯</strong>（<strong>丰缘 · 诞生之岛</strong>，HP 34,090，无天气）</li>
+<li><strong>门槛</strong>：需要<strong>对战塔过 40F + 1,000 BP 兑换诞生之岛船票</strong>（截图顶部红票显示 <code>430</code>，还需继续每周冲塔攒票）。</li>
+<li>一旦买票，它是全游最爽的 0 传说白给 Boss：<code>Pg</code> 实测 <strong>100% 胜率、6/6 零阵亡</strong>：<code>班基拉斯 + 月亮伊布 + 黑鲁加 + 阿勃梭鲁 + 梦歌仙人掌 + 狡猾天狗</code>（代欧奇希斯无格斗招，纯恶系直接站撸）。</li>
+</ul>
+<h4>档位 4：需凑属性/全图鉴 + 等天气（不建议现在硬蹲）</h4>
+<ul>
+<li><strong>三圣鸟</strong>：如果刚好凑齐关都冰系（仅 4 只：白海狮/刺甲贝/迷唇姐/拉普拉斯）且碰上下雪天，<strong>急冻鸟</strong>的 <code>Pg</code> 实测 <strong>100% 胜率 0 传说队</strong> <code>隆隆岩 + 鸭嘴火兽 + 火伊布 + 镰刀盔 + 风速狗 + 三合一磁怪</code> 你正好 6 只全齐（拉满 Lv.100 即可）。闪电鸟（关都全电 8 只+雷暴，<strong>100%</strong>）和火焰鸟（关都全火 11 只+火山灰，<strong>98%</strong>）同样不值得为了补图鉴专门拖慢进神奥。</li>
+<li><strong>固拉多 / 盖欧卡 / 烈空坐</strong> 及三幻兽（梦幻/时拉比/基拉祈）：全部留到通关卡洛斯后再统一收割。</li>
+</ul>
+<hr>
+<h3>五、需要你确认的两个细节</h3>
+<ol>
+<li>你目前每周<strong>对战塔</strong>最高打到第几层（顶部 <code>430</code> 是否就是当前 BP），以及每日<strong>糖果工厂</strong>大致能打到第几层？</li>
+<li>看完上面的对比，你更想<strong>立刻进神奥 · 第1~2章开地下通道</strong>，还是<strong>先挑 1~2 只无门槛神兽（比如雷吉洛克 + 拉帝双神 → 超梦）尝尝鲜再进神奥</strong>？告诉我你的选择，我按你的决定给你细化下一步操作清单。</li>
+</ol>
+</div></article>
+<article class="turn user" data-role="user"><div class="role-tag">User</div><div class="bubble"><p>你看看我现在的进度，我该怎么上阵容呢</p>
+</div></article>
+<article class="turn assistant" data-role="assistant"><div class="role-tag">Antigravity Assistant</div><div class="bubble"><p>已核查最新截图 <code>屏幕截图 2026-12-19 230603.png</code> 并更新状态卡 <code>CONTEXT_PokeCatch攻略.md</code>（非空行 21 行，<code>## 1</code>/<code>## 2</code> 原封未动，统一使用「地区 · 第X章」编号）。</p>
+<hr>
+<h3>现状点评（亮点 + 眼前唯一坑）</h3>
+<ul>
+<li>推进非常快，已经到 <strong>神奥 · 第6章 矿山徽章（东瓜，第24/33步 · 70%，上限 Lv.42）</strong>，<strong>地下通道</strong>也已解锁（图鉴 <code>356/493</code>、神奥现金 <code>₽658,082</code>、红票 <code>430</code>、碎片 <code>2</code>）。</li>
+<li><strong>最大惊喜</strong>：你提前凑齐了两张常规后期才拿得到的神奥王牌——<strong>自爆磁怪(42)</strong>（常规要到第11章 222 号道路才能刷小磁怪）和<strong>超甲狂犀(42)</strong>（比钻角犀兽全属性高 +50 种族）。从长期看，你现在场上这 6 只（<code>土台龟 + 暴鲤龙 + 自爆磁怪 + 冰伊布 + 乌鸦头头 + 超甲狂犀</code>）<strong>基本就是神奥联盟一穿到底的毕业骨架</strong>，打完眼前这关千万别拆。</li>
+<li><strong>眼前唯一的坑</strong>：马上要撞的 <strong>东瓜（钢系）</strong> 正好死克你当前的 <code>冰伊布(40)</code>、<code>自爆磁怪(42)</code> 和 <code>乌鸦头头(42)</code>，直接硬打会很吃亏，需要用仓库里现成的高练替补临时顶一下。</li>
+<li><strong>顺手发现 1 个细节</strong>：截图里神奥这 6 张卡右上角都<strong>没有伙伴球标</strong>（可能伙伴还挂在老区宠身上）。记得把当前最需要追等级的那只（比如换上场的 <code>黑鲁加(39)</code>、<code>冰伊布(40)</code> 或 <code>战槌龙(35)</code>）点成<strong>伙伴（+30% 经验）</strong>。</li>
+</ul>
+<hr>
+<h3>一、眼前【神奥 · 第6章 东瓜（上限 Lv.42）】立刻怎么换阵？</h3>
+<ul>
+<li><strong>敌方阵容</strong>：<code>三合一磁怪 Lv.38（电/钢）</code>、<code>大钢蛇 Lv.39（钢/地）</code>、<code>护城龙 Lv.42（岩/钢）</code>。</li>
+<li><strong>为什么现有阵容吃亏</strong>：<code>冰伊布</code>打全队 0.5× 还被钢/岩 2× 暴打；<code>自爆磁怪</code>电招被大钢蛇免疫且吃 4× 地面；<code>乌鸦头头</code>飞招全 0.5× 还吃电/岩 2×。</li>
+<li><strong>推荐立刻换上（零补级、直接过）</strong> <code>[机制推断，未单跑该自定义 6 人组合模拟]</code>：</li>
+</ul>
+<p>  <code>1. 土台龟(42) · 2. 河马兽(42) · 3. 超甲狂犀(42) · 4. 暴鲤龙(42) · 5. 黑鲁加(39♥) · 6. 恰雷姆(42) 或 海兔兽(35)</code></p>
+<ul>
+<li><strong>河马兽(42)</strong> 就在仓库第 1 行第 3 格，满上限且纯地面会 80 威力<code>挖洞</code>，免疫三合一磁怪电系、不弱钢，4× 砸三合一磁怪和护城龙、2× 砸大钢蛇，是本关 MVP。</li>
+<li><strong>黑鲁加(39)</strong> 设伙伴，剩下 9 步顺便涨级；火系克三合一磁怪和大钢蛇，而且后面第8/9/11/12章都能继续上，练起来不亏。</li>
+<li>第 6 位图省事直接上现成满级 <strong>恰雷姆(42)</strong>（格斗 4× 砸护城龙、2× 砸大钢蛇和三合一磁怪），或者上 <strong>海兔兽(35)</strong>（水/地免疫电，第7/14章也能用）。</li>
+<li>*附注*：攻略站 <code>easy#3</code> 实测 <strong>86.7%</strong> 全齐阵 <code>艾路雷朵·罗丝雷朵·海兔兽·乌鸦头头·冰伊布·暴鲤龙</code> 你虽然全有，但艾路雷朵目前仅 Lv.25 要补 17 级，不如直接上上面这套现成 42 级阵省时。</li>
+</ul>
+<hr>
+<h3>二、【神奥 · 第7章 ~ 第17章】精简养成总方针</h3>
+<ul>
+<li><strong>打完东瓜立刻换回常驻 5 大核心（一路练到通关）</strong>：<code>土台龟 · 暴鲤龙 · 自爆磁怪 · 冰伊布 · 乌鸦头头</code>。</li>
+<li><strong>第 6 位主力</strong>：<code>超甲狂犀</code>（直接替代攻略里的钻角犀兽）+ 顺手给仓库里现有的 <strong><code>黑鲁加(39)</code></strong> 和 <strong><code>战槌龙(35)</code></strong>（终局世界首领破盾全游 #1）蹭级。</li>
+<li><strong>接下来全程只需顺手新抓 1 只野怪</strong>：到 <strong>神奥 · 第8章（216/217 号道路 / 睿智湖畔，全天常驻无天气）</strong> 顺手抓一只 <strong>雪笠怪 → 暴雪王（或直接抓野生暴雪王）</strong>。有了它配你的 5 大核，连甜甜蜜树的小卡比兽（卡比兽）都完全不用专门去蹲。</li>
+</ul>
+<hr>
+<h3>三、逐关换人速查表（神奥 · 第7章 → 第17章竹兰）</h3>
+<div class="table-wrap"><table><thead><tr><th style="text-align:left">关卡（上限）</th><th style="text-align:left">推荐阵容（标 <code>实测</code> 为攻略站模拟胜率，标 <code>推断</code> 为机制适配）</th><th style="text-align:left">关键提醒</th></tr></thead><tbody><tr><td style="text-align:left"><strong>神奥 · 第7章 三座湖（伙星，Lv.47）</strong></td><td style="text-align:left"><code>土台龟 · 暴鲤龙 · 自爆磁怪 · 冰伊布 · 超甲狂犀 · 黑鲁加(或乌鸦头头)</code> <code>[机制推断]</code></td><td style="text-align:left">冰伊布与自爆磁怪回归；也可用攻略站 <code>full#2</code> 实测 <strong>86.7%</strong> 阵：<code>土台龟·暴鲤龙·冰伊布·超甲狂犀·艾路雷朵·海兔兽</code>。钢铁岛顺手领<strong>利欧路赠蛋</strong></td></tr><tr><td style="text-align:left"><strong>神奥 · 第8章 冰河徽章（小菘，Lv.52）</strong></td><td style="text-align:left"><code>黑鲁加(52♥) · 自爆磁怪(52) · 暴鲤龙(52) · 冰伊布(52) · 战槌龙(52) · 土台龟(52)/海兔兽(52)</code> <code>[机制推断]</code></td><td style="text-align:left"><strong>⚠️ 中期头号防翻车关</strong>：务必撤下超甲狂犀（4× 弱暴雪王草 + 2× 弱冰）和乌鸦头头（2× 弱冰）；自爆磁怪 Lv.45 学加农光炮抗冰草。<strong>顺手在本章抓暴雪王</strong></td></tr><tr><td style="text-align:left"><strong>神奥 · 第9章 银河队基地（镇星，Lv.57）</strong></td><td style="text-align:left"><code>土台龟 · 暴鲤龙 · 自爆磁怪 · 黑鲁加 · 冰伊布 · 乌鸦头头(或战槌龙)</code> <code>[机制推断]</code></td><td style="text-align:left">避开超甲狂犀吃毒骷蛙 2× 格斗；本章仅 7 场给 <code>₽9,360</code>，缺钱可顺手刷几轮</td></tr><tr><td style="text-align:left"><strong>神奥 · 第10章 毁坏的世界（赤日，Lv.62）</strong></td><td style="text-align:left"><code>土台龟 · 超甲狂犀 · 自爆磁怪 · 暴鲤龙 · 冰伊布 · 战槌龙(或乌鸦头头)</code> <code>[机制推断]</code></td><td style="text-align:left">敌方 5/5 全弱岩、3/5 弱电，超甲狂犀回归封神</td></tr><tr><td style="text-align:left"><strong>神奥 · 第11章 灯塔徽章（电次，Lv.67）</strong></td><td style="text-align:left"><code>土台龟 · 超甲狂犀 · 河马兽 · 自爆磁怪 · 黑鲁加 · 冰伊布</code> <code>[机制推断]</code></td><td style="text-align:left">三地面免疫电 + 自爆磁怪抗电；攻略站 <code>easy#7</code> 实测 <strong>93.3%</strong> 全齐阵：<code>土台龟·战槌龙·暴鲤龙·呆壳兽·黑鲁加·自爆磁怪</code></td></tr><tr><td style="text-align:left"><strong>神奥 · 第12章 冠军之路（阿驯，Lv.72）</strong></td><td style="text-align:left"><code>土台龟 · 战槌龙(或超甲狂犀) · 暴鲤龙 · 冰伊布 · 黑鲁加 · 自爆磁怪</code>（攻略站 <code>easy#9</code> Lv.71 实测 <strong>80%</strong>）</td><td style="text-align:left">拉满 Lv.72 更稳；若顺手把仓库 <code>呆呆兽(34)</code> 进化成 <code>呆壳兽</code> 替冰伊布，就是 <code>easy#1</code> Lv.70 <strong>100%</strong></td></tr><tr><td style="text-align:left"><strong>神奥 · 第13章 四天王：阿柳（Cap 83）</strong></td><td style="text-align:left">5 大核 + <strong>战槌龙</strong>（Lv.73 实测 <strong>100%</strong>）</td><td style="text-align:left">第 6 位换 <strong>超甲狂犀</strong>（原表钻角犀兽 Lv.73 <strong>93.3%</strong>）或 <strong>暴雪王</strong>（Lv.75 <strong>100%</strong>）也稳</td></tr><tr><td style="text-align:left"><strong>神奥 · 第14章 四天王：菊野（Cap 88）</strong></td><td style="text-align:left">5 大核 + <strong>暴雪王</strong>（Lv.81 实测 <strong>86.7%</strong>）</td><td style="text-align:left"><strong>必须换下超甲狂犀</strong>；临时把乌鸦头头换成仓库现有 <code>哥达鸭</code> 或 <code>海兔兽</code>，Lv.80 即实测 <strong>100%</strong></td></tr><tr><td style="text-align:left"><strong>神奥 · 第15章 四天王：大叶（Cap 93）</strong></td><td style="text-align:left">5 大核 + <strong>超甲狂犀</strong>（原表钻角犀兽 Lv.88 实测 <strong>93.3%</strong>）</td><td style="text-align:left">或第 6 位上仓库现有 <strong>浮潜鼬</strong>（Lv.86 实测 <strong>100%</strong>）</td></tr><tr><td style="text-align:left"><strong>神奥 · 第16章 四天王：悟松（Cap 95）</strong></td><td style="text-align:left">5 大核 + <strong>暴雪王</strong>（Lv.92 实测 <strong>100%</strong>）</td><td style="text-align:left">不换也可继续用 <strong>超甲狂犀</strong>（原表钻角犀兽 Lv.91 实测 <strong>80%</strong>）</td></tr><tr><td style="text-align:left"><strong>神奥 · 第17章 冠军竹兰（Cap 100）</strong></td><td style="text-align:left"><code>土台龟 · 超甲狂犀 · 乌鸦头头 · 冰伊布 · 自爆磁怪 · 暴鲤龙</code></td><td style="text-align:left">原表用钻角犀兽 Lv.97 即实测 <strong>93.3%</strong>，你超甲狂犀全面加强（第 6 位换 <strong>战槌龙</strong> Lv.97 同样 <strong>93.3%</strong>、<strong>暴雪王</strong> Lv.95 为 <strong>86.7%</strong>），拉到 Lv.97–100 稳过合账</td></tr></tbody></table></div>
+<blockquote>注：以上「5 大核」均指 <code>土台龟 · 暴鲤龙 · 自爆磁怪 · 冰伊布 · 乌鸦头头</code>。</blockquote>
+<hr>
+<h3>三条顺手日常提醒</h3>
+<ol>
+<li><strong>地下通道</strong>已开，记得<strong>每天派满 10 趟</strong>（老区满级主力可以下井），真碎片攒到 <strong>1,000 立刻买第 4 远征槽</strong>。</li>
+<li>老区每日<strong>糖果工厂、异色团战、培育屋</strong>和每周<strong>对战塔</strong>别断。</li>
+<li>你现在的<strong>超甲狂犀</strong>和<strong>自爆磁怪</strong>是刚用交易/地下通道护具提前合出来的对吧？打完神奥 · 第6章东瓜后，如果到第8章小菘或后面遇卡点，随时截图发我微调。</li>
+</ol>
+</div></article>
+
+    </section>
+  </main>
+  <script>
+    (function() {
+      var src = '../sidebar.js';
+      if (window.location.protocol !== 'file:') {
+        src += (src.indexOf('?') >= 0 ? '&' : '?') + '_t=' + Date.now();
+      }
+      var s = document.createElement('script');
+      s.src = src;
+      document.body.appendChild(s);
+    })();
+  </script>
+  <script>
+    function triggerBlobDownload(blob, filename) {
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      a.style.display = 'none';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(function() { URL.revokeObjectURL(url); }, 1500);
+    }
+    function downloadMarkdown(e, relPath, filename) {
+      if (window.location.protocol === 'file:' || !window.fetch || !window.Blob) {
+        return true;
+      }
+      if (e) e.preventDefault();
+      var btn = document.getElementById('downloadMdBtn');
+      var orig = btn ? (btn.getAttribute('data-orig') || btn.innerText) : '';
+      if (btn) {
+        btn.setAttribute('data-orig', orig);
+        btn.innerText = '正在下载...';
+      }
+      var targetUrl = relPath;
+      try { targetUrl = new URL(relPath, window.location.href).href; } catch (err) {}
+      fetch(targetUrl, { cache: 'no-cache' })
+        .then(function(resp) {
+          if (!resp.ok) throw new Error('HTTP ' + resp.status);
+          return resp.text();
+        })
+        .then(function(text) {
+          var blob = new Blob([text], { type: 'text/markdown;charset=utf-8' });
+          triggerBlobDownload(blob, filename);
+          if (btn) {
+            btn.innerText = '已下载 .md';
+            setTimeout(function() { btn.innerText = orig; }, 2000);
+          }
+        })
+        .catch(function() {
+          if (btn) btn.innerText = orig;
+          var a = document.createElement('a');
+          a.href = targetUrl;
+          a.download = filename;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+        });
+      return false;
+    }
+    function fallbackCopy(text, onDone) {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.focus();
+      ta.select();
+      try {
+        if (document.execCommand('copy')) { onDone(); }
+      } catch (e) {}
+      document.body.removeChild(ta);
+    }
+    function copyCanonicalUrl(relPath, btnId, doneLabel) {
+      var btn = document.getElementById(btnId);
+      if (!btn) return;
+      var orig = btn.getAttribute('data-orig') || btn.innerText;
+      btn.setAttribute('data-orig', orig);
+      var targetUrl = window.location.href;
+      try {
+        targetUrl = new URL(relPath, window.location.href).href;
+      } catch (e) {}
+      var onDone = function() {
+        btn.innerText = doneLabel;
+        setTimeout(function() { btn.innerText = orig; }, 2000);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(targetUrl).then(onDone, function() { fallbackCopy(targetUrl, onDone); });
+      } else {
+        fallbackCopy(targetUrl, onDone);
+      }
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,683 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex">
+  <title>Tongji Quota And Ai Radar Evaluation - Antigravity Share</title>
+  <style>
+    :root {
+      --bg-main: #131314;
+      --bg-sidebar: #1e1f20;
+      --bg-active: #2b2c2f;
+      --bg-bubble-user: #2b2c2f;
+      --bg-bubble-ai: #1e1f20;
+      --text-main: #e3e3e3;
+      --text-sub: #c4c7c5;
+      --accent: #a8c7fa;
+      --border: #3c4043;
+      --code-bg: #0d0e11;
+      --badge-green: #34d399;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Microsoft YaHei", sans-serif;
+      background-color: var(--bg-main);
+      color: var(--text-main);
+      display: flex;
+      min-height: 100vh;
+    }
+    #sidebar {
+      width: 320px;
+      background: var(--bg-sidebar);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      flex-shrink: 0;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+    }
+    .sidebar-header {
+      padding: 16px 14px 12px;
+      border-bottom: 1px solid var(--border);
+    }
+    .sidebar-header h2 {
+      font-size: 16px;
+      color: var(--accent);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .sidebar-header a.home-link {
+      text-decoration: none;
+      color: inherit;
+    }
+    .sync-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      color: var(--badge-green);
+      background: rgba(52, 211, 153, 0.1);
+      padding: 3px 8px;
+      border-radius: 12px;
+      margin-top: 8px;
+    }
+    .sidebar-tools {
+      margin-top: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .sidebar-search {
+      width: 100%;
+      background: var(--bg-main);
+      color: var(--text-main);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 12.5px;
+      outline: none;
+    }
+    .sidebar-search:focus {
+      border-color: var(--accent);
+    }
+    .sidebar-search::placeholder {
+      color: #8e918f;
+    }
+    .view-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .view-tabs {
+      display: inline-flex;
+      background: var(--bg-main);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 2px;
+      gap: 2px;
+    }
+    .view-tab {
+      background: transparent;
+      color: var(--text-sub);
+      border: none;
+      border-radius: 6px;
+      padding: 4px 10px;
+      font-size: 11.5px;
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s;
+    }
+    .view-tab:hover {
+      color: #fff;
+    }
+    .view-tab.active {
+      background: var(--bg-active);
+      color: var(--accent);
+      font-weight: 600;
+    }
+    .mini-btn {
+      background: transparent;
+      color: var(--text-sub);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 4px 8px;
+      font-size: 11px;
+      cursor: pointer;
+    }
+    .mini-btn:hover {
+      background: rgba(255, 255, 255, 0.06);
+      color: #fff;
+    }
+    .conv-list {
+      flex: 1;
+      overflow-y: auto;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .group-section {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      margin-bottom: 4px;
+    }
+    .group-header {
+      width: 100%;
+      background: transparent;
+      border: none;
+      color: var(--text-sub);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 8px;
+      border-radius: 7px;
+      cursor: pointer;
+      text-align: left;
+      font-size: 12px;
+      font-weight: 600;
+      transition: background 0.15s, color 0.15s;
+    }
+    .group-header:hover {
+      background: rgba(255, 255, 255, 0.06);
+      color: #fff;
+    }
+    .group-chevron {
+      display: inline-block;
+      width: 12px;
+      font-size: 10px;
+      text-align: center;
+      transition: transform 0.15s;
+      flex-shrink: 0;
+    }
+    .group-section.collapsed .group-chevron {
+      transform: rotate(-90deg);
+    }
+    .group-icon {
+      font-size: 12px;
+      flex-shrink: 0;
+    }
+    .group-name {
+      flex: 1;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      color: var(--text-main);
+    }
+    .group-count {
+      font-size: 10.5px;
+      font-weight: 500;
+      color: var(--text-sub);
+      background: rgba(255, 255, 255, 0.08);
+      padding: 1px 6px;
+      border-radius: 10px;
+      flex-shrink: 0;
+    }
+    .group-items {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      padding-left: 8px;
+      margin-left: 9px;
+      border-left: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .group-section.collapsed .group-items {
+      display: none;
+    }
+    .conv-item {
+      display: block;
+      text-decoration: none;
+      padding: 8px 10px;
+      border-radius: 8px;
+      transition: background 0.15s;
+      border: 1px solid transparent;
+      color: inherit;
+    }
+    .conv-item:hover {
+      background: rgba(255, 255, 255, 0.06);
+    }
+    .conv-item.active {
+      background: var(--bg-active);
+      border-color: var(--border);
+    }
+    .conv-title {
+      font-size: 13px;
+      font-weight: 500;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      color: #fff;
+    }
+    .conv-meta {
+      font-size: 11px;
+      color: var(--text-sub);
+      margin-top: 3px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+    }
+    .conv-meta-left {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      min-width: 0;
+      overflow: hidden;
+    }
+    .proj-pill {
+      font-size: 10px;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: rgba(168, 199, 250, 0.13);
+      color: var(--accent);
+      max-width: 115px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .empty-hint {
+      padding: 20px 12px;
+      text-align: center;
+      color: var(--text-sub);
+      font-size: 12.5px;
+    }
+    #main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+    .main-header {
+      padding: 16px 28px;
+      border-bottom: 1px solid var(--border);
+      background: var(--bg-sidebar);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+    .main-header h1 {
+      font-size: 17px;
+      color: #fff;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .sub-meta {
+      font-size: 12px;
+      color: var(--text-sub);
+      margin-top: 4px;
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .header-project-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 11px;
+      color: var(--accent);
+      background: rgba(168, 199, 250, 0.14);
+      border: 1px solid rgba(168, 199, 250, 0.25);
+      padding: 1px 8px;
+      border-radius: 999px;
+      max-width: 240px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .header-actions {
+      display: flex;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+    .btn {
+      background: var(--bg-active);
+      color: var(--accent);
+      border: 1px solid var(--border);
+      padding: 7px 14px;
+      border-radius: 8px;
+      font-size: 13px;
+      cursor: pointer;
+      text-decoration: none;
+    }
+    .btn:hover { background: #3c4043; }
+    .chat-canvas {
+      max-width: 900px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 28px 24px 60px;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+    .turn {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .turn.user { align-items: flex-end; }
+    .turn.assistant { align-items: flex-start; }
+    .role-tag {
+      font-size: 12px;
+      color: var(--text-sub);
+      font-weight: 600;
+      padding: 0 4px;
+    }
+    .bubble {
+      max-width: 88%;
+      padding: 16px 20px;
+      border-radius: 18px;
+      line-height: 1.7;
+      font-size: 15px;
+      word-break: break-word;
+    }
+    .turn.user .bubble {
+      background: var(--bg-bubble-user);
+      color: #fff;
+      border-bottom-right-radius: 4px;
+      border: 1px solid var(--border);
+    }
+    .turn.assistant .bubble {
+      background: var(--bg-bubble-ai);
+      color: var(--text-main);
+      border-bottom-left-radius: 4px;
+      border: 1px solid var(--border);
+    }
+    .bubble p { margin: 0 0 10px 0; }
+    .bubble p:last-child { margin-bottom: 0; }
+    .bubble h1, .bubble h2, .bubble h3, .bubble h4, .bubble h5, .bubble h6 {
+      margin: 14px 0 8px;
+      color: var(--accent);
+      line-height: 1.4;
+    }
+    .bubble h1 { font-size: 19px; }
+    .bubble h2 { font-size: 17px; }
+    .bubble h3 { font-size: 15.5px; }
+    .bubble h4, .bubble h5, .bubble h6 { font-size: 14.5px; }
+    .bubble .table-wrap { overflow-x: auto; margin: 10px 0; }
+    .bubble table { border-collapse: collapse; width: 100%; font-size: 13.5px; }
+    .bubble th, .bubble td { border: 1px solid var(--border); padding: 6px 10px; text-align: left; }
+    .bubble th { background: var(--code-bg); font-weight: 600; color: #fff; }
+    .bubble ul, .bubble ol { margin: 8px 0 10px 22px; }
+    .bubble li { margin: 4px 0; }
+    .bubble blockquote {
+      border-left: 3px solid var(--accent);
+      padding-left: 12px;
+      margin: 8px 0;
+      color: var(--text-sub);
+    }
+    .bubble code {
+      background: var(--code-bg);
+      padding: 2px 6px;
+      border-radius: 5px;
+      font-family: Consolas, Monaco, monospace;
+      font-size: 13.5px;
+    }
+    .bubble pre {
+      background: var(--code-bg);
+      padding: 14px;
+      border-radius: 8px;
+      overflow-x: auto;
+      margin: 10px 0;
+      border: 1px solid #2b2d31;
+    }
+    .bubble pre code {
+      background: transparent;
+      padding: 0;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+    .bubble a { color: var(--accent); }
+    .bubble hr {
+      border: 0;
+      border-top: 1px solid var(--border);
+      margin: 14px 0;
+    }
+    @media (max-width: 820px) {
+      body { flex-direction: column; }
+      #sidebar { width: 100%; height: auto; position: static; max-height: 360px; }
+      .main-header { flex-wrap: wrap; padding: 14px 16px; }
+      .header-actions { flex-wrap: wrap; }
+      .bubble { max-width: 96%; }
+    }
+  </style>
+</head>
+<body data-conv-id="502cbcce-d3ed-4b37-8638-1e30a785b2a9" data-base-prefix="./" data-turn-count="2" data-update-time="2026-12-11 16:17" data-meta-ver="7fa15685" data-is-index="0">
+  <aside id="sidebar">
+    <div class="sidebar-header">
+      <h2><a class="home-link" href="../index.html">Antigravity 对话分享</a></h2>
+      <div class="sync-badge" id="syncBadge">同步状态加载中...</div>
+      <div class="sidebar-tools">
+        <input type="search" id="convSearch" class="sidebar-search" placeholder="搜索对话标题或项目..." aria-label="搜索对话标题或项目" autocomplete="off">
+        <div class="view-bar">
+          <div class="view-tabs" role="tablist" aria-label="分类视图">
+            <button type="button" class="view-tab active" id="viewProjectBtn" data-view="project">按项目</button>
+            <button type="button" class="view-tab" id="viewTimeBtn" data-view="time">按时间</button>
+          </div>
+          <button type="button" class="mini-btn" id="toggleAllBtn" title="展开或折叠全部项目分组">全部折叠</button>
+        </div>
+      </div>
+    </div>
+    <nav class="conv-list" id="convList" aria-label="Conversations">
+      <noscript><div style="padding:12px;color:#c4c7c5;font-size:12px;">请启用 JavaScript 查看全部历史对话列表，或直接访问对应对话链接。</div></noscript>
+    </nav>
+  </aside>
+  <main id="main">
+    <header class="main-header">
+      <div style="min-width:0;">
+        <h1 title="Tongji Quota And Ai Radar Evaluation">Tongji Quota And Ai Radar Evaluation</h1>
+        <div class="sub-meta"><span class="header-project-badge" title="mcp">mcp</span><span>会话 ID: 502cbcce-d3ed-4b37-8638-1e30a785b2a9 | 轮次: 2 | 更新于: 2026-12-11 16:17</span></div>
+      </div>
+      <div class="header-actions">
+        <a class="btn" id="downloadMdBtn" href="./502cbcce-d3ed-4b37-8638-1e30a785b2a9.md" download="Tongji_Quota_And_Ai_Radar_Ev-502cbcce.md" onclick="return downloadMarkdown(event, './502cbcce-d3ed-4b37-8638-1e30a785b2a9.md', 'Tongji_Quota_And_Ai_Radar_Ev-502cbcce.md')">⬇️ 下载 Markdown (.md)</a>
+        <button class="btn" id="copyBtn" type="button" onclick="copyCanonicalUrl('./502cbcce-d3ed-4b37-8638-1e30a785b2a9.html', 'copyBtn', '已复制直链')">复制对话直链</button>
+      </div>
+    </header>
+    <section class="chat-canvas" aria-label="Conversation Content">
+      <article class="turn user" data-role="user"><div class="role-tag">User</div><div class="bubble"><p>先读取 @C:\Users\&lt;USER&gt;\Desktop\mcp\CONTEXT_agent_arch.md 与 @C:\Users\&lt;USER&gt;\Desktop\mcp\mcp.md 获取约束与最新断点（按需只读 @C:\Users\&lt;USER&gt;\Desktop\skills\external-audit-ledger.md 去重），勿复述历史。</p>
+<p>本轮为<strong>纯只读跨模型协同讨论，禁止修改任何文件、规则、Hook 或安装新插件/MCP</strong>。</p>
+<p>【背景与已实测数据（来自 ai-radar，2026-12-11）】</p>
+<ul>
+<li>主力产品已固定为 Antigravity，正在决定 <code>ai-radar</code> 的「模型与产品动向 (models)」栏去留（库内 1,438 条、0 收藏，今日占 85 次审查额）。</li>
+<li><code>ai-radar</code> 侧同济额度大幅富余：本周（12-07 起）仅用 1,167 / 5,000 次（23.3%）、3.04M / 15M tok（20.3%）；上周 1,572 次（31.4%）、3.57M tok（23.8%）；而免费预译 <code>free_pretranslate</code> 今日达 967 / 1,000 逼近撞顶。</li>
+<li>已知 <code>mcp.md</code> 今日（12-11）刚完成 <code>v5.6.1</code> 升级，并探明同济网关已有 <code>SenseNova-U1.6</code>（纯图 VLM）、<code>Qwen4-35B-A3B</code>（176–202 tok/s，禁用于光学）、<code>Qwen3-Embedding</code> / <code>Qwen3-Reranker-8B</code>。</li>
+<li>已明确排除 WorkBuddy 多账号自动签到与任何非官方反代/抓 Cookie 方案（仅考虑官方正规 API）。</li>
+</ul>
+<p>【待评估的 3 个问题】</p>
+<ol>
+<li><strong>富余同济额度还能合法用在哪</strong>：结合 <code>v5.6.1</code> 与已锁定的 <code>v6.0</code>（<code>Embed→Rerank→Pack</code>）路线，除了现有 L1 审校与 <code>ai-radar</code>，还有哪些高频纯文本/批处理/多模态/科研场景最值得吃掉剩余周积分？同时说明哪些琐碎任务甩给外部 MCP 反而更费主模型上下文。</li>
+<li><strong>是否还需要额外接入“国外免费小模型官方 API”</strong>：在已有「同济网关（双旗舰 + 已探明 VLM/极速/嵌入模型）+ AGY 内置轻量档 + L2 顶配互备」的前提下，逐项核对真实缺口（离校无校园网备胎、海外多模态/OCR、轻量英文润色/异构视角、零数据留存隐私条款），并计入代理维护、低频限流与防扣费成本，给出明确结论（需要 / 暂不需要 / 仅补单一缺口）。</li>
+<li><strong>给 <code>ai-radar</code> 后台的配额协同建议</strong>：<code>mcp.md</code> 铁律对 MCP 脚本仍锁定双旗舰禁加 <code>Qwen</code>；但在 <code>ai-radar</code> 独立后台（非光学纯文本翻译/初审）里，是维持现状并等待 <code>v5.6.1</code> 自然观测 1 周，还是建议微调同济三桶日帽（现 <code>800/500/300</code>）或后续评估同济 <code>Qwen4-35B-A3B</code> 缓解 <code>free_pretranslate</code>（1,000/日）撞顶？</li>
+</ol>
+<p>【输出要求】</p>
+<ul>
+<li>通俗直白中文讲清底层权衡，结论区分「实测 / 推断 / 未核验」。</li>
+<li>末尾附一段 ≤10 行的「回传 ai-radar 决策回执」，明确回答：</li>
+</ul>
+<p>  1) 今后是否需要持续追踪「可接入的海外/国内免费官方 API」？（要 / 仅海外某类 / 不要）</p>
+<p>  2) <code>models</code> 栏建议：A 极窄「官方 API 额度与主力工具变更」/ B 软收起并入「工作台进化」/ C 降权周看。</p>
+<p>  3) <code>ai-radar</code> 同济三桶日帽是否维持 <code>800/500/300</code>（以及是否等 <code>v5.6.1</code> 观测满 1 周再调）。</p>
+</div></article>
+<article class="turn assistant" data-role="assistant"><div class="role-tag">Antigravity Assistant</div><div class="bubble"><p>先说一句话点明核心矛盾：<strong>你现在缺的不是“更多免费模型源”，而是“把已有同济算力从零状态对话窗挪到离线公开批处理，并分清软件层条目软帽和底层算力瓶颈”。</strong></p>
+<blockquote>本轮全程严格只读，未修改任何文件、规则、Hook 或触碰线上 <code>radar.db</code>；方案骨架已脱敏送免费 L1 双核 <code>delegate_to_deepseek</code> 做 1 轮逻辑抓虫，采纳了其关于“口径分母不混用、先分解 967 条来源与三桶计数、补足 <code>models</code> 栏漏召代价”的 3 处修正。</blockquote>
+<hr>
+<h3>开始前先纠偏 2 个容易看岔的前提</h3>
+<ol>
+<li><strong>四个“用量数字”单位不同，且平台真实余分尚未核验</strong></li>
+</ol>
+<ul>
+<li><code>ai-radar</code> 本周同济消耗 <code>1,167 / 5,000</code> 次（<code>23.3%</code>）、<code>3.04M / 15M tok</code>（<code>20.3%</code>），上周 <code>1,572</code> 次（<code>31.4%</code>）、<code>3.57M tok</code>（<code>23.8%</code>）<strong><code>[实测：你提供]</code></strong>。注意 <code>5,000 次 / 15M tok</code> 只是 <code>ai-router.ts</code> 里的<strong>本地软件周帽</strong>（单位是打包后的 API 请求次），<strong>不等于</strong>校内平台 <code>1,000 积分/周</code>（<code>mcp.md</code>）的精确折算上限。各模型（尤其新探明的 <code>Qwen4-35B-A3B</code>、<code>SenseNova-U1.6</code>、<code>Embedding</code>/<code>Reranker</code>）真实积分倍率与本周剩余积分 <strong><code>[未核验]</code></strong>。</li>
+<li>现场统计本机 <code>tongji_mcp_metrics.jsonl</code>（截至 <code>2026-12-10 23:53</code>）：本周（12-07 起）MCP 共 <code>64</code> 次工具调用（含 <code>155</code> 次底层 HTTP 子请求，其中 <code>63</code> 条记录了 token），合计仅 <strong><code>251,954 tok</code>（约 <code>0.25M</code></strong>：DeepSeek <code>107,108 in + 73,486 out</code>，Kimi <code>39,681 in + 31,679 out</code>）<strong><code>[实测]</code></strong>。换算口径（不混加“次”）：MCP 已记录 token 仅为 <code>ai-radar</code> 的 <strong>约 8.3%</strong>，占双轨已观测合计 <code>3.29M tok</code> 的 <strong>约 7.7%</strong>；上周 <code>66</code> 次调用（<code>153</code> 次子请求，后半周 <code>31</code> 条带 token 字段共 <code>149,643 tok</code>）也是同量级 <strong><code>[实测]</code></strong>。<code>v5.6.1</code> 收紧 <code>fast_dual</code> 并取消 <code>delegate</code> 短回包 Wave 2 后只会更省 <strong><code>[推断]</code></strong>——<strong>MCP 根本不是同济额度的争夺方</strong>。</li>
+</ul>
+<ol>
+<li><strong><code>free_pretranslate</code> 撞顶（<code>967 / 1,000</code>）是“写库条目总闸门”卡住，不是同济算力或模型速度不够</strong></li>
+</ol>
+<ul>
+<li>直读源码确认：</li>
+<li><code>ai-budget-policy.ts</code> 的 <code>commitFreePreTranslateItem</code> 按 <strong>“写库条目数”每条 <code>+1</code></strong> 记账（默认 <code>freeTranslateDailyLimit = 1,000</code> <strong>条</strong>/日），而不是按 API 请求次数记账 <strong><code>[实测]</code></strong>。</li>
+<li><code>ai-admin.ts</code> 的溢出预译按 <code>CHUNK = 16</code> 打包送进 <code>translateBatchForList</code>（<strong>没传 <code>skipTongji: true</code></strong>）；<code>ai-settings.ts</code> 会把高难外文分给同济 <code>translate</code> 桶、普通外文先走国内免费池并把漏译交给同济 <code>rescue</code> 桶；审校满额时 <code>ai-admin.ts</code> 也会借用这个账本。但<strong>不管最后是国内免费池还是同济翻出来的，写库统一在 <code>free_pretranslate</code> 上 <code>+1</code></strong> <strong><code>[实测]</code></strong>。</li>
+<li>换句话说：<strong>只要不动 <code>freeTranslateDailyLimit</code>（也没先清掉消耗源），哪怕你把同济三桶放大 10 倍、换成 <code>Qwen4-35B-A3B</code>、甚至再接 5 家海外免费 API，只要走同一条流水线，照样会在 <code>1,000 / 1,000</code> 原地停机</strong> <strong><code>[实测因果]</code></strong>。</li>
+</ul>
+<hr>
+<h3>问题 1：富余同济额度还能合法用在哪？哪些小活反而倒亏？</h3>
+<p>先把底层红线立在前面：</p>
+<ul>
+<li><strong>隐私红线</strong>：Dream 记忆、个人课程笔记、未发表论文草稿及 <code>ai-radar</code> 脉络档案馆敏感节点，<strong>严禁发往校内接口</strong>（<code>mcp.md</code>、<code>CONTEXT_ai_radar.md</code>）；只处理<strong>公开论文、开源仓库文档、公开网页或已脱敏文本</strong>。</li>
+<li><strong>能力红线</strong>：<code>Qwen4-35B-A3B</code>（176–202 tok/s）在 12-11 探针中对光学 4f 公式自信误报，<strong>严禁用于光学推导与正误裁判</strong>；<code>SenseNova-U1.6</code> 为纯图 VLM <strong><code>[实测：mcp.md]</code></strong>。</li>
+<li><strong>节奏红线</strong>：12 月底优先保结课与光学主线（<code>CONTEXT_agent_arch.md</code>）；已排除的组会 <code>Whisper</code> 不重提，科研论文批量筛选 Skill 仍按约定等课程论文完稿后再建（<code>mcp.md</code>）。</li>
+</ul>
+<p><strong>核心用法原则</strong>：让“富余免费算力”干<strong>不经过主对话窗的离线批处理脏活</strong>（独立脚本或网页端把 100 KB 公开原文榨成 1–2 KB 结构化卡片落盘，Antigravity 主模型只读精炼卡片），而不是在主对话里频繁打小电话。</p>
+<div class="table-wrap"><table><thead><tr><th style="text-align:left">优先级</th><th style="text-align:left">场景（均限公开/脱敏语料）</th><th style="text-align:left">对应校内模型</th><th style="text-align:left">实际收益</th><th style="text-align:left">建议时机</th></tr></thead><tbody><tr><td style="text-align:left">1</td><td style="text-align:left"><strong>公开论文/英文长文离线预读</strong>：批量抽方法对比表、摘要、英文术语表、相关工作分组；关键公式/量纲再复核</td><td style="text-align:left">粗抽用 <code>Qwen4-35B-A3B</code>；公式量纲用 <code>DeepSeek-V4.1-Flash</code>（+ <code>Kimi-K3.1-Pro</code>）</td><td style="text-align:left">替你和主模型挡掉 80% 泛读噪音；3 份 × 10 MB 公开 <code>.md</code>/PDF 也可直扔同济网页端（<code>tongji-mcp-and-network.md</code>）</td><td style="text-align:left">现阶段可用网页端；脚本等结课后</td></tr><tr><td style="text-align:left">2</td><td style="text-align:left"><strong>语义检索与去重底座</strong>（复用锁定路线 <code>v6.0</code> <code>Embed→Rerank→Pack</code>）</td><td style="text-align:left"><code>Qwen3-Embedding</code> (150ms) + <code>Qwen3-Reranker-8B</code> (154ms)</td><td style="text-align:left">补关键词搜索的“换个词就搜不到”短板：先做 <code>v6.0</code> 公开语料 10 金标验真（把大段粗召回压到少量高相关片段喂给主模型），后续可复用到<strong>公开文献库检索</strong>、<code>ai-radar</code> <strong>跨语言近重复聚簇</strong>，以及 313 行 <code>external-audit-ledger.md</code> 的<strong>候选查重辅助</strong>（仍用确定性 <code>CanonicalKey</code> 终裁）</td><td style="text-align:left">结课后随 <code>v6.0</code> Phase 0 推进</td></tr><tr><td style="text-align:left">3</td><td style="text-align:left"><strong>公开图像离线视觉初筛</strong>（纯图多模态）</td><td style="text-align:left"><code>SenseNova-U1.6</code></td><td style="text-align:left">① <code>course-ppt-lab</code> 无隐私页面（科普/课程公开页）出片后先筛文字重叠、截断、留白失衡，只把可疑页交给主模型精修，省图片 token；② 公开教材/论文表格与示意图转 Markdown 草稿（<strong>数值须人工/脚本复核，禁直信读数做计算</strong>）</td><td style="text-align:left">结课后按需小脚本试跑</td></tr><tr><td style="text-align:left">4</td><td style="text-align:left"><strong>外部资料批处理预榨汁 + 对抗测试夹具生成</strong></td><td style="text-align:left"><code>Qwen4-35B-A3B</code> / <code>DeepSeek-V4.1-Flash</code></td><td style="text-align:left">① 公开英文长文/README 批量预抽协议、依赖、Windows 支持度与疑似软广标记（强制保留原文行号防编造）；② 给 <code>guard_pretool.py</code>、<code>ai-radar</code> 噪声过滤批量生成“无害易混命令 / 畸形标题 / 边界 JSON”测试用例，<strong>由本地确定性单测当裁判</strong>（不怕模型偶尔胡说）</td><td style="text-align:left">按需单次跑批，不常驻</td></tr><tr><td style="text-align:left">5</td><td style="text-align:left"><strong>现有 L1 深度用法 + <code>ai-radar</code> 非敏感精译</strong></td><td style="text-align:left">双旗舰（MCP）/ <code>DeepSeek-V4.1-Flash</code>（后台）</td><td style="text-align:left">公开英文 README/PPT 文案用 <code>delegate_to_deepseek</code> 做“笨读者歧义挑刺”；<code>ai-radar</code> 的 <code>explore</code>/<code>science</code> 深度慢源精译，及脉络档案馆<strong>已确认非敏感</strong>的公开维基分段术语/时间线初整理（严格带 <code>oldid</code> 对照原文，禁无联网查史实）</td><td style="text-align:left">已可用</td></tr></tbody></table></div>
+<h4>哪些琐碎任务甩给外部 MCP 反而更费主模型上下文？</h4>
+<p>把调一次 MCP 想象成<strong>“给一个完全失忆的外包打长途电话，而且整段通话录音会永远钉在你的工作桌面上”</strong>。结合你台账里已核验的 Gemini 4 Neon SSD 缓存机制（尾部每轮重算，且工具调用与返回会写入历史供后续每轮反复读取，<code>external-audit-ledger.md</code> <strong><code>[实测]</code></strong>），经 MCP 往返一次通常会额外背上 <strong>1,000–2,500 tokens 的对话历史负担</strong> 和十几到几十秒等待 <strong><code>[推断]</code></strong>。以下 4 类任务外包必亏：</p>
+<ol>
+<li><strong>1–5 句短活</strong>（短句翻译、措辞润色、变量命名、单行注释）：打包交代背景 + JSON 包装 + 收回执的 token 是主模型顺手写出来的 <strong>5–15 倍</strong> <strong><code>[推断]</code></strong>。</li>
+<li><strong>高度绑定当前长对话的局部微调</strong>：MCP 铁律是零状态自包含（<code>mcp.md</code>），主模型必须先把前文压缩复述一遍；稍微漏一条约束，外包就会答偏，反逼主模型多聊一轮擦屁股。</li>
+<li><strong>本地确定性工具 0.1 秒出标准答案的事</strong>：格式化、正则替换、算术核对、AST/JSON 校验、查死链、跑单测。外包既多耗上下文，又把 100% 确定降级成概率猜测。</li>
+<li><strong>经 MCP 中转塞入大文件/长日志</strong>：工具入参本身就在吃主模型上下文与配额；正确姿势是<strong>绕开 MCP</strong>，用终端里的本地脚本直连同济 HTTP 接口处理后写文件，主模型只读精简结果。</li>
+</ol>
+<blockquote><strong>一句话分界线</strong>：凡是“经主对话中转、产出不到两三百字、或解释背景比干活还长”的小事，主模型直出或本地脚本秒杀；只有“高脑力跨厂盲审”或“离线脚本吞进 100 KB、只吐 1 KB 回桌面”时，用同济才稳赚。</blockquote>
+<hr>
+<h3>问题 2：是否还需要额外接入“国外免费小模型官方 API”？</h3>
+<p><strong>明确结论：暂不需要（0 新增接入）。</strong></p>
+<p>逐项核对 4 个常见缺口（*说明：当前未联网逐家抓取 2026-12 最新 RPM/RPD 与条款正文，各平台具体细则标为未核验，这里按你本机已有资产与免费层商业结构做判断*）：</p>
+<div class="table-wrap"><table><thead><tr><th style="text-align:left">核对维度</th><th style="text-align:left">你的现有覆盖</th><th style="text-align:left">真实缺口判断</th><th style="text-align:left">证据状态</th></tr></thead><tbody><tr><td style="text-align:left"><strong>1. 离校无校园网备胎</strong></td><td style="text-align:left"><code>ai-radar</code> 在离校/403 时自动冷却 480s，降级到<strong>已有</strong>国内直连持续免费池（智谱 / 硅基 / 魔搭 <code>Qwen/Qwen3.8-Flash-Next</code>，<code>tongji-mcp-and-network.md</code>、<code>CONTEXT_ai_radar.md</code>）；交互主力 Antigravity 与 Codex 本身就在云端；同济 MCP 选卡已内置 <code>Array VPN</code> 优先顺位（离校实机返 200 待测，<code>mcp.md</code>）</td><td style="text-align:left"><strong>伪刚需</strong>。下次离校先花 1 分钟实测已落盘的 <code>Array VPN</code>；真断了，L1 本就允许主模型凭本地实测直收口，不需要预先养一条海外备用管线</td><td style="text-align:left">本机机制 <code>[实测]</code>；Array VPN 离校连通与国内池极端并发余量 <code>[未核验]</code></td></tr><tr><td style="text-align:left"><strong>2. 海外多模态 / OCR</strong></td><td style="text-align:left">日常截图/公式/抽帧由 Antigravity 主模型搞定；同济网关已有纯图 VLM <code>SenseNova-U1.6</code>；台账已备忘付费低价 <code>gemini-decision-1</code>（输入 <code>\$0.10/1M</code>、输出 0 token，<code>external-audit-ledger.md</code>）</td><td style="text-align:left"><strong>尚无实测痛点</strong>。除非真出现“百页级公开复杂公式 PDF 批处理，且 <code>SenseNova-U1.6</code> 实测翻车”，否则属于提前囤药</td><td style="text-align:left">已有工具 <code>[实测]</code>；<code>SenseNova-U1.6</code> 复杂公式精度 <code>[未核验]</code></td></tr><tr><td style="text-align:left"><strong>3. 轻量英文润色 / 异构视角</strong></td><td style="text-align:left">已有 Google + Anthropic（<code>Opus 5.5</code>）+ OpenAI（Codex <code>GPT-6.2-Astra</code>）+ 国产双旗舰（<code>DeepSeek</code> + <code>Kimi</code>）五强跨厂矩阵</td><td style="text-align:left"><strong>边际收益极低</strong>。云端免费小模型大多是托管开源 7B–70B 权重，英文母语润色打不过内置轻量档，也提供不了超越现有三家海外旗舰的推理异构性；未发表草稿同样不能随便往免费层发</td><td style="text-align:left">现有矩阵 <code>[实测]</code>；质量对比 <code>[推断]</code></td></tr><tr><td style="text-align:left"><strong>4. 零数据留存（ZDR）隐私条款</strong></td><td style="text-align:left">Dream/笔记/未发草稿本就禁发校内接口</td><td style="text-align:left"><strong>反直觉陷阱（补不了）</strong>。海外“免费”官方 API 的商业交换往往就是用非付费调用数据改进模型或做人工审查（正如台账 <code>L54</code> 与 <code>L87</code> 已实证 Google 非付费/OAuth 试点条款与 ZDR 分离）。真有隐私诉求，只能留本地处理或走明确免训练的既有用号，指望海外免费 API 当“隐私保险箱”是南辕北辙</td><td style="text-align:left">Google 条款区分 <code>[实测]</code>；其余各家 2026-12 逐条 TOS <code>[未核验]</code></td></tr></tbody></table></div>
+<p><strong>加上 3 笔隐性维护税</strong>（这也是放弃“仅补一家海外轻量备胎”方案的原因）：</p>
+<ul>
+<li><strong>代理与 IP 污染风险</strong>：本机多代理共存（SakuraCat 日节点刚踩过送中坑），后台自动请求海外免费 API 不仅要单独护出口，走共享机场易吃 403/验证码，走自建住宅 VPS 又平白增加纯净 IP 暴露面（<code>tongji-mcp-and-network.md</code>、<code>L77</code>）<strong><code>[实测+推断]</code></strong>。</li>
+<li><strong>限流与接口漂移税</strong>：免费层普遍低 RPM/RPD、常静默下线模型 ID 或改字段（国内池已踩过 <code>enable_thinking</code> 与 <code>thinking:{type:&quot;disabled&quot;}</code>、<code>temperature=0</code> 不兼容），多接一家就多一份适配、凭据轮换与单测负担 <strong><code>[实测+推断]</code></strong>。</li>
+<li><strong>绑卡与防扣费心智税</strong>：你 12-11 刚因“需个人主号 + 开 GCP 预付费存 <code>\$5</code> 押金”主动弃领 Google 官方 <code>\$10/\$40/\$100</code> 赠金（<code>external-audit-ledger.md</code>），<code>ai-radar</code> 也刚发现 <code>tencent-tokenhub</code> 12-10 意外计入 2 次调用待溯源（<code>CONTEXT_ai_radar.md</code>）——<strong>先堵死现有“转付费”裂缝，比新开海外账单口子划算得多</strong> <strong><code>[实测]</code></strong>。</li>
+</ul>
+<p><strong>可逆重开条件（命中任一条再重评，平时 0 投入）</strong>：</p>
+<ol>
+<li>离校实测 <code>Array VPN</code> 不可用 <strong>且</strong> 国内 Tier 1 三家同时限流，导致 <code>ai-radar</code> 连续 ≥3 天译文积压；</li>
+<li>出现真实百页/千图级公开视觉批处理任务，且 <code>SenseNova-U1.6</code> 实测精度不过关；</li>
+<li>某一线海外官方明确提供 <strong>免绑卡 + 书面 ZDR/免训练 + 稳定免费日额</strong> 的 API。</li>
+</ol>
+<hr>
+<h3>问题 3：给 <code>ai-radar</code> 后台的配额协同与 <code>models</code> 栏建议</h3>
+<h4>3.1 同济三桶日帽（注：源码实际还有第 4 个档案馆低优桶 <code>archive</code>，<code>ai-router.ts</code>）与 <code>free_pretranslate</code> 撞顶</h4>
+<ul>
+<li><strong>先给结论</strong>：<strong>现阶段维持三桶 <code>800 / 500 / 300</code> 不动，也暂不切换 <code>Qwen4-35B-A3B</code>；先做 1 次只读查账，并等 MCP <code>v5.6.1</code> 自然观测满 1 周后，再随 <code>v54</code> 一次性小改。</strong></li>
+<li><strong>为什么不是“立刻调高三桶”？</strong> 因为如开头源码实测所示，<code>967 / 1,000</code> 卡在按“条”计数的 <code>free_pretranslate</code> 软帽上，而且 <code>CONTEXT_ai_radar.md</code> 第 28 行还挂着 <strong>“16 已关源留活跃行”</strong> <strong><code>[实测]</code></strong>，叠加 <code>ai-admin.ts</code> 的 14 天摘要补译窗口与审校满额借用，<strong>真正该排在第一位的是查清这 967 条里有多少是“白翻的垃圾/存量回填”</strong> <strong><code>[推断：线上 DB 构成未核验]</code></strong>。</li>
+<li><strong>为什么不是“立刻换成 <code>Qwen4-35B-A3B</code>”？</strong></li>
+<li>先澄清铁律边界：<code>mcp.md</code> 禁加 <code>Qwen</code> <strong>只约束同济 MCP 双核脚本</strong>；<code>ai-radar</code> 是独立非光学后台，<code>tongji-transport.ts</code> 默认跑的是<strong>双字段关思考的 <code>DeepSeek-V4.1-Flash</code></strong>，并已留好 <code>CAMPUS_DIRECT_MODEL</code> / <code>TONGJI_MODEL</code> 环境变量，<strong>跨项目并不冲突</strong> <strong><code>[实测]</code></strong>。</li>
+<li>放弃现在换它的 3 个理由：① 它解除不了 <code>free_pretranslate = 1,000 条/日</code> 的软件软帽；② <code>DeepSeek-V4.1-Flash</code> 关思考本身不慢（MCP 最近一条实测 <code>409 out tok / 4,072ms</code>，端到端约 <code>100 tok/s</code> <strong><code>[实测单样本]</code></strong>，是否触发 <code>ai-radar</code> 28s 超时 <strong><code>[未核验]</code></strong>）；③ <code>ai-radar</code> 翻译提示词强要求严格 JSON 数组、保留不确定语气与版本号/金额原样（<code>ai-settings.ts</code>），没有速度或积分瓶颈却换 35B-A3B，只会白赚一轮 JSON 畸形/专名错译回归风险。</li>
+<li><strong>后续动手时的分支判据（去 <code>ai-radar</code> 侧只读核 3 项即可拍板）</strong>：</li>
+</ul>
+<ol>
+<li><strong>看同济控制台</strong>：当前 <code>1,000 积分/周</code> 到底剩多少（同时顺眼看 <code>DeepSeek-V4.1-Flash</code> vs <code>Qwen4-35B-A3B</code> 积分单价）。</li>
+<li><strong>拆今日 <code>967</code> 条 <code>free_pretranslate</code> 构成</strong>：按 <code>source_id</code> / 入库时间（当日新抓 vs 14 天历史回填）/ 已关 16 源占比 / 审校满额借用占比拆分。若大头是已关源或积压老条目，<strong>先清 16 个已关源活跃行（顺手把 <code>v54</code> 顺带的 <code>tencent-tokenhub</code> 溢出堵掉）</strong>，而不是拉高上限喂噪音；若全是高价值当日新抓，直接把 <code>freeTranslateDailyLimit</code> 从 <code>1,000</code> 小幅抬到 <code>1,500</code> 即可，不用动模型。</li>
+<li><strong>查同济三桶当日计数与拒绝日志</strong>：仅当 <code>tongji_translate</code> 逼近 <code>500</code> 或 <code>tongji_rescue</code> 逼近 <code>300</code> <strong>且</strong>造成译文积压 <strong>且</strong>校内控制台真实周余分 <code>&gt;50%</code> 时，才对应上调那一个桶帽（并合并等 <code>v5.6.1</code> 12-18 满一周 <code>diagnose.py mcp-report --days 7</code> 复盘后落地）。只有当控制台显示 <code>DeepSeek-V4.1-Flash</code> 积分吃紧或批处理频繁撞 28s 超时，才启动 <code>Qwen4-35B-A3B</code> 抽样盲测（至少测 50 条 JSON 合法率 + 专名/数字保留率）。</li>
+</ol>
+<h4>3.2 <code>models</code> 栏去留：推荐 <strong>B（软收起并入「工作台进化」）</strong></h4>
+<ul>
+<li><strong>为什么选 B</strong>：<code>1,438</code> 条、<code>0</code> 收藏、今日占 <code>85</code> 次审查额 <strong><code>[实测：你提供]</code></strong>，说明“泛模型发布/跑分刷榜”对主力已固定为 Antigravity 的你几乎是纯噪音；更重要的是，它天然契合 <code>ai-radar</code> 已通过双轮 Codex 盲审的 <code>v54</code> <strong>S2 软拆方案</strong>（<code>CONTEXT_ai_radar.md</code>）——<strong>不硬删底层 <code>category</code>，不会撕裂既有聚类</strong>，同时把这 ~85 次/日的大部分审查额省下来。</li>
+<li><strong>为什么放弃 A 和 C</strong>：</li>
+<li>放弃 <strong>A（单独保留极窄独立栏）</strong>：主力工具 + 官方 API 真正有动作的日子每周往往就几条，单占一个一级顶栏不是常年空荡，就是逼着算法凑低质二手转述水贴。</li>
+<li>放弃 <strong>C（仅降权周看）</strong>：如果不收紧入审词阀，后台照样每天白烧 ~85 次审查额与预译条目数，只藏了前端没止血。</li>
+<li><strong>代价与低成本防漏做法</strong>：B 方案最主要的风险是<strong>窄关键词会漏掉“没带已知品牌名的全新黑马模型”或“换了别名发的定价/限流通知”</strong>。缓解办法：合并进「工作台进化」后，窄词仅放行<strong>主力工具/模型家族（<code>Antigravity</code> / <code>Codex</code> / <code>Gemini</code> / <code>Claude</code> / <code>DeepSeek</code> / <code>Kimi</code>）+ 官方变更词（<code>API</code> / <code>pricing</code> / <code>rate limit</code> / <code>policy</code> / <code>release</code> / <code>changelog</code>）</strong>；保留底层索引与折叠视图，前 <strong>2 周</strong>周末抽眼扫 1 次被折掉的高分条目，若真漏了你关心的主力变更再补词，否则稳态维持。</li>
+</ul>
+<hr>
+<h3>回传 ai-radar 决策回执</h3>
+<pre><code>[ai-radar 跨模型协同决策回执 | 2026-12-11]
+1) 免费官方 API 追踪：不要（国内外现有免费池+同济已够用，海外免费层多无 ZDR 且代理/风控维护高于收益）；仅保留极窄「主力工具/主力模型官方 API 额度与政策变更」放行。
+2) models 栏建议：选 B（软收起并入「工作台进化」，沿用 v54 S2 不硬删 category 防裂聚类，靠窄关键词放行 Antigravity/Codex/Gemini/Claude/DeepSeek/Kimi 官方变更，止血 ~85 次/日审查额；前 2 周周末抽检折叠区防漏召）。
+3) 同济三桶日帽：维持 800/500/300 不动，暂不切 Qwen4-35B-A3B，等 MCP v5.6.1 观测满 1 周（12-18）后再结合真实数据决定。
+4) 关键纠偏（预译 967/1,000 撞顶）：源码实测 free_pretranslate 按“写库条目数”统一 +1（不论国内池还是同济译出），扩三桶或换模型均无法解除 1,000 条/日软帽；请先只读分解 967 条来源（新抓 vs 14d 补译 vs 已关 16 源 vs 审校借用）与同济三桶当日计数/拒绝日志，并优先清 16 已关源残留与核查 12-10 TokenHub 2 次溢出。
+5) 扩容例外判据：核对同济控制台真实 1,000 积分/周余分 &gt;50% 后，若全是有效新抓且仅条目帽撞顶→抬 freeTranslateDailyLimit；若 translate/rescue 桶本身撞 500/300 致积压→单调对应桶帽；仅当积分吃紧或频繁 28s 超时再抽样评 Qwen4-35B-A3B。</code></pre>
+<hr>
+<h3>2 个直指边界条件的追问（方便你下一轮直接拍板）</h3>
+<ol>
+<li><strong>同济控制台真实周余分你看一眼大概剩多少？</strong>（如果 <code>3.04M tok</code> 只扣掉 ~150–250 积分，上述离线扩容完全成立；万一因为某项费率偏高其实已扣掉 600+ 积分，我们就得反过来调低 <code>ai-radar</code> 的本地 <code>15M tok</code> 周帽，避免把 <code>mcp.md</code> 的正常开发额度吃光。）</li>
+<li><strong>你今年寒假/近期预计离校不用校园网的天数大概多久？</strong>（如果只有一两周，下次离校顺手验一次 <code>Array VPN</code> 就够了；如果会有长达 1–2 个月且实测 <code>Array VPN</code> 不稳定，届时再按上面第 1 条重开条件复核 <code>ai-radar</code> 国内 Tier 1 三家实际扛压能力。）</li>
+</ol>
+</div></article>
+
+    </section>
+  </main>
+  <script>
+    (function() {
+      var src = '../sidebar.js';
+      if (window.location.protocol !== 'file:') {
+        src += (src.indexOf('?') >= 0 ? '&' : '?') + '_t=' + Date.now();
+      }
+      var s = document.createElement('script');
+      s.src = src;
+      document.body.appendChild(s);
+    })();
+  </script>
+  <script>
+    function triggerBlobDownload(blob, filename) {
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      a.style.display = 'none';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(function() { URL.revokeObjectURL(url); }, 1500);
+    }
+    function downloadMarkdown(e, relPath, filename) {
+      if (window.location.protocol === 'file:' || !window.fetch || !window.Blob) {
+        return true;
+      }
+      if (e) e.preventDefault();
+      var btn = document.getElementById('downloadMdBtn');
+      var orig = btn ? (btn.getAttribute('data-orig') || btn.innerText) : '';
+      if (btn) {
+        btn.setAttribute('data-orig', orig);
+        btn.innerText = '正在下载...';
+      }
+      var targetUrl = relPath;
+      try { targetUrl = new URL(relPath, window.location.href).href; } catch (err) {}
+      fetch(targetUrl, { cache: 'no-cache' })
+        .then(function(resp) {
+          if (!resp.ok) throw new Error('HTTP ' + resp.status);
+          return resp.text();
+        })
+        .then(function(text) {
+          var blob = new Blob([text], { type: 'text/markdown;charset=utf-8' });
+          triggerBlobDownload(blob, filename);
+          if (btn) {
+            btn.innerText = '已下载 .md';
+            setTimeout(function() { btn.innerText = orig; }, 2000);
+          }
+        })
+        .catch(function() {
+          if (btn) btn.innerText = orig;
+          var a = document.createElement('a');
+          a.href = targetUrl;
+          a.download = filename;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+        });
+      return false;
+    }
+    function fallbackCopy(text, onDone) {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.focus();
+      ta.select();
+      try {
+        if (document.execCommand('copy')) { onDone(); }
+      } catch (e) {}
+      document.body.removeChild(ta);
+    }
+    function copyCanonicalUrl(relPath, btnId, doneLabel) {
+      var btn = document.getElementById(btnId);
+      if (!btn) return;
+      var orig = btn.getAttribute('data-orig') || btn.innerText;
+      btn.setAttribute('data-orig', orig);
+      var targetUrl = window.location.href;
+      try {
+        targetUrl = new URL(relPath, window.location.href).href;
+      } catch (e) {}
+      var onDone = function() {
+        btn.innerText = doneLabel;
+        setTimeout(function() { btn.innerText = orig; }, 2000);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(targetUrl).then(onDone, function() { fallbackCopy(targetUrl, onDone); });
+      } else {
+        fallbackCopy(targetUrl, onDone);
+      }
+    }
+  </script>
+</body>
+</html>

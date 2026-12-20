@@ -1,0 +1,919 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex">
+  <title>已过期 - Antigravity Share</title>
+  <style>
+    :root {
+      --bg-main: #131314;
+      --bg-sidebar: #1e1f20;
+      --bg-active: #2b2c2f;
+      --bg-bubble-user: #2b2c2f;
+      --bg-bubble-ai: #1e1f20;
+      --text-main: #e3e3e3;
+      --text-sub: #c4c7c5;
+      --accent: #a8c7fa;
+      --border: #3c4043;
+      --code-bg: #0d0e11;
+      --badge-green: #34d399;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Microsoft YaHei", sans-serif;
+      background-color: var(--bg-main);
+      color: var(--text-main);
+      display: flex;
+      min-height: 100vh;
+    }
+    #sidebar {
+      width: 320px;
+      background: var(--bg-sidebar);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      flex-shrink: 0;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+    }
+    .sidebar-header {
+      padding: 16px 14px 12px;
+      border-bottom: 1px solid var(--border);
+    }
+    .sidebar-header h2 {
+      font-size: 16px;
+      color: var(--accent);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .sidebar-header a.home-link {
+      text-decoration: none;
+      color: inherit;
+    }
+    .sync-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      color: var(--badge-green);
+      background: rgba(52, 211, 153, 0.1);
+      padding: 3px 8px;
+      border-radius: 12px;
+      margin-top: 8px;
+    }
+    .sidebar-tools {
+      margin-top: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .sidebar-search {
+      width: 100%;
+      background: var(--bg-main);
+      color: var(--text-main);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 12.5px;
+      outline: none;
+    }
+    .sidebar-search:focus {
+      border-color: var(--accent);
+    }
+    .sidebar-search::placeholder {
+      color: #8e918f;
+    }
+    .view-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .view-tabs {
+      display: inline-flex;
+      background: var(--bg-main);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 2px;
+      gap: 2px;
+    }
+    .view-tab {
+      background: transparent;
+      color: var(--text-sub);
+      border: none;
+      border-radius: 6px;
+      padding: 4px 10px;
+      font-size: 11.5px;
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s;
+    }
+    .view-tab:hover {
+      color: #fff;
+    }
+    .view-tab.active {
+      background: var(--bg-active);
+      color: var(--accent);
+      font-weight: 600;
+    }
+    .mini-btn {
+      background: transparent;
+      color: var(--text-sub);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 4px 8px;
+      font-size: 11px;
+      cursor: pointer;
+    }
+    .mini-btn:hover {
+      background: rgba(255, 255, 255, 0.06);
+      color: #fff;
+    }
+    .conv-list {
+      flex: 1;
+      overflow-y: auto;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .group-section {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      margin-bottom: 4px;
+    }
+    .group-header {
+      width: 100%;
+      background: transparent;
+      border: none;
+      color: var(--text-sub);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 8px;
+      border-radius: 7px;
+      cursor: pointer;
+      text-align: left;
+      font-size: 12px;
+      font-weight: 600;
+      transition: background 0.15s, color 0.15s;
+    }
+    .group-header:hover {
+      background: rgba(255, 255, 255, 0.06);
+      color: #fff;
+    }
+    .group-chevron {
+      display: inline-block;
+      width: 12px;
+      font-size: 10px;
+      text-align: center;
+      transition: transform 0.15s;
+      flex-shrink: 0;
+    }
+    .group-section.collapsed .group-chevron {
+      transform: rotate(-90deg);
+    }
+    .group-icon {
+      font-size: 12px;
+      flex-shrink: 0;
+    }
+    .group-name {
+      flex: 1;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      color: var(--text-main);
+    }
+    .group-count {
+      font-size: 10.5px;
+      font-weight: 500;
+      color: var(--text-sub);
+      background: rgba(255, 255, 255, 0.08);
+      padding: 1px 6px;
+      border-radius: 10px;
+      flex-shrink: 0;
+    }
+    .group-items {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      padding-left: 8px;
+      margin-left: 9px;
+      border-left: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .group-section.collapsed .group-items {
+      display: none;
+    }
+    .conv-item {
+      display: block;
+      text-decoration: none;
+      padding: 8px 10px;
+      border-radius: 8px;
+      transition: background 0.15s;
+      border: 1px solid transparent;
+      color: inherit;
+    }
+    .conv-item:hover {
+      background: rgba(255, 255, 255, 0.06);
+    }
+    .conv-item.active {
+      background: var(--bg-active);
+      border-color: var(--border);
+    }
+    .conv-title {
+      font-size: 13px;
+      font-weight: 500;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      color: #fff;
+    }
+    .conv-meta {
+      font-size: 11px;
+      color: var(--text-sub);
+      margin-top: 3px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+    }
+    .conv-meta-left {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      min-width: 0;
+      overflow: hidden;
+    }
+    .proj-pill {
+      font-size: 10px;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: rgba(168, 199, 250, 0.13);
+      color: var(--accent);
+      max-width: 115px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .empty-hint {
+      padding: 20px 12px;
+      text-align: center;
+      color: var(--text-sub);
+      font-size: 12.5px;
+    }
+    #main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+    .main-header {
+      padding: 16px 28px;
+      border-bottom: 1px solid var(--border);
+      background: var(--bg-sidebar);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+    .main-header h1 {
+      font-size: 17px;
+      color: #fff;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .sub-meta {
+      font-size: 12px;
+      color: var(--text-sub);
+      margin-top: 4px;
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .header-project-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 11px;
+      color: var(--accent);
+      background: rgba(168, 199, 250, 0.14);
+      border: 1px solid rgba(168, 199, 250, 0.25);
+      padding: 1px 8px;
+      border-radius: 999px;
+      max-width: 240px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .header-actions {
+      display: flex;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+    .btn {
+      background: var(--bg-active);
+      color: var(--accent);
+      border: 1px solid var(--border);
+      padding: 7px 14px;
+      border-radius: 8px;
+      font-size: 13px;
+      cursor: pointer;
+      text-decoration: none;
+    }
+    .btn:hover { background: #3c4043; }
+    .chat-canvas {
+      max-width: 900px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 28px 24px 60px;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+    .turn {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .turn.user { align-items: flex-end; }
+    .turn.assistant { align-items: flex-start; }
+    .role-tag {
+      font-size: 12px;
+      color: var(--text-sub);
+      font-weight: 600;
+      padding: 0 4px;
+    }
+    .bubble {
+      max-width: 88%;
+      padding: 16px 20px;
+      border-radius: 18px;
+      line-height: 1.7;
+      font-size: 15px;
+      word-break: break-word;
+    }
+    .turn.user .bubble {
+      background: var(--bg-bubble-user);
+      color: #fff;
+      border-bottom-right-radius: 4px;
+      border: 1px solid var(--border);
+    }
+    .turn.assistant .bubble {
+      background: var(--bg-bubble-ai);
+      color: var(--text-main);
+      border-bottom-left-radius: 4px;
+      border: 1px solid var(--border);
+    }
+    .bubble p { margin: 0 0 10px 0; }
+    .bubble p:last-child { margin-bottom: 0; }
+    .bubble h1, .bubble h2, .bubble h3, .bubble h4, .bubble h5, .bubble h6 {
+      margin: 14px 0 8px;
+      color: var(--accent);
+      line-height: 1.4;
+    }
+    .bubble h1 { font-size: 19px; }
+    .bubble h2 { font-size: 17px; }
+    .bubble h3 { font-size: 15.5px; }
+    .bubble h4, .bubble h5, .bubble h6 { font-size: 14.5px; }
+    .bubble .table-wrap { overflow-x: auto; margin: 10px 0; }
+    .bubble table { border-collapse: collapse; width: 100%; font-size: 13.5px; }
+    .bubble th, .bubble td { border: 1px solid var(--border); padding: 6px 10px; text-align: left; }
+    .bubble th { background: var(--code-bg); font-weight: 600; color: #fff; }
+    .bubble ul, .bubble ol { margin: 8px 0 10px 22px; }
+    .bubble li { margin: 4px 0; }
+    .bubble blockquote {
+      border-left: 3px solid var(--accent);
+      padding-left: 12px;
+      margin: 8px 0;
+      color: var(--text-sub);
+    }
+    .bubble code {
+      background: var(--code-bg);
+      padding: 2px 6px;
+      border-radius: 5px;
+      font-family: Consolas, Monaco, monospace;
+      font-size: 13.5px;
+    }
+    .bubble pre {
+      background: var(--code-bg);
+      padding: 14px;
+      border-radius: 8px;
+      overflow-x: auto;
+      margin: 10px 0;
+      border: 1px solid #2b2d31;
+    }
+    .bubble pre code {
+      background: transparent;
+      padding: 0;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+    .bubble a { color: var(--accent); }
+    .bubble hr {
+      border: 0;
+      border-top: 1px solid var(--border);
+      margin: 14px 0;
+    }
+    @media (max-width: 820px) {
+      body { flex-direction: column; }
+      #sidebar { width: 100%; height: auto; position: static; max-height: 360px; }
+      .main-header { flex-wrap: wrap; padding: 14px 16px; }
+      .header-actions { flex-wrap: wrap; }
+      .bubble { max-width: 96%; }
+    }
+  </style>
+</head>
+<body data-conv-id="7ffd1ea6-17cb-42d9-84da-40c3305c27bf" data-base-prefix="./" data-turn-count="85" data-update-time="2026-12-19 09:39" data-meta-ver="895aa30d" data-is-index="0">
+  <aside id="sidebar">
+    <div class="sidebar-header">
+      <h2><a class="home-link" href="../index.html">Antigravity 对话分享</a></h2>
+      <div class="sync-badge" id="syncBadge">同步状态加载中...</div>
+      <div class="sidebar-tools">
+        <input type="search" id="convSearch" class="sidebar-search" placeholder="搜索对话标题或项目..." aria-label="搜索对话标题或项目" autocomplete="off">
+        <div class="view-bar">
+          <div class="view-tabs" role="tablist" aria-label="分类视图">
+            <button type="button" class="view-tab active" id="viewProjectBtn" data-view="project">按项目</button>
+            <button type="button" class="view-tab" id="viewTimeBtn" data-view="time">按时间</button>
+          </div>
+          <button type="button" class="mini-btn" id="toggleAllBtn" title="展开或折叠全部项目分组">全部折叠</button>
+        </div>
+      </div>
+    </div>
+    <nav class="conv-list" id="convList" aria-label="Conversations">
+      <noscript><div style="padding:12px;color:#c4c7c5;font-size:12px;">请启用 JavaScript 查看全部历史对话列表，或直接访问对应对话链接。</div></noscript>
+    </nav>
+  </aside>
+  <main id="main">
+    <header class="main-header">
+      <div style="min-width:0;">
+        <h1 title="已过期">已过期</h1>
+        <div class="sub-meta"><span class="header-project-badge" title="【资源雷达成品整合包】FreebieRadar-1.0.0-win-x64">【资源雷达成品整合包】FreebieRadar-1.0.0-win-x64</span><span>会话 ID: 7ffd1ea6-17cb-42d9-84da-40c3305c27bf | 轮次: 85 | 更新于: 2026-12-19 09:39</span></div>
+      </div>
+      <div class="header-actions">
+        <a class="btn" id="downloadMdBtn" href="./7ffd1ea6-17cb-42d9-84da-40c3305c27bf.md" download="已过期-7ffd1ea6.md" onclick="return downloadMarkdown(event, './7ffd1ea6-17cb-42d9-84da-40c3305c27bf.md', '已过期-7ffd1ea6.md')">⬇️ 下载 Markdown (.md)</a>
+        <button class="btn" id="copyBtn" type="button" onclick="copyCanonicalUrl('./7ffd1ea6-17cb-42d9-84da-40c3305c27bf.html', 'copyBtn', '已复制直链')">复制对话直链</button>
+      </div>
+    </header>
+    <section class="chat-canvas" aria-label="Conversation Content">
+      <article class="turn user" data-role="user"><div class="role-tag">User</div><div class="bubble"><p>先读取 @C:\Users\&lt;USER&gt;\Desktop\ai-radar\CONTEXT_ai_radar.md 获取完整卡（缺失或不可读停手），勿复述历史。</p>
+<ol>
+<li>仅“无”免核盘；须单一可达绝对根（含宿主），否则停依赖动作问根、禁退当前目录。一次只读核断点与待测项免请示；实质影响铁律/前提/验收才停，无害变化记实。</li>
+<li>守【铁律】、禁碰【排雷墓碑】。仅解析槽位后：留空走已授权【默认下一步】；指令定任务，实况核前提，外部材料作待核假设（先核源码/实盘，无则标[未核验]，引用/含糊转授不授权，混贴先拆确认）；仅实况且默认仍适用才继续。</li>
+<li>不可逆删改或改共享规则/脚本先确认（只读直推）；完工按判据自检。</li>
+</ol>
+<hr>
+<p>【本轮新需求/实况/外部材料（留空走默认）】：刚刚的对话还没有开始就因为意外中断了，然后我发现上下文也爆满了。可能是要读取的内容太多了，要不分点内容交给gpt和WGallop？我也不清楚，或者这样接着开始可以吗</p>
+</div></article>
+<article class="turn assistant" data-role="assistant"><div class="role-tag">Antigravity Assistant</div><div class="bubble"><p>先给你吃颗定心丸：<strong>可以在这个新对话接着开始，上轮没有改坏任何代码</strong>。我刚做了轻量核盘和额度实测，先把爆上下文的真正原因、当前三方余量，以及怎么合理分活摊开给你拍板。</p>
+<hr>
+<h3>1. 核盘结论与上轮爆满原因（均为实测）</h3>
+<ul>
+<li><strong>代码与服务状态干净</strong>：项目 <code>CONTEXT_ai_radar.md</code> 核验通过，仓库停在干净的 <code>a126ee9</code>；本地 <code>AIRadar.exe</code>（PID <code>15424</code>）正常运行中，主库 <code>radar.db</code> 活跃（后续排查会严守只读，不重启不托管）。</li>
+<li><strong>上轮为什么还没回复就爆到 <code>468.5K</code></strong>：不是项目大到装不下，而是上轮在一回合里<strong>无差别整文件读取了 72 次源码</strong>，又跑脚本生成并回读了合计约 <strong>128 KB</strong> 的三份数据库明细报表，一次性把整个对话的“工作记忆”塞撑了。</li>
+<li><strong>现成资产可复用</strong>：上轮 21:35–21:37 跑出来的三份数据库报表还完整留在磁盘上（<code>db_report.txt</code>、<code>usage_noise_report.txt</code>、<code>deep_report.txt</code>）。我们只要用脚本从中提炼 ~2 KB 关键指标即可，不用再重复查库，更不该把 128 KB 原文整段塞进对话。</li>
+</ul>
+<hr>
+<h3>2. 要不要分活给 GPT 和“WGallop”？（附实测真实余量）</h3>
+<blockquote>先确认一个词：你说的 <strong>“WGallop”</strong> 是语音/输入法把 <strong>Opus</strong>（或网页版 / Claude）识别歪了吗？下面先按 <strong>GPT（本机 Codex）+ Opus</strong> 来分析，如果指别的服务请纠正我。</blockquote>
+<p>刚跑 <code>check_l2_quota.py</code> 查到的<strong>真实余量</strong>：</p>
+<ul>
+<li><strong>我（Gemini 4 Neon，主控）</strong>：5 小时余 <strong>86%</strong>，但 <strong>周额仅剩 19%</strong>（北京时间 <code>12-20 08:08</code> 重置）——省我这边的主对话上下文最关键。</li>
+<li><strong>Codex（GPT）</strong>：<strong>可用</strong>。</li>
+<li><strong>Opus</strong>：<strong>可用</strong>（5 小时 <strong>100%</strong>，周额 <strong>58%</strong>，北京时间 <code>12-20 10:00</code> 重置，比预想充裕）。</li>
+</ul>
+<p><strong>分工判断（底层原理很简单）</strong>：</p>
+<ul>
+<li><strong>该把“大范围读源码查根因”分给 GPT（Codex 只读模式）</strong>：Codex 在独立后台进程里自己翻项目文件，最后只交回一份 2–3 KB 的“精确文件行号 + 根因清单”给我。这样几十个源码文件<strong>根本不会进入我的主对话记忆</strong>，既杜绝再次爆上下文，也能保住 Gemini 仅剩的 19% 周额。</li>
+<li><strong>绝不要把“翻代码/读大文件”分给 Opus，Opus 只留到最后审前端</strong>：历史 30 天实盘证明，让 Opus 开工具自己查仓库既烧额又易中途废单；相反，把改完后的<strong>精炼前端 diff（≤12 KB、禁调工具单轮盲审）</strong>喂给它，回执率 100% 且极省额，目前 58% 周额做前端单轮终审绰绰有余。</li>
+</ul>
+<hr>
+<h3>3. 两种推进方案及代价对比</h3>
+<div class="table-wrap"><table><thead><tr><th style="text-align:left">方案</th><th style="text-align:left">做法</th><th style="text-align:left">优点</th><th style="text-align:left">代价</th></tr></thead><tbody><tr><td style="text-align:left"><strong>方案 A（推荐）：Codex 只读侦察 + 报表提纯，先出 4 项诊断再改代码</strong></td><td style="text-align:left">① 我用 1 条小脚本把刚才 128 KB 报表压缩成 ~2 KB 的近 7 日配额/使用/噪声摘要；② 同步派 <strong>Codex 只读侦察</strong>（不改代码）一次定位 4 项代码根因（公开站桌宠/开屏红线耦合点、18 条分页硬编码、桌面/手机弹窗混用位置）；③ 汇总给你拍板边界与筛选口径；④ 改完后先跑本地单测与防泄露检查，再<strong>串行 GPT 审后端 → Opus 零工具审前端 → 共同验收</strong>。</td><td style="text-align:left">主对话极轻量、最省 Gemini 周额；4 项排查一次性看清全貌，不重演上轮爆满。</td><td style="text-align:left">只读侦察阶段多等 Codex 后台跑约 2–3 分钟。</td></tr><tr><td style="text-align:left"><strong>方案 B：不派 Codex 侦察，把 4 项拆两批由我精准检索推进</strong></td><td style="text-align:left">不读整文件，只按关键词精准扫命中行，把 4 项拆成两批：例如<strong>第 1 批</strong>只做纯前端体验（每页条数 + 弹窗严禁混用 + 公开站评估），<strong>第 2 批</strong>单开或再做近 7 日数据与心法再筛选。</td><td style="text-align:left">单步响应快，范围更收敛，上下文同样可控。</td><td style="text-align:left">源码排查全走我的 Gemini 额度，对 19% 周额更吃紧。</td></tr></tbody></table></div>
+<hr>
+<h3>需要你确认两件事（确认后立刻动手）</h3>
+<ol>
+<li><strong>“WGallop”</strong> 是不是指 <strong>Opus</strong>（还是你另外想用的某个工具/网页端）？</li>
+<li>选 <strong>方案 A（推荐，直接把 4 项的只读侦察分给 Codex + 提炼现成报表，先给你一份精简诊断报告拍板）</strong>，还是 <strong>方案 B（拆两批先做其中几项）</strong>？</li>
+</ol>
+</div></article>
+<article class="turn user" data-role="user"><div class="role-tag">User</div><div class="bubble"><p>WGallop是最新的学校的agent，你可以查看服务器项目里面的一部分内容，他有介绍。不过这个就不管了，就按照方案A来吧，而且我觉得你保守了，因为gpt现在的6.3Astra很强而且额度给的很多，所以可以给他的任务重一点，这样效果也会好一点，放心的跑把</p>
+</div></article>
+<article class="turn user" data-role="user"><div class="role-tag">User</div><div class="bubble"><p>WGallop是最新的学校的agent，你可以查看服务器项目里面的一部分内容，他有介绍。不过这个就不管了，就按照方案A来吧，而且我觉得你保守了，因为gpt现在的6.3Astra很强而且额度给的很多，所以可以给他的任务重一点，这样效果也会好一点，放心的跑把，就用6.3Astra xhigh且加速的模式把。</p>
+</div></article>
+<article class="turn assistant" data-role="assistant"><div class="role-tag">Antigravity Assistant</div><div class="bubble"><p>已完成近 7 日本地库报表提纯与公开站实时指标抓取（确认满周同济用量仅约周帽的 22%–28%，且公开站 CI 侧存在 572 条未审被排除及智谱槽 4/4 报错）。下一步已派发本机 Codex（<code>gpt-6.3-astra</code> / <code>xhigh</code> / <code>fast</code> 加速只读模式）深入全仓源码交叉核查 4 项根因并输出落地方案，完成后我会整理精炼报告供你拍板。</p>
+</div></article>
+<article class="turn assistant" data-role="assistant"><div class="role-tag">Antigravity Assistant</div><div class="bubble"><p>Codex（<code>gpt-6.3-astra</code> / <code>xhigh</code> / <code>fast</code>）只读深度侦察已在后台启动，正在全仓排查 4 项根因并结合近 7 日实盘数据设计改造与筛选方案，完成后系统会自动唤醒我并向你汇总诊断结果。</p>
+</div></article>
+<article class="turn assistant" data-role="assistant"><div class="role-tag">Antigravity Assistant</div><div class="bubble"><p>Codex 仍在活跃推进（3 秒前已检到第 4 项源与过滤规则的收尾阶段），已按两段式超时纪律授予唯一一次 <code>+60s</code> 宽限，稍等片刻它交卷后立即汇总给你。</p>
+</div></article>
+<article class="turn assistant" data-role="assistant"><div class="role-tag">Antigravity Assistant</div><div class="bubble"><p>Codex 刚满 5 分钟尚未交卷，但我查了实时日志：它完全没有卡死，刚按顺序查完桌宠与后端源规则，此刻正读到最后一块 <code>focus-selection.ts</code>（L1101+）准备收口写报告。按你“放心给重活”的交代，我先不强杀浪费进度，给它补一个最多 3 分钟的兜底等待窗；它一交卷就会自动唤醒我给你出诊断报告。</p>
+</div></article>
+<article class="turn assistant" data-role="assistant"><div class="role-tag">Antigravity Assistant</div><div class="bubble"><p>（等待 Codex 完成最后汇总，期间不打扰你。）</p>
+</div></article>
+<article class="turn assistant" data-role="assistant"><div class="role-tag">Antigravity Assistant</div><div class="bubble"><p>Codex 刚跑完最后一项满周同济用量汇总计算（<code>1103</code> 次 / <code>4.17M</code> tokens），正在收尾成文；再给它最后 90 秒交卷，若届时未出结果我就直接强杀改拆为两条短任务并行。</p>
+</div></article>
+<article class="turn assistant" data-role="assistant"><div class="role-tag">Antigravity Assistant</div><div class="bubble"><p>（等待 Codex 最终落盘。）</p>
+</div></article>
+<article class="turn assistant" data-role="assistant"><div class="role-tag">Antigravity Assistant</div><div class="bubble"><p>Codex（PID <code>12820</code>）在最后查完 <code>AppearanceSheet.tsx</code> 后已停止翻文件，正处于 <code>xhigh</code> 最终长文汇总生成阶段（约已生成 70 秒，进程健康），若此刻强杀会把前 10 分钟的全部只读侦察成果丢光。再留一个 120 秒成文落盘兜底窗，一旦它写完 <code>codex_out_investigate.md</code> 会立刻唤醒我；若仍静默无写入再果断强杀拆分。</p>
+</div></article>
+<article class="turn assistant" data-role="assistant"><div class="role-tag">Antigravity Assistant</div><div class="bubble"><p>（等待 Codex 完成最终报告落盘。）</p>
+</div></article>
+<article class="turn assistant" data-role="assistant"><div class="role-tag">Antigravity Assistant</div><div class="bubble"><p>Codex 只读深查已完整交卷（生成 43 KB 全栈诊断报告，退出码 0）。下一步我通读并核验它的 4 项根因结论与实施分批方案，提炼出清晰的边界拍板清单给你确认。</p>
+</div></article>
+<article class="turn assistant" data-role="assistant"><div class="role-tag">Antigravity Assistant</div><div class="bubble"><p>已完成全栈诊断报告的核验与整理（已抽检确认 Codex 给出的关键源码行号全部属实）。下一步等你拍板报告中的几个红线与取舍边界后，再按“后端批次 → GPT 审查，前端批次 → Opus 审查”正式推进改造。</p>
+</div></article>
+<article class="turn assistant" data-role="assistant"><div class="role-tag">Antigravity Assistant</div><div class="bubble"><p>四项全栈只读诊断与改造规划已整理完毕，完整证据、实盘配额复算和前后分批审查路线请直接看报告：<code>v60_diagnosis_and_plan.md</code>（另外也保留了 Codex 的原始完整侦察底稿 <code>codex_out_investigate.md</code> 备查）。</p>
+<p>动手改代码前，只需你拍板以下 <strong>4 个边界决定</strong>（其余确定性 Bug 与 P0 暗坑我会按报告直接推进）：</p>
+<ol>
+<li><strong>公开站桌宠与开屏怎么选？</strong></li>
+</ol>
+<ul>
+<li><strong>1C（推荐）</strong>：不改动 <code>## 1</code> 铁律，先把公开站“首屏 DEV 霸屏 + 跨界/科学精选失效 + 刷新不同步”彻底修好，再配轻爽工位视觉强化（≤2 KB）。</li>
+<li><strong>1B</strong>：如果你在工位上确实想要桌宠和开屏氛围，需要你明示<strong>批准放宽公开站“严排本机专属模块”红线</strong>，我绝不照搬本机代码和 371 KB 壁纸，而是独立重写零后端超轻版（≤15 KB、纯内联 SVG/CSS）；若选 1B，请顺便定一下开关<strong>默认关还是默认开</strong>。</li>
+<li><strong>1A</strong>：纯修体验与内容，不加额外视觉装饰。</li>
+</ul>
+<ol>
+<li><strong>公开源码仓的 4 张内置壁纸（371 KB）</strong>：目前静态网页产物会删掉它们，但净仓导出脚本 <code>export-clean-public-repo.ps1</code> 仍会把它们带进公开源码仓。若选 1A/1C，是否顺手一并从净仓导出里排除？</li>
+<li><strong>模型放行口径与每页档位</strong>：</li>
+</ol>
+<ul>
+<li>模型晋升：推荐<strong>保留第三方媒体对主力工作台重大能力的报道、只收紧泛官方关键词</strong>（兼容既有单测），还是改得更严只放官方原始链接？</li>
+<li>每页条数：推荐 <strong><code>6 / 12 / 18 / 24</code> 四档</strong>（对齐桌面 1/2/3 列且不超“整页翻译 24 条”上限，默认 18，宽屏与手机分开记忆），是否需要增删档位？</li>
+</ul>
+<ol>
+<li><strong>实施与审查顺序</strong>：建议先跑 <strong>后端 BE-1..3 → 交 GPT（<code>gpt-6.3-astra</code>）审查</strong>，冻结数据契约后再跑 <strong>前端 FE-1..3 → 交 Opus 零工具审查</strong>，最后全量自测与共同验收（实测满周同济仅用了周帽的 22%–28%，维持配额不扩容；后端改动优先用 Codex <code>build</code> 隔离代工以省我这边剩余的 19% 周额）。</li>
+</ol>
+<p>直接按序号回我你的选择（或说“全部按推荐方案开干”），我就立刻写第一批后端规格进入实施！</p>
+</div></article>
+<article class="turn user" data-role="user"><div class="role-tag">User</div><div class="bubble"><p>我选择1B。排除把。都按照你推荐的来把</p>
+</div></article>
+<article class="turn assistant" data-role="assistant"><div class="role-tag">Antigravity Assistant</div><div class="bubble"><p>收到，边界已全部锁定：<strong>公开站采用方案 1B（零后端独立重写极轻桌宠 + 轻开屏）、从公开净仓排除 4 张内置壁纸 JPG，其余按推荐推进</strong>。我先快速核一下仓库脚本命令与净仓导出位置，马上给你列出第一阶段后端（BE-1..3）的紧凑 5 槽规格书，你确认后我就派 Codex（<code>gpt-6.3-astra</code> / <code>xhigh</code> / <code>fast</code>）在隔离 Git worktree 中实施。</p>
+</div></article>
+<article class="turn assistant" data-role="assistant"><div class="role-tag">Antigravity Assistant</div><div class="bubble"><p>收到，马上进入实施前的规格确认（按本机 Codex <code>build</code> 硬门禁，先向你展示紧凑 5 槽规格书，你确认后我再带 <code>-SpecConfirmed</code> 派发）。</p>
+<p>为省下我这边剩余的 19% Gemini 周额、同时把 Codex（<code>gpt-6.3-astra</code> / <code>xhigh</code> / <code>fast</code>）用足，下面把 <strong>阶段 1（后端 BE-1..3，分两小波避免单次超时）</strong> 与 <strong>阶段 2（前端 FE-1..3 + 方案 1B）</strong> 的规格一次亮齐，你只需确认一次即可连贯推进：</p>
+<hr>
+<h3>紧凑 5 槽规格书（AI Radar v60 后端 + 前端）</h3>
+<p><strong>① 目标与交付文件</strong></p>
+<ul>
+<li><strong>阶段 1 · 后端（两小波串联）</strong></li>
+<li><strong>波次 1A（BE-1 + BE-3 + 净仓排壁纸）</strong>：</li>
+<li>补齐 <code>src/server/db.ts</code>、<code>digest.ts</code>、<code>hot.ts</code>、<code>enrich/subscription-resolve.ts</code> 全部裸 <code>json_extract(ai, ...)</code> 的 <code>json_valid(ai)</code> 守卫；</li>
+<li>抽取统一正常展示资格谓词（覆盖 <code>routes.ts</code>/<code>digest.ts</code>/<code>hot.ts</code>，堵住未审条目和 <code>models_audit</code> 借摘要/热榜上浮，保留无 Key 降级与显式审计入口）；</li>
+<li><code>enrich/ai-focus-curator.ts</code> 精选路径统一改为后台只补标题（摘要延后详情）；<code>scripts/export-static.ts</code> 补齐与本机一致的非晋升模型前置过滤、CI 智谱等免费槽脱敏错误分类诊断（含 <code>kind/status/elapsedMs</code>）及 <code>static-export.ts</code> 候选/截断分离计数；<code>routes.ts</code> 补 <code>Number.isFinite</code> 校验；</li>
+<li><code>scripts/audit-public-release.mjs</code> 增 <code>PUBLIC_REPO_EXPORT_EXCLUDES</code> 在 <code>--export-tracked-to</code> 净仓导出与净仓复核中排除 <code>src/web/public/cinema/*.jpg</code>（不破坏本机桌面 EXE 壁纸与既有预算测试）；</li>
+<li>新增对应回归测试至 <code>tests/ai-radar.test.ts</code>。</li>
+<li><strong>波次 1B（BE-2 内容再筛选与幂等迁移）</strong>：</li>
+<li><code>enrich/index.ts</code>、<code>collectors/rss.ts</code>、<code>collectors/builtin-sources.ts</code>、<code>enrich/ai-queue.ts</code>、<code>enrich/ai-settings.ts</code>、<code>enrich/noise.ts</code>、<code>shared/ai-tracks.ts</code>：</li>
+<li>混合 AI 源里含明确工具/工作流/实测的误判 <code>industry/tech</code> 回退 <code>learning</code>（财经/泛数码/广告仍拦截）；</li>
+<li>模型晋升保留重大工作台能力媒体报道、收紧泛官方关键词；</li>
+<li>RSS 归一化后截断前增加确定性过滤（整条精确匹配纯错误页如 <code>403 Forbidden</code> 不误杀技术排查文，补 UIED 推广/Office 基础教程/币圈邀请码/接码拼车变体拦截）；</li>
+<li>精准调 5 源：<code>Frontier Builders</code> 移除两路 <code>commits/main.atom</code>、<code>Business Logic</code> 清 UIED/缩减问题子源、<code>中文重案</code> 关闭宽泛摘要匹配改强案件叙事、<code>NodeLoc</code> 提紧无技术标题时的摘要门槛、<code>BestBlogs featured</code> 试 <code>16→10</code>、<code>中文 AI 工程</code> Readhub 试 <code>16→6</code>；</li>
+<li>新增幂等源配置迁移（仅更新仍等于旧默认值的字段，保留你本机手改配置），并补正反样本回归测试。</li>
+<li><strong>阶段 2 · 前端（两小波串联，阶段 1 封口后启动）</strong></li>
+<li><strong>波次 2A（FE-1 弹窗彻底隔离 + FE-2 每页条数可调）</strong>：</li>
+<li>新增 <code>src/web/src/lib/viewport.ts</code>（统一 <code>&lt;640 / 640–&lt;1024 / ≥1024</code> 与根 <code>data-viewport</code>，消灭 <code>639–640</code> 小数像素空隙）与 <code>src/web/src/lib/useOverlayController.ts</code>；拆分桌面 <code>DesktopDialog</code> 与手机 <code>MobileSheetDialog</code> 容器（彻底移出桌面端 <code>PublicShareCard</code>/<code>MobileSyncCard</code> 误套手机壳的问题，手机端 <code>QuickBlock</code>/<code>PipelineMetrics</code>/<code>Appearance</code> 走原生 sheet，删除未生成的 <code>sm:drawer-enter</code>/<code>lg:pop-enter</code> 失效混合动画类，修复 <code>TabletNavDrawer</code>/<code>MobileMoreSheet</code>/手机误触启幕/快捷键叠窗）；</li>
+<li>新增 <code>src/web/src/lib/book-page-size.ts</code> 与 <code>useBookPagination.ts</code>：落地 <strong><code>6 / 12 / 18 / 24</code></strong>（默认 18，宽屏/手机独立 <code>localStorage</code> 记忆；桌面放 <code>FeedToolbar</code> 更多菜单，手机放 <code>MobileFilterSheet</code>），并修复 &gt;100 条误本地切片、隐藏条目后批量标已读口径、异步翻页代次校验 3 个既有分页 Bug。</li>
+<li><strong>波次 2B（FE-3 公开站体验修复 + 方案 1B 零后端极轻桌宠与轻开屏）</strong>：</li>
+<li>修 <code>repo-static.ts</code> 静态 <code>explore/science</code> 默认分类误关精选 Bug；公开精选首屏做频道交错 + 单源限流（前 12 条单源 ≤3、前 18 条 ≤4，一次定序切页不洗牌）；修正 <code>PipelineMetricsModal</code> 去重/截断文案与快照更新提醒；</li>
+<li>独立新建零后端纯静态 <code>src/web/src/components/PublicPet.tsx</code>（仅宽屏、~2 KB 内联 SVG、弹窗/e-ink/reduced-motion/页签隐藏自动暂停）与 <code>src/web/src/components/PublicIntro.tsx</code>（纯 CSS/SVG、<code>sessionStorage</code> 每标签页最多一次可秒跳），仅消费公开快照统计，<strong>零 <code>/api</code>、零 371 KB 壁纸</strong>，静态总增量目标 <code>≤15 KB</code>；同步修订 <code>CONTEXT_ai_radar.md ## 1</code> 登记已批准的 1B 例外条款与更新审计白名单（原有私有词/壁纸/本机 API 禁令全部保留）。</li>
+</ul>
+<p><strong>② 隔离工作目录</strong></p>
+<ul>
+<li><code>C:\Users\&lt;USER&gt;\Desktop\ai-radar</code>（当前干净停在 <code>a126ee9</code> 为精确回滚锚点；不用裸 <code>--worktree</code> 是因为裸 worktree 缺少 <code>node_modules</code> 会导致 <code>tsc</code>/<code>npm test</code> 无法自测，每波改完由我逐行 <code>git diff</code> 核验并独立复跑测试）。</li>
+</ul>
+<p><strong>③ 核心契约与硬禁区</strong></p>
+<ul>
+<li><strong>严禁触碰</strong>：<code>release/</code> 目录及运行中的 <code>AIRadar.exe</code>（PID <code>15424</code>）；严禁将任何私有源规则或 <code>politics</code> 词规写入公开源码；严禁改动 <code>ai-router.ts</code> Tier 2 付费硬熔断与现有 AI 日/周配额；严禁替换精选配额（72/40/18）、采集 limit（18）、看板（10）、待读篮（200）。</li>
+<li><strong>严守 5 个 <code>size_ratchet</code> 行上限（禁止抬高上限）</strong>：<code>collectors/index.ts ≤1150</code>、<code>ItemView.tsx ≤960</code>、<code>ItemDetailDrawer.tsx ≤620</code>、<code>QuickBlockModal.tsx ≤165</code>、<code>ReadingBasketBar.tsx ≤140</code>（新逻辑一律拆独立模块）。</li>
+<li><strong>1B 开关默认态</strong>：按诊断报告默认为<strong>关闭</strong>（在公开站设置里一键开启，首次打开不强打扰工位）。</li>
+</ul>
+<p><strong>④ 必须跑绿的本机测试命令</strong></p>
+<ul>
+<li><code>npm run typecheck</code></li>
+<li><code>$env:TONGJI_API_KEY=&quot;&quot;; npm test</code></li>
+<li><code>npm run build:static</code></li>
+<li><code>node --experimental-strip-types --no-warnings scripts/audit-public-release.mjs --simulate-clean-clone --check-static</code></li>
+<li><code>npm run i18n:check</code></li>
+</ul>
+<p><strong>⑤ 验收判据与审查分工</strong></p>
+<ul>
+<li><strong>后端封口</strong>：波次 1A/1B 跑绿全套测试与公开零泄露审计后，由<strong>我（Gemini 4 Neon，异构）</strong>逐行审 diff，再派<strong>全新零上下文独立 GPT 盲审</strong>核查 SQL/安全/并发边界。</li>
+<li><strong>前端封口</strong>：波次 2A/2B 跑绿全套测试、静态构建（确认 1B 增量 ≤15 KB）与审计后，由我核测并派 <strong>Opus 零工具单轮盲审前端 diff</strong>（形成 <strong>GPT 写 → Gemini 核测 → Opus 盲审</strong> 三厂异构闭环），最后一起做多宽浏览器与手机端实测验收。</li>
+</ul>
+<hr>
+<p>确认无误请回 <strong>“确认”</strong>（如果希望公开站 1B 的桌宠/开屏开关<strong>默认开启</strong>而非默认关闭，回 <strong>“确认，1B 默认开”</strong> 即可），我立刻启动波次 1A！</p>
+</div></article>
+<article class="turn user" data-role="user"><div class="role-tag">User</div><div class="bubble"><p>确认</p>
+</div></article>
+<article class="turn assistant" data-role="assistant"><div class="role-tag">Antigravity Assistant</div><div class="bubble"><p>已获确认，立即启动<strong>阶段 1 · 波次 1A（BE-1 + BE-3 + 净仓排除 4 张壁纸）</strong>的 Codex 隔离代工（<code>gpt-6.3-astra</code> / <code>xhigh</code> / <code>fast</code>）。完成后由我逐行核查 <code>git diff</code> 并独立复跑全套测试与公开零泄露审计。</p>
+</div></article>
+<article class="turn assistant" data-role="assistant"><div class="role-tag">Antigravity Assistant</div><div class="bubble"><p><strong>波次 1A（BE-1 + BE-3 + 净仓排除壁纸）</strong>已派发给 Codex（<code>gpt-6.3-astra</code> / <code>xhigh</code> / <code>fast</code>）在后台构建并自测，完成后会自动唤醒我核验 diff 与复跑测试。</p>
+</div></article>
+<article class="turn assistant" data-role="assistant"><div class="role-tag">Antigravity Assistant</div><div class="bubble"><p>波次 1A（BE-1 + BE-3）已完成主体源码改动，刚推进到 <code>tests/ai-radar.test.ts</code> 尾部回归用例收尾并准备跑自测；留 180 秒让它跑完单测与零泄露审计交卷。</p>
+</div></article>
+<article class="turn assistant" data-role="assistant"><div class="role-tag">Antigravity Assistant</div><div class="bubble"><p>（等待波次 1A 跑完自测交卷。）</p>
+</div></article>
+<article class="turn user" data-role="user"><div class="role-tag">User</div><div class="bubble"><p>继续，刚刚报错了</p>
+</div></article>
+<article class="turn assistant" data-role="assistant"><div class="role-tag">Antigravity Assistant</div><div class="bubble"><p>收到，刚看到是服务端重启中断了后台任务。我先查一下 Codex 刚才已经落盘了多少波次 1A 的代码，并直接跑一遍编译和测试看看进度，无缝接着推进。</p>
+</div></article>
+<article class="turn assistant" data-role="assistant"><div class="role-tag">Antigravity Assistant</div><div class="bubble"><p>好消息：刚才波次 1A 的 <strong>14 个文件改动（含 7 条新回归测试）已经全部落盘</strong>，中断时它已经在跑自测（且沙盒里仅因 <code>git clone</code> 权限受限报了 1 条）。我现在直接在宿主机环境跑完整的 <code>typecheck</code> + 全量单测 + 公开净仓零泄露审计，同时检查有没有沙盒残留临时目录。</p>
+</div></article>
+<article class="turn assistant" data-role="assistant"><div class="role-tag">Antigravity Assistant</div><div class="bubble"><p><code>typecheck</code> 已通过（退出码 0），公开零泄露审计与全量单测正在后台跑完，我等它完成立即核验结果并衔接波次 1B。</p>
+</div></article>
+<article class="turn assistant" data-role="assistant"><div class="role-tag">Antigravity Assistant</div><div class="bubble"><p>波次 1A 宿主机全套验证已<strong>全绿通过</strong>：</p>
+<ul>
+<li><code>npm run typecheck</code>：退出码 <code>0</code></li>
+<li><code>audit-public-release.mjs --simulate-clean-clone</code>：<code>0</code> 违规（净历史公开仓已干净排除 4 张内置壁纸 JPG，文件数 <code>218</code>）</li>
+<li><code>$env:TONGJI_API_KEY=&quot;&quot;; npm test</code>：<strong>159 / 159 全绿</strong>（含 7 条新回归测试）</li>
+</ul>
+<p>我刚逐行复核完波次 1A 的全部 diff，顺手发现 <code>routes.ts</code> 里非全局搜索的一处细节边界待核对；确认后马上派发<strong>波次 1B（BE-2：内容再筛选、<code>industry/tech</code> 误分类回退、确定性降噪与幂等迁移）</strong>。</p>
+</div></article>
+<article class="turn assistant" data-role="assistant"><div class="role-tag">Antigravity Assistant</div><div class="bubble"><p><strong>波次 1B（BE-2：内容再筛选、<code>industry/tech</code> 误分类回退、确定性过滤、5+2 源外科手术调优与幂等配置迁移）</strong>已派发给 Codex（<code>gpt-6.3-astra</code> / <code>xhigh</code> / <code>fast</code>），同时纳入了刚排查出的 <code>routes.ts</code> 非全局搜索门禁补齐。完成后我会立刻在宿主机复跑全量测试与零泄露审计，再进入独立 GPT 后端盲审。</p>
+</div></article>
+<article class="turn assistant" data-role="assistant"><div class="role-tag">Antigravity Assistant</div><div class="bubble"><p>波次 1B 已写完主体过滤与迁移逻辑，正在更新和补齐 <code>tests/ai-radar.test.ts</code> 回归用例并跑沙盒自测；留 180 秒等它收尾交卷。</p>
+</div></article>
+<article class="turn assistant" data-role="assistant"><div class="role-tag">Antigravity Assistant</div><div class="bubble"><p>（等待波次 1B 完成并自测收尾。）</p>
+</div></article>
+<article class="turn assistant" data-role="assistant"><div class="role-tag">Antigravity Assistant</div><div class="bubble"><p>波次 1B 刚写完最后一条非全局搜索门禁测试，正进入沙盒自测收尾，预计 1–2 分钟内交卷。</p>
+</div></article>
+<article class="turn assistant" data-role="assistant"><div class="role-tag">Antigravity Assistant</div><div class="bubble"><p>（等待波次 1B 沙盒自测完成。）</p>
+</div></article>
+<article class="turn assistant" data-role="assistant"><div class="role-tag">Antigravity Assistant</div><div class="bubble"><p>波次 1B 正在做最后汇报收口，等几十秒它交卷后我立刻在宿主机跑全量单测与零泄露审计。</p>
+</div></article>
+<article class="turn assistant" data-role="assistant"><div class="role-tag">Antigravity Assistant</div><div class="bubble"><p>（等待波次 1B 交卷。）</p>
+</div></article>
+<article class="turn assistant" data-role="assistant"><div class="role-tag">Antigravity Assistant</div><div class="bubble"><p>波次 1B 已完工交卷（改动 9 个文件、新增 8 条回归测试）。下一步我在宿主机对<strong>整个阶段 1 后端（波次 1A + 1B）</strong>跑完 <code>typecheck</code> + 全量单测 + 净仓零泄露审计，并导出纯后端 diff 准备进入独立 GPT 后端盲审。</p>
+</div></article>
+<article class="turn assistant" data-role="assistant"><div class="role-tag">Antigravity Assistant</div><div class="bubble"><p>（等待宿主机全量单测与公开净仓零泄露审计完成。）</p>
+</div></article>
+<article class="turn assistant" data-role="assistant"><div class="role-tag">Antigravity Assistant</div><div class="bubble"><p>宿主机全量单测跑出 <strong>164/167 通过、3 条旧测试失败</strong>（<code>typecheck</code> 与净仓零泄露审计均通过，<code>v60 wave 1A</code> 与 <code>wave 1B</code> 新增测试全绿）。我立刻查看是哪 3 条既有测试被波次 1B 改动波及，先修到 167/167 全绿再进后端审查。</p>
+</div></article>
+<article class="turn user" data-role="user"><div class="role-tag">User</div><div class="bubble"><p>继续把</p>
+</div></article>
+<article class="turn assistant" data-role="assistant"><div class="role-tag">Antigravity Assistant</div><div class="bubble"><p>收到，继续推进！我刚定位到波次 1B 收紧 <code>ai-tracks.ts</code> 官方源模型晋升规则后引发的逻辑倒挂（官方源比第三方源还容易漏拦 <code>API Pricing</code> 等正常条目），导致 3 条旧公开导出测试失败。先用 1 秒探针核实 3 条失败用例的精确触发点，立刻精准修好并跑绿全量 167 测。</p>
+</div></article>
+<article class="turn assistant" data-role="assistant"><div class="role-tag">Antigravity Assistant</div><div class="bubble"><p>已查明全部 3 条失败用例的共同根因：波次 1B 在 <code>ai-tracks.ts</code> 中把官方源分支挪到了 <code>MODEL_POLICY_SIGNAL_RE</code> 之前，导致官方源反而比第三方源少吃政策/定价/发布词（连 <code>OpenAI API Pricing</code> 和含 <code>API</code> 的测试条都被误拒），同时把官方技术架构/基准文章也误拦了。</p>
+<p>我现在修正 <code>ai-tracks.ts</code>：对官方源先用 <code>OFFICIAL_PROMO_TITLE</code>（补齐 <code>inside our ... team</code>）一票否决招聘/访谈/活动/品牌宣传，再让官方源与第三方共享完整政策信号并保留实质技术研究信号（去除裸 <code>model/pro/update</code> 泛词）。修完立即复跑全量测试。</p>
+</div></article>
+<article class="turn assistant" data-role="assistant"><div class="role-tag">Antigravity Assistant</div><div class="bubble"><p>（正在宿主机复跑 <code>typecheck</code>、净仓零泄露审计与全量 167 条单测，跑完立刻反馈。）</p>
+</div></article>
+<article class="turn assistant" data-role="assistant"><div class="role-tag">Antigravity Assistant</div><div class="bubble"><p>阶段 1 后端已全部跑绿：<strong><code>npm run typecheck</code> 通过、<code>npm test</code> 167/167 全通过、<code>audit-public-release.mjs --simulate-clean-clone</code> 0 违规</strong>（净仓已干净排除 4 张内置壁纸 JPG）。下一步我完成波次 1B 的异构 diff 核查并立即派发零工具独立 GPT 后端盲审（<code>invoke_codex_review.ps1</code>），后端封口后再进入阶段 2 前端改造。</p>
+</div></article>
+<article class="turn assistant" data-role="assistant"><div class="role-tag">Antigravity Assistant</div><div class="bubble"><p>我在异构核对 <code>routes.ts</code> 时顺手抓到一个边界 bug：<code>pageInteger</code> 没过滤空字符串，导致 <code>?limit=</code> 会因为 <code>Number(&quot;&quot;) === 0</code> 被夹紧成 <code>1</code> 而不是回退默认 <code>40</code>。我先顺手修掉，再打包精炼后端 diff（≤45 KB、零裁判暗示词）派发独立 GPT 后端盲审。</p>
+</div></article>
+<article class="turn assistant" data-role="assistant"><div class="role-tag">Antigravity Assistant</div><div class="bubble"><p>已打包 44.5 KB 精炼后端 diff（零工具单轮、无裁判暗示词），现派发<strong>独立 GPT 后端盲审</strong>（<code>invoke_codex_review.ps1</code>，<code>gpt-6.3-astra</code> / <code>xhigh</code> / <code>fast</code>，首检 360s / 硬顶 660s）。审完裁决收口后立刻进入阶段 2 前端改造。</p>
+</div></article>
+<article class="turn assistant" data-role="assistant"><div class="role-tag">Antigravity Assistant</div><div class="bubble"><p>（等待独立 GPT 后端盲审交卷。）</p>
+</div></article>
+<article class="turn assistant" data-role="assistant"><div class="role-tag">Antigravity Assistant</div><div class="bubble"><p>独立 GPT 后端盲审（46 秒零工具单轮）已交卷。经我逐条核验，采纳 <strong>4 条实打实的边界真缺陷</strong>（驳回 5 条与单机/审计既有契约不符或过度设计项）：</p>
+<ol>
+<li><code>ai-tracks.ts</code>：<code>OFFICIAL_PROMO_TITLE</code> 里裸词 <code>jobs?</code> 会误杀 <code>Introducing the Batch Jobs API</code> 这类官方批处理接口发布 → 改为需要招聘语境（<code>job openings/postings</code> 等）；</li>
+<li><code>enrich/index.ts</code>：<code>PRACTICE_SIGNAL</code> 裸词 <code>agents?</code> 会让 <code>Agent startup secures $40M Series B</code> 误回退到 <code>learning</code> → 补齐 <code>Series A–F / seed round / secures $</code> 融资拦截，并要求 <code>agent</code> 搭配具体工程/框架/工作流信号；</li>
+<li><code>noise.ts</code>：无短语的整条纯错页标题如 <code>HTTP ERROR 403</code> / <code>502 Error</code> 会漏网 → 补齐整条锚定状态码分支（仍绝不误杀排障文）；</li>
+<li><code>db.ts</code>：v60 迁移删除旧 Cookbook 订阅时只比对已存在键、未校验键数量，且对用户显式清空的 <code>excludeTitleKeywords: []</code> 也合并了词 → 补齐精确键集核对与尊重显式空数组。</li>
+</ol>
+<p>我现在落地这 4 处微修并复跑全量单测封口后端，紧接着派发<strong>阶段 2 前端波次 2A（FE-1 弹窗硬隔离 + FE-2 每页条数 6/12/18/24 可调）</strong>。</p>
+</div></article>
+<article class="turn assistant" data-role="assistant"><div class="role-tag">Antigravity Assistant</div><div class="bubble"><p>（后端盲审微修已落地并补充回归断言，正在宿主机复跑最终验证，跑绿立即进入阶段 2 前端波次 2A。）</p>
+</div></article>
+<article class="turn assistant" data-role="assistant"><div class="role-tag">Antigravity Assistant</div><div class="bubble"><p>阶段 1 后端已彻底封口通过（<strong>167/167 全绿、<code>typecheck=0</code>、净仓零泄露审计 0 违规</strong>）。现在切换至<strong>阶段 2 前端</strong>，先速读一下 <code>modern-web-guidance</code> 前端护栏并立刻派发<strong>波次 2A（FE-1 桌面/手机弹窗硬隔离 + FE-2 每页条数 6/12/18/24 可调与 3 处既有分页暗坑根治）</strong>。</p>
+</div></article>
+<article class="turn assistant" data-role="assistant"><div class="role-tag">Antigravity Assistant</div><div class="bubble"><p>已读完 <code>modern-web-guidance</code> 的原生 <code>&lt;dialog&gt;</code> 最佳实践（<code>showModal()</code>、<code>dialog:modal</code> + <code>dialog::backdrop { overflow: hidden; overscroll-behavior: contain }</code>、<code>closedby=&quot;any&quot;</code> 加 Safari 指针坐标回退防划词误关、禁用无条件 <code>display</code>）。</p>
+<p>现派发<strong>阶段 2 · 波次 2A（FE-1 桌面/手机弹窗彻底隔离 + FE-2 每页条数 <code>6/12/18/24</code> 可调与 3 处既有分页暗坑根治）</strong>给 Codex（<code>gpt-6.3-astra</code> / <code>xhigh</code> / <code>fast</code>）。完成后我将在宿主机复跑全量测试、<code>typecheck</code>、<code>i18n:check</code> 与构建核验，再衔接波次 2B（公开站体验修复 + 方案 1B 零后端极轻桌宠与轻开屏）。</p>
+</div></article>
+<article class="turn assistant" data-role="assistant"><div class="role-tag">Antigravity Assistant</div><div class="bubble"><p><strong>阶段 2 · 波次 2A（FE-1 弹窗硬隔离 + FE-2 每页 <code>6/12/18/24</code> 可调与 3 处分页暗坑修复）</strong>已派发给 Codex（<code>gpt-6.3-astra</code> / <code>xhigh</code> / <code>fast</code>）执行构建与自测，完成后自动唤醒我进行宿主机复测与波次 2B 衔接。</p>
+</div></article>
+<article class="turn assistant" data-role="assistant"><div class="role-tag">Antigravity Assistant</div><div class="bubble"><p>波次 2A 进展很顺（5 秒前刚落地 <code>styles.css</code> 的 <code>@media (width &lt; 640px)</code> 零缝隙断点与 <code>html[data-viewport=&quot;phone&quot;]</code> 严格隔离，正继续收尾组件接线与回归测试）；继续给 180 秒等它完成自测交卷。</p>
+</div></article>
+<article class="turn assistant" data-role="assistant"><div class="role-tag">Antigravity Assistant</div><div class="bubble"><p>（等待波次 2A 构建与自测完成。）</p>
+</div></article>
+<article class="turn assistant" data-role="assistant"><div class="role-tag">Antigravity Assistant</div><div class="bubble"><p>波次 2A 全部 8 个独立前端模块与 <code>App.tsx</code>/组件接线均已落地，此刻正忙着补完 <code>tests/ai-radar.test.ts</code> 回归用例并跑 <code>typecheck</code> / <code>i18n:check</code> / <code>build</code>（0 秒前有实时进展）；再给 180 秒让它跑完自测交卷。</p>
+</div></article>
+<article class="turn assistant" data-role="assistant"><div class="role-tag">Antigravity Assistant</div><div class="bubble"><p>（等待波次 2A 自测完成交卷。）</p>
+</div></article>
+<article class="turn assistant" data-role="assistant"><div class="role-tag">Antigravity Assistant</div><div class="bubble"><p>波次 2A 已跑绿 <code>typecheck</code>、新增 10 项回归测试（23/23 全通过）及 Vite 样式产物校验，正在补做最后一遍 <code>i18n:check</code> 并落盘交卷，马上完成。</p>
+</div></article>
+<article class="turn assistant" data-role="assistant"><div class="role-tag">Antigravity Assistant</div><div class="bubble"><p>（等待波次 2A 最终交卷。）</p>
+</div></article>
+<article class="turn assistant" data-role="assistant"><div class="role-tag">Antigravity Assistant</div><div class="bubble"><p>波次 2A 仍在活跃收尾（5 秒前刚做完最后检查），给最后 90 秒自然退出；如到期未退出，所有源码和测试已落盘，我直接接手在宿主机跑全套验证。</p>
+</div></article>
+<article class="turn assistant" data-role="assistant"><div class="role-tag">Antigravity Assistant</div><div class="bubble"><p>（等待波次 2A 收口退出。）</p>
+</div></article>
+<article class="turn assistant" data-role="assistant"><div class="role-tag">Antigravity Assistant</div><div class="bubble"><p>波次 2A 核心代码、8 个新模块与回归测试均已完整落盘（刚才已达到 15 分钟上限仍在做额外核对），我先结束该后台进程避免继续空耗，并立刻在宿主机接手跑全套 <code>typecheck</code>、<code>i18n:check</code>、<code>build</code>、<code>build:static</code> 与全量单测。</p>
+</div></article>
+<article class="turn assistant" data-role="assistant"><div class="role-tag">Antigravity Assistant</div><div class="bubble"><p>（已清理沙盒临时缓存并确认全部 5 个 <code>size_ratchet</code> 文件均严守行上限，其中 <code>ItemDetailDrawer</code> 与 <code>QuickBlockModal</code> 还更瘦身了；正在宿主机跑完 <code>typecheck</code>/<code>i18n:check</code>/<code>build</code>/<code>build:static</code> 与全量单测。）</p>
+</div></article>
+<article class="turn assistant" data-role="assistant"><div class="role-tag">Antigravity Assistant</div><div class="bubble"><p>波次 2A 宿主机全套验证<strong>全绿通过</strong>：</p>
+<ul>
+<li><code>npm run typecheck</code>：退出码 <code>0</code></li>
+<li><code>npm run i18n:check</code>：<strong>2009 / 2009（100% 覆盖）</strong></li>
+<li><code>npm run build</code> &amp; <code>npm run build:static</code>：均成功（<code>dist-static</code> CSS 体积还从 126.95 KB 缩到了 124.23 KB）</li>
+<li><code>$env:TONGJI_API_KEY=&quot;&quot;; npm test</code>：<strong>177 / 177 全绿</strong>（含波次 2A 新增 10 项真实逻辑回归测试）</li>
+<li>全部 5 个 <code>size_ratchet</code> 文件均严守行上限（<code>ItemDetailDrawer</code> 与 <code>QuickBlockModal</code> 还更精简了）</li>
+</ul>
+<p>下一步我核对一下公开静态产物审计门禁的具体禁止词，马上派发最后一块代码构建：<strong>波次 2B（FE-3 公开站首屏交错排序/精选 Bug/刷新同步 + 方案 1B 零后端纯静态极轻桌宠与轻开屏 ≤15 KB）</strong>。</p>
+</div></article>
+<article class="turn assistant" data-role="assistant"><div class="role-tag">Antigravity Assistant</div><div class="bubble"><p>已核对 <code>dist-static</code> 既有基线（合计 <code>756.6 KB</code>）与零泄露门禁清单（全部本机私有词和 <code>cinema/</code> 目录禁令保持不动）。现派发<strong>波次 2B（FE-3 公开站体验修复 + 方案 1B 零后端纯静态极轻桌宠与轻开屏 ≤15 KB）</strong>给 Codex（<code>gpt-6.3-astra</code> / <code>xhigh</code> / <code>fast</code>）。完成后我会在宿主机核验包体增量、全量测试与零泄露审计，再派 <strong>Opus 零工具单轮前端盲审</strong>。</p>
+</div></article>
+<article class="turn assistant" data-role="assistant"><div class="role-tag">Antigravity Assistant</div><div class="bubble"><p><strong>阶段 2 · 波次 2B（FE-3 公开站体验修复 + 方案 1B 零后端纯静态极轻桌宠与轻开屏 ≤15 KB）</strong>已派发给 Codex（<code>gpt-6.3-astra</code> / <code>xhigh</code> / <code>fast</code>），完成后我会立刻在宿主机做全套构建、包体核验、全量单测、公开零泄露审计，然后派发 <strong>Opus 零工具单轮前端盲审</strong>。</p>
+</div></article>
+<article class="turn assistant" data-role="assistant"><div class="role-tag">Antigravity Assistant</div><div class="bubble"><p>波次 2B 主体代码已写完，正往 <code>tests/ai-radar.test.ts</code> 追加 <code>v60 wave 2B</code> 回归用例并准备跑自测（2 秒前有实时进展）；留 180 秒让它收尾交卷。</p>
+</div></article>
+<article class="turn assistant" data-role="assistant"><div class="role-tag">Antigravity Assistant</div><div class="bubble"><p>（等待波次 2B 自测收尾。）</p>
+</div></article>
+<article class="turn assistant" data-role="assistant"><div class="role-tag">Antigravity Assistant</div><div class="bubble"><p>波次 2B 已将 <code>PublicIntro</code>、<code>PublicPet</code> 接入 <code>App.tsx</code> 静态分支，正在收尾 <code>e-ink</code>/<code>prefers-reduced-motion</code> 样式与 <code>v60 wave 2B</code> 回归测试（4 秒前有实时进展）；再给 180 秒让它跑完自测交卷。</p>
+</div></article>
+<article class="turn assistant" data-role="assistant"><div class="role-tag">Antigravity Assistant</div><div class="bubble"><p>（等待波次 2B 自测完成。）</p>
+</div></article>
+<article class="turn assistant" data-role="assistant"><div class="role-tag">Antigravity Assistant</div><div class="bubble"><p>波次 2B 刚跑绿全部新增 <code>v60 wave 2B</code>（9/9）与相关旧测（13/13），正做最后一步包体与静态审计统计准备交卷，马上完成。</p>
+</div></article>
+<article class="turn assistant" data-role="assistant"><div class="role-tag">Antigravity Assistant</div><div class="bubble"><p>（等待波次 2B 最终落盘。）</p>
+</div></article>
+<article class="turn assistant" data-role="assistant"><div class="role-tag">Antigravity Assistant</div><div class="bubble"><p>波次 2B 已完工交卷（1B 懒加载产物仅 <code>3.9 KB</code>、连同 FE-3 总增量 <code>11.1 KB ≤ 15 KB</code>，12-15 快照首屏前 18 条 DEV 从 9 条降至 3 条、科学从 0 条升至 4 条）。</p>
+<p>我现在在宿主机跑全套标准验证（<code>typecheck</code> + <code>i18n:check</code> + <code>build</code> + <code>build:static</code> + 完整净仓与静态产物零泄露审计 + 全量单测），同时查一下 Opus 实时余量，准备进入<strong>Opus 零工具单轮前端盲审</strong>。</p>
+</div></article>
+<article class="turn assistant" data-role="assistant"><div class="role-tag">Antigravity Assistant</div><div class="bubble"><p>（正在宿主机跑全套标准构建、净仓与静态产物零泄露审计及全量单测，跑绿立即派发 Opus 零工具单轮前端盲审。）</p>
+</div></article>
+<article class="turn assistant" data-role="assistant"><div class="role-tag">Antigravity Assistant</div><div class="bubble"><p>宿主机全套标准验证已<strong>全部跑绿</strong>：</p>
+<ul>
+<li><code>npm run typecheck</code>：退出码 <code>0</code></li>
+<li><code>npm run i18n:check</code>：<strong>2039 / 2039（100% 覆盖）</strong></li>
+<li><code>npm run build</code> &amp; <code>npm run build:static</code>：全部成功（<code>PublicIntro</code> 仅 <code>0.94 KB JS + 0.34 KB CSS</code>，<code>PublicPet</code> 仅 <code>2.24 KB JS + 0.40 KB CSS</code>）</li>
+<li><code>$env:TONGJI_API_KEY=&quot;&quot;; npm test</code>：<strong>186 / 186 全通过，0 失败</strong></li>
+</ul>
+<p>我先核对一下完整静态审计日志并抽取 ≤12 KB 核心前端代码摘要，紧接着派发 <strong>Opus（<code>claude-opus-5-5-high</code>）零工具单轮前端盲审</strong>（实现 GPT 写 → Gemini 核测 → Opus 盲审的三厂异构闭环）。</p>
+</div></article>
+<article class="turn assistant" data-role="assistant"><div class="role-tag">Antigravity Assistant</div><div class="bubble"><p>等等！核查刚才的静态审计日志时抓到一个关键异常：<code>dist-static</code> 静态产物本身是 <strong>0 违规</strong>，但工作树扫描突然多了文件并报出 <strong>1 条违规</strong>（<code>audit exit=1</code>）。我先立刻查出这条违规项并修干净，再派 Opus 前端盲审。</p>
+</div></article>
+<article class="turn assistant" data-role="assistant"><div class="role-tag">Antigravity Assistant</div><div class="bubble"><p>虚惊一场，查清了：是波次 2B 在沙盒里把 <code>$env:TEMP</code> 指向工作目录时 Node 22 残留的临时目录 <code>node-compile-cache/</code>（不是源码泄露）。我立刻删掉它并复跑完整零泄露审计，同时把前端核心代码精炼到 <code>≤12 KB</code> 准备发给 <strong>Opus 零工具单轮前端盲审</strong>。</p>
+</div></article>
+<article class="turn assistant" data-role="assistant"><div class="role-tag">Antigravity Assistant</div><div class="bubble"><p>已清理 <code>node-compile-cache/</code> 并复跑完整审计：<strong>238 个工作树文件、233 个净克隆文件与 25 个静态公开产物全部 0 违规（<code>audit exit=0</code>）</strong>。</p>
+<p>现已派发 <strong>Opus（<code>Claude Opus 5.5 (High)</code>，工位 <code>op-v60-fe1</code>）</strong> 进行零工具单轮前端盲审，等待其回执后逐条核验并收口验收。</p>
+<p>[Open the Swarm UI](sidecar://swarm/swarm_board/?auto_open=false)</p>
+</div></article>
+<article class="turn assistant" data-role="assistant"><div class="role-tag">Antigravity Assistant</div><div class="bubble"><p>（等待 Opus 前端盲审交卷。）</p>
+</div></article>
+<article class="turn assistant" data-role="assistant"><div class="role-tag">Antigravity Assistant</div><div class="bubble"><p>Opus 前端零工具盲审（<code>op-v60-fe1</code>，约 65 秒交卷）已完成并已回收工位。经逐条核验，采纳 <strong>4 处实打实的前端体验/无障碍缺陷</strong>：</p>
+<ol>
+<li><code>PublicPet.tsx</code>：原先把 <code>prefers-reduced-motion</code> / <code>e-ink</code> 混进 <code>disabled={silent}</code>，会导致开启“减弱动画”的系统用户点不动桌宠气泡 → 拆分为“仅暂停动画（<code>data-motion=&quot;off&quot;</code>）”与“仅遮挡/隐藏时禁交互”；</li>
+<li><code>book-page-size.ts</code>：Safari 隐私模式等写 <code>localStorage</code> 抛错时，原本丢弃用户刚选的合法页长退回 18 → 改为当次会话保留所选 <code>size</code>；同时把未传 <code>pageNumber</code> 时的页码计算由 <code>Math.floor(offset / pageSize) + 1</code> 改为 <code>Math.ceil(offset / pageSize) + 1</code>；</li>
+<li><code>useOverlayController.ts</code>：<code>desktop ↔ tablet</code> 之间缩放（同属宽屏 <code>DesktopDialog</code>）误关正在操作的表单弹窗 → 改为仅在跨 <code>phone ↔ 宽屏</code> 或新视口不允许该面板时关闭（保留 <code>detail</code> 跨端迁移）；</li>
+<li><code>static-focus-order.ts</code>：未知分类原本并入 <code>learning</code> 队列 → 独立第 5 队列防偏权。</li>
+</ol>
+<p>我现在先看一眼相关测试行并一次性落地这 4 处微修、同步更新 <code>CONTEXT_ai_radar.md</code> 状态卡，然后跑最后一轮全量验证封口！</p>
+</div></article>
+<article class="turn assistant" data-role="assistant"><div class="role-tag">Antigravity Assistant</div><div class="bubble"><p>已落地 Opus 前端盲审采纳的全部 4 处微修并更新 <code>CONTEXT_ai_radar.md</code> 状态卡。我现在在宿主机跑最后一轮全链路终检（类型检查、词典检查、双端构建、净仓与静态零泄露审计、全量 186 条单测及 <code>size_ratchet</code> 核验），跑完即向你呈交完整交付验收清单。</p>
+</div></article>
+<article class="turn assistant" data-role="assistant"><div class="role-tag">Antigravity Assistant</div><div class="bubble"><p>（正在跑最后一轮宿主机全套终检，完成后立即向你汇报所有实测数据与验收清单。）</p>
+</div></article>
+<article class="turn assistant" data-role="assistant"><div class="role-tag">Antigravity Assistant</div><div class="bubble"><p>终检里 <code>typecheck</code>、<code>i18n:check</code>、双端构建与完整零泄露审计全部退出码 <code>0</code>，单测 <strong>185/186 通过、仅 1 条失败</strong>（预计是刚拆分 <code>PublicPet</code> 参数名命中的旧字符串断言）。我立刻定位这条失败并补平复跑。</p>
+</div></article>
+<article class="turn assistant" data-role="assistant"><div class="role-tag">Antigravity Assistant</div><div class="bubble"><p>（已同步测试断言并复跑终检，马上出最终绿灯结果。）</p>
+</div></article>
+<article class="turn assistant" data-role="assistant"><div class="role-tag">Antigravity Assistant</div><div class="bubble"><p>全部 5 个阶段已闭环完工，宿主机全链路终检全部绿灯通过。下面汇总本次 AI Radar v60 改造的实测交付结果、双模型盲审采纳项以及接下来的共同验收清单。</p>
+<hr>
+<h3>一、全链路终检实测结果（全部 <code>[实测]</code>）</h3>
+<div class="table-wrap"><table><thead><tr><th style="text-align:left">检查项</th><th style="text-align:left">实测结果</th></tr></thead><tbody><tr><td style="text-align:left"><code>npm run typecheck</code></td><td style="text-align:left"><strong>退出码 <code>0</code></strong></td></tr><tr><td style="text-align:left"><code>npm run i18n:check</code></td><td style="text-align:left"><strong>2039 / 2039（100% 覆盖，0 缺失）</strong></td></tr><tr><td style="text-align:left"><code>$env:TONGJI_API_KEY=&quot;&quot;; npm test</code></td><td style="text-align:left"><strong>186 / 186 全通过，0 失败</strong>（新增 34 条 v60 回归用例，含真实逻辑与静态产物校验）</td></tr><tr><td style="text-align:left"><code>npm run build</code> &amp; <code>npm run build:static</code></td><td style="text-align:left"><strong>双端均成功</strong>；1B 懒加载产物（<code>PublicPet</code> + <code>PublicIntro</code>）合计 <strong><code>4,031 B</code></strong>，连同 FE-3 全部改动静态 JS+CSS 总增量 <strong><code>+11,422 B</code></strong>（严格 ≤ <code>15,000 B</code>）</td></tr><tr><td style="text-align:left"><code>scripts/audit-public-release.mjs --simulate-clean-clone --check-static</code></td><td style="text-align:left"><strong>PASS，0 违规</strong>（工作树 238 文件 / 净克隆 233 文件已排除 4 张内置壁纸 JPG / 静态产物 25 文件全部 0 泄露）</td></tr><tr><td style="text-align:left">5 项 <code>size_ratchet</code> 行上限</td><td style="text-align:left"><strong>5/5 严守</strong>（<code>collectors/index.ts</code> 1125/1150、<code>ItemView.tsx</code> 934/960、<code>ItemDetailDrawer.tsx</code> 569/620、<code>QuickBlockModal.tsx</code> 121/165、<code>ReadingBasketBar.tsx</code> 129/140）</td></tr><tr><td style="text-align:left">服务与数据红线</td><td style="text-align:left"><strong>0 触碰</strong> <code>release/</code> 与运行中的 <code>AIRadar.exe</code>；状态卡 <code>CONTEXT_ai_radar.md</code> 已同步更新（25 非空行，已记录你批复的 1B 例外与净仓排壁纸修订）</td></tr></tbody></table></div>
+<hr>
+<h3>二、四大需求落地摘要与跨模型双审闭环</h3>
+<ol>
+<li><strong>阶段 1 · 后端稳固、满周配额复核与内容再筛选（Codex 构建 → 我逐行核 diff → 独立 GPT 零工具盲审）</strong></li>
+</ol>
+<ul>
+<li><strong>满周配额结论</strong>：<code>12-12..18</code> 同济实际用量仅占周帽 <code>22.1%</code> 请求 / <code>27.8%</code> tokens，免费预译已稳定在 <code>16–121/日</code>，<strong>维持全部配额与 Tier 2 付费熔断不动</strong>；统一收口 <code>ai-focus-curator.ts</code> 精选路径为后台只补缺失标题（摘要留给详情页按需译）。</li>
+<li><strong>P0 与 CI 堵漏</strong>：补齐 <code>db.ts</code>、<code>digest.ts</code>、<code>hot.ts</code>、<code>subscription-resolve.ts</code> 全部裸 <code>json_extract</code> 的 <code>json_valid</code> 守卫；全后端统一先审后显与模型折叠可见性（含频道内搜索）；<code>export-static.ts</code> 与 <code>ai-router.ts</code> 补齐 CI 非晋升模型前置排除与免费池脱敏错误分类诊断；<code>audit-public-release.mjs</code> 净仓导出排除 <code>src/web/public/cinema/*.{jpg,png,webp}</code>（不伤本机 EXE）。</li>
+<li><strong>内容再筛选与幂等迁移</strong>：<code>enrich/index.ts</code> 救回 <code>industry/tech</code> 误分类的 AI 实战文；<code>noise.ts</code> + <code>rss.ts</code> 拦截整条错误页与垃圾变体；<code>builtin-sources.ts</code> 精准调优 7 公共源（移除两路 <code>commits/main.atom</code>、<code>中文重案</code> 关闭宽泛摘要匹配等），并在 <code>db.ts</code> 追加仅改旧默认值的 v60 幂等迁移。</li>
+<li><strong>GPT 后端盲审采纳 4 处真缺陷</strong>（其余 5 条按单机/审计契约驳回）：修复 <code>ai-tracks.ts</code> 裸词 <code>jobs?</code> 误杀 <code>Batch Jobs API</code>、修复 <code>enrich/index.ts</code> 裸词 <code>agents?</code> 误放 <code>Series B</code> 融资稿、补齐纯状态码 <code>HTTP ERROR 403</code> 拦截、补齐迁移精确键集校验与尊重显式空排除数组（另由我异构核查修复了 <code>routes.ts</code> <code>?limit=</code> 空串变 <code>1</code> 的边界 bug）。</li>
+</ul>
+<ol>
+<li><strong>阶段 2 · 弹窗硬隔离、每页条数可调与公开站 1B（Codex 构建 → 我核测 → Opus 零工具单轮盲审，三厂异构闭环）</strong></li>
+</ol>
+<ul>
+<li><strong>桌面/手机弹窗彻底隔离</strong>：新建 <code>viewport.ts</code>（零缝隙 <code>min-width: 640 / 1024</code> + 根 <code>data-viewport</code>）、<code>useOverlayController.ts</code> 与原生 <code>&lt;dialog&gt;</code> 桌面容器 <code>DesktopDialog.tsx</code> / <code>ViewportDialog.tsx</code>（并参照 <strong>Modern Web Guidance</strong> 落实 <code>dialog:modal</code> 与 <code>::backdrop</code> 滚动隔离、<code>closedby=&quot;any&quot;</code> 加 <code>pointerdown/up</code> 坐标外点防划词误关）；彻底移除了桌面端误套 <code>MobileSheetDialog</code> 与编译失效的 <code>sm:drawer-enter</code>/<code>lg:pop-enter</code> 混合动画类。</li>
+<li><strong>每页条数 <code>6 / 12 / 18 / 24</code> 可调</strong>：新建 <code>book-page-size.ts</code> 与 <code>useBookPagination.ts</code>，宽屏与手机独立本地记忆（默认 18，桌面在工具栏更多菜单、手机在筛选抽屉），同步根治 3 处既有分页暗坑。</li>
+<li><strong>公开站体验 + 方案 1B</strong>：修复 <code>repo-static.ts</code> 跨界/科学默认分类误关精选 Bug；新建 <code>static-focus-order.ts</code> 频道交错 + 单源限流（实测 12-15 快照前 18 条 DEV 从 9 条降至 3 条、科学从 0 条升至 4 条）；落地零后端纯静态 <code>PublicPet.tsx</code> + <code>PublicIntro.tsx</code>（默认均关闭，公开站外观面板一键开关，0 <code>/api</code>、0 壁纸）。</li>
+<li><strong>Opus 前端盲审采纳 4 处缺陷</strong>：拆分 <code>PublicPet</code>“减弱动画/e-ink 仅停动画、不禁用点击看气泡”；修复隐私模式写存储抛错时保留当次会话页长与中途切页长页码 <code>Math.ceil</code> 对齐；<code>desktop ↔ tablet</code> 缩放时保留共用宽屏表单弹窗；<code>static-focus-order.ts</code> 未知分类独立第 5 队列。</li>
+</ul>
+<hr>
+<h3>三、当前留待共同真机验收（<code>[未核验]</code>，尚未提交/打包/推送）</h3>
+<p>代码已全部在本地工作树备妥，我未做 <code>git commit</code>、未重打包 <code>AIRadar.exe</code>、未推送公开仓。建议我们按下面顺序完成实机验收：</p>
+<ol>
+<li><strong>多宽 &amp; 高分屏缩放弹窗验收</strong>：在本地预览或 <code>dist-static</code> 预览中，分别测桌面宽屏（1440 / 125%–150% 缩放）、窄边界（639 / 640 / 1024 px）与手机端（390 px）：点开详情、快速屏蔽、同步到手机、公开分享、外观设置、流水线指标，确认桌面绝不出现手机抽屉/上滑动画、手机绝不弹出桌面旧弹窗、拉宽/缩窄无残留。</li>
+<li><strong>每页条数 &amp; 公开站 1B 体验验收</strong>：切换 <code>6 / 12 / 18 / 24</code> 并翻页/切频道验证顺序稳定；在公开静态站里打开外观面板试试手动开启<strong>极轻桌宠（小猫 / 光学棱镜）</strong>和<strong>轻雅开屏预览</strong>，同时核对首屏多样性与 <code>explore</code>/<code>science</code> 精选。</li>
+</ol>
+<p><strong>接下来你希望怎么走？</strong></p>
+<ol>
+<li>现在直接用开发预览 / 静态预览一起做<strong>浏览器实机验收</strong>，还是你先在本地测完再告诉我？</li>
+<li>验收无误后，要不要我一并帮你完成 <strong>本地 <code>git commit</code> + 重新打包 <code>AIRadar.exe</code>（仅打包不启动）+ 跑 <code>export-clean-public-repo.ps1</code> 生成新的无壁纸净历史公开仓</strong>？</li>
+</ol>
+</div></article>
+<article class="turn user" data-role="user"><div class="role-tag">User</div><div class="bubble"><p>@[c:\Users\&lt;USER&gt;\Desktop\gemini\AI跨会话无损接力与脱水元协议.md]</p>
+</div></article>
+
+    </section>
+  </main>
+  <script>
+    (function() {
+      var src = '../sidebar.js';
+      if (window.location.protocol !== 'file:') {
+        src += (src.indexOf('?') >= 0 ? '&' : '?') + '_t=' + Date.now();
+      }
+      var s = document.createElement('script');
+      s.src = src;
+      document.body.appendChild(s);
+    })();
+  </script>
+  <script>
+    function triggerBlobDownload(blob, filename) {
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      a.style.display = 'none';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(function() { URL.revokeObjectURL(url); }, 1500);
+    }
+    function downloadMarkdown(e, relPath, filename) {
+      if (window.location.protocol === 'file:' || !window.fetch || !window.Blob) {
+        return true;
+      }
+      if (e) e.preventDefault();
+      var btn = document.getElementById('downloadMdBtn');
+      var orig = btn ? (btn.getAttribute('data-orig') || btn.innerText) : '';
+      if (btn) {
+        btn.setAttribute('data-orig', orig);
+        btn.innerText = '正在下载...';
+      }
+      var targetUrl = relPath;
+      try { targetUrl = new URL(relPath, window.location.href).href; } catch (err) {}
+      fetch(targetUrl, { cache: 'no-cache' })
+        .then(function(resp) {
+          if (!resp.ok) throw new Error('HTTP ' + resp.status);
+          return resp.text();
+        })
+        .then(function(text) {
+          var blob = new Blob([text], { type: 'text/markdown;charset=utf-8' });
+          triggerBlobDownload(blob, filename);
+          if (btn) {
+            btn.innerText = '已下载 .md';
+            setTimeout(function() { btn.innerText = orig; }, 2000);
+          }
+        })
+        .catch(function() {
+          if (btn) btn.innerText = orig;
+          var a = document.createElement('a');
+          a.href = targetUrl;
+          a.download = filename;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+        });
+      return false;
+    }
+    function fallbackCopy(text, onDone) {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.focus();
+      ta.select();
+      try {
+        if (document.execCommand('copy')) { onDone(); }
+      } catch (e) {}
+      document.body.removeChild(ta);
+    }
+    function copyCanonicalUrl(relPath, btnId, doneLabel) {
+      var btn = document.getElementById(btnId);
+      if (!btn) return;
+      var orig = btn.getAttribute('data-orig') || btn.innerText;
+      btn.setAttribute('data-orig', orig);
+      var targetUrl = window.location.href;
+      try {
+        targetUrl = new URL(relPath, window.location.href).href;
+      } catch (e) {}
+      var onDone = function() {
+        btn.innerText = doneLabel;
+        setTimeout(function() { btn.innerText = orig; }, 2000);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(targetUrl).then(onDone, function() { fallbackCopy(targetUrl, onDone); });
+      } else {
+        fallbackCopy(targetUrl, onDone);
+      }
+    }
+  </script>
+</body>
+</html>

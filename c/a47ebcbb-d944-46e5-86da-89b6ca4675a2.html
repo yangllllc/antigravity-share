@@ -1,0 +1,763 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex">
+  <title>已过期 - Antigravity Share</title>
+  <style>
+    :root {
+      --bg-main: #131314;
+      --bg-sidebar: #1e1f20;
+      --bg-active: #2b2c2f;
+      --bg-bubble-user: #2b2c2f;
+      --bg-bubble-ai: #1e1f20;
+      --text-main: #e3e3e3;
+      --text-sub: #c4c7c5;
+      --accent: #a8c7fa;
+      --border: #3c4043;
+      --code-bg: #0d0e11;
+      --badge-green: #34d399;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Microsoft YaHei", sans-serif;
+      background-color: var(--bg-main);
+      color: var(--text-main);
+      display: flex;
+      min-height: 100vh;
+    }
+    #sidebar {
+      width: 320px;
+      background: var(--bg-sidebar);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      flex-shrink: 0;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+    }
+    .sidebar-header {
+      padding: 16px 14px 12px;
+      border-bottom: 1px solid var(--border);
+    }
+    .sidebar-header h2 {
+      font-size: 16px;
+      color: var(--accent);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .sidebar-header a.home-link {
+      text-decoration: none;
+      color: inherit;
+    }
+    .sync-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      color: var(--badge-green);
+      background: rgba(52, 211, 153, 0.1);
+      padding: 3px 8px;
+      border-radius: 12px;
+      margin-top: 8px;
+    }
+    .sidebar-tools {
+      margin-top: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .sidebar-search {
+      width: 100%;
+      background: var(--bg-main);
+      color: var(--text-main);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 12.5px;
+      outline: none;
+    }
+    .sidebar-search:focus {
+      border-color: var(--accent);
+    }
+    .sidebar-search::placeholder {
+      color: #8e918f;
+    }
+    .view-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .view-tabs {
+      display: inline-flex;
+      background: var(--bg-main);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 2px;
+      gap: 2px;
+    }
+    .view-tab {
+      background: transparent;
+      color: var(--text-sub);
+      border: none;
+      border-radius: 6px;
+      padding: 4px 10px;
+      font-size: 11.5px;
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s;
+    }
+    .view-tab:hover {
+      color: #fff;
+    }
+    .view-tab.active {
+      background: var(--bg-active);
+      color: var(--accent);
+      font-weight: 600;
+    }
+    .mini-btn {
+      background: transparent;
+      color: var(--text-sub);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 4px 8px;
+      font-size: 11px;
+      cursor: pointer;
+    }
+    .mini-btn:hover {
+      background: rgba(255, 255, 255, 0.06);
+      color: #fff;
+    }
+    .conv-list {
+      flex: 1;
+      overflow-y: auto;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .group-section {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      margin-bottom: 4px;
+    }
+    .group-header {
+      width: 100%;
+      background: transparent;
+      border: none;
+      color: var(--text-sub);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 8px;
+      border-radius: 7px;
+      cursor: pointer;
+      text-align: left;
+      font-size: 12px;
+      font-weight: 600;
+      transition: background 0.15s, color 0.15s;
+    }
+    .group-header:hover {
+      background: rgba(255, 255, 255, 0.06);
+      color: #fff;
+    }
+    .group-chevron {
+      display: inline-block;
+      width: 12px;
+      font-size: 10px;
+      text-align: center;
+      transition: transform 0.15s;
+      flex-shrink: 0;
+    }
+    .group-section.collapsed .group-chevron {
+      transform: rotate(-90deg);
+    }
+    .group-icon {
+      font-size: 12px;
+      flex-shrink: 0;
+    }
+    .group-name {
+      flex: 1;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      color: var(--text-main);
+    }
+    .group-count {
+      font-size: 10.5px;
+      font-weight: 500;
+      color: var(--text-sub);
+      background: rgba(255, 255, 255, 0.08);
+      padding: 1px 6px;
+      border-radius: 10px;
+      flex-shrink: 0;
+    }
+    .group-items {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      padding-left: 8px;
+      margin-left: 9px;
+      border-left: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .group-section.collapsed .group-items {
+      display: none;
+    }
+    .conv-item {
+      display: block;
+      text-decoration: none;
+      padding: 8px 10px;
+      border-radius: 8px;
+      transition: background 0.15s;
+      border: 1px solid transparent;
+      color: inherit;
+    }
+    .conv-item:hover {
+      background: rgba(255, 255, 255, 0.06);
+    }
+    .conv-item.active {
+      background: var(--bg-active);
+      border-color: var(--border);
+    }
+    .conv-title {
+      font-size: 13px;
+      font-weight: 500;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      color: #fff;
+    }
+    .conv-meta {
+      font-size: 11px;
+      color: var(--text-sub);
+      margin-top: 3px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+    }
+    .conv-meta-left {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      min-width: 0;
+      overflow: hidden;
+    }
+    .proj-pill {
+      font-size: 10px;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: rgba(168, 199, 250, 0.13);
+      color: var(--accent);
+      max-width: 115px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .empty-hint {
+      padding: 20px 12px;
+      text-align: center;
+      color: var(--text-sub);
+      font-size: 12.5px;
+    }
+    #main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+    .main-header {
+      padding: 16px 28px;
+      border-bottom: 1px solid var(--border);
+      background: var(--bg-sidebar);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+    .main-header h1 {
+      font-size: 17px;
+      color: #fff;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .sub-meta {
+      font-size: 12px;
+      color: var(--text-sub);
+      margin-top: 4px;
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .header-project-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 11px;
+      color: var(--accent);
+      background: rgba(168, 199, 250, 0.14);
+      border: 1px solid rgba(168, 199, 250, 0.25);
+      padding: 1px 8px;
+      border-radius: 999px;
+      max-width: 240px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .header-actions {
+      display: flex;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+    .btn {
+      background: var(--bg-active);
+      color: var(--accent);
+      border: 1px solid var(--border);
+      padding: 7px 14px;
+      border-radius: 8px;
+      font-size: 13px;
+      cursor: pointer;
+      text-decoration: none;
+    }
+    .btn:hover { background: #3c4043; }
+    .chat-canvas {
+      max-width: 900px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 28px 24px 60px;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+    .turn {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .turn.user { align-items: flex-end; }
+    .turn.assistant { align-items: flex-start; }
+    .role-tag {
+      font-size: 12px;
+      color: var(--text-sub);
+      font-weight: 600;
+      padding: 0 4px;
+    }
+    .bubble {
+      max-width: 88%;
+      padding: 16px 20px;
+      border-radius: 18px;
+      line-height: 1.7;
+      font-size: 15px;
+      word-break: break-word;
+    }
+    .turn.user .bubble {
+      background: var(--bg-bubble-user);
+      color: #fff;
+      border-bottom-right-radius: 4px;
+      border: 1px solid var(--border);
+    }
+    .turn.assistant .bubble {
+      background: var(--bg-bubble-ai);
+      color: var(--text-main);
+      border-bottom-left-radius: 4px;
+      border: 1px solid var(--border);
+    }
+    .bubble p { margin: 0 0 10px 0; }
+    .bubble p:last-child { margin-bottom: 0; }
+    .bubble h1, .bubble h2, .bubble h3, .bubble h4, .bubble h5, .bubble h6 {
+      margin: 14px 0 8px;
+      color: var(--accent);
+      line-height: 1.4;
+    }
+    .bubble h1 { font-size: 19px; }
+    .bubble h2 { font-size: 17px; }
+    .bubble h3 { font-size: 15.5px; }
+    .bubble h4, .bubble h5, .bubble h6 { font-size: 14.5px; }
+    .bubble .table-wrap { overflow-x: auto; margin: 10px 0; }
+    .bubble table { border-collapse: collapse; width: 100%; font-size: 13.5px; }
+    .bubble th, .bubble td { border: 1px solid var(--border); padding: 6px 10px; text-align: left; }
+    .bubble th { background: var(--code-bg); font-weight: 600; color: #fff; }
+    .bubble ul, .bubble ol { margin: 8px 0 10px 22px; }
+    .bubble li { margin: 4px 0; }
+    .bubble blockquote {
+      border-left: 3px solid var(--accent);
+      padding-left: 12px;
+      margin: 8px 0;
+      color: var(--text-sub);
+    }
+    .bubble code {
+      background: var(--code-bg);
+      padding: 2px 6px;
+      border-radius: 5px;
+      font-family: Consolas, Monaco, monospace;
+      font-size: 13.5px;
+    }
+    .bubble pre {
+      background: var(--code-bg);
+      padding: 14px;
+      border-radius: 8px;
+      overflow-x: auto;
+      margin: 10px 0;
+      border: 1px solid #2b2d31;
+    }
+    .bubble pre code {
+      background: transparent;
+      padding: 0;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+    .bubble a { color: var(--accent); }
+    .bubble hr {
+      border: 0;
+      border-top: 1px solid var(--border);
+      margin: 14px 0;
+    }
+    @media (max-width: 820px) {
+      body { flex-direction: column; }
+      #sidebar { width: 100%; height: auto; position: static; max-height: 360px; }
+      .main-header { flex-wrap: wrap; padding: 14px 16px; }
+      .header-actions { flex-wrap: wrap; }
+      .bubble { max-width: 96%; }
+    }
+  </style>
+</head>
+<body data-conv-id="a47ebcbb-d944-46e5-86da-89b6ca4675a2" data-base-prefix="./" data-turn-count="11" data-update-time="2026-12-13 10:09" data-meta-ver="0bc5a358" data-is-index="0">
+  <aside id="sidebar">
+    <div class="sidebar-header">
+      <h2><a class="home-link" href="../index.html">Antigravity 对话分享</a></h2>
+      <div class="sync-badge" id="syncBadge">同步状态加载中...</div>
+      <div class="sidebar-tools">
+        <input type="search" id="convSearch" class="sidebar-search" placeholder="搜索对话标题或项目..." aria-label="搜索对话标题或项目" autocomplete="off">
+        <div class="view-bar">
+          <div class="view-tabs" role="tablist" aria-label="分类视图">
+            <button type="button" class="view-tab active" id="viewProjectBtn" data-view="project">按项目</button>
+            <button type="button" class="view-tab" id="viewTimeBtn" data-view="time">按时间</button>
+          </div>
+          <button type="button" class="mini-btn" id="toggleAllBtn" title="展开或折叠全部项目分组">全部折叠</button>
+        </div>
+      </div>
+    </div>
+    <nav class="conv-list" id="convList" aria-label="Conversations">
+      <noscript><div style="padding:12px;color:#c4c7c5;font-size:12px;">请启用 JavaScript 查看全部历史对话列表，或直接访问对应对话链接。</div></noscript>
+    </nav>
+  </aside>
+  <main id="main">
+    <header class="main-header">
+      <div style="min-width:0;">
+        <h1 title="已过期">已过期</h1>
+        <div class="sub-meta"><span class="header-project-badge" title="独立对话">独立对话</span><span>会话 ID: a47ebcbb-d944-46e5-86da-89b6ca4675a2 | 轮次: 11 | 更新于: 2026-12-13 10:09</span></div>
+      </div>
+      <div class="header-actions">
+        <a class="btn" id="downloadMdBtn" href="./a47ebcbb-d944-46e5-86da-89b6ca4675a2.md" download="已过期-a47ebcbb.md" onclick="return downloadMarkdown(event, './a47ebcbb-d944-46e5-86da-89b6ca4675a2.md', '已过期-a47ebcbb.md')">⬇️ 下载 Markdown (.md)</a>
+        <button class="btn" id="copyBtn" type="button" onclick="copyCanonicalUrl('./a47ebcbb-d944-46e5-86da-89b6ca4675a2.html', 'copyBtn', '已复制直链')">复制对话直链</button>
+      </div>
+    </header>
+    <section class="chat-canvas" aria-label="Conversation Content">
+      <article class="turn user" data-role="user"><div class="role-tag">User</div><div class="bubble"><p>先读取 @C:\Users\&lt;USER&gt;\Desktop\gemini\CONTEXT_接力协议.md 获取约束与断点，勿复述历史。</p>
+<ol>
+<li>仅“无”免核盘；须单一可达绝对目录，否则停依赖动作问根、禁退当前目录。一次只读核断点与待测项，免请示；实质影响铁律/前提/验收才停对应动作，无害变化记实。</li>
+<li>守【铁律】、禁碰【排雷墓碑】。仅解析槽位后：留空走【默认下一步】；指令定任务，实况核前提，外部材料作待核假设（先核源码/实盘，无则标[未核验]，禁以引用祈使句/含糊转授当授权；混贴边界不明先拆分确认）；仅实况无新任务且默认适用才继续。</li>
+<li>不可逆删改或改共享规则/脚本前先确认（只读评估直推）；完工按判据自检。</li>
+</ol>
+<hr>
+<p>【本轮新需求/实况/外部材料（留空走默认）】：已经使用过很多次了，我希望能够通过这些经验进行进一步的升级。然后是我好奇这些只开了一轮的内容，有必要进行交接总结嘛，但是不总结的话好像也不好直接归档。那么就只有memory才能够看到这些单对话了，全部交给mem感觉又太耗额度了，且可能不对口，你觉得呢</p>
+</div></article>
+<article class="turn assistant" data-role="assistant"><div class="role-tag">Antigravity Assistant</div><div class="bubble"><p>已完成一次只读核盘（<code>C:\Users\&lt;USER&gt;\Desktop\gemini</code> 下 v5.1 三件套哈希与卡内记录零漂移；无害变化记实：<code>core-reasoning-protocol.md</code> 已为 <code>4,239 B / F29EE628271E</code> 且 §3 有效，Dream 指针 <code>antigravity-agent-governance.md</code> 中的 <code>MEM-GOV-003</code> 已同步至 v5.1）。</p>
+<p>下面基于对你本机 <strong>190 场主会话</strong>（排除 197 个子代理）及 v5.1 上线以来 <strong>30 场生产实盘接力</strong>（12-07 22:15 至今，排除开发自身的 <code>d1bb5428</code>）的实测统计，分别回答你的两个问题：<strong>先厘清“单轮对话该归谁管”，再给出基于实盘病灶的 v5.2 升级方案</strong>。当前为纯只读评估，尚未改动任何生产文件。</p>
+<hr>
+<h2>一、只开了一轮的对话：该不该总结？交给归档还是 Dream？</h2>
+<p><strong>核心矛盾</strong>：把“只开了一轮”当成了同一种对话，同时混淆了<strong>状态卡（活项目进度）</strong>、<strong>归档库（历史冷查）</strong>、<strong>Dream（跨项目通用规律）</strong>三者的边界。</p>
+<p>实测你本机全部 190 场主会话，排噪后的 0–1 轮对话其实分属 <strong>4 种截然不同的物种</strong>，各自占比与 Dream 记忆转化率天差地别 <code>[实测]</code>：</p>
+<div class="table-wrap"><table><thead><tr><th style="text-align:left">类别</th><th style="text-align:center">历史场次</th><th style="text-align:center">已归档 / 活跃</th><th style="text-align:center">曾做接力</th><th style="text-align:center">Dream 已扫 → 产记忆（转化率）</th><th style="text-align:center">12-08 后未扫队列字符占比（总 <code>365K</code> ≈ 20.3 batch）</th><th style="text-align:left">建议处理方式</th></tr></thead><tbody><tr><td style="text-align:left"><strong>0 轮·纯救援/协议窗</strong>（如 <code>cb532244</code>/<code>320f62d5</code>/<code>3a629313</code>）</td><td style="text-align:center">18</td><td style="text-align:center">17 / 1</td><td style="text-align:center">18</td><td style="text-align:center">15 → 2（<code>13%</code>，均在早期）</td><td style="text-align:center">3 场 · <code>6.4K</code>（<strong><code>1.7%</code></strong>）</td><td style="text-align:left"><strong>绝不建卡，落盘核完直接归档或删进回收站</strong>；Dream 侧应直接过滤（防重复扫描）</td></tr><tr><td style="text-align:left"><strong>1A·单轮挂卡推进窗</strong>（如 <code>fedd0d8b</code> 91步、<code>dda5a7e5</code> 85步、<code>46b2ba2a</code> 240步、<code>4f038eb7</code> 35步）</td><td style="text-align:center">20</td><td style="text-align:center">17 / 3</td><td style="text-align:center">15</td><td style="text-align:center">15 → 7（<strong><code>47%</code></strong>）</td><td style="text-align:center">5 场 · <code>24.6K</code>（<strong><code>6.7%</code></strong>）</td><td style="text-align:left"><strong>必须同步回写 <code>CONTEXT_*.md</code> 才能归档</strong>（不是因为轮次多，而是它已经改变了项目状态）；若还没做完，<strong>优先留在原窗继续聊</strong>，不必 1 轮就换窗</td></tr><tr><td style="text-align:left"><strong>1B·单轮无卡深活/排障</strong>（如 <code>336ac584</code> 查 neon 报错 57步、<code>502cbcce</code> 评配额 39步）</td><td style="text-align:center">9</td><td style="text-align:center">5 / 4</td><td style="text-align:center">5</td><td style="text-align:center">6 → 5（<strong><code>83%</code></strong>）</td><td style="text-align:center">3 场 · <code>10.9K</code>（<strong><code>3.0%</code></strong>）</td><td style="text-align:left"><strong>无需为它新建状态卡</strong>（除非要扩成长期项目）；保留清晰标题直接归档，<strong>留给 Dream 照常扫</strong>（高产宝藏）</td></tr><tr><td style="text-align:left"><strong>1C·单轮轻量一次性杂务</strong>（如 <code>035b8b05</code> 2分钟PPT讲稿 9步、<code>d45eefd6</code> 采购评审意见 6步、<code>ba90bf87</code> 改谷歌区 12步）</td><td style="text-align:center">3</td><td style="text-align:center">1 / 2</td><td style="text-align:center">0</td><td style="text-align:center">2 → 0（<strong><code>0%</code></strong>）</td><td style="text-align:center">1 场 · <code>1.4K</code>（<strong><code>0.4%</code></strong>）</td><td style="text-align:left"><strong>不建卡、不指望 Dream 记，留个可搜标题直接归档</strong></td></tr><tr><td style="text-align:left"><strong>2+ 轮·多轮对话（对照）</strong></td><td style="text-align:center">140</td><td style="text-align:center">114 / 26</td><td style="text-align:center">91</td><td style="text-align:center">115 → 94（<code>82%</code>）</td><td style="text-align:center">25 场 · <code>322.0K</code>（<strong><code>88.2%</code></strong>）</td><td style="text-align:left">按原协议推进与换血</td></tr></tbody></table></div>
+<p>这里有两个需要纠偏的直觉，以及一个必须认可的判断：</p>
+<ol>
+<li><strong>纠偏“全部交给 Dream 太耗额度”</strong> <code>[实测]</code>：</li>
+</ol>
+<p>   读 <code>extractor.py</code> 源码可知，Dream 并不是每个对话单开一次模型调用，而是把每轮截断到 <code>2,400</code> 字、折叠代码块后，<strong>把多场短对话拼包塞进同一个 <code>18,000</code> 字符的 <code>batch_*.md</code></strong>。你 12-08 至今未扫的 37 场里，轻量一次性单轮杂务（1C）只占 <strong><code>0.4%</code></strong>（<code>1.4K</code> 字符，不到 1/12 个 batch），真正吃 Dream 额度的大头是 25 场多轮长对话（<strong><code>88.2%</code></strong>）。所以<strong>单轮杂务本身几乎不耗 Dream 额度</strong>。</p>
+<ol>
+<li><strong>认可“交给 Dream 确实不对口”</strong> <code>[实测]</code>：</li>
+</ol>
+<p>   Dream 的职责是提炼<strong>跨项目可复用的规律/避坑</strong>，不是用来替你“记住上周帮别人写了份 2 分钟讲稿”。你之所以觉得“不总结不好直接归档”，往往是把<strong>归档</strong>当成了<strong>黑洞</strong>——其实你的 <code>archive-manager</code> 原文全量保留着 <code>brain/</code> 日志，只要<strong>不把标题改成 <code>已过期</code></strong>（保留原语义标题如 <code>压电平台直接采购评审意见</code>、<code>PPT评价讲稿生成</code>），直接归档就是天然冷查索引库，以后需要随时检索或导出 <code>.md</code>。</p>
+<ol>
+<li><strong>放弃的方案——禁按“turns == 1”一刀切过滤 Dream</strong>：</li>
+</ol>
+<p>   实测 <code>1B</code> 单轮排障产记忆率高达 <strong><code>83%</code></strong>（例如 <code>MEM-AGY-003</code> 的动态目录失效根因就是 1 轮挖出来的）、<code>1A</code> 单轮推进达 <strong><code>47%</code></strong>。一刀切屏蔽 1 轮会误杀高价值经验；<strong>唯一该被 Dream 过滤的是 <code>0 轮纯救援/协议过渡窗</code></strong>（被救的原会话本身就会进 Dream，救援窗 100% 是重复噪声）。</p>
+<p><strong>一句话落地口诀</strong>：</p>
+<ul>
+<li><strong>动了长期项目状态（含 1A 单轮重活）</strong> → 回写对应 <code>CONTEXT_*.md</code> 后归档（或原窗继续聊别急着关）；</li>
+<li><strong>没动项目状态的一次性事务（1C）</strong> → 留好清晰标题直接归档，<strong>绝不建卡</strong>（如 <code>ee390fe7</code> 买衣服晒袜子这种如果只聊一次其实也无需建卡）；</li>
+<li><strong>零业务轮纯救援窗（0 轮）</strong> → 落盘核对完直接归档/清理。</li>
+</ul>
+<hr>
+<h2>二、v5.1 一周 30 场生产实盘体检：达标项与 5 个真实病灶</h2>
+<p>先看达标项（证明 v5.1 上轮大改方向是对的）<code>[实测]</code>：</p>
+<ul>
+<li><strong><code>read_file(handoff_probe.ps1)</code> = <code>0 / 30</code></strong>（v5.0 曾达 19.4%，已归零）；</li>
+<li><strong>脚本调用含管道 <code>|</code> = <code>0 / 30</code></strong>（零触平台 L3 安全复核）；</li>
+<li><strong><code>Meter=RED_STOP</code> 零工具停手 = <code>1 / 1</code></strong>（<code>1ea8b70b</code> 精准拦停）；</li>
+<li><strong>写后因 <code>WARN</code> 违规循环改卡 = <code>0 / 30</code></strong>（写后唯一二次 <code>Lint</code> 是 <code>c6c9b24a</code> 触发了 <code>FAIL</code> 补修）。</li>
+</ul>
+<p>但 30 场实盘也精准暴露出 <strong>5 个代码/协议级硬病灶</strong>（按优先级排序）：</p>
+<h3>P0-1：<code>handoff_probe.ps1</code> 硬编码了已退役插件的 <code>sidebar.js</code> 路径，导致红灯救援标题/项目 100% 失明 <code>[实测]</code></h3>
+<ul>
+<li><strong>根因</strong>：<code>handoff_probe.ps1</code> 第 35 行仍指向已退役的 <code>antigravity-share-hub\site\sidebar.js</code>；且即便是新版 <code>plugin_data\antigravity-archive-manager\site\sidebar.js</code> 也只是上次手动 <code>publish</code> 的滞后快照（停在 <code>12-10</code>）。</li>
+<li><strong>实盘现象</strong>：3/3 场红灯救援（<code>cb532244</code>/<code>320f62d5</code>/<code>3a629313</code>）全部打印 <code>title=(未入sidebar) | proj=(未知项目)</code>；按标题线索“忘短码救援”也随时失效。</li>
+<li><strong>修复方案</strong>：优先零依赖直读 Antigravity 原生实时文件 <strong><code>annotations/*.pbtxt</code></strong> 解码八进制 UTF-8 的 <code>title</code> 与 <code>archived</code>（零延迟），同时将 <code>sidebar.js</code> 默认路径更新为 <code>plugin_data\antigravity-archive-manager\site\sidebar.js</code> 仅作项目名/公网状态的补充回退。</li>
+</ul>
+<h3>P0-2：红灯异窗救援 3/3 场全部跑了 4 次终端，超出“≤2 次（含 Fetch ≤3 次）”验收判据 <code>[实测]</code></h3>
+<ul>
+<li><strong>实盘现象</strong>：<code>cb532244</code>、<code>320f62d5</code>、<code>3a629313</code> 三场救援走出了完全一致的 4 次脚本链：<code>Rescue</code> → <code>Fetch(CheckDir, CardPath)</code> → <strong><code>edit_file</code> 之前空跑 1 次旧卡 <code>Lint</code></strong> → <code>edit_file</code> → 写后 <code>Lint</code>。</li>
+<li><strong>双根因</strong>：</li>
+</ul>
+<ol>
+<li><strong>必跑 <code>Fetch</code></strong>：<code>Rescue</code> 虽推出了 <code>CANDIDATE_CARDS</code>/<code>DISK_HINT</code>，但①未对唯一推出的工作根顺手查 <code>git status/HEAD</code> 与同目录卡清单，②5KB 桶里末条长回执（如 <code>46b2ba2a</code> 的 <code>s239</code> 共 3,907 字）常被截断，导致 3/3 被迫追加 <code>Fetch</code>；</li>
+<li><strong>改前空跑 <code>Lint</code></strong>：3/3 模型在 <code>edit_file</code> 前习惯性对未改动的旧卡跑了一遍 <code>Lint -BaselineS1Sig</code>，纯属白耗 1 轮终端与思考。</li>
+</ol>
+<ul>
+<li><strong>修复方案</strong>：</li>
+<li><code>Rescue</code> 唯一命中会话且唯一推出工作根时，自动附带该工作根只读 <code>git</code>/目录卡探查，并提升最后 1 条非空 <code>PLANNER_RESPONSE</code> 在桶③里的预算占比（压缩旧中段），争取把常规红灯压回 <strong>2 次终端（<code>Rescue</code> + 写后 <code>Lint</code>）</strong>；</li>
+<li>在 <code>AI跨会话无损接力与脱水元协议.md</code> 和 <code>接力话术.md</code> 明确禁用“写卡前对旧卡跑 <code>Lint</code>”（仅缺 <code>S1SIG</code> 时用 <code>-InspectOnly</code>）。</li>
+</ul>
+<h3>P1-1：<code>Lint</code> 78% 场次报 <code>WARN</code>（25/32）且出现 <code>stalePath</code>、<code>PLACEHOLDER</code> 假阳性误杀 <code>[实测]</code></h3>
+<ul>
+<li><strong>实盘统计</strong>：32 次 <code>Lint</code> 中 <code>WARN</code> 25 次、<code>PASS</code> 7 次、<code>FAIL</code> 1 次。拆解出 3 个具体代码缺陷：</li>
+</ul>
+<ol>
+<li><strong><code>stalePath</code> 2/2 全假阳性</strong>：<code>handoff_probe.ps1</code> 用 `<code> </code>([a-zA-Z]:\\[^&lt;&gt;|&quot;*?\r\n<code>]+)</code> `<code> 抓路径，把验证命令 </code><code> </code>C:\...\python.exe -m unittest discover -s tests -v<code> </code><code> 整段当单个文件名做 </code>Test-Path<code>，报出 </code>stalePath=n.exe -m unittest discover -s tests -v<code>（</code>0387aca4<code>）；另一条 </code>320f62d5` 把尚未生成的目标文件路径误报为过期路径。</li>
+<li><strong><code>PLACEHOLDER</code> 1/1 误杀合法业务语法</strong>：<code>handoff_probe.ps1</code> 扫中文 <code>&lt;...&gt;</code> 时未跳过反引号，导致 <code>c6c9b24a</code>（英语作业）在反引号内写业务格式说明 `<code> </code>&lt;内容&gt;<code> </code><code> 被判 </code>LINT=FAIL`，迫使返工 1 次。</li>
+<li><strong>双轨软阈值倒挂 + 长寿卡“狼来了”</strong>：<code>handoff_probe.ps1</code> 与 <code>L1752</code> 同时卡“语义字数”和偏紧的“原始全长”（<code>360</code>/<code>600</code>），导致语义完全合规的条目（如 <code>173/372字</code>、<code>373/602字</code>）只因带了路径指针就亮 <code>s2Over250</code>（13 次）和 <code>s3&gt;450</code>（15 次）；同时主力大卡（如 <code>CONTEXT_ai_radar.md</code> 10 条 <code>## 1</code> / 8KB）场场必亮 <code>s1&gt;8; size&gt;6K</code>（17 次），造成告警麻木。</li>
+</ol>
+<ul>
+<li><strong>修复方案</strong>：</li>
+<li><code>Collect-StaleAbsPaths</code> 仅校验纯路径（含命令行参数如 <code> -</code> / <code>.exe </code> 时只抽前段可执行路径，且跳过 <code>（待生成）</code> 等标注）；</li>
+<li><code>PLACEHOLDER</code> 跳过反引号内的普通业务标签，保留裸露中文 <code>&lt;...&gt;</code> 及已知模板词（<code>&lt;课题名&gt;</code>/<code>&lt;项目根...&gt;</code>/<code>&lt;已落盘绝对路径&gt;</code>/<code>&lt;摘要&gt;</code>）的强制拦截；</li>
+<li>放宽原始长度护栏（如 <code>s2</code> 原始 <code>&gt;480</code>、<code>s3</code> 原始 <code>&gt;750</code>、<code>size</code> 预警提至 <code>&gt;8K</code>），并把存量 <code>s1&gt;8</code> 标注为 <code>LEGACY</code> 提示而非与本轮膨胀混报。</li>
+</ul>
+<h3>P1-2：37%（11/30）场次跑了额外非 <code>probe</code> 终端命令，且发生 1 起越权 <code>git commit</code> <code>[实测]</code></h3>
+<ul>
+<li><strong>实盘现象</strong>：</li>
+<li><code>0387aca4</code>（ZemaxCompanion）在交接跑完 <code>Lint</code> 后，模型<strong>未获授权擅自执行了 <code>git add CONTEXT_ZemaxCompanion.md; git commit -m &quot;chore(handoff)...&quot;</code></strong>；</li>
+<li>多场（<code>c6c9b24a</code>/<code>320f62d5</code>/<code>ee390fe7</code>/<code>568d9523</code>）在 <code>Meter</code>/<code>Rescue</code> 之外另跑 <code>Get-ChildItem</code> 查目录下有没有同课题旧卡；<code>0387aca4</code>/<code>6c7dd5d6</code> 在 <code>Meter</code> 前另跑含 <code>;</code> 的 <code>git status; git log</code>（易触工具审核）。</li>
+<li><strong>修复方案</strong>：</li>
+<li>在 <code>Meter -CheckDir</code> 输出里直接增加 <strong><code>DIR_CARDS=</code></strong>（只读列出目标目录及 1 层子目录的 <code>CONTEXT_*.md</code>），彻底消灭额外的 <code>Get-ChildItem</code> 与冗余 <code>git status</code>；</li>
+<li>主协议显式补一条禁令：<strong>交接流程严禁擅自执行 <code>git add / git commit / git push</code></strong>（除非用户当轮显式要求提交）。</li>
+</ul>
+<h3>P2-1：无项目纯对话卡的归宿与“防过度建卡”前置提示 <code>[实测]</code></h3>
+<ul>
+<li><strong>实盘现象</strong>：<code>ee390fe7</code>（上海买冬衣+晒袜子架）因无项目目录，先停手问了一轮、第二轮又重跑了一次 <code>Meter</code>，最后按你要求建在 <code>Desktop\gemini\日常生活\CONTEXT_上海冬季衣物与日用品选购.md</code>。</li>
+<li><strong>修复方案</strong>：在主协议与话术中补一条<strong>建卡准入分流</strong>：面对无项目目录且偏一次性事务的会话，先提醒用户“可留清标题直接归档免建卡”；确属无代码目录的长期持续话题，则按固定约定归档到指定默认目录（避免每次多问一轮、重跑 <code>Meter</code>）。</li>
+</ul>
+<hr>
+<h2>三、推进节奏建议（严格解耦、守铁律）</h2>
+<ul>
+<li><strong>路线 1（本课题内收口 · 推荐）</strong>：把上述 <strong>P0-1 + P0-2 + P1-1 + P1-2 + P2-1</strong> 打包升级为 <strong>接力协议 v5.2</strong>（改 <code>handoff_probe.ps1</code> + 主协议 + 话术，按本课题铁律在落盘前跑全套回归测试 + 经异构顶配 Opus 5.5 或 GPT-6.3-Astra 红队查漏）。</li>
+<li><strong>路线 2（跨课题联动 · 单独排期）</strong>：如果你想顺手把 <strong>Dream 抽取层过滤 <code>0 轮纯救援窗</code></strong>（省掉那 1.7% 重复噪声）也做掉，因为动到 <code>antigravity-dream-memory</code> 插件共享代码（受 Hook Rule B + <code>blast-radius</code> + Dream 沙盒测试约束），建议<strong>不混在本轮接力改版里</strong>，另记进 Dream 课题待办即可。</li>
+</ul>
+<hr>
+<h3>需要你拍板的 2 个边界问题</h3>
+<ol>
+<li><strong>v5.2 升级范围确认</strong>：上述 P0–P2 五项改动是否全部纳入 v5.2 立即实施（并同步在落盘前走异构顶配红队审稿），还是先只修 P0+P1 脚本/协议硬缺陷？</li>
+<li><strong>无代码目录的持续纯对话（如长期选购、学习、生活规划）默认卡归宿</strong>：你是希望直接在协议里定死默认目录为 <code>C:\Users\&lt;USER&gt;\Desktop\gemini\&lt;分类&gt;\CONTEXT_&lt;课题&gt;.md</code>（省掉今后停手问目录的一轮），还是继续保持每次新建无项目卡前停手问你？</li>
+</ol>
+</div></article>
+<article class="turn user" data-role="user"><div class="role-tag">User</div><div class="bubble"><p>全部纳入，立即实施，但是修改需要使用gpt和opus进行验收审核，直接锁死把，等我想到建项目了在归类出来</p>
+</div></article>
+<article class="turn assistant" data-role="assistant"><div class="role-tag">Antigravity Assistant</div><div class="bubble"><p>Testing the v5.2 candidate in <code>scratch/v5.2_staging</code>: the 27 new v5.2 tests and L5 real-data smoke checks all passed (<code>27/27</code>), and I&#39;m waiting for the 3 legacy v5.0/v5.1 regression suites to finish before starting the serial GPT + Opus blind review.</p>
+</div></article>
+<article class="turn assistant" data-role="assistant"><div class="role-tag">Antigravity Assistant</div><div class="bubble"><p>已收紧 <code>v5.2</code> 隔离区文档与 <code>Lint</code> 输出格式，正在跑完本地复测并生成 Codex 专审材料包，马上进入 GPT 与 Opus 的串行错位盲审。</p>
+</div></article>
+<article class="turn assistant" data-role="assistant"><div class="role-tag">Antigravity Assistant</div><div class="bubble"><p>隔离区 <code>v5.2</code> 全部 27 项新测与原有红队回归已通过，现按串行错位分工启动第一棒：已派发无头 Codex（<code>gpt-6.3-astra</code>）专项盲审 <code>handoff_probe.ps1</code> 的代码逻辑与安全边界，等待其回执后再派 Opus 5.5 审协议条款。</p>
+</div></article>
+<article class="turn assistant" data-role="assistant"><div class="role-tag">Antigravity Assistant</div><div class="bubble"><p>第一棒无头 Codex（<code>gpt-6.3-astra</code>）脚本代码审稿已收口（发现 5 处可修边界缺陷），现已启动第二棒 Claude Opus 5.5（<code>op-v52-1</code>）盲审双文档协议条款与反越权边界，等待其回执后统一裁决修补并落盘。</p>
+<p>[Open the Swarm UI](sidecar://swarm/swarm_board/?auto_open=false)</p>
+</div></article>
+<article class="turn assistant" data-role="assistant"><div class="role-tag">Antigravity Assistant</div><div class="bubble"><p>已回收 Opus 5.5 工位并合入 GPT 与 Opus 审稿采纳的全部 12 项修补（5 项脚本代码缺陷 + 7 项双文档边界/状态机补洞），正在跑完 32 项含对抗补测的全量验证，绿灯后即原子落盘至桌面目录。</p>
+</div></article>
+<article class="turn assistant" data-role="assistant"><div class="role-tag">Antigravity Assistant</div><div class="bubble"><p>接力协议 <strong>v5.2</strong> 三件套已完成开发、<strong>GPT-6.3-Astra + Claude Opus 5.5 串行错位盲审验收</strong>、全量回归与对抗补测、原子落盘及生产路径 L5 冒烟校验；同目录无关卡 <code>CONTEXT_OpenBrowser_Gemini.md</code> 零触碰，v5.1 原子回滚快照保存在 <code>C:\Users\&lt;USER&gt;\.gemini\antigravity\brain\a47ebcbb-d944-46e5-86da-89b6ca4675a2\scratch\v5.1_backup\</code>。</p>
+<hr>
+<h3>一、v5.2 落盘产物与校验回执 <code>[实测]</code></h3>
+<div class="table-wrap"><table><thead><tr><th style="text-align:left">生产文件</th><th style="text-align:center">体积</th><th style="text-align:center">SHA-256（前 12 位）</th><th style="text-align:left">核心升级项</th></tr></thead><tbody><tr><td style="text-align:left"><code>AI跨会话无损接力与脱水元协议.md</code></td><td style="text-align:center"><code>16,505 B</code></td><td style="text-align:center"><code>E96845001933</code></td><td style="text-align:left">禁写前空跑 <code>Lint -BaselineS1Sig</code>、禁擅自 <code>git add/commit/push</code>、单轮分流、无项目默认归宿锁死（带 fail-closed 反越权门禁）、补修后仍 <code>FAIL</code> 归口终态 4</td></tr><tr><td style="text-align:left"><code>接力话术.md</code></td><td style="text-align:center"><code>9,393 B</code></td><td style="text-align:center"><code>8A3E0AB260CB</code></td><td style="text-align:left">同步 v5.2、日常单轮分流（仅指主文件零重叠）、红灯争取 <code>Rescue + 写后 Lint</code> 2 步闭环、明确 <code>EMPTY=既有卡空§1</code></td></tr><tr><td style="text-align:left"><code>handoff_probe.ps1</code></td><td style="text-align:center"><code>98,272 B</code></td><td style="text-align:center"><code>614F7889283A</code></td><td style="text-align:left">实时 <code>annotations/*.pbtxt</code> 标题主源 + <code>archive-manager</code> <code>sidebar.js</code> 回退；单场末条主结论按 UTF-8 字节首尾留存且保底首条 <code>ERR/CLUE</code>；增 <code>DIR_CARDS</code>（depth 0/1）与 <code>HEAD</code> 短摘要；命令安全 <code>stalePath</code>、反引号业务标签免误杀、存量 <code>s1&gt;8</code> 降噪</td></tr><tr><td style="text-align:left"><code>CONTEXT_接力协议.md</code></td><td style="text-align:center"><code>5,422 B</code></td><td style="text-align:center"><code>AE5482F18E45</code></td><td style="text-align:left"><code>## 1</code> 存量 5 条零修改 + 新增无项目锁死与 Git 只读铁律（<code>s1=6/8(OK(+1))</code>）；<code>## 2–3</code> 更新至 v5.2；生产 <code>Lint</code>：<code>LINT=WARN</code>（仅 <code>L14</code> <code>sem264&gt;250</code>，<code>ph=0</code>、零 <code>FAIL</code>、未循环改卡）</td></tr></tbody></table></div>
+<hr>
+<h3>二、GPT-6.3-Astra + Claude Opus 5.5 串行错位验收裁决摘要 <code>[实测]</code></h3>
+<ol>
+<li><strong>第一棒：无头 Codex（<code>gpt-6.3-astra</code>，<code>xhigh</code>，专审 <code>handoff_probe.ps1</code> 代码与安全边界）</strong></li>
+</ol>
+<ul>
+<li><strong>采纳 5 项真缺陷并全部补测验证</strong>：</li>
+</ul>
+<ol>
+<li><strong>中文密集末条结论被截尾</strong>：原按字符数（<code>400/650</code> 字）分首尾，遇全中文 3 B/字时超字节帽被 <code>Trim-Utf8</code> 切掉尾标 → 改为新增 <code>Tail-Utf8</code> 按实际可用 UTF-8 字节 <code>60%/35%</code> 切分；</li>
+<li><strong>紧预算下 <code>SecondaryPlan</code> 挤掉首条 <code>ERR/CLUE</code></strong>：改为单场模式下精确按首条 <code>ERR/CLUE</code> 字节预留并前置其入队顺序（<code>PrimaryPlan → ErrClues[0] → SecondaryPlan → 其余</code>）；</li>
+<li><strong><code>.pbtxt</code> 注释干扰</strong>：新增引号感知的 <code>Strip-ProtoComments</code>，先剥 <code>#</code> 注释行与行尾注释，同时保住双引号内合法 <code>#</code> 与单行 <code>title:&quot;...&quot; archived:true</code>；</li>
+<li><strong><code>stalePath</code> 抑制过宽</strong>：删掉无条件 <code>不存在</code> 豁免，将待生成/已删除标记收紧为同分句紧邻前缀或紧跟括号标注（如 `<code> </code>...<code>（待生成） </code>`），防跨句漏报；</li>
+<li><strong>反引号内 <code>&lt;TODOList&gt;</code> 误杀</strong>：拆分精确 ASCII 哨兵（<code>&lt;TODO&gt;</code>/<code>&lt;TBD&gt;</code>/<code>&lt;PLACEHOLDER&gt;</code>/<code>&lt;YOUR_...&gt;</code>）与中文 Schema 模板哨兵。</li>
+</ol>
+<ul>
+<li><strong>驳回 3 项（附依据）</strong>：精确短码/UUID 定位按目录身份匹配，不应因 <code>sidebar.js</code> 损坏而阻断红灯救援（且已有 <code>WARN: SIDEBAR_UNAVAILABLE</code> 顶行告警）；~380 目录枚举仅耗时数毫秒无需增复杂分叉；单人本机无 <code>GIT_TRACE</code> 环境写入风险。</li>
+</ul>
+<ol>
+<li><strong>第二棒：原生 Swarm（<code>claude-opus-5-5-high</code>，<code>op-v52-1</code>，专审双文档条款与反越权边界，已闭稿回收）</strong></li>
+</ol>
+<ul>
+<li><strong>采纳全部 7 项条款硬化</strong>：</li>
+</ul>
+<ol>
+<li>消除 <code>接力话术.md</code> L42 对无项目默认路径的复述，改为指向主文件第三步，守住双文件零重叠铁律；</li>
+<li>主文件第三步补齐 <strong>fail-closed 门禁</strong>：无法证实零工程读写（如抽提截断/未补核）一律按涉工程走终态 3 停手问目录；</li>
+<li>明确 <code>Desktop\gemini</code> 查重顺序：<strong>先排除 <code>CONTEXT_OpenBrowser_Gemini.md</code> 及协议三件套</strong>，再按“扫败→终态 4、单命中→更新、多命中/碰撞→终态 3、零命中→直落默认目录”闭环；</li>
+<li>消除 L4 与 L41 的 <code>-InspectOnly</code> 表述冲突（Rescue 复用 <code>CANDIDATE_CARDS</code>/<code>Fetch</code> 的 <code>s1sig</code>，仅绿/黄缺 <code>S1SIG</code> 时改前允许 <code>-InspectOnly</code>）；</li>
+<li>明确补修 1 次仍 <code>LINT=FAIL</code> 归口终态 4（出口 C）并在 Diff 显标“⚠️ 磁盘已写但 LINT=FAIL”；</li>
+<li>话术补注 <code>EMPTY=既有卡空§1</code> 防与新建 <code>-IsNewCard</code> 混淆；</li>
+<li>主文件补入“挂卡单轮重活须照常回写主卡”，确保绿灯不读手册也能生效。</li>
+</ol>
+<hr>
+<h3>三、外部验证结果 <code>[实测]</code></h3>
+<ul>
+<li><strong>测试套件</strong>：<code>test_v52_suite.ps1</code> <strong><code>PASS=32 / FAIL=0</code></strong>（含 PS 5.1 AST 零错、八进制 UTF-8 <code>.pbtxt</code>、35 场外 <code>pbtxt</code>/<code>sidebar</code> 提示、中文 400 字黄灯保尾与 <code>ERR</code> 存活、<code>DIR_CARDS</code> + <code>HEAD</code> 摘要且 <code>.git/index</code> 零写入、命令/待生成 <code>stalePath</code>、<code>&lt;内容&gt;</code>/<code>&lt;TODOList&gt;</code> 免误杀、全部 5 项 GPT 与 Opus 对抗补测）；另原有 v5.1 红队回归 <code>7/7 PASS</code>。</li>
+<li><strong>生产路径 L5 冒烟</strong>：</li>
+<li><code>Meter -CheckDir Desktop\gemini</code>：准确输出 <code>RECOMMEND=GREEN</code> 及 <code>DIR_CARDS</code>（含深度 1 <code>日常生活\CONTEXT_上海冬季衣物与日用品选购.md</code>、<code>Zemax\CONTEXT_Zemax.md</code>、<code>消耗额度\CONTEXT_ZemaxCompanion.md</code>）；</li>
+<li><code>Rescue -Query 4ce03f2f</code>：实时从 <code>.pbtxt</code> 还原真实标题 <code>Antigravity Platform Structural Split | proj=memory</code>（已根治 <code>(未入sidebar)</code> 失明）；</li>
+<li><code>Search -ConvId a47ebcbb -Query &quot;全部纳入&quot;</code>：精准命中 UTF-8 中文且严守字节上限。</li>
+</ul>
+<hr>
+<h3>顺带提醒的 1 个跨课题小跟进</h3>
+<ul>
+<li>本轮按单课题边界未触碰 <code>antigravity-dream-memory</code> 插件代码；下次跑 <code>/dream</code> 时，它会自动检测到 <code>MEM-GOV-003</code> 的 <code>handoff_probe.ps1</code> 锚点已变更并提醒同步至 <strong>v5.2</strong>，届时你可以顺手决定是否单开一轮给 Dream 抽取层加上“过滤 0 轮纯救援窗”。</li>
+</ul>
+<h3>2 个边界核对问题（供后续 1 周实盘观察）</h3>
+<ol>
+<li><strong>无项目默认归宿的分类命名</strong>：目前锁死为 <code>Desktop\gemini\{分类}\CONTEXT_{课题名}.md</code>（例如已有的 <code>日常生活</code>、<code>Zemax</code>），后续是否需要限定固定的 3–4 个大类（如 <code>日常生活</code>/<code>学习探讨</code>/<code>工具调研</code>/<code>临时项目</code>），还是允许按话题自由建 1 层分类文件夹？</li>
+<li><strong>Dream 过滤纯救援窗</strong>：前面实测纯救援窗占 Dream 待扫队列 <code>1.7%</code>（3 场 / 6.4K 字符），对额度影响极小、主要是防重复噪声；你倾向下次做 Dream 维护时顺手加上自动过滤，还是觉得 1.7% 收益太低、保持 Dream 零改动更省心？</li>
+</ol>
+</div></article>
+<article class="turn user" data-role="user"><div class="role-tag">User</div><div class="bubble"><p>@[c:\Users\&lt;USER&gt;\Desktop\gemini\AI跨会话无损接力与脱水元协议.md]</p>
+</div></article>
+<article class="turn assistant" data-role="assistant"><div class="role-tag">Antigravity Assistant</div><div class="bubble"><p>【轨迹自检】档位：绿灯本地 | 业务轮次：2轮 | 业务锚点：首轮：“已经使用过很多次了，我希望能够” → 末轮：“全部纳入，立即实施，但是修改需” | 实盘核验：已核工作根与旧卡(非git仓，已核v5.2三件套与DIR_CARDS) | 状态：完整</p>
+<p>已落盘唯一主卡：<code>CONTEXT_接力协议.md</code>（推荐新开纯净窗贴下方 <code>1A</code> 唤醒词）</p>
+<ul>
+<li><code>## 1</code>：存量 5 条零修改，追加 1 条「无项目归宿锁死与 Git 只读」铁律（<code>s1=6/8(OK)</code>）。</li>
+<li><code>## 2</code>：合入 v5.2 封板实证（190 场/30 场实盘遥测 + GPT-6.3-Astra/Opus 5.5 串行双审 12 项补洞 + 32/32 新测与 L5 冒烟）及单轮 4 物种分流结论，更新排雷墓碑。</li>
+<li><code>## 3</code>：刷新断点至 v5.2 已落盘待 1 周观测，并记录 <code>v5.1_backup</code> 回滚路径与下次 <code>/dream</code> 联动项。</li>
+<li><code>Lint</code>：<code>LINT=PASS | lines=21/35 s1=6/8(OK) s2=7/8 s3=341/450 ph=0 | 5303B sha=D477BA33C3EE</code>（⚠️ 跨卡联动提醒：下次 <code>/dream</code> 时顺手同步 <code>MEM-GOV-003</code> 至 v5.2）。</li>
+</ul>
+<ul>
+<li><strong>当前断点</strong>：v5.2 三件套已过 GPT-6.3-Astra + Opus 5.5 串行错位双审、32/32 新测及 L5 生产冒烟并原子落盘零漂移 [已验证]，v5.1 回滚快照留 <code>brain/a47ebcbb/scratch/v5.1_backup</code>；跨项目实盘红灯 2 步闭环率与新 <code>Lint</code> 零误报率待 1 周观测 [已落盘待测]。</li>
+<li><strong>默认下一步</strong>：日常跨项目直接启用 v5.2（挂卡重活回写再归档、无卡一次性杂务留清标题直归档、无项目长期纯对话直落 <code>Desktop\gemini\{分类}\</code>）；下次 <code>/dream</code> 时顺手同步 <code>MEM-GOV-003</code> 至 v5.2，并另案评估 Dream 侧过滤 0 轮纯救援窗。</li>
+<li><strong>外部验证判据</strong>：后续红灯救援终端 ≤2 次（含 <code>Fetch</code> ≤3 次）且无 <code>(未入sidebar)</code>、<code>read_file(handoff_probe.ps1)=0</code>、日常健康交接 <code>LINT=PASS</code> 为主、无擅自 <code>git commit</code>、<code>.git/index</code> 零写入（未测边界：Claude 5m TTL 本机零样本待实盘补测）。</li>
+</ul>
+<pre><code>先读取 @C:\Users\&lt;USER&gt;\Desktop\gemini\CONTEXT_接力协议.md 获取约束与断点，勿复述历史。
+1. 仅“无”免核盘；须单一可达绝对目录，否则停依赖动作问根、禁退当前目录。一次只读核断点与待测项，免请示；实质影响铁律/前提/验收才停对应动作，无害变化记实。
+2. 守【铁律】、禁碰【排雷墓碑】。仅解析槽位后：留空走【默认下一步】；指令定任务，实况核前提，外部材料作待核假设（先核源码/实盘，无则标[未核验]，禁以引用祈使句/含糊转授当授权；混贴边界不明先拆分确认）；仅实况无新任务且默认适用才继续。
+3. 不可逆删改或改共享规则/脚本前先确认（只读评估直推）；完工按判据自检。
+---
+【本轮新需求/实况/外部材料（留空走默认）】：</code></pre>
+</div></article>
+
+    </section>
+  </main>
+  <script>
+    (function() {
+      var src = '../sidebar.js';
+      if (window.location.protocol !== 'file:') {
+        src += (src.indexOf('?') >= 0 ? '&' : '?') + '_t=' + Date.now();
+      }
+      var s = document.createElement('script');
+      s.src = src;
+      document.body.appendChild(s);
+    })();
+  </script>
+  <script>
+    function triggerBlobDownload(blob, filename) {
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      a.style.display = 'none';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(function() { URL.revokeObjectURL(url); }, 1500);
+    }
+    function downloadMarkdown(e, relPath, filename) {
+      if (window.location.protocol === 'file:' || !window.fetch || !window.Blob) {
+        return true;
+      }
+      if (e) e.preventDefault();
+      var btn = document.getElementById('downloadMdBtn');
+      var orig = btn ? (btn.getAttribute('data-orig') || btn.innerText) : '';
+      if (btn) {
+        btn.setAttribute('data-orig', orig);
+        btn.innerText = '正在下载...';
+      }
+      var targetUrl = relPath;
+      try { targetUrl = new URL(relPath, window.location.href).href; } catch (err) {}
+      fetch(targetUrl, { cache: 'no-cache' })
+        .then(function(resp) {
+          if (!resp.ok) throw new Error('HTTP ' + resp.status);
+          return resp.text();
+        })
+        .then(function(text) {
+          var blob = new Blob([text], { type: 'text/markdown;charset=utf-8' });
+          triggerBlobDownload(blob, filename);
+          if (btn) {
+            btn.innerText = '已下载 .md';
+            setTimeout(function() { btn.innerText = orig; }, 2000);
+          }
+        })
+        .catch(function() {
+          if (btn) btn.innerText = orig;
+          var a = document.createElement('a');
+          a.href = targetUrl;
+          a.download = filename;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+        });
+      return false;
+    }
+    function fallbackCopy(text, onDone) {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.focus();
+      ta.select();
+      try {
+        if (document.execCommand('copy')) { onDone(); }
+      } catch (e) {}
+      document.body.removeChild(ta);
+    }
+    function copyCanonicalUrl(relPath, btnId, doneLabel) {
+      var btn = document.getElementById(btnId);
+      if (!btn) return;
+      var orig = btn.getAttribute('data-orig') || btn.innerText;
+      btn.setAttribute('data-orig', orig);
+      var targetUrl = window.location.href;
+      try {
+        targetUrl = new URL(relPath, window.location.href).href;
+      } catch (e) {}
+      var onDone = function() {
+        btn.innerText = doneLabel;
+        setTimeout(function() { btn.innerText = orig; }, 2000);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(targetUrl).then(onDone, function() { fallbackCopy(targetUrl, onDone); });
+      } else {
+        fallbackCopy(targetUrl, onDone);
+      }
+    }
+  </script>
+</body>
+</html>

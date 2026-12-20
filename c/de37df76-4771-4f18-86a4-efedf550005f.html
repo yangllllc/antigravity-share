@@ -1,0 +1,747 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex">
+  <title>已过期 - Antigravity Share</title>
+  <style>
+    :root {
+      --bg-main: #131314;
+      --bg-sidebar: #1e1f20;
+      --bg-active: #2b2c2f;
+      --bg-bubble-user: #2b2c2f;
+      --bg-bubble-ai: #1e1f20;
+      --text-main: #e3e3e3;
+      --text-sub: #c4c7c5;
+      --accent: #a8c7fa;
+      --border: #3c4043;
+      --code-bg: #0d0e11;
+      --badge-green: #34d399;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Microsoft YaHei", sans-serif;
+      background-color: var(--bg-main);
+      color: var(--text-main);
+      display: flex;
+      min-height: 100vh;
+    }
+    #sidebar {
+      width: 320px;
+      background: var(--bg-sidebar);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      flex-shrink: 0;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+    }
+    .sidebar-header {
+      padding: 16px 14px 12px;
+      border-bottom: 1px solid var(--border);
+    }
+    .sidebar-header h2 {
+      font-size: 16px;
+      color: var(--accent);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .sidebar-header a.home-link {
+      text-decoration: none;
+      color: inherit;
+    }
+    .sync-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      color: var(--badge-green);
+      background: rgba(52, 211, 153, 0.1);
+      padding: 3px 8px;
+      border-radius: 12px;
+      margin-top: 8px;
+    }
+    .sidebar-tools {
+      margin-top: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .sidebar-search {
+      width: 100%;
+      background: var(--bg-main);
+      color: var(--text-main);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 12.5px;
+      outline: none;
+    }
+    .sidebar-search:focus {
+      border-color: var(--accent);
+    }
+    .sidebar-search::placeholder {
+      color: #8e918f;
+    }
+    .view-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .view-tabs {
+      display: inline-flex;
+      background: var(--bg-main);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 2px;
+      gap: 2px;
+    }
+    .view-tab {
+      background: transparent;
+      color: var(--text-sub);
+      border: none;
+      border-radius: 6px;
+      padding: 4px 10px;
+      font-size: 11.5px;
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s;
+    }
+    .view-tab:hover {
+      color: #fff;
+    }
+    .view-tab.active {
+      background: var(--bg-active);
+      color: var(--accent);
+      font-weight: 600;
+    }
+    .mini-btn {
+      background: transparent;
+      color: var(--text-sub);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 4px 8px;
+      font-size: 11px;
+      cursor: pointer;
+    }
+    .mini-btn:hover {
+      background: rgba(255, 255, 255, 0.06);
+      color: #fff;
+    }
+    .conv-list {
+      flex: 1;
+      overflow-y: auto;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .group-section {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      margin-bottom: 4px;
+    }
+    .group-header {
+      width: 100%;
+      background: transparent;
+      border: none;
+      color: var(--text-sub);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 8px;
+      border-radius: 7px;
+      cursor: pointer;
+      text-align: left;
+      font-size: 12px;
+      font-weight: 600;
+      transition: background 0.15s, color 0.15s;
+    }
+    .group-header:hover {
+      background: rgba(255, 255, 255, 0.06);
+      color: #fff;
+    }
+    .group-chevron {
+      display: inline-block;
+      width: 12px;
+      font-size: 10px;
+      text-align: center;
+      transition: transform 0.15s;
+      flex-shrink: 0;
+    }
+    .group-section.collapsed .group-chevron {
+      transform: rotate(-90deg);
+    }
+    .group-icon {
+      font-size: 12px;
+      flex-shrink: 0;
+    }
+    .group-name {
+      flex: 1;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      color: var(--text-main);
+    }
+    .group-count {
+      font-size: 10.5px;
+      font-weight: 500;
+      color: var(--text-sub);
+      background: rgba(255, 255, 255, 0.08);
+      padding: 1px 6px;
+      border-radius: 10px;
+      flex-shrink: 0;
+    }
+    .group-items {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      padding-left: 8px;
+      margin-left: 9px;
+      border-left: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .group-section.collapsed .group-items {
+      display: none;
+    }
+    .conv-item {
+      display: block;
+      text-decoration: none;
+      padding: 8px 10px;
+      border-radius: 8px;
+      transition: background 0.15s;
+      border: 1px solid transparent;
+      color: inherit;
+    }
+    .conv-item:hover {
+      background: rgba(255, 255, 255, 0.06);
+    }
+    .conv-item.active {
+      background: var(--bg-active);
+      border-color: var(--border);
+    }
+    .conv-title {
+      font-size: 13px;
+      font-weight: 500;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      color: #fff;
+    }
+    .conv-meta {
+      font-size: 11px;
+      color: var(--text-sub);
+      margin-top: 3px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+    }
+    .conv-meta-left {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      min-width: 0;
+      overflow: hidden;
+    }
+    .proj-pill {
+      font-size: 10px;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: rgba(168, 199, 250, 0.13);
+      color: var(--accent);
+      max-width: 115px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .empty-hint {
+      padding: 20px 12px;
+      text-align: center;
+      color: var(--text-sub);
+      font-size: 12.5px;
+    }
+    #main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+    .main-header {
+      padding: 16px 28px;
+      border-bottom: 1px solid var(--border);
+      background: var(--bg-sidebar);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+    .main-header h1 {
+      font-size: 17px;
+      color: #fff;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .sub-meta {
+      font-size: 12px;
+      color: var(--text-sub);
+      margin-top: 4px;
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .header-project-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 11px;
+      color: var(--accent);
+      background: rgba(168, 199, 250, 0.14);
+      border: 1px solid rgba(168, 199, 250, 0.25);
+      padding: 1px 8px;
+      border-radius: 999px;
+      max-width: 240px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .header-actions {
+      display: flex;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+    .btn {
+      background: var(--bg-active);
+      color: var(--accent);
+      border: 1px solid var(--border);
+      padding: 7px 14px;
+      border-radius: 8px;
+      font-size: 13px;
+      cursor: pointer;
+      text-decoration: none;
+    }
+    .btn:hover { background: #3c4043; }
+    .chat-canvas {
+      max-width: 900px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 28px 24px 60px;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+    .turn {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .turn.user { align-items: flex-end; }
+    .turn.assistant { align-items: flex-start; }
+    .role-tag {
+      font-size: 12px;
+      color: var(--text-sub);
+      font-weight: 600;
+      padding: 0 4px;
+    }
+    .bubble {
+      max-width: 88%;
+      padding: 16px 20px;
+      border-radius: 18px;
+      line-height: 1.7;
+      font-size: 15px;
+      word-break: break-word;
+    }
+    .turn.user .bubble {
+      background: var(--bg-bubble-user);
+      color: #fff;
+      border-bottom-right-radius: 4px;
+      border: 1px solid var(--border);
+    }
+    .turn.assistant .bubble {
+      background: var(--bg-bubble-ai);
+      color: var(--text-main);
+      border-bottom-left-radius: 4px;
+      border: 1px solid var(--border);
+    }
+    .bubble p { margin: 0 0 10px 0; }
+    .bubble p:last-child { margin-bottom: 0; }
+    .bubble h1, .bubble h2, .bubble h3, .bubble h4, .bubble h5, .bubble h6 {
+      margin: 14px 0 8px;
+      color: var(--accent);
+      line-height: 1.4;
+    }
+    .bubble h1 { font-size: 19px; }
+    .bubble h2 { font-size: 17px; }
+    .bubble h3 { font-size: 15.5px; }
+    .bubble h4, .bubble h5, .bubble h6 { font-size: 14.5px; }
+    .bubble .table-wrap { overflow-x: auto; margin: 10px 0; }
+    .bubble table { border-collapse: collapse; width: 100%; font-size: 13.5px; }
+    .bubble th, .bubble td { border: 1px solid var(--border); padding: 6px 10px; text-align: left; }
+    .bubble th { background: var(--code-bg); font-weight: 600; color: #fff; }
+    .bubble ul, .bubble ol { margin: 8px 0 10px 22px; }
+    .bubble li { margin: 4px 0; }
+    .bubble blockquote {
+      border-left: 3px solid var(--accent);
+      padding-left: 12px;
+      margin: 8px 0;
+      color: var(--text-sub);
+    }
+    .bubble code {
+      background: var(--code-bg);
+      padding: 2px 6px;
+      border-radius: 5px;
+      font-family: Consolas, Monaco, monospace;
+      font-size: 13.5px;
+    }
+    .bubble pre {
+      background: var(--code-bg);
+      padding: 14px;
+      border-radius: 8px;
+      overflow-x: auto;
+      margin: 10px 0;
+      border: 1px solid #2b2d31;
+    }
+    .bubble pre code {
+      background: transparent;
+      padding: 0;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+    .bubble a { color: var(--accent); }
+    .bubble hr {
+      border: 0;
+      border-top: 1px solid var(--border);
+      margin: 14px 0;
+    }
+    @media (max-width: 820px) {
+      body { flex-direction: column; }
+      #sidebar { width: 100%; height: auto; position: static; max-height: 360px; }
+      .main-header { flex-wrap: wrap; padding: 14px 16px; }
+      .header-actions { flex-wrap: wrap; }
+      .bubble { max-width: 96%; }
+    }
+  </style>
+</head>
+<body data-conv-id="de37df76-4771-4f18-86a4-efedf550005f" data-base-prefix="./" data-turn-count="6" data-update-time="2026-12-19 12:24" data-meta-ver="0bc5a358" data-is-index="0">
+  <aside id="sidebar">
+    <div class="sidebar-header">
+      <h2><a class="home-link" href="../index.html">Antigravity 对话分享</a></h2>
+      <div class="sync-badge" id="syncBadge">同步状态加载中...</div>
+      <div class="sidebar-tools">
+        <input type="search" id="convSearch" class="sidebar-search" placeholder="搜索对话标题或项目..." aria-label="搜索对话标题或项目" autocomplete="off">
+        <div class="view-bar">
+          <div class="view-tabs" role="tablist" aria-label="分类视图">
+            <button type="button" class="view-tab active" id="viewProjectBtn" data-view="project">按项目</button>
+            <button type="button" class="view-tab" id="viewTimeBtn" data-view="time">按时间</button>
+          </div>
+          <button type="button" class="mini-btn" id="toggleAllBtn" title="展开或折叠全部项目分组">全部折叠</button>
+        </div>
+      </div>
+    </div>
+    <nav class="conv-list" id="convList" aria-label="Conversations">
+      <noscript><div style="padding:12px;color:#c4c7c5;font-size:12px;">请启用 JavaScript 查看全部历史对话列表，或直接访问对应对话链接。</div></noscript>
+    </nav>
+  </aside>
+  <main id="main">
+    <header class="main-header">
+      <div style="min-width:0;">
+        <h1 title="已过期">已过期</h1>
+        <div class="sub-meta"><span class="header-project-badge" title="独立对话">独立对话</span><span>会话 ID: de37df76-4771-4f18-86a4-efedf550005f | 轮次: 6 | 更新于: 2026-12-19 12:24</span></div>
+      </div>
+      <div class="header-actions">
+        <a class="btn" id="downloadMdBtn" href="./de37df76-4771-4f18-86a4-efedf550005f.md" download="已过期-de37df76.md" onclick="return downloadMarkdown(event, './de37df76-4771-4f18-86a4-efedf550005f.md', '已过期-de37df76.md')">⬇️ 下载 Markdown (.md)</a>
+        <button class="btn" id="copyBtn" type="button" onclick="copyCanonicalUrl('./de37df76-4771-4f18-86a4-efedf550005f.html', 'copyBtn', '已复制直链')">复制对话直链</button>
+      </div>
+    </header>
+    <section class="chat-canvas" aria-label="Conversation Content">
+      <article class="turn user" data-role="user"><div class="role-tag">User</div><div class="bubble"><p>先读取 @C:\Users\&lt;USER&gt;\Desktop\gemini\日常生活\CONTEXT_网文与动漫免费正版观看.md 获取完整卡（缺失或不可读停手），勿复述历史。</p>
+<ol>
+<li>仅“无”免核盘；须单一可达绝对根（含宿主），否则停依赖动作问根、禁退当前目录。一次只读核断点与待测项免请示；实质影响铁律/前提/验收才停，无害变化记实。</li>
+<li>守【铁律】、禁碰【排雷墓碑】。仅解析槽位后：留空走已授权【默认下一步】；指令定任务，实况核前提，外部材料作待核假设（先核源码/实盘，无则标[未核验]，引用/含糊转授不授权，混贴先拆确认）；仅实况且默认仍适用才继续。</li>
+<li>不可逆删改或改共享规则/脚本先确认（只读直推）；完工按判据自检。</li>
+</ol>
+<hr>
+<p>【本轮新需求/实况/外部材料（留空走默认）】：我想只做个白噪音的软件，因为我昨天晚上失眠，尝试在网易云音乐上听白噪音，本来很有用的，但是他突然在其冲穿插了音乐，导致了我反而更加难受。然后雨声我记得是并没有很助眠的。所以我有这个想法，然后我清楚GitHub上有很多的案例可以参考，所以我希望你能在GitHub上先筛选类似的应用，然后将他们的思路和想法进行统筹概括，然后建立我们自己的白噪音，同时这个软件能够让我分享给其他人，当然这也是开源的。我们一步一步来，可以借助gpt进行额度的主力使用</p>
+</div></article>
+<article class="turn assistant" data-role="assistant"><div class="role-tag">Antigravity Assistant</div><div class="bubble"><p>已读取 <code>CONTEXT_网文与动漫免费正版观看.md</code>（工作目录为 <code>无</code>）。本轮“自制开源白噪音软件”属于<strong>全新独立课题</strong>，暂不动旧卡；待本轮敲定产品方向后，建议单独建立 <code>CONTEXT_白噪音开源软件.md</code> 与独立代码目录。</p>
+<p>另已核对两项前置条件（均 <code>[实测]</code>）：</p>
+<ul>
+<li>全局外审台账 <code>external-audit-ledger.md</code> 无白噪音类重复记录。</li>
+<li>当前本机 Codex（<code>gpt-6.3-astra</code>）额度健康可用（<code>AVAILABLE</code>），Gemini 本周余量仅剩 8%；后续<strong>重代码编写、音频引擎实现与边界测试</strong>完全可按你的安排交由本机 Codex 主力承接，我负责需求收敛、规格把关与最终验收。</li>
+</ul>
+<hr>
+<h3>一、GitHub 开源白噪音应用一手筛选（8 个代表项目）</h3>
+<p>已通过 GitHub API 与源码直读核查主流高星项目及典型小众内核（以下星标、协议、体积与实现细节均为 <code>[源码实测]</code>）：</p>
+<div class="table-wrap"><table><thead><tr><th style="text-align:left">项目</th><th style="text-align:center">星标</th><th style="text-align:center">开源协议</th><th style="text-align:left">平台 / 路线</th><th style="text-align:center">仓库体量</th><th style="text-align:left">核心特点与源码实测亮点</th></tr></thead><tbody><tr><td style="text-align:left"><strong>remvze/moodist</strong></td><td style="text-align:center">4,002</td><td style="text-align:center">MIT</td><td style="text-align:left">Web / PWA（实录混音）</td><td style="text-align:center">~165 MB</td><td style="text-align:left">84 种精选音轨（Howler.js 混音）、<strong>URL 一键分享混音配方</strong>、预设保存、播放/睡眠定时渐弱、可离线安装 PWA</td></tr><tr><td style="text-align:left"><strong>rafaelmardojai/blanket</strong></td><td style="text-align:center">2,268</td><td style="text-align:center">GPL-3.0</td><td style="text-align:left">Linux 桌面（实录混音）</td><td style="text-align:center">~43 MB</td><td style="text-align:left">极简专注 UI、支持导入本地音频；GStreamer 统一重采样为 44.1kHz 浮点混音；单列 <code>SOUNDS_LICENSING.md</code> 逐条标注素材版权</td></tr><tr><td style="text-align:left"><strong>jenius-apps/ambie</strong></td><td style="text-align:center">2,244</td><td style="text-align:center">MIT</td><td style="text-align:left">Windows 原生（实录）</td><td style="text-align:center">—</td><td style="text-align:left">文档明确定下产品铁律：<strong>所有辅助功能不得喧宾夺主</strong>，核心只服务助眠与专注</td></tr><tr><td style="text-align:left"><strong>Tosencen/XMSLEEP</strong></td><td style="text-align:center">1,462</td><td style="text-align:center">MIT</td><td style="text-align:left">Android + GitHub Pages 网页版</td><td style="text-align:center">—</td><td style="text-align:left">国人开源，同时提供轻量静态网页版，验证了“发一个链接即开即用”的低门槛分享路径</td></tr><tr><td style="text-align:left"><strong>trynoice/android-app</strong></td><td style="text-align:center">1,047</td><td style="text-align:center">GPL-3.0</td><td style="text-align:left">Android（分段实录）</td><td style="text-align:center">~198 MB</td><td style="text-align:left">源码用 <code>SoundSegment</code> <strong>多片段随机拼接</strong>消除循环单调感；完整处理系统音频焦点与柔和淡入淡出</td></tr><tr><td style="text-align:left"><strong>codybrom/Blankie</strong></td><td style="text-align:center">431</td><td style="text-align:center">GPL-3.0</td><td style="text-align:left">iOS / macOS（实录）</td><td style="text-align:center">~503 MB</td><td style="text-align:left">系统集成度极高（锁屏/快捷指令），但也直观暴露了高质量实录导致包体高达 500 MB 的分发代价</td></tr><tr><td style="text-align:left"><strong>Giuig/auraninja</strong></td><td style="text-align:center">121</td><td style="text-align:center">GPL-3.0</td><td style="text-align:left">Flutter 跨端（实录+双耳节拍）</td><td style="text-align:center">~180 MB</td><td style="text-align:left">在自然声之外整合了 Delta（1–2Hz 助眠）/Theta（4–5Hz 放松）双耳节拍音轨</td></tr><tr><td style="text-align:left"><strong>johnpranoy7/white-noise</strong> &amp; <strong>cho45/WebAudio-Signal-Generator</strong></td><td style="text-align:center">0 / 15</td><td style="text-align:center">MIT</td><td style="text-align:left"><strong>Web 纯数学实时合成</strong></td><td style="text-align:center"><strong>~1 MB / 15 KB</strong></td><td style="text-align:left">星标低但音频内核极干净：用浏览器独立音频线程实时算出色噪与柔和环境音，<strong>0 版权素材包袱、0 循环接缝、手机锁屏保活</strong></td></tr></tbody></table></div>
+<hr>
+<h3>二、四大主流技术路线与核心思路统筹</h3>
+<p>把上述项目拆开看，本质上是围绕<strong>“声源怎么来、怎么避免听着烦、怎么防止锁屏断掉、怎么轻松分享”</strong>四个问题做取舍：</p>
+<h4>1. 声源路线：实录音频 vs. 纯数学实时合成 vs. 混合架构</h4>
+<ul>
+<li><strong>路线 A：纯实录音频（Moodist / Blanket / Noice 等）</strong></li>
+<li>*优点*：壁炉、列车、老风扇等真实环境质感强。</li>
+<li>*硬伤（实测大坑）*：① <strong>体量巨大</strong>（43–503 MB），国内直连网页加载慢；② <strong>版权地雷</strong>（代码就算用 MIT，每段 MP3/OGG 也必须逐一核验 CC0/CC-BY 署名，不能随便网上扒音频）；③ <strong>短循环反助眠</strong>——失眠时听觉高度敏感，一段 20 秒的录音播几遍后大脑会自动数拍子、预判下一秒的声响，越听越清醒；MP3 格式本身还容易在首尾接缝处产生“咔哒”声。</li>
+<li><strong>路线 B：纯数学实时合成（Web Audio 独立音频线程）</strong></li>
+<li>*底层原理（通俗版）*：不下载录音文件，而是让浏览器在专门的后台音频线程里，每秒实时算出 48,000 个平滑的声波采样点。从光学/信号处理视角很好理解：把原始均匀白噪通过不同阶数的滤波器塑形，就能得到不同功率谱斜率（$1/f^\alpha$）的“色噪”——比如<strong>粉噪</strong>（每倍频程衰减 3 dB，像柔和空气流）、<strong>棕噪/深棕噪</strong>（衰减 6 dB，像低沉平稳的机舱/远海/空调低鸣）、<strong>绿噪</strong>（能量集中在约 500 Hz 中低频，去掉刺耳高频嘶嘶声）；再叠加上极缓慢、无固定周期的滤波微微起伏（防止大脑捕捉到规律），就能合成风扇、空调风、飞机巡航、远风、壁炉暖火、柔和双耳节拍等声音。</li>
+<li>*优点*：<strong>体积不到 1 MB、打开秒播、绝对无限无接缝循环、零版权风险、支持你现场把刺耳高频直接“拧圆润”</strong>；缺点是高度复杂的具象声音（如真实咖啡馆人声、鸟鸣）无法纯靠算法逼真模拟。</li>
+<li><strong>路线 C：纯数学合成主力 + 极少量严格 CC0 实录补充（混合架构）</strong></li>
+<li>主体全部实时合成（保证断网也能毫秒级起播、永不卡顿），如果以后确实想要一两个“合成不出来”的真实声景（比如老式绿皮火车铁轨声、真壁炉），再按需挂载开源零版权（CC0）的 OGG 音频文件，不拖累主包体积。</li>
+</ul>
+<h4>2. 开源项目里最值得“偷师”的 5 个工程细节（均来自源码实测）</h4>
+<ol>
+<li><strong>彻底隔离的“纯声景沙盒”（直击网易云痛点）</strong>：音乐平台会把白噪音塞进“播放队列/推荐流”，播完或触发推荐就突然插歌。独立工具必须做到<strong>零推荐流、零外部歌单、纯本地离线持续发声</strong>，除非倒计时结束或你手动按停，绝不可能切出任何异响。</li>
+<li><strong>立体声“去相关”防闷头</strong>：如果左右耳播同一路随机噪声，听感会像声音死死挤在脑袋正中间，久听压抑。在源码里给左右声道分别跑两套独立随机数状态，声音会自然铺开到头两侧，松弛感差别极大。</li>
+<li><strong>贴合人耳的对数/平方音量曲线 + 极慢淡入淡出</strong>：人耳对响度是对数感知的，普通线性滑块拉到 10% 就太吵、50% 到 100% 几乎没变化；采用平滑的平方曲线（$\text{gain}=v^2$）手感细腻得多。同时睡眠定时结束不能“咔”一下切断（突然寂静反而会把浅睡的人惊醒），需要在最后几分钟缓缓线性/指数淡出到静音。</li>
+<li><strong>手机熄屏不中断（Web 端最大暗坑）</strong>：手机浏览器锁屏后常会把纯网页合成音频挂起。实测有效解法是区分设备：手机端把合成流接到隐藏的原生 <code>&lt;audio&gt;</code> 播放轨并注册系统锁屏媒体控件（<code>MediaSession</code>），电脑端则直连声卡避免缓冲抖动。</li>
+<li><strong>分享机制（URL 配方直传 + 静态网页即开即用）</strong>：借鉴 Moodist 与 XMSLEEP——做成<strong>纯静态 Web 应用 + PWA（可一键添加到手机桌面像 App 一样离线用）</strong>，免费托管到 GitHub Pages（或国内访问更稳的 Cloudflare Pages）。你调出一套自己最助眠的配方后，点“分享”会生成一条带参数的链接（把各声道开关、音量、暖度滤波、倒计时编码进 URL），朋友点开链接<strong>不用注册、不用装包</strong>，直接就能听你的同款白噪音并微调保存。</li>
+</ol>
+<h4>3. 结合你的“雨声不助眠”体验，产品定位建议</h4>
+<p>大多数市面白噪音软件把“雨声/雷雨”摆在第一位，但雨声富含高频瞬态雨滴击打声，容易触发部分失眠者的警觉感。我们自己的开源白噪音可以反过来做成<strong>“低刺激、去高频、防惊醒、非雨声优先”的助眠色噪与稳态声景工坊</strong>：</p>
+<ul>
+<li>默认首页主打<strong>暖棕噪 / 深棕噪 / 粉噪 / 绿噪</strong> + <strong>空调微风 / 老风扇 / 飞机客舱 / 列车巡航 / 暖火低频 / 缓慢风声</strong>（雨声可收进折叠区或干脆不作默认推荐）。</li>
+<li>提供一个直观的<strong>“暖度 / 刺耳度滤波”总旋钮</strong>（底层是平滑低通滤波器），昨晚觉得哪种声音有点“沙沙刺耳”，往左一拧立刻变厚变暖。</li>
+<li>夜间极暗低蓝光护眼界面（点击任何按钮不刺眼），支持盲操大按键、渐弱睡眠定时与<strong>一键生成配方分享链接</strong>。</li>
+</ul>
+<hr>
+<h3>三、分步推进路线与 GPT（Codex）主力分工规划</h3>
+<p>按你说的“一步一步来，主力用 GPT 额度”：</p>
+<ul>
+<li><strong>Step 1（本轮，已完成）</strong>：GitHub 同类开源项目一手筛选与技术路线统筹。</li>
+<li><strong>Step 2（等你拍板后）</strong>：新建独立项目目录与 <code>CONTEXT_白噪音开源软件.md</code>；我把你确认的需求翻译成一份紧凑的 <strong>5 槽工程规格书</strong>，经你确认后直接派给本机 <strong>Codex（<code>gpt-6.3-astra</code>）</strong> 独立编码与自测第一版（MVP）。</li>
+<li><strong>Step 3（实机试听调音）</strong>：你在电脑和手机上实际试听（重点听“到底助不助眠、锁屏稳不稳、音量和暖度手感对不对”），把听感反馈直接转成新一轮迭代给 GPT 微调。</li>
+<li><strong>Step 4（开源与分享上线）</strong>：补齐 MIT 开源协议、中英文 <code>README</code>、一键分享链接测试，并推送到你指定的公开 GitHub 仓库开启在线访问（注意：严格新建独立仓库，绝不触碰你现有的个人主页库）。</li>
+</ul>
+<hr>
+<h3>四、动手前需要你确认的 3 个关键选择 + 2 个边界追问</h3>
+<ol>
+<li><strong>产品形态首选哪个？</strong></li>
+</ol>
+<ul>
+<li><strong>方案 A（推荐）</strong>：<strong>纯静态网页 + PWA（手机/电脑浏览器打开即用、可存桌面离线用、支持 GitHub Pages 免费在线分享 + URL 分享配方）</strong>。分享给别人的门槛几乎为零，开发和开源维护最轻。</li>
+<li><strong>方案 B</strong>：在方案 A 基础上，额外补一个 Windows 双击离线单文件 HTML 版（断网电脑也能直接打开）。</li>
+<li><strong>方案 C</strong>：专门做原生 Windows 桌面软件或 Android App（安装包分发，朋友使用门槛高于发网页链接）。</li>
+</ul>
+<ol>
+<li><strong>声源方案选哪条？</strong></li>
+</ol>
+<ul>
+<li><strong>路线 B（推荐 MVP 起步）</strong>：<strong>100% 纯数学实时合成</strong>（深棕/棕/粉/绿/白噪 + 合成风扇/空调/机舱/微风/海涌/暖火 + 可选轻柔双耳节拍 + 暖度低通滤波），零版权纠纷、&lt; 1 MB 秒开、完全无接缝循环。</li>
+<li><strong>路线 C（混合）</strong>：纯数学合成为主力 + 预留挂载 CC0 开源实录素材（如真列车/壁炉）的扩展位。</li>
+</ul>
+<ol>
+<li><strong>项目存放位置与名字</strong>：你想把代码建在默认目录（如 <code>C:\Users\&lt;USER&gt;\.gemini\antigravity\scratch\</code> 下）还是你指定的某个本地文件夹？有中意的中/英文名字吗（没有的话我可以拟 3 个候选）？</li>
+</ol>
+<p><strong>两个直指真实使用边界的追问（帮我们少走弯路）：</strong></p>
+<ol>
+<li><strong>昨晚在网易云让你“本来觉得很有用”的那一段白噪音，具体是什么质感？</strong>（比如偏像空调/电风扇/吹风机的低沉嗡嗡声、偏像均匀沙沙声，还是海浪/风声？）这直接决定我们第一版首页默认把哪几种声景调到最舒服的频段。</li>
+<li><strong>你睡前主要用手机（iOS 还是 Android、息屏外放还是戴耳机）还是笔记本电脑播放？</strong> 因为 iOS Safari 和安卓浏览器在<strong>息屏后台播放</strong>上的限制差异很大，提前明确主力设备，能让 GPT 第一版就把锁屏保活做对、避免“半夜息屏 5 分钟自己断了”的坑。</li>
+</ol>
+</div></article>
+<article class="turn user" data-role="user"><div class="role-tag">User</div><div class="bubble"><p>我的想法是方案C，自己只做个app，这个只需要在手机上运行即可，不需要再电脑上，因为本身是助眠的，应用场景在床边枕头旁，然后设置个定时即可。声源方案我不太懂，按照你推荐的来把。放在消耗额度这个文件夹，我之后会在这个项目里进行对话的。就像在旷野里吧，我有点忘记了，不是火焰燃烧也不是雨水的声音，也不是鸟叫，因为这些我都不太喜欢睡前听。我使用的是安卓，息屏外放的，不太喜欢带耳机睡觉</p>
+</div></article>
+<article class="turn assistant" data-role="assistant"><div class="role-tag">Antigravity Assistant</div><div class="bubble"><p>收到，你的需求非常清晰：<strong>纯安卓原生 App、床边枕边息屏外放、不要耳机、不要雨声/柴火/鸟叫，追求“置身夜色旷野”的平稳包裹感，配定时渐弱，且轻量开源易分享</strong>。</p>
+<p>动手前我先核查了你的本机环境与目标目录，发现两个必须提前说清的实测情况（均 <code>[实测]</code>）：</p>
+<ol>
+<li><strong>本机编包条件现成</strong>：你电脑已经装好了 <strong>JDK 21</strong>、<strong>Android Studio</strong> 与 <strong>Android SDK（含 <code>android-34</code> 平台与 <code>34.0.0</code> 构建工具）</strong>，不需要再折腾大体积安装，写完就能直接在本机编出可发给朋友安装的 <code>.apk</code> 安装包（预计不到 5 MB）。</li>
+<li><strong>目录隔离提醒</strong>：<code>C:\Users\&lt;USER&gt;\Desktop\gemini\消耗额度</code> 里目前已有 <code>ZemaxCompanion</code> 光学项目及其 <code>.git</code> 仓库。为了绝不弄乱你原来的项目，我会在它下面新建一个<strong>完全独立的纯英文子文件夹</strong>（例如 <code>C:\Users\&lt;USER&gt;\Desktop\gemini\消耗额度\wildsleep\</code>，带独立 <code>.git</code> 和本课题专属状态卡 <code>CONTEXT_旷野助眠App.md</code>），你之后直接打开这个子文件夹对话即可。</li>
+</ol>
+<hr>
+<h3>先讲清 3 个针对“枕边安卓外放”的底层声学与防断流设计</h3>
+<ol>
+<li><strong>为什么普通“深棕噪”用手机外放会闷甚至破音？</strong></li>
+</ol>
+<p>   手机小喇叭受物理尺寸限制，发不出 100 Hz 以下的极低频；如果把能量全堆在次低频，喇叭只会无效震动、耗电甚至嗡嗡破音。所以我们在纯数学实时合成之后，会默认串接一套<strong>外放护喇叭滤波链</strong>：</p>
+<ul>
+<li><strong>115 Hz 温和低切</strong>：滤掉手机喇叭发不出的次低频，声音干净不破音；</li>
+<li><strong>可调暖度高切（默认 ~2200 Hz，滑块可在 700–4800 Hz 无级调节）</strong>：把刺耳的“沙沙高频”直接磨圆润；</li>
+<li><strong>放弃“双耳节拍”</strong>：双耳节拍必须戴耳机左右耳隔离才有效，手机外放完全无效，不塞多余功能。</li>
+</ul>
+<ol>
+<li><strong>怎么用数学实时合成“夜色旷野”而不让人数拍子？</strong></li>
+</ol>
+<p>   用经典的 7 阶粉噪/柔化棕噪作底，经双通道柔和滤波塑出“开阔空间空气感”，再用<strong>两个周期互不成整数倍的极慢波形（约 32 秒与 59 秒）</strong>轻微带动气流明暗起伏——既像旷野微风那样自然呼吸，又不会像短录音那样每 20 秒重复一次让失眠大脑数拍子；且左右声道独立随机计算，不管双扬声器还是单扬声器外放都不会产生干涉异响。</p>
+<ol>
+<li><strong>怎么防安卓半夜息屏被系统杀后台？</strong></li>
+</ol>
+<p>   做成<strong>原生安卓前台音频服务 + 锁屏媒体控制栏 + 睡眠电源锁（WakeLock）</strong>，不申请联网权限（零广告、零推荐流，物理上杜绝“网易云式半夜插播音乐”）；到点前最后 <strong>3 分钟</strong>平滑渐弱到静音再自动释放电源锁，绝不“咔”一下突然寂静惊醒你。同时在设置页留一个一键跳转系统“忽略电池优化”的引导按钮，防国产系统息屏强杀。</p>
+<hr>
+<h3>下一步派给 GPT（Codex <code>gpt-6.3-astra</code>）的紧凑 5 槽工程规格书</h3>
+<p>按照我们的协作门禁，向本机 GPT 派发编码任务前先请你确认以下规格：</p>
+<ol>
+<li><strong>目标与交付物</strong>：</li>
+</ol>
+<ul>
+<li>开源（MIT）原生 Android 助眠 App（Kotlin + Jetpack Compose 极暗护眼界面，适配 Android 8.0+ / <code>compileSdk 34</code>）。</li>
+<li><strong>6 款纯数学实时合成“去惊扰”声景</strong>（全部避开雨声/柴火/鸟叫，支持单播或最多 3 轨自由混音）：① 夜色旷野（默认主推）、② 山谷远风、③ 草浪微风、④ 暖绿噪（~500Hz 自然空气）、⑤ 柔棕噪（手机外放版）、⑥ 静夜恒定微风。</li>
+<li><strong>核心功能</strong>：15/30/45/60/90 分钟及自定义定时 + 最后 3 分钟平滑渐弱、全局“暖度/柔和度”滑块、熄屏前防刺眼极暗模式、锁屏控制栏、纯文本配方口令一键复制/导入（方便发微信分享你的助眠配方给朋友）、零联网权限。</li>
+<li>配套完整源码、MIT <code>LICENSE</code>、中文 <code>README</code>、本机编出的可安装 Debug/Release <code>.apk</code>，以及一个<strong>电脑端快速导出 15 秒 <code>.wav</code> 试听音频的小工具</strong>（先听效果再细调）。</li>
+</ul>
+<ol>
+<li><strong>隔离工作目录</strong>：</li>
+</ol>
+<ul>
+<li><code>C:\Users\&lt;USER&gt;\Desktop\gemini\消耗额度\wildsleep\</code>（独立子目录与独立 Git 仓库，不改动外层 <code>ZemaxCompanion</code> 任何文件），同目录维护 <code>CONTEXT_旷野助眠App.md</code>。</li>
+</ul>
+<ol>
+<li><strong>声学契约与硬禁区</strong>：</li>
+</ol>
+<ul>
+<li>采样率 <code>48000 Hz</code> 实时流式合成（<code>AudioTrack</code> 独立音频线程），输出经软限幅保证绝不削波（峰值 <code>≤ 0.95</code>）、无 <code>NaN/Inf</code>；</li>
+<li>音量调节采用贴合人耳听感的平方曲线（$g = v^2$），开关/切换/暂停均带柔和淡入淡出防“咔哒”声；</li>
+<li><strong>硬禁区</strong>：严禁引入 <code>INTERNET</code> 权限、严禁联网拉取音频、严禁硬编码版权不清的音频文件、严禁引入 C++/NDK（防 Windows 中文父路径编译故障）。</li>
+</ul>
+<ol>
+<li><strong>本机必须跑绿的验证命令</strong>：</li>
+</ol>
+<ul>
+<li>在项目目录由本机 JDK 21 + Android SDK 34 执行：</li>
+<li><code>.\gradlew.bat testDebugUnitTest</code>（纯 JVM 单元测试：校验 6 种声景零削波/零 NaN、滤波频谱斜率、左右声道去相关系数 $|r|&lt;0.05$、倒计时渐弱单调性、配方口令编解码往返一致）；</li>
+<li><code>.\gradlew.bat assembleDebug</code>（编译产出真实可安装的 <code>app-debug.apk</code>）；</li>
+<li>运行内置试听导出测试，生成 6 个 15 秒 <code>.wav</code> 试听样本供你先在电脑上听感把关。</li>
+</ul>
+<ol>
+<li><strong>验收判据</strong>：</li>
+</ol>
+<ul>
+<li>全部单元测试与 APK 构建零报错通过；生成的 <code>.apk</code> 不含 <code>INTERNET</code> 权限且体量轻量；你在电脑试听 <code>.wav</code> 或直接装到安卓手机息屏外放 15 分钟以上无卡顿、无破音、无中途断声，定时最后 3 分钟平滑渐弱关闭。</li>
+</ul>
+<hr>
+<h3>请你确认即可开工（回复一句话就行）</h3>
+<ol>
+<li><strong>确认按以上 5 槽规格书启动，由 GPT 主力写第一版（MVP）？</strong></li>
+<li><strong>名字选哪个？</strong> 候选：<code>野眠 (WildSleep)</code> / <code>旷野 (KuangYe)</code> / <code>夜原 (NightPlain)</code>，或者你自定义一个。</li>
+<li><strong>两个边界小问题（方便 GPT 一次把细节做到位）</strong>：</li>
+</ol>
+<ul>
+<li>你用的安卓手机大概是什么品牌/系统（如小米澎湃 / 华为鸿蒙 / OPPO / vivo / 三星 / 原生）？不同国产系统“防息屏杀后台”的引导文字可以一步写准。</li>
+<li><strong>第一版编出后，你想直接传 <code>.apk</code> 到手机装上测，还是想顺便导出几段 15 秒 <code>.wav</code> 先在电脑上听一下“旷野”音色合不合口味再调？</strong>（两者可以同时交付，几乎零额外成本。）</li>
+</ul>
+</div></article>
+<article class="turn user" data-role="user"><div class="role-tag">User</div><div class="bubble"><p>@[c:\Users\&lt;USER&gt;\Desktop\gemini\AI跨会话无损接力与脱水元协议.md]</p>
+</div></article>
+<article class="turn assistant" data-role="assistant"><div class="role-tag">Antigravity Assistant</div><div class="bubble"><p>【轨迹自检】档位：绿灯本地 | 业务轮次：2轮 | 业务锚点：首轮：“我想只做个白噪音的软件，因为我” → 末轮：“我的想法是方案C，自己只做个a” | 实盘核验：已核工作根与旧卡(+git) | 状态：完整</p>
+<p>状态卡已落盘：<code>CONTEXT_旷野助眠App.md</code>。建议新开一个干净的对话窗口，贴下面的 <code>1A</code> 继续。</p>
+<p>Diff：</p>
+<ul>
+<li>在隔离子目录 <code>wildsleep/</code> 里新建了这张卡，没碰外层 <code>ZemaxCompanion</code> 及其 Git，也没改 <code>CONTEXT_网文与动漫免费正版观看.md</code>。</li>
+<li>写后已回读，磁盘内容和拟写全文一致。</li>
+<li><code>Lint</code>：<code>LINT=PASS</code>（17 行，<code>## 1</code> 5 条，<code>## 2</code> 4 条，<code>## 3</code> 385/450 字，无占位符）。</li>
+</ul>
+<p><strong>当前断点</strong>：[仅方案未实施] 已完成 GitHub 竞品源码筛选、本机 JDK 21 / Android SDK 34 环境实测与 5 槽 MVP 规格书拟定，等待用户确认后再创建独立 Git 仓并派发 Codex 编码；暂以 <code>wildsleep</code> 作为隔离目录名（建码前可随时改名）。</p>
+<p><strong>默认下一步</strong>：待用户确认 5 槽规格书（授权 <code>-SpecConfirmed</code>）、最终应用命名、主力安卓手机品牌（用于定制防杀后台引导）及是否同步导出 15 秒电脑试听 <code>.wav</code> 后，再启动 Codex（<code>gpt-6.3-astra</code>）编写 MVP 代码并本地构建验证。</p>
+<p><strong>外部验证判据</strong>：<code>.\gradlew.bat testDebugUnitTest</code>（校验 6 声景无 NaN/峰值 ≤ 0.95、滤波斜率、左右声道去相关 $|r|&lt;0.05$、倒计时渐弱单调性与配方口令编解码）与 <code>.\gradlew.bat assembleDebug</code> 全绿，产出无 <code>INTERNET</code> 权限的轻量 <code>.apk</code> 及 6 个 15 秒 <code>.wav</code> 试听样本，手机息屏外放 ≥ 15 分钟不卡不断且定时末 3 分钟平滑渐弱关闭。</p>
+<pre><code>先读取 @C:\Users\&lt;USER&gt;\Desktop\gemini\消耗额度\wildsleep\CONTEXT_旷野助眠App.md 获取完整卡（缺失或不可读停手），勿复述历史。
+1. 仅“无”免核盘；须单一可达绝对根（含宿主），否则停依赖动作问根、禁退当前目录。一次只读核断点与待测项免请示；实质影响铁律/前提/验收才停，无害变化记实。
+2. 守【铁律】、禁碰【排雷墓碑】。仅解析槽位后：留空走已授权【默认下一步】；指令定任务，实况核前提，外部材料作待核假设（先核源码/实盘，无则标[未核验]，引用/含糊转授不授权，混贴先拆确认）；仅实况且默认仍适用才继续。
+3. 不可逆删改或改共享规则/脚本先确认（只读直推）；完工按判据自检。
+---
+【本轮新需求/实况/外部材料（留空走默认）】：</code></pre>
+</div></article>
+
+    </section>
+  </main>
+  <script>
+    (function() {
+      var src = '../sidebar.js';
+      if (window.location.protocol !== 'file:') {
+        src += (src.indexOf('?') >= 0 ? '&' : '?') + '_t=' + Date.now();
+      }
+      var s = document.createElement('script');
+      s.src = src;
+      document.body.appendChild(s);
+    })();
+  </script>
+  <script>
+    function triggerBlobDownload(blob, filename) {
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      a.style.display = 'none';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(function() { URL.revokeObjectURL(url); }, 1500);
+    }
+    function downloadMarkdown(e, relPath, filename) {
+      if (window.location.protocol === 'file:' || !window.fetch || !window.Blob) {
+        return true;
+      }
+      if (e) e.preventDefault();
+      var btn = document.getElementById('downloadMdBtn');
+      var orig = btn ? (btn.getAttribute('data-orig') || btn.innerText) : '';
+      if (btn) {
+        btn.setAttribute('data-orig', orig);
+        btn.innerText = '正在下载...';
+      }
+      var targetUrl = relPath;
+      try { targetUrl = new URL(relPath, window.location.href).href; } catch (err) {}
+      fetch(targetUrl, { cache: 'no-cache' })
+        .then(function(resp) {
+          if (!resp.ok) throw new Error('HTTP ' + resp.status);
+          return resp.text();
+        })
+        .then(function(text) {
+          var blob = new Blob([text], { type: 'text/markdown;charset=utf-8' });
+          triggerBlobDownload(blob, filename);
+          if (btn) {
+            btn.innerText = '已下载 .md';
+            setTimeout(function() { btn.innerText = orig; }, 2000);
+          }
+        })
+        .catch(function() {
+          if (btn) btn.innerText = orig;
+          var a = document.createElement('a');
+          a.href = targetUrl;
+          a.download = filename;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+        });
+      return false;
+    }
+    function fallbackCopy(text, onDone) {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.focus();
+      ta.select();
+      try {
+        if (document.execCommand('copy')) { onDone(); }
+      } catch (e) {}
+      document.body.removeChild(ta);
+    }
+    function copyCanonicalUrl(relPath, btnId, doneLabel) {
+      var btn = document.getElementById(btnId);
+      if (!btn) return;
+      var orig = btn.getAttribute('data-orig') || btn.innerText;
+      btn.setAttribute('data-orig', orig);
+      var targetUrl = window.location.href;
+      try {
+        targetUrl = new URL(relPath, window.location.href).href;
+      } catch (e) {}
+      var onDone = function() {
+        btn.innerText = doneLabel;
+        setTimeout(function() { btn.innerText = orig; }, 2000);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(targetUrl).then(onDone, function() { fallbackCopy(targetUrl, onDone); });
+      } else {
+        fallbackCopy(targetUrl, onDone);
+      }
+    }
+  </script>
+</body>
+</html>

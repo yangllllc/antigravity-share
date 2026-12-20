@@ -1,0 +1,636 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex">
+  <title>声学期末作业 - Antigravity Share</title>
+  <style>
+    :root {
+      --bg-main: #131314;
+      --bg-sidebar: #1e1f20;
+      --bg-active: #2b2c2f;
+      --bg-bubble-user: #2b2c2f;
+      --bg-bubble-ai: #1e1f20;
+      --text-main: #e3e3e3;
+      --text-sub: #c4c7c5;
+      --accent: #a8c7fa;
+      --border: #3c4043;
+      --code-bg: #0d0e11;
+      --badge-green: #34d399;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Microsoft YaHei", sans-serif;
+      background-color: var(--bg-main);
+      color: var(--text-main);
+      display: flex;
+      min-height: 100vh;
+    }
+    #sidebar {
+      width: 320px;
+      background: var(--bg-sidebar);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      flex-shrink: 0;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+    }
+    .sidebar-header {
+      padding: 16px 14px 12px;
+      border-bottom: 1px solid var(--border);
+    }
+    .sidebar-header h2 {
+      font-size: 16px;
+      color: var(--accent);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .sidebar-header a.home-link {
+      text-decoration: none;
+      color: inherit;
+    }
+    .sync-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      color: var(--badge-green);
+      background: rgba(52, 211, 153, 0.1);
+      padding: 3px 8px;
+      border-radius: 12px;
+      margin-top: 8px;
+    }
+    .sidebar-tools {
+      margin-top: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .sidebar-search {
+      width: 100%;
+      background: var(--bg-main);
+      color: var(--text-main);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 12.5px;
+      outline: none;
+    }
+    .sidebar-search:focus {
+      border-color: var(--accent);
+    }
+    .sidebar-search::placeholder {
+      color: #8e918f;
+    }
+    .view-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .view-tabs {
+      display: inline-flex;
+      background: var(--bg-main);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 2px;
+      gap: 2px;
+    }
+    .view-tab {
+      background: transparent;
+      color: var(--text-sub);
+      border: none;
+      border-radius: 6px;
+      padding: 4px 10px;
+      font-size: 11.5px;
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s;
+    }
+    .view-tab:hover {
+      color: #fff;
+    }
+    .view-tab.active {
+      background: var(--bg-active);
+      color: var(--accent);
+      font-weight: 600;
+    }
+    .mini-btn {
+      background: transparent;
+      color: var(--text-sub);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 4px 8px;
+      font-size: 11px;
+      cursor: pointer;
+    }
+    .mini-btn:hover {
+      background: rgba(255, 255, 255, 0.06);
+      color: #fff;
+    }
+    .conv-list {
+      flex: 1;
+      overflow-y: auto;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .group-section {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      margin-bottom: 4px;
+    }
+    .group-header {
+      width: 100%;
+      background: transparent;
+      border: none;
+      color: var(--text-sub);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 8px;
+      border-radius: 7px;
+      cursor: pointer;
+      text-align: left;
+      font-size: 12px;
+      font-weight: 600;
+      transition: background 0.15s, color 0.15s;
+    }
+    .group-header:hover {
+      background: rgba(255, 255, 255, 0.06);
+      color: #fff;
+    }
+    .group-chevron {
+      display: inline-block;
+      width: 12px;
+      font-size: 10px;
+      text-align: center;
+      transition: transform 0.15s;
+      flex-shrink: 0;
+    }
+    .group-section.collapsed .group-chevron {
+      transform: rotate(-90deg);
+    }
+    .group-icon {
+      font-size: 12px;
+      flex-shrink: 0;
+    }
+    .group-name {
+      flex: 1;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      color: var(--text-main);
+    }
+    .group-count {
+      font-size: 10.5px;
+      font-weight: 500;
+      color: var(--text-sub);
+      background: rgba(255, 255, 255, 0.08);
+      padding: 1px 6px;
+      border-radius: 10px;
+      flex-shrink: 0;
+    }
+    .group-items {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      padding-left: 8px;
+      margin-left: 9px;
+      border-left: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .group-section.collapsed .group-items {
+      display: none;
+    }
+    .conv-item {
+      display: block;
+      text-decoration: none;
+      padding: 8px 10px;
+      border-radius: 8px;
+      transition: background 0.15s;
+      border: 1px solid transparent;
+      color: inherit;
+    }
+    .conv-item:hover {
+      background: rgba(255, 255, 255, 0.06);
+    }
+    .conv-item.active {
+      background: var(--bg-active);
+      border-color: var(--border);
+    }
+    .conv-title {
+      font-size: 13px;
+      font-weight: 500;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      color: #fff;
+    }
+    .conv-meta {
+      font-size: 11px;
+      color: var(--text-sub);
+      margin-top: 3px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+    }
+    .conv-meta-left {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      min-width: 0;
+      overflow: hidden;
+    }
+    .proj-pill {
+      font-size: 10px;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: rgba(168, 199, 250, 0.13);
+      color: var(--accent);
+      max-width: 115px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .empty-hint {
+      padding: 20px 12px;
+      text-align: center;
+      color: var(--text-sub);
+      font-size: 12.5px;
+    }
+    #main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+    .main-header {
+      padding: 16px 28px;
+      border-bottom: 1px solid var(--border);
+      background: var(--bg-sidebar);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+    .main-header h1 {
+      font-size: 17px;
+      color: #fff;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .sub-meta {
+      font-size: 12px;
+      color: var(--text-sub);
+      margin-top: 4px;
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .header-project-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 11px;
+      color: var(--accent);
+      background: rgba(168, 199, 250, 0.14);
+      border: 1px solid rgba(168, 199, 250, 0.25);
+      padding: 1px 8px;
+      border-radius: 999px;
+      max-width: 240px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .header-actions {
+      display: flex;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+    .btn {
+      background: var(--bg-active);
+      color: var(--accent);
+      border: 1px solid var(--border);
+      padding: 7px 14px;
+      border-radius: 8px;
+      font-size: 13px;
+      cursor: pointer;
+      text-decoration: none;
+    }
+    .btn:hover { background: #3c4043; }
+    .chat-canvas {
+      max-width: 900px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 28px 24px 60px;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+    .turn {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .turn.user { align-items: flex-end; }
+    .turn.assistant { align-items: flex-start; }
+    .role-tag {
+      font-size: 12px;
+      color: var(--text-sub);
+      font-weight: 600;
+      padding: 0 4px;
+    }
+    .bubble {
+      max-width: 88%;
+      padding: 16px 20px;
+      border-radius: 18px;
+      line-height: 1.7;
+      font-size: 15px;
+      word-break: break-word;
+    }
+    .turn.user .bubble {
+      background: var(--bg-bubble-user);
+      color: #fff;
+      border-bottom-right-radius: 4px;
+      border: 1px solid var(--border);
+    }
+    .turn.assistant .bubble {
+      background: var(--bg-bubble-ai);
+      color: var(--text-main);
+      border-bottom-left-radius: 4px;
+      border: 1px solid var(--border);
+    }
+    .bubble p { margin: 0 0 10px 0; }
+    .bubble p:last-child { margin-bottom: 0; }
+    .bubble h1, .bubble h2, .bubble h3, .bubble h4, .bubble h5, .bubble h6 {
+      margin: 14px 0 8px;
+      color: var(--accent);
+      line-height: 1.4;
+    }
+    .bubble h1 { font-size: 19px; }
+    .bubble h2 { font-size: 17px; }
+    .bubble h3 { font-size: 15.5px; }
+    .bubble h4, .bubble h5, .bubble h6 { font-size: 14.5px; }
+    .bubble .table-wrap { overflow-x: auto; margin: 10px 0; }
+    .bubble table { border-collapse: collapse; width: 100%; font-size: 13.5px; }
+    .bubble th, .bubble td { border: 1px solid var(--border); padding: 6px 10px; text-align: left; }
+    .bubble th { background: var(--code-bg); font-weight: 600; color: #fff; }
+    .bubble ul, .bubble ol { margin: 8px 0 10px 22px; }
+    .bubble li { margin: 4px 0; }
+    .bubble blockquote {
+      border-left: 3px solid var(--accent);
+      padding-left: 12px;
+      margin: 8px 0;
+      color: var(--text-sub);
+    }
+    .bubble code {
+      background: var(--code-bg);
+      padding: 2px 6px;
+      border-radius: 5px;
+      font-family: Consolas, Monaco, monospace;
+      font-size: 13.5px;
+    }
+    .bubble pre {
+      background: var(--code-bg);
+      padding: 14px;
+      border-radius: 8px;
+      overflow-x: auto;
+      margin: 10px 0;
+      border: 1px solid #2b2d31;
+    }
+    .bubble pre code {
+      background: transparent;
+      padding: 0;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+    .bubble a { color: var(--accent); }
+    .bubble hr {
+      border: 0;
+      border-top: 1px solid var(--border);
+      margin: 14px 0;
+    }
+    @media (max-width: 820px) {
+      body { flex-direction: column; }
+      #sidebar { width: 100%; height: auto; position: static; max-height: 360px; }
+      .main-header { flex-wrap: wrap; padding: 14px 16px; }
+      .header-actions { flex-wrap: wrap; }
+      .bubble { max-width: 96%; }
+    }
+  </style>
+</head>
+<body data-conv-id="d0b05307-7490-42ed-a605-fe4dd03a0276" data-base-prefix="./" data-turn-count="7" data-update-time="2026-12-20 09:53" data-meta-ver="2891c927" data-is-index="0">
+  <aside id="sidebar">
+    <div class="sidebar-header">
+      <h2><a class="home-link" href="../index.html">Antigravity 对话分享</a></h2>
+      <div class="sync-badge" id="syncBadge">同步状态加载中...</div>
+      <div class="sidebar-tools">
+        <input type="search" id="convSearch" class="sidebar-search" placeholder="搜索对话标题或项目..." aria-label="搜索对话标题或项目" autocomplete="off">
+        <div class="view-bar">
+          <div class="view-tabs" role="tablist" aria-label="分类视图">
+            <button type="button" class="view-tab active" id="viewProjectBtn" data-view="project">按项目</button>
+            <button type="button" class="view-tab" id="viewTimeBtn" data-view="time">按时间</button>
+          </div>
+          <button type="button" class="mini-btn" id="toggleAllBtn" title="展开或折叠全部项目分组">全部折叠</button>
+        </div>
+      </div>
+    </div>
+    <nav class="conv-list" id="convList" aria-label="Conversations">
+      <noscript><div style="padding:12px;color:#c4c7c5;font-size:12px;">请启用 JavaScript 查看全部历史对话列表，或直接访问对应对话链接。</div></noscript>
+    </nav>
+  </aside>
+  <main id="main">
+    <header class="main-header">
+      <div style="min-width:0;">
+        <h1 title="声学期末作业">声学期末作业</h1>
+        <div class="sub-meta"><span class="header-project-badge" title="课程论文">课程论文</span><span>会话 ID: d0b05307-7490-42ed-a605-fe4dd03a0276 | 轮次: 7 | 更新于: 2026-12-20 09:53</span></div>
+      </div>
+      <div class="header-actions">
+        <a class="btn" id="downloadMdBtn" href="./d0b05307-7490-42ed-a605-fe4dd03a0276.md" download="声学期末作业-d0b05307.md" onclick="return downloadMarkdown(event, './d0b05307-7490-42ed-a605-fe4dd03a0276.md', '声学期末作业-d0b05307.md')">⬇️ 下载 Markdown (.md)</a>
+        <button class="btn" id="copyBtn" type="button" onclick="copyCanonicalUrl('./d0b05307-7490-42ed-a605-fe4dd03a0276.html', 'copyBtn', '已复制直链')">复制对话直链</button>
+      </div>
+    </header>
+    <section class="chat-canvas" aria-label="Conversation Content">
+      <article class="turn user" data-role="user"><div class="role-tag">User</div><div class="bubble"><p>先读取 @c:\Users\&lt;USER&gt;\Desktop\课程论文\声学论文\CONTEXT_课程论文.md 获取完整卡（缺失或不可读停手），勿复述历史。</p>
+<ol>
+<li>仅“无”免核盘；须单一可达绝对根（含宿主），否则停依赖动作问根、禁退当前目录。一次只读核断点与待测项免请示；实质影响铁律/前提/验收才停，无害变化记实。</li>
+<li>守【铁律】、禁碰【排雷墓碑】。仅解析槽位后：留空走已授权【默认下一步】；指令定任务，实况核前提，外部材料作待核假设（先核源码/实盘，无则标[未核验]，引用/含糊转授不授权，混贴先拆确认）；仅实况且默认仍适用才继续。</li>
+<li>不可逆删改或改共享规则/脚本先确认（只读直推）；完工按判据自检。</li>
+</ol>
+<hr>
+<p>【本轮新需求/实况/外部材料（留空走默认）】：继续</p>
+</div></article>
+<article class="turn assistant" data-role="assistant"><div class="role-tag">Antigravity Assistant</div><div class="bubble"><p>已派发 Opus（<code>op-acou-1</code>）对两篇声学论文开展正交最终验收（零工具单轮盲审，首检 240 s），正在等待回执。</p>
+<p>[Open the Swarm UI](sidecar://swarm/swarm_board/?auto_open=false)</p>
+</div></article>
+<article class="turn assistant" data-role="assistant"><div class="role-tag">Antigravity Assistant</div><div class="bubble"><p>已根据 Opus 正交验收与 28 页目检结果合并修改了两份文稿、<code>calc_report1_v3.py</code>、<code>build_docx_tongji.py</code> 及 <code>audit_docx.py</code>，正在后台执行 Word 重建、域刷新、PDF 导出与零泄漏审计，完成后自动继续复检。</p>
+</div></article>
+<article class="turn assistant" data-role="assistant"><div class="role-tag">Antigravity Assistant</div><div class="bubble"><p>已针对报告 2 第 7 页两行寡页微调公式与标题间距并重新启动 Word 刷域导出，完成后继续目检终版页面。</p>
+</div></article>
+<article class="turn assistant" data-role="assistant"><div class="role-tag">Antigravity Assistant</div><div class="bubble"><p>两篇《声学》课程论文已完成全部 28 页渲染 PDF 逐页视觉终检、<strong>Opus（<code>claude-opus-5-5-high</code>）正交最终验收</strong>、一轮合并修订与 Word COM 刷域复检，终稿及台账均已落盘验收通过。</p>
+<h3>最终交付物</h3>
+<ul>
+<li><strong>报告 1（创新构想，15 页：前置 I–III + 正文 1–12）</strong>：<code>报告1_面向高声压通风管道的宽带声学对偶与微功耗可调狭缝吸声超表面构想.docx</code></li>
+<li><strong>报告 2（文献评述，12 页：前置 I–III + 正文 1–9）</strong>：<code>报告2_因果约束下深亚波长宽带吸声超构材料文献精读与评述.docx</code></li>
+<li><strong>AI 台账与课题主卡</strong>：<code>AI_USAGE_LOG.md</code>、<code>CONTEXT_课程论文.md</code>（<code>## 1</code> 铁律一字未改，整卡 21 非空行）</li>
+</ul>
+<hr>
+<h3>本轮实测发现与闭环修复</h3>
+<ol>
+<li><strong>物理公式与定量口径（规划预检 + Opus <code>op-acou-1</code> 正交验收，均经本地 Python 独立复算确认）</strong>：</li>
+</ol>
+<ul>
+<li><strong>双端口等温因果下限修正（Opus <code>[SPEC]</code> 捕获）</strong>：Qu 等双端口广义因果上界 $I \le \pi^2 L [K_0/K_{\mathrm{eff}}(0) + \rho_{\mathrm{eff}}(0)/\rho_0]$ 在等温修正下仅改变压缩项（$K_0/K_{\mathrm{eff}} = \gamma = 1.4$），惯性密度项仍为 $1$，括号系数为 $2.4$ 而非 $2/\gamma$。原稿直接沿用 $2 \times L_{\min,\mathrm{isoth}}^{(1)} = 71.1\ \mathrm{mm}$ 等价于误将密度项也除以 $\gamma$；已修正为 <strong>$82.9\ \mathrm{mm}$</strong>（1–30 kHz 网格下 $83.1\ \mathrm{mm}$，约为单端口等温下限 $35.54\ \mathrm{mm}$ 的 $2.33$ 倍），并在报告 2 摘要/结论中将“下限增倍”严格限定于绝热/单位静参数归一化条件。</li>
+<li><strong>串联通道散射符号修正（规划预检捕获）</strong>：报告 1 第 2.3 节对串联集总阻抗 $\tilde{z}_d = Z_{\mathrm{ser}}/(2Z_0)$ 误带入了报告 2 导纳形式的负号；空管道极限（$\tilde{z}_d = 0 \implies S_d = -1,\ t_p = 1,\ r_p = 0$）与 Kerker 条件（$\tilde{z}_d = 1/\tilde{z}_m \implies S_d = -S_m$）均要求 $S_d = (\tilde{z}_d - 1)/(\tilde{z}_d + 1)$，已修正；报告 2 第 2.3 节导纳公式同步补全下标 $Z_m, Y_d$ 消除歧义。</li>
+<li><strong>边界与台账细化</strong>：报告 1 补充了全频带（1–30 kHz）满足 $S_m^{\mathrm{face}} = 2 S_0$ 与 $S_d = -S_m$ 才可用单端口 $I_{\mathrm{lin}}$ 代入双端口的前提；澄清了 $140\ \mathrm{dB}$ 下 $872.0\ \mathrm{Hz}$ 同频固定对照基准（$0.711$，双分支重锁 $1.000$ 提升 $28.9$ 个百分点，较仅调单极 $0.855$ 高 $14.5$ 个百分点）；明确概念风道示例中 <code>40%–50%</code> 指主风道相对含侧腔外包络总截面积之比；表 4.1 升压与采样电路上限调整为 <code>8–19 mW</code> 并标明 8 片静态漏电合计 <code>&lt; 0.8 mW</code>，使分项上限之和（$34.8\ \mathrm{mW}$）严格落入 <code>15–35 mW</code> 设计目标。</li>
+<li><strong>驳回误报与补核</strong>：Opus 对“86.1%”的疑义经核实系摘要压缩造成的误判（报告 2 原文已写明 <code>86.1%</code> 是 300–6000 Hz 实测平均吸声系数，非 $0.422/0.489$），维持原表述；Opus 提示的 5 cm 方管 $12800\ \mathrm{Hz}$ 可传播模式数经本地脚本实算确为 <strong>15 个</strong>（含基模 $(0,0)$ 至 $(3,2)$）。验收工位 <code>op-acou-1</code> 已按协议先闭稿再回收。</li>
+</ul>
+<ol>
+<li><strong>版式与符号渲染（全页 PNG 视觉目检 + <code>audit_docx.py</code> 实测）</strong>：</li>
+</ol>
+<ul>
+<li>修复 <code>build_docx_tongji.py</code> 中 <code>\mathrm{...}</code> / <code>\mathbf{...}</code> 内嵌上标未递归解析导致的单位字符泄漏（原 PDF 中 <code>kg· m^-3</code>、<code>m· s^-1</code>、<code>Pa· s· m^-1</code>、<code>m^2</code>、<code>m^3</code> 均已转为规范直立上标 <code>kg·m⁻³</code>、<code>m·s⁻¹</code>、<code>Pa·s·m⁻¹</code>、<code>m²</code>、<code>m³</code>），并在 <code>audit_docx.py</code> 新增 <code>^</code>/<code>_</code> 泄漏硬拦截与小写 <code>toc </code> 样式识别。</li>
+<li>优化表 3.1/3.2/3.3/4.1 显式列宽、绑定表格末行与 <code>表注：</code>、微调公式与标题间距：消除报告 2 第 2 章末尾两行寡页（13→12 页），报告 2 表 3.1 五行完整同页呈现，报告 1 表 3.2 数字/表头不再异常折行、表 3.3 与表注同页完整。</li>
+<li><strong>终版实测结果</strong>：两篇均通过 <code>audit_docx.py</code>（<code>Leakage check: NONE</code>，含 <code>^</code>/<code>_</code> 零命中；自动目录渲染 R2=13 条 / R1=17 条；原生 OMML 公式各 4 个；参考文献 R2=8 条 / R1=13 条；中英文关键词各 5 词），工作目录无临时脚本、PDF 或 PNG 残留。</li>
+</ul>
+<hr>
+<h3>提交前建议您确认的两项边界</h3>
+<ol>
+<li><strong>期刊认定口径（<code>[未验证]</code>）</strong>：报告 2 核心精读文献 [4] 发表在 *National Science Review*（国内综合类顶刊），正文引言已按要求附注口径说明，提交前请结合课程老师对“PRL / Nat. Commun. 及同等以上期刊”的具体认定确认即可（无需临时改写，除非老师明确仅限纯物理/Nature 子刊）。</li>
+<li><strong>个人审阅与合规声明</strong>：两份 Word 文末的《AI 使用透明声明》及 <code>AI_USAGE_LOG.md</code> 均按铁律如实披露了 GPT、Gemini、Opus 的实际分工与核验边界；提交前请您亲自通读终稿并核对课程截稿日期及 AI 披露口径是否符合最终提交要求。</li>
+</ol>
+</div></article>
+<article class="turn user" data-role="user"><div class="role-tag">User</div><div class="bubble"><p>@[c:\Users\&lt;USER&gt;\Desktop\gemini\AI跨会话无损接力与脱水元协议.md]</p>
+</div></article>
+<article class="turn assistant" data-role="assistant"><div class="role-tag">Antigravity Assistant</div><div class="bubble"><p>【轨迹自检】档位：绿灯本地 | 业务轮次：1轮 | 业务锚点：单轮业务：“继续” | 实盘核验：已核工作根与旧卡(+定向产物，非git仓) | 状态：完整</p>
+<p>已落盘主卡（中途完工时已更新且其后无新业务变更，按协议免重写封口；<strong>默认推荐新开纯净窗贴下方分支 1A</strong>）：<code>CONTEXT_课程论文.md</code>（<code>c:\Users\&lt;USER&gt;\Desktop\课程论文\声学论文\CONTEXT_课程论文.md</code>）</p>
+<ul>
+<li><code>## 1</code>：零改动（<code>s1=6/8(OK)</code>，<code>s1sig</code> 与旧基线完全一致）。</li>
+<li><code>## 2</code>：更新 <code>2026-12-20</code> 里程碑，纳入 28 页逐页视觉目检与 Opus 正交验收闭环及全部修复项，保留原 2 条 <code>[排雷墓碑]</code>。</li>
+<li><code>## 3</code>：覆写为两篇终稿已交付完成（报告 2 共 12 页 / 报告 1 共 15 页）、待用户审阅确认 NSR 口径与 AI 声明后提交，以及实测通过判据。</li>
+<li><code>Lint</code> 摘要：<code>LINT=WARN</code>（<code>lines=21/35</code>, <code>s1=6/8(OK)</code>, <code>s2=7/8</code>, <code>s3=405/450</code>, <code>ph=0</code>, <code>6039B</code>, <code>sha=18FE1D2CC6E5</code>；软告警 <code>s2Over250=L17(sem260&gt;250)</code> 与 <code>S3_NO_TRUTH_TAG</code>［断点使用 <code>[已交付完成]</code>］，按协议仅入 Diff 不循环改卡）。</li>
+</ul>
+<h3>当前进度与下一步（<code>## 3</code>）</h3>
+<ul>
+<li><strong>当前断点</strong>：[已交付完成] 两份终稿 <code>.docx</code>（报告 2 共 12 页 / 报告 1 共 15 页，无封面/无个人信息、含自动目录、原生 OMML 公式、纯黑白三线表及更新版《AI 使用透明声明》）已完成 GPT 全量红队审查、Opus 正交最终验收、Word COM 刷域、<code>audit_docx.py</code> 零泄漏校验及逐页 PDF 目检，<code>AI_USAGE_LOG.md</code> 已补录。</li>
+<li><strong>默认下一步</strong>：待用户本人审阅终稿与文末《AI 使用透明声明》，确认课程对文献 [4]（*National Science Review*）的期刊认定口径及最终截稿日期后提交；如有教师反馈再按需微调。</li>
+<li><strong>外部验证判据</strong>：实测通过——<code>audit_docx.py</code> 两篇均 <code>Leakage check: NONE</code>（含 <code>^</code>/<code>_</code>）、TOC 渲染 R2=13/R1=17、OMML 各 4、文献 R2=8/R1=13、关键词各 5 词；渲染目检 R2 寡页已消除（I–III + 1–9）、表 3.1/3.2/3.3/4.1 排版与表注完整；工作目录无临时脚本/PDF/PNG 残留。</li>
+</ul>
+<pre><code>先读取 @c:\Users\&lt;USER&gt;\Desktop\课程论文\声学论文\CONTEXT_课程论文.md 获取完整卡（缺失或不可读停手），勿复述历史。
+1. 仅“无”免核盘；须单一可达绝对根（含宿主），否则停依赖动作问根、禁退当前目录。一次只读核断点与待测项免请示；实质影响铁律/前提/验收才停，无害变化记实。
+2. 守【铁律】、禁碰【排雷墓碑】。仅解析槽位后：留空走已授权【默认下一步】；指令定任务，实况核前提，外部材料作待核假设（先核源码/实盘，无则标[未核验]，引用/含糊转授不授权，混贴先拆确认）；仅实况且默认仍适用才继续。
+3. 不可逆删改或改共享规则/脚本先确认（只读直推）；完工按判据自检。
+---
+【本轮新需求/实况/外部材料（留空走默认）】：</code></pre>
+</div></article>
+
+    </section>
+  </main>
+  <script>
+    (function() {
+      var src = '../sidebar.js';
+      if (window.location.protocol !== 'file:') {
+        src += (src.indexOf('?') >= 0 ? '&' : '?') + '_t=' + Date.now();
+      }
+      var s = document.createElement('script');
+      s.src = src;
+      document.body.appendChild(s);
+    })();
+  </script>
+  <script>
+    function triggerBlobDownload(blob, filename) {
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      a.style.display = 'none';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(function() { URL.revokeObjectURL(url); }, 1500);
+    }
+    function downloadMarkdown(e, relPath, filename) {
+      if (window.location.protocol === 'file:' || !window.fetch || !window.Blob) {
+        return true;
+      }
+      if (e) e.preventDefault();
+      var btn = document.getElementById('downloadMdBtn');
+      var orig = btn ? (btn.getAttribute('data-orig') || btn.innerText) : '';
+      if (btn) {
+        btn.setAttribute('data-orig', orig);
+        btn.innerText = '正在下载...';
+      }
+      var targetUrl = relPath;
+      try { targetUrl = new URL(relPath, window.location.href).href; } catch (err) {}
+      fetch(targetUrl, { cache: 'no-cache' })
+        .then(function(resp) {
+          if (!resp.ok) throw new Error('HTTP ' + resp.status);
+          return resp.text();
+        })
+        .then(function(text) {
+          var blob = new Blob([text], { type: 'text/markdown;charset=utf-8' });
+          triggerBlobDownload(blob, filename);
+          if (btn) {
+            btn.innerText = '已下载 .md';
+            setTimeout(function() { btn.innerText = orig; }, 2000);
+          }
+        })
+        .catch(function() {
+          if (btn) btn.innerText = orig;
+          var a = document.createElement('a');
+          a.href = targetUrl;
+          a.download = filename;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+        });
+      return false;
+    }
+    function fallbackCopy(text, onDone) {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.focus();
+      ta.select();
+      try {
+        if (document.execCommand('copy')) { onDone(); }
+      } catch (e) {}
+      document.body.removeChild(ta);
+    }
+    function copyCanonicalUrl(relPath, btnId, doneLabel) {
+      var btn = document.getElementById(btnId);
+      if (!btn) return;
+      var orig = btn.getAttribute('data-orig') || btn.innerText;
+      btn.setAttribute('data-orig', orig);
+      var targetUrl = window.location.href;
+      try {
+        targetUrl = new URL(relPath, window.location.href).href;
+      } catch (e) {}
+      var onDone = function() {
+        btn.innerText = doneLabel;
+        setTimeout(function() { btn.innerText = orig; }, 2000);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(targetUrl).then(onDone, function() { fallbackCopy(targetUrl, onDone); });
+      } else {
+        fallbackCopy(targetUrl, onDone);
+      }
+    }
+  </script>
+</body>
+</html>
